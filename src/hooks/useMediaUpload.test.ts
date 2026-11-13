@@ -37,16 +37,21 @@ describe('useMediaUpload', () => {
   });
 
   describe('uploadFile', () => {
-    it('rejects invalid MIME type', async () => {
+    it('does not reject by format on the client', async () => {
       const { result } = renderHook(() => useMediaUpload(defaultProps));
       const file = createFile('test.svg', 'image/svg+xml', 1000);
+
+      mockSupabaseClient.functions.invoke.mockResolvedValue({
+        data: { success: true, asset: { id: 'asset-1' } },
+        error: null,
+      });
 
       await act(async () => {
         await result.current.uploadFile(file);
       });
 
-      expect(result.current.errors[file.name]).toBe('Formato não suportado. Use PNG, JPG ou WebP.');
-      expect(mockSupabaseClient.functions.invoke).not.toHaveBeenCalled();
+      expect(result.current.errors[file.name]).toBeUndefined();
+      expect(mockSupabaseClient.functions.invoke).toHaveBeenCalled();
     });
 
     it('rejects file too large', async () => {
@@ -179,11 +184,11 @@ describe('useMediaUpload', () => {
   });
 
   describe('deleteAsset', () => {
-    it('invokes media-admin with archive action', async () => {
+    it('invokes media-admin with delete action', async () => {
       const { result } = renderHook(() => useMediaUpload(defaultProps));
 
       mockSupabaseClient.functions.invoke.mockResolvedValue({
-        data: { success: true, archived: true },
+        data: { success: true, deleted: true },
         error: null,
       });
 
@@ -196,7 +201,7 @@ describe('useMediaUpload', () => {
         expect.objectContaining({
           method: 'POST',
           body: expect.objectContaining({
-            action: 'archive',
+            action: 'delete',
             media_id: 'asset-1',
             entity_type: 'company',
             entity_id: defaultProps.entityId,

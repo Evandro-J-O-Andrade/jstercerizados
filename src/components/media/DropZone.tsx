@@ -16,7 +16,9 @@ interface DropZoneProps {
 export function DropZone({
   onFilesSelected,
   onError,
-  accept = 'image/png,image/jpeg,image/webp',
+  // Sem `accept` = aceita qualquer arquivo. A restrição de tipo foi removida por
+  // decisão de produto; apenas o tamanho limita o upload.
+  accept,
   maxFiles = 1,
   maxSizeMB = 10,
   disabled = false,
@@ -34,12 +36,7 @@ export function DropZone({
       const errors: string[] = [];
 
       for (const file of fileArray) {
-        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-          errors.push(
-            `${file.name}: formato não suportado (use PNG, JPG ou WebP)`,
-          );
-          continue;
-        }
+        // Qualquer formato é aceito; o único critério é o tamanho.
         if (file.size > maxSizeMB * 1024 * 1024) {
           errors.push(
             `${file.name}: arquivo muito grande (máx. ${maxSizeMB} MB)`,
@@ -126,18 +123,30 @@ export function DropZone({
       role="button"
       tabIndex={disabled ? -1 : 0}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') handleClick();
+        if (e.key === 'Enter' || e.key === ' ') {
+          // Espaço não deve rolar a página ao acionar o seletor.
+          e.preventDefault();
+          handleClick();
+        }
       }}
     >
+      {/*
+        O input fica fora do fluxo de ponteiro (sr-only) e interrompe a propagação do
+        clique. Antes ele cobria o contêiner com opacity-0: o clique chegava ao input,
+        borbulhava até o contêiner e chamava input.click() de novo, abrindo o seletor
+        duas vezes e disparando "File chooser dialog can only be shown with a user
+        activation". Agora existe um único acionador: o contêiner, via gesto real do
+        usuário (mouse ou teclado).
+      */}
       <input
         ref={inputRef}
         type="file"
         accept={accept}
         multiple={multiple}
         onChange={handleFileSelect}
-        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        onClick={(e) => e.stopPropagation()}
+        className="sr-only"
         disabled={disabled}
-        aria-hidden={disabled ? true : false}
         tabIndex={-1}
       />
 
@@ -151,7 +160,7 @@ export function DropZone({
             : 'Clique ou arraste uma imagem'}
         </p>
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-          PNG, JPG ou WebP • Máx. {maxSizeMB} MB
+          Até {maxSizeMB} MB
           {multiple ? ` • Até ${maxFiles} arquivos` : ''}
         </p>
 

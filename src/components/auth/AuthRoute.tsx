@@ -1,9 +1,47 @@
-import { Navigate, useLocation } from 'react-router-dom';
+﻿import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageLoader } from '@/components/ui/PageLoader';
+import { Button } from '@/components/ui/Button';
+import {
+  carryReturnTo,
+  isGlobalAdminRoute,
+  isTenantSelectionPath,
+} from '@/core/routing/access-policy';
 
 interface AuthRouteProps {
   children: React.ReactNode;
+}
+
+/**
+ * Estado explícito para Admin Master sem tenant e sem membership.
+ *
+ * Não redireciona para a área global (isso seria um redirecionamento
+ * silencioso) e não renderiza a rota tenant-scoped (isso violaria o isolamento).
+ * A saída oferecida é uma rota global explícita.
+ */
+function TenantContextRequiredState() {
+  return (
+    <main className="bg-background flex min-h-dvh items-center justify-center px-4 py-10">
+      <section
+        role="alert"
+        data-testid="tenant-context-required"
+        className="bg-card border-border w-full max-w-xl rounded-2xl border p-6 text-center shadow-sm sm:p-8"
+      >
+        <h1 className="text-foreground text-xl font-bold">
+          Contexto de organização necessário
+        </h1>
+        <p className="text-muted-foreground mt-3 text-sm leading-6">
+          Esta área exige uma organização (tenant) ativa e autorizada. Não há
+          contexto selecionado para esta sessão e não foi possível encaminhar
+          para seleção automática. Selecione um tenant autorizado ou acesse uma
+          rota global permitida.
+        </p>
+        <Button variant="primary" size="lg" className="mt-6" to="/dashboard/global">
+          Acessar a Central Global
+        </Button>
+      </section>
+    </main>
+  );
 }
 
 export function AuthRoute({ children }: AuthRouteProps) {
@@ -26,7 +64,13 @@ export function AuthRoute({ children }: AuthRouteProps) {
   }
 
   if (!isAuthenticated || !person) {
-    return <Navigate to="/login" replace />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={carryReturnTo(location.state, location)}
+      />
+    );
   }
 
   if (recoveryMode) {
@@ -65,64 +109,52 @@ export function AuthRoute({ children }: AuthRouteProps) {
     return <Navigate to="/onboarding" replace />;
   }
 
-  const isTenantSelectionRoute =
-    location.pathname.replace(/\/+$/, '') === '/selecionar-tenant';
-  const normalizedPath = location.pathname.replace(/\/+$/, '');
-  const isGlobalAdminRoute =
-    isAdminMaster &&
-    new Set([
-      '/dashboard',
-      '/dashboard/admin-master',
-      '/dashboard/candidatos',
-      '/dashboard/seguranca',
-      '/dashboard/tenants',
-      '/dashboard/pessoas',
-      '/dashboard/roles-permissoes',
-      '/dashboard/onboarding',
-    ]).has(normalizedPath);
-  // Rota operacional tenant-scoped (recrutamento/candidatos): não tratar como global
-  // para contornar validação de tenant. Admin Master sem tenant não deve ser
-  // devolvido silenciosamente ao /dashboard/admin-master; sem tenant explícito,
-  // o fluxo de seleção de tenant (quando aplicável) ou o estado fail-closed da
-  // célula/repositório é preservado.
-  const isRecruitmentCandidatesRoute =
-    normalizedPath === '/dashboard/recrutamento/candidatos' ||
-    normalizedPath.startsWith('/dashboard/recrutamento/candidatos/');
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
+  const tenantSelectionRoute = isTenantSelectionPath(normalizedPath);
+  const globalAdminRoute = isGlobalAdminRoute(normalizedPath, isAdminMaster);
+  // Preserva o destino original: se a navegação já carrega `from`, ele é mantido.
+  const returnState = carryReturnTo(location.state, location);
 
+// Admin Master sem tenant em rota tenant-scoped: exigir contexto explícito.
+  // Com memberships, encaminha para seleção preservando o destino original.
+  // Sem memberships, exibe estado explícito — nunca redirect silencioso para
+  // a área Admin Master.
   if (
     isAdminMaster &&
     !currentTenantId &&
     normalizedPath.startsWith('/dashboard') &&
-    !isGlobalAdminRoute
+    !globalAdminRoute
   ) {
-    if (isRecruitmentCandidatesRoute) {
-      // Não redirecionar silenciosamente para Admin Master; encaminhar para
-      // seleção explícita de tenant quando houver memberships, caso contrário
-      // estado de contexto requerido (rota permanece e a célula fica fail-closed).
-      if (hasMembership) {
-        return (
-          <Navigate
-            to="/selecionar-tenant"
-            replace
-            state={{ from: location }}
-          />
-        );
-      }
-      return <>{children}</>;
+    if (import.meta.env.DEV) {
+      console.debug('[AuthRoute] Admin Master sem tenant em rota tenant-scoped', {
+        path: normalizedPath,
+        hasMembership,
+        returnState,
+        globalAdminRoute,
+        isGlobalRoute: isGlobalRoute(normalizedPath),
+      });
     }
-    return <Navigate to="/dashboard/admin-master" replace />;
+    if (hasMembership) {
+      return (
+        <Navigate to="/selecionar-tenant" replace state={returnState} />
+      );
+    }
+    return <TenantContextRequiredState />;
   }
 
+  // Demais perfis com membership ativa também exigem tenant explícito antes de
+  // acessar qualquer rota tenant-scoped.
   if (
     hasMembership &&
     !currentTenantId &&
-    !isTenantSelectionRoute &&
-    !isGlobalAdminRoute
+    !tenantSelectionRoute &&
+    !globalAdminRoute
   ) {
     return (
-      <Navigate to="/selecionar-tenant" replace state={{ from: location }} />
+      <Navigate to="/selecionar-tenant" replace state={returnState} />
     );
   }
 
   return <>{children}</>;
 }
+

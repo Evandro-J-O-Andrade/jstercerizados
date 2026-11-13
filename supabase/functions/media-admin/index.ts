@@ -105,7 +105,10 @@ serve(async (req: Request) => {
       );
     }
 
-    const validActions = ['archive', 'set_primary', 'reorder'];
+    // 'delete' remove o objeto do Storage antes de apagar o registro: se a remoção
+    // no Storage falhar, a linha é preservada para permitir nova tentativa e evitar
+    // registro órfão apontando para arquivo inexistente.
+    const validActions = ['archive', 'set_primary', 'reorder', 'delete'];
     if (!validActions.includes(action)) {
       return errorResponse(
         'INVALID_ACTION',
@@ -190,7 +193,7 @@ serve(async (req: Request) => {
 
     const { data: asset, error: assetError } = await adminClient
       .from('media_assets')
-      .select('id, tenant_id, storage_path, entity_type, entity_id, is_primary')
+      .select('id, tenant_id, bucket_id, storage_path, entity_type, entity_id, is_primary')
       .eq('id', media_id)
       .maybeSingle();
 
@@ -312,6 +315,52 @@ serve(async (req: Request) => {
           );
         }
         result = { sort_order };
+        break;
+      }
+
+      case 'delete': {
+        if (!asset.bucket_id || !asset.storage_path) {
+          return errorResponse(
+            'INCOMPLETE_ASSET',
+            'Mídia sem bucket_id ou storage_path; não é possível remover o arquivo.',
+            500,
+            req,
+          );
+        }
+
+        const { error: storageError } = await adminClient.storage
+          .from(asset.bucket_id)
+          .remove([asset.storage_path]);
+
+        if (storageError) {
+          return errorResponse(
+            'STORAGE_DELETE_FAILED',
+            'Arquivo não removido do Storage. O registro foi preservado para nova tentativa.',
+            502,
+            req,
+          );
+        }
+
+        const { error: deleteError } = await adminClient
+          .from('media_assets')
+          .delete()
+          .eq('id', media_id);
+
+        if (deleteError) {
+          console.error(
+            '[media-admin] Objeto removido do Storage mas registro não apagado:',
+            media_id,
+            deleteError,
+          );
+          return errorResponse(
+            'MEDIA_DELETE_FAILED',
+            'Arquivo removido do Storage, mas o registro não pôde ser apagado.',
+            500,
+            req,
+          );
+        }
+
+        result = { deleted: true };
         break;
       }
     }

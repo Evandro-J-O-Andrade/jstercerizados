@@ -59,7 +59,7 @@ export default function AdminMasterDashboardPage() {
       {
         id: 'tenants',
         label: 'Tenants',
-        value: stats.tenants,
+        value: stats.kpiErrors?.tenants != null ? 'Indisponível' : stats.tenants,
         description:
           stats.kpiErrors?.tenants != null
             ? `Fonte indisponível: ${stats.kpiErrors.tenants}`
@@ -73,7 +73,7 @@ export default function AdminMasterDashboardPage() {
       {
         id: 'people',
         label: 'Pessoas',
-        value: stats.people,
+        value: stats.kpiErrors?.people != null ? 'Indisponível' : stats.people,
         description:
           stats.kpiErrors?.people != null
             ? `Fonte indisponível: ${stats.kpiErrors.people}`

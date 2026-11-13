@@ -1,6 +1,6 @@
 /**
- * modules-canonical - Fonte can�nica baseada em c�lulas CHECK BOULER 24H
- * Usa CellRegistry como fonte �nica. Sem depend�ncia estrutural do legado.
+ * modules-canonical - Fonte canônica baseada em células CHECK BOULER 24H
+ * Usa CellRegistry como fonte única. Sem dependência estrutural do legado.
  */
 export {
   getAvailableModulesFromCellRegistry,

@@ -1,3 +1,198 @@
 {
-  "$schema": "https://app.kilo.ai/config.json"
+  "$schema": "https://app.kilo.ai/config.json",
+  "permission": {
+    "bash": {
+      "npm run build *": "allow",
+      "npx *": "allow",
+      "Select-Object *": "allow",
+      "*": "allow",
+      "npm run dev": "allow"
+    },
+    "external_directory": {
+      "C:\\NewWaveProjetos\\newbarbe\\.kilo\\*": "allow"
+    }
+  },
+  "indexing": {
+    "enabled": true
+  },
+  "experimental": {
+    "batch_tool": true,
+    "openTelemetry": true,
+    "codebase_search": true,
+    "native_notebook_tools": true,
+    "image_generation": true,
+    "code_mode": true
+  },
+  "auto_collapse_reasoning": false,
+  "terminal_command_display": "expanded",
+"instructions": [
+    "REGRA CRÍTICA: NUNCA mudar 'J&S Empregos LTDA' para 'J&S Terceirizados'. NUNCA alterar footer.",
+    "SITE PÚBLICO BLOQUEADO: Não alterar rotas /, /vagas, /servicos, /clientes, /empresas, /fornecedores, /login e seus layouts/hooks/componentes.",
+    "MOCKS/FALLBACKS OBRIGATÓRIOS: Nunca remover mock porque banco conectou. Fallback renderiza primeiro, dados reais atualizam depois.",
+    "ASSETS DE MARCA: logo.svg em uso (Navbar/Footer/SEO). Não substituir por PNG sem testar proporções. Placeholders 37 bytes = inválidos.",
+    "ORDEM OBRIGATÓRIA: Ler AGENTS.md + .kilo/GOVERNANCE-RULES.md + .mds relevantes ANTES de qualquer ação. Não duplicar. Supabase = Source of Truth.",
+    "AUTORIZAÇÃO EXPLÍCITA: Commit/Push/Deploy só com autorização separada e explícita. 'Terminou' ou 'Corrija' NÃO autorizam push/deploy.",
+    "AUDITORIA = SOMENTE LEITURA: Produzir evidências, classificar itens (REAL/PARCIAL/MOCK/ESPECIFICADO/NÃO IMPLEMENTADO/ÓRFÃO/OBSOLETO/CONFLITANTE). NÃO implementar durante auditoria.",
+    "FINANCEIRO: 3 dirs prontos (bancos, centros-custo, contas-pagar), categoria precisa 4 fixes. Não commit sem autorização.",
+    "CHECK BOUL(ER) 24H: Restaurar cells/poc/ do baseline 5759a0b; extrair contratos do stash@{4} seletivamente; criar governance checkpoint branch.",
+    "LEITURA OBRIGATÓRIA: Antes de qualquer tarefa, ler AGENTS.md e .kilo/GOVERNANCE-RULES.md na worktree atual."
+  , "C:/Users/Evandro Andrade/.config/kilo/rules/kilo-qol-background-subagents.md"],
+  "disabled_providers": [],
+  "provider": {
+    "15": {
+      "name": "omniroute",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://localhost:20128/v1"
+      },
+      "models": {
+        "15": {
+          "name": "codaman"
+        }
+      }
+    }
+  },
+  "web_search": true,
+  "reasoning_display": "expanded",
+  "code_edit_display": "expanded",
+  "mcp_tool_display": "collapsed",
+  "remote_control": true,
+  "mcp": {
+    "hostinger-hosting": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-hosting-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": true
+    },
+    "hostinger-wordpress": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-wordpress-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": false
+    },
+    "hostinger-agency-hosting": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-agency-hosting-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": false
+    },
+    "hostinger-domains": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-domains-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": false
+    },
+    "hostinger-dns": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-dns-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": false
+    },
+    "hostinger-billing": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-billing-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": false
+    },
+    "hostinger-reach": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-reach-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": false
+    },
+    "hostinger-ecommerce": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-ecommerce-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": false
+    },
+    "hostinger-vps": {
+      "type": "local",
+      "command": [
+        "npx.cmd",
+        "--package=@hostinger/mcp@latest",
+        "hostinger-vps-mcp"
+      ],
+      "environment": {
+        "USER_AGENT": "extension;claude-code;via-vscode;1.4.2",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Users\\Evandro Andrade\\AppData\\Roaming\\npm;C:\\ProgramData\\chocolatey\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\java8path;C:\\Program Files (x86)\\Common Files\\Oracle\\Java\\javapath;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\ATI Technologies\\ATI.ACE\\Core-Static;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Users\\Evandro Andrade\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Evandro Andrade\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Evandro Andrade\\AppData\\Local\\Python\\bin"
+      },
+      "enabled": false
+    },
+    "figma-dev-mode": {
+      "type": "remote",
+      "url": "http://127.0.0.1:3845/sse"
+    }
+  },
+  "default_agent": "Diretriz Permanente - Leitura Obrigatória",
+  "skills": {
+    "paths": [
+      "C:\\NewWaveProjetos\\jrtercerisados",
+      "C:\\NewWaveProjetos\\jrtercerisados\\.claude"
+    ]
+  },
+  "model": "kilo/kilo-auto/free",
+  "small_model": "kilo/kilo-auto/free",
+  "subagent_model": "kilo/kilo-auto/free",
+  "agent": {
+    "Diretriz Permanente - Leitura Obrigatória": {
+      "model": "kilo/kilo-auto/free"
+    }
+  }
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { HelpTarget } from '@/platform/help';
 
 export interface BreadcrumbItem {
   label: string;
@@ -61,4 +62,5 @@ export interface ModulePageConfig<T, C> {
   modalOpen?: boolean;
   onModalOpenChange?: (open: boolean) => void;
   refreshKey?: number;
+  helpTarget?: Partial<HelpTarget>;
 }

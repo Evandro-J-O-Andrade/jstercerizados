@@ -63,7 +63,8 @@ function formatDate(iso: string | undefined): string | null {
 export default function VagaDetalhe() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { job: vaga, isLoading, isNotFound } = usePublicJobBySlugAsVaga(slug);
+  const { job: vaga, isLoading, isNotFound, error, refetch } =
+    usePublicJobBySlugAsVaga(slug);
 
   // Redireciona slugs antigos para o novo endereço da vaga
   useEffect(() => {
@@ -105,6 +106,55 @@ export default function VagaDetalhe() {
   }
 
   if (!vaga || isNotFound) {
+    // `error` != null significa falha de consulta (rede, RLS, PostgREST), não
+    // ausência da vaga. Nesse caso não afirmamos "vaga não encontrada":
+    // oferecemos nova tentativa e preservamos a URL canônica para o visitante.
+    if (error) {
+      return (
+        <div className="min-h-screen">
+          <SEO
+            title={`Vaga indisponível — ${COMPANY.name}`}
+            description="Não foi possível carregar esta vaga agora."
+            noindex
+          />
+          <Section className="pt-20 md:pt-28">
+            <Container>
+              <div
+                role="alert"
+                className="mx-auto max-w-xl rounded-2xl border p-8 text-center"
+              >
+                <h1 className="text-foreground text-2xl font-bold">
+                  Não foi possível carregar a vaga
+                </h1>
+                <p className="text-muted-foreground mt-3 text-sm">
+                  Houve uma falha ao consultar os dados desta oportunidade. Ela
+                  pode continuar existindo — tente novamente em instantes.
+                </p>
+                <p className="text-muted-foreground mt-2 text-xs">
+                  Código técnico: {error}
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    className="bg-primary text-primary-foreground rounded-lg px-5 py-2 text-sm font-semibold"
+                  >
+                    Tentar novamente
+                  </button>
+                  <Link
+                    to="/vagas"
+                    className="border-border rounded-lg border px-5 py-2 text-sm font-semibold"
+                  >
+                    Ver todas as vagas
+                  </Link>
+                </div>
+              </div>
+            </Container>
+          </Section>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen">
         <Section className="pt-20 md:pt-28">

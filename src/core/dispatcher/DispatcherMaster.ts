@@ -345,9 +345,11 @@ export class DispatcherMaster {
       return '/selecionar-tenant';
     }
 
-    // 7. Célula do Candidato (Portal dedicado)
+    // 7. Célula do Candidato — célula de primeira classe do SaaS.
+    // A home do candidato é a própria célula no shell compartilhado
+    // (/dashboard/candidato), não mais um portal separado em /candidato.
     if (isCandidateUser) {
-      return '/candidato';
+      return '/dashboard/candidato';
     }
 
     // 8. Proprietário / Tenant Admin — ambiente exclusivo do dono

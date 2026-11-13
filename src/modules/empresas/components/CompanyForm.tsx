@@ -23,7 +23,7 @@ import { Card } from '@/components/ui/Card';
 import { MediaUploader } from '@/components/media/MediaUploader';
 import { mediaAssetsRepository } from '@/repositories/media-assets.repository';
 import type { Company } from '@/types/domain/company';
-import type { MediaAsset } from '@/components/media/MediaUploader.types';
+import type { MediaAsset, PendingMediaAsset } from '@/components/media/MediaUploader.types';
 import { cn } from '@/utils';
 
 type MediaPurpose = 'logo' | 'hero' | 'gallery';
@@ -38,7 +38,7 @@ const companySchema = z.object({
   trading_name: z.string().optional().nullable(),
   legal_name: z.string().optional().nullable(),
   cnpj: z.string().optional().nullable(),
-  status: z.enum(['active', 'inactive', 'suspended', 'pending']),
+  status: z.enum(['active', 'inactive', 'suspended', 'pending', 'archived']),
   industry: z.string().optional().nullable(),
   email: z
     .string()
@@ -66,6 +66,16 @@ interface CompanyFormProps {
   onCancel: () => void;
   /** Quando usado embutido na página (não modal) */
   embedded?: boolean;
+  /** ID da entidade (null = cadastro em andamento) */
+  entityId?: string | null;
+  /**
+   * Recebe a lista de imagens recém-selecionadas enquanto a empresa ainda não
+   * existe (cadastro). O `MediaUploader` não consegue enviar sozinho porque o
+   * `entityId` é indeterminado; o pai (página) guarda os `File` reais e chama
+   * `mediaAssetsRepository.attachPending` depois de obter o id da empresa criada.
+   * Sem esse encadeamento não há persistência real das imagens.
+   */
+  onPendingAssetsChange?: (assets: PendingMediaAsset[]) => void;
 }
 
 const emptyValues: CompanyFormData = {
@@ -117,6 +127,8 @@ export function CompanyForm({
   onSubmit,
   onCancel,
   embedded = false,
+  entityId = editingCompany?.id ?? null,
+  onPendingAssetsChange,
 }: CompanyFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [mediaAssets, setMediaAssets] = useState<Record<MediaPurpose, MediaAsset[]>>({
@@ -126,6 +138,9 @@ export function CompanyForm({
   });
   const [activeMediaTab, setActiveMediaTab] = useState<MediaPurpose>('logo');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Fila de imagens aguardando attach (só usada no fluxo de criação, entityId nulo).
+  // Mantida no estado para exibir/limpar a seleção; o envio é feito pelo pai.
+  const [, setPendingAssets] = useState<PendingMediaAsset[]>([]);
 
   const loadMediaAssets = useCallback(
     async (companyId: string) => {
@@ -148,7 +163,7 @@ export function CompanyForm({
     register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors },
   } = useForm<CompanyFormData>({
     resolver: zodResolver(companySchema),
     defaultValues: emptyValues,
@@ -159,14 +174,27 @@ export function CompanyForm({
       reset(emptyValues);
       setFormError(null);
       setMediaAssets({ logo: [], hero: [], gallery: [] });
+      setPendingAssets([]);
       setActiveMediaTab('logo');
       setIsSubmitting(false);
       return;
     }
     reset(toFormValues(editingCompany));
-    if (editingCompany) void loadMediaAssets(editingCompany.id);
-    else setMediaAssets({ logo: [], hero: [], gallery: [] });
+    if (editingCompany) {
+      void loadMediaAssets(editingCompany.id);
+    } else {
+      setMediaAssets({ logo: [], hero: [], gallery: [] });
+      setPendingAssets([]);
+    }
   }, [open, editingCompany, reset, loadMediaAssets]);
+
+  const handlePendingAssetsChange = useCallback(
+    (assets: PendingMediaAsset[]) => {
+      setPendingAssets(assets);
+      onPendingAssetsChange?.(assets);
+    },
+    [onPendingAssetsChange],
+  );
 
   const handleFormSubmit = async (data: CompanyFormData) => {
     setFormError(null);
@@ -293,50 +321,55 @@ export function CompanyForm({
         </div>
       </section>
 
-      {editingCompany ? (
-        <section className="space-y-3">
-          <SectionTitle icon={ImageIcon} title="Mídia e documentos" subtitle="Upload/associação via contrato de mídia existente (empresa)" />
-          <div className="flex flex-wrap gap-2">
-            {(['logo', 'hero', 'gallery'] as MediaPurpose[]).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveMediaTab(tab)}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                  activeMediaTab === tab
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border border-border bg-background text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {tab === 'logo' ? 'Logo' : tab === 'hero' ? 'Imagem principal' : 'Galeria'}
-              </button>
-            ))}
-          </div>
-          <MediaUploader
-            entityType="company"
-            entityId={editingCompany.id}
-            purpose={activeMediaTab}
-            existingAssets={mediaAssets[activeMediaTab]}
-            maxFiles={activeMediaTab === 'gallery' ? 10 : 1}
-            disabled={!editingCompany}
-          />
+      <section className="space-y-3">
+        <SectionTitle icon={ImageIcon} title="Mídia e documentos" subtitle="Upload/associação via contrato de mídia existente (empresa)" />
+        <div className="flex flex-wrap gap-2">
+          {(['logo', 'hero', 'gallery'] as MediaPurpose[]).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveMediaTab(tab)}
+              className={cn(
+                'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                activeMediaTab === tab
+                  ? 'bg-primary text-primary-foreground'
+                  : 'border border-border bg-background text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {tab === 'logo' ? 'Logo' : tab === 'hero' ? 'Imagem principal' : 'Galeria'}
+            </button>
+          ))}
+        </div>
+        {/* `MediaUploader` com `entityId` fixo durante o ciclo de vida do formulário.
+            Em edição usamos o id real; em criação passamos null, o que faz o
+            uploader notificar as seleções via `onPendingAssetsChange` sem tentar
+            enviar para um destino inexistente. `disabled` fica reservado apenas
+            para um eventual estado explícito de bloqueio; sem `entityId` o uploader
+            já opera em modo "pendente" (selecionar agora, enviar depois). */}
+        <MediaUploader
+          entityType="company"
+          entityId={entityId ?? null}
+          purpose={activeMediaTab}
+          existingAssets={entityId ? mediaAssets[activeMediaTab] : []}
+          maxFiles={activeMediaTab === 'gallery' ? 10 : 1}
+          onPendingAssetsChange={handlePendingAssetsChange}
+        />
+        {entityId ? (
           <p className="text-xs text-muted-foreground">
             Formatos, limites, privacidade e persistência real dependem do Storage/políticas/RLS configurados. Documentos sensíveis não devem ser públicos.
           </p>
-        </section>
-      ) : (
-        <div className="rounded-lg border border-dashed border-border bg-muted/20 p-4 text-sm text-muted-foreground">
-          <p className="font-medium text-foreground">Mídia e documentos</p>
-          <p className="mt-1">Disponíveis após salvar a empresa (associação por identificador da entidade).</p>
-        </div>
-      )}
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Imagens serão associadas à empresa após o cadastro ser salvo.
+          </p>
+        )}
+      </section>
 
       <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
           <X className="mr-2 h-4 w-4" aria-hidden /> Cancelar
         </Button>
-        <Button type="submit" disabled={isSubmitting || !isDirty}>
+        <Button type="submit" disabled={isSubmitting}>
           <Save className="mr-2 h-4 w-4" aria-hidden />
           {isSubmitting ? 'Salvando...' : 'Salvar'}
         </Button>

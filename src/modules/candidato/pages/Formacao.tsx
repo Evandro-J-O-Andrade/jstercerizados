@@ -17,7 +17,7 @@ import { candidateEducationRepository } from '@/modules/candidato/repositories/c
 import { EducationDialog } from '@/modules/candidato/components/candidate/EducationDialog';
 import type { CandidateEducation } from '@/modules/candidato/types/candidate';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export default function CandidateFormacao() {
   const { candidate, isLoading, error, refetch } = useCandidato();

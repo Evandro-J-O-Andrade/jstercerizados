@@ -9,11 +9,10 @@ const ALLOWED_ORIGINS = [
   'http://localhost',
 ];
 
-// MIME types permitidos: imagens para public-media, PDF para private-documents
-const ALLOWED_IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-const ALLOWED_DOC_MIME_TYPES = ['application/pdf'];
-const MAX_FILE_SIZE_IMAGE = 10 * 1024 * 1024; // 10 MB
-const MAX_FILE_SIZE_DOC = 20 * 1024 * 1024; // 20 MB
+// Limite de tamanho por arquivo. Não há restrição de tipo por decisão de produto:
+// qualquer extensão é aceita (imagens, documentos, arquivos em geral). O teto final
+// é o file_size_limit do bucket (ver migration 20261113030000_media_any_file_type.sql).
+const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 const MAX_GALLERY_ITEMS = 10;
 
 const ENTITY_TO_RESOURCE: Record<string, string> = {
@@ -260,31 +259,20 @@ serve(async (req: Request) => {
       );
     }
 
-    // 5. Validate MIME type based on purpose
-    const isDoc = purpose === 'cv';
-    const allowedMimes = isDoc
-      ? ALLOWED_DOC_MIME_TYPES
-      : ALLOWED_IMAGE_MIME_TYPES;
-    const maxSize = isDoc ? MAX_FILE_SIZE_DOC : MAX_FILE_SIZE_IMAGE;
+    // 5. Limite de tamanho (único critério de rejeição de arquivo)
+    const maxSize = MAX_FILE_SIZE_BYTES;
 
-    if (!allowedMimes.includes(file.type)) {
-      const expected = isDoc ? 'PDF' : 'PNG, JPG ou WebP';
-      return errorResponse(
-        'INVALID_MIME_TYPE',
-        `Formato não suportado. Use ${expected}.`,
-        400,
-        req,
-      );
-    }
-
-    // 6. Validate magic bytes (file content matches declared MIME)
+    // 6. Diagnóstico de conteúdo: NÃO bloqueia o upload.
+    // Qualquer formato é aceito; a divergência entre o MIME declarado e os bytes
+    // reais é apenas registrada para auditoria.
+    // Pendência de segurança registrada: bucket público na CDN ecoa Content-Type, então
+    // HTML/SVG ali é stored XSS. Tornar bloqueante depende de decisão do proprietário,
+    // pois contraria a decisão vigente de não restringir formato (travada em
+    // src/__tests__/media/upload-any-file-type.test.ts).
     const magicValid = await validateMagicBytes(file, file.type);
     if (!magicValid) {
-      return errorResponse(
-        'INVALID_FILE_CONTENT',
-        'Conteúdo do arquivo não corresponde ao formato declarado.',
-        400,
-        req,
+      console.warn(
+        `[media-upload] conteúdo não confere com o MIME declarado (${file.type}) em ${file.name}`,
       );
     }
 
@@ -298,7 +286,7 @@ serve(async (req: Request) => {
       );
     }
 
-    // 8. Resolve person_id from auth_user_id
+    // 9. Resolve person_id from auth_user_id
     const { data: person, error: personError } = await userClient
       .from('people')
       .select('id')
@@ -315,7 +303,7 @@ serve(async (req: Request) => {
     }
     const personId = person.id;
 
-    // 9. Resolve tenant_id from active membership (must match selected/requested tenant)
+    // 10. Resolve tenant_id: prefer explicit tenant_id from body, fallback to latest active membership
     const requestedTenantId = formData.get('tenant_id') as string | null;
 
     let tenantId: string | null = null;
@@ -446,8 +434,10 @@ serve(async (req: Request) => {
       const { count, error: countError } = await userClient
         .from('media_assets')
         .select('*', { count: 'exact', head: true })
+        .eq('tenant_id', tenantId)
         .eq('entity_type', entityType)
         .eq('entity_id', entityId)
+        .eq("metadata->>'purpose'", 'gallery')
         .is('metadata->>archived', null);
 
       if (countError) {
@@ -463,7 +453,20 @@ serve(async (req: Request) => {
     }
 
     // 13. Generate storage path
-    const fileExt = file.name.split('.').pop()?.toLowerCase() || 'webp';
+    // entityId e extensão são sanitizados antes de compor o caminho: o id precisa ser
+    // um UUID (as etapas anteriores já validaram a existência da entidade) e a extensão
+    // nunca vem crua de file.name para evitar segmentos de path inesperados.
+    if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(entityId)) {
+      return errorResponse(
+        'INVALID_ENTITY_ID',
+        'entity_id deve ser um UUID válido.',
+        400,
+        req,
+      );
+    }
+
+    const rawExt = file.name.split('.').pop()?.toLowerCase() ?? '';
+    const fileExt = /^[a-z0-9]{1,8}$/.test(rawExt) ? rawExt : 'bin';
     const uuid = crypto.randomUUID();
     const bucketName = BUCKET_FOR_PURPOSE[purpose];
     const storagePath = `${entityType}/${entityId}/${purpose}/${uuid}.${fileExt}`;
@@ -472,7 +475,8 @@ serve(async (req: Request) => {
     const fileBuffer = await file.arrayBuffer();
     const fileHash = await computeSha256(fileBuffer);
 
-    // 14.5. Deduplication: check if an asset with the same hash already exists for this tenant
+    // 14.5. Deduplication: check if an asset with the same hash AND purpose already exists for this tenant
+    // A finalidade (purpose) é armazenada em metadata->>'purpose' (JSONB), não em coluna dedicada.
     const { data: existingAsset } = await adminClient
       .from('media_assets')
       .select(
@@ -480,6 +484,7 @@ serve(async (req: Request) => {
       )
       .eq('tenant_id', tenantId)
       .eq('file_hash', fileHash)
+      .eq("metadata->>'purpose'", purpose)
       .maybeSingle();
 
     if (existingAsset) {
@@ -514,7 +519,9 @@ serve(async (req: Request) => {
     const { error: uploadError } = await adminClient.storage
       .from(bucketName)
       .upload(storagePath, fileBuffer, {
-        contentType: file.type,
+        // `file.type` pode vir vazio (arquivos sem extensão conhecida). O Storage
+        // exige um content-type, então usamos um fallback genérico.
+        contentType: file.type || 'application/octet-stream',
         upsert: false,
       });
 
@@ -560,8 +567,10 @@ serve(async (req: Request) => {
       const { data: maxOrder } = await userClient
         .from('media_assets')
         .select('sort_order')
+        .eq('tenant_id', tenantId)
         .eq('entity_type', entityType)
         .eq('entity_id', entityId)
+        .eq("metadata->>'purpose'", 'gallery')
         .order('sort_order', { ascending: false })
         .limit(1);
       sortOrder = (maxOrder?.[0]?.sort_order ?? -1) + 1;

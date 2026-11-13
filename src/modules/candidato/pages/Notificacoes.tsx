@@ -15,7 +15,7 @@ interface NotificationRow {
   created_at: string;
 }
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export default function CandidateNotificacoes() {
   const { person } = useAuth();

@@ -7,7 +7,7 @@ import { SEO } from '@/components/ui/SEO';
 import { COMPANY } from '@/config';
 import { Sparkles, Brain } from 'lucide-react';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 function MatchBadge({ score }: { score: number }) {
   const pct = Math.round(score * 100);

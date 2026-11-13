@@ -88,6 +88,14 @@
     --gold-800: 43 60% 20%;
     --gold-900: 43 55% 14%;
 
+    /* J&S Empregos — camada de marca institucional (usar em superfícies institucionais; não substitui navy/gold) */
+    --brand-js-maroon: 22 80% 21%; /* #642C0B */
+    --brand-js-copper: 23 67% 33%; /* #8D4A1C */
+    --brand-js-gold: 35 53% 64%; /* #D5AB6E */
+    --brand-js-warm-white: 30 33% 99%; /* #FDFCFB */
+    --brand-js-on-maroon: 0 0% 100%;
+    --brand-js-on-gold: 215 35% 10%;
+
     --green-500: 140 60% 45%;
     --red-500: 0 84% 60%;
     --yellow-500: 43 90% 50%;

@@ -11,7 +11,7 @@ import { candidateCoursesRepository } from '@/modules/candidato/repositories/can
 import { CourseDialog } from '@/modules/candidato/components/candidate/CourseDialog';
 import type { CandidateCourse } from '@/modules/candidato/types/candidate';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export default function CandidateCursos() {
   const { candidate, isLoading, error, refetch } = useCandidato();

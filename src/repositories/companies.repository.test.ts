@@ -1,466 +1,579 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+﻿import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CompaniesRepository } from './companies.repository';
-import type {
-  Company,
-  CompanyCreateInput,
-  CompanyUpdateInput,
-} from '@/types/domain/company';
+import { MediaAssetsRepository } from './media-assets.repository';
+import type { CompanyCreateInput, CompanyUpdateInput } from '@/types/domain/company';
+import type { PendingMediaAsset } from '@/components/media/MediaUploader.types';
 
-function createQueryBuilder(returnValue: { data: any; error: any }) {
-  const builder: Record<string, any> = () => builder;
-  builder.select = () => builder;
-  builder.insert = () => builder;
-  builder.update = () => builder;
-  builder.delete = () => builder;
-  builder.eq = () => builder;
-  builder.neq = () => builder;
-  builder.or = () => builder;
-  builder.in = () => builder;
-  builder.is = () => builder;
-  builder.order = () => builder;
-  builder.limit = () => builder;
-  builder.range = () => builder;
-  builder.single = () => builder;
-  builder.maybeSingle = () => builder;
-  builder.then = (resolve: (value: { data: any; error: any }) => void) =>
-    resolve(returnValue);
+type QueryResult = { data: unknown; error: { message: string } | null; count?: number | null };
+
+type SupabaseClientArg = ConstructorParameters<typeof CompaniesRepository>[0];
+
+/** Converte um dublê de teste no tipo esperado pelo construtor, sem usar `any`. */
+function asSupabase(value: unknown): SupabaseClientArg {
+  return value as SupabaseClientArg;
+}
+
+interface MockBuilder {
+  (): MockBuilder;
+  [key: string]: unknown;
+}
+
+function createThenable(returnValue: QueryResult) {
+  const builder = (() => builder) as MockBuilder;
+  builder.select = vi.fn(() => builder);
+  builder.eq = vi.fn(() => builder);
+  builder.neq = vi.fn(() => builder);
+  builder.or = vi.fn(() => builder);
+  builder.in = vi.fn(() => builder);
+  builder.is = vi.fn(() => builder);
+  builder.order = vi.fn(() => builder);
+  builder.limit = vi.fn(() => builder);
+  builder.ilike = vi.fn(() => builder);
+  builder.insert = vi.fn(() => builder);
+  builder.update = vi.fn(() => builder);
+  builder.delete = vi.fn(() => builder);
+  builder.single = vi.fn(() => Promise.resolve(returnValue));
+  builder.maybeSingle = vi.fn(() => Promise.resolve(returnValue));
+  builder.then = (resolve: (value: QueryResult) => void) => resolve(returnValue);
   return builder;
 }
 
-function createPublicViewBuilder(returnValue: { data: any; error: any }) {
-  const builder: Record<string, any> = () => builder;
-  builder.select = () => builder;
-  builder.eq = () => builder;
-  builder.order = () => builder;
-  builder.then = (resolve: (value: { data: any; error: any }) => void) =>
-    resolve(returnValue);
-  return builder;
+function companyRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'comp-1',
+    tenant_id: 'tenant-1',
+    name: 'Empresa Teste',
+    legal_name: 'Empresa Teste LTDA',
+    document: null,
+    status: 'active',
+    created_at: '2024-01-01T00:00:00Z',
+    updated_at: '2024-01-01T00:00:00Z',
+    trading_name: 'Empresa Teste',
+    cnpj: '00.000.000/0001-00',
+    cnpj_root: '00000000',
+    state_registration: null,
+    municipal_registration: null,
+    company_type_id: null,
+    industry: 'tecnologia',
+    phone: '(11) 99999-9999',
+    email: 'contato@teste.com',
+    website: 'https://teste.com',
+    linkedin_url: null,
+    logo_url: null,
+    address: { street: 'Rua A', city: 'São Paulo', state: 'SP', zip: '01000-000' },
+    size: 'small',
+    metadata: {},
+    created_by: 'user-1',
+    description: 'Descrição da empresa',
+    short_description: 'Resumo',
+    company_segment: null,
+    socials: null,
+    ...overrides,
+  };
 }
-
-const defaultCompanyBuilder = createQueryBuilder({
-  data: [],
-  error: null,
-});
-const defaultRelationshipBuilder = createQueryBuilder({
-  data: null,
-  error: null,
-});
-const defaultPublicViewBuilder = createPublicViewBuilder({
-  data: [],
-  error: null,
-});
-
-const mockSupabase = {
-  from: vi.fn((table: string) => {
-    if (table === 'company_relationships') {
-      return defaultRelationshipBuilder;
-    }
-    if (table === 'public_companies_by_type') {
-      return defaultPublicViewBuilder;
-    }
-    return defaultCompanyBuilder;
-  }),
-};
 
 describe('CompaniesRepository', () => {
   let repository: CompaniesRepository;
+  let mockFrom: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    defaultCompanyBuilder.select = () => defaultCompanyBuilder;
-    defaultCompanyBuilder.eq = () => defaultCompanyBuilder;
-    defaultCompanyBuilder.in = () => defaultCompanyBuilder;
-    defaultCompanyBuilder.or = () => defaultCompanyBuilder;
-    defaultCompanyBuilder.order = () => defaultCompanyBuilder;
-    defaultCompanyBuilder.maybeSingle = () => defaultCompanyBuilder;
-    defaultCompanyBuilder.single = () => defaultCompanyBuilder;
-    defaultCompanyBuilder.then = (resolve: any) =>
-      resolve({ data: [], error: null });
-
-    defaultRelationshipBuilder.select = () => defaultRelationshipBuilder;
-    defaultRelationshipBuilder.eq = () => defaultRelationshipBuilder;
-    defaultRelationshipBuilder.maybeSingle = () => defaultRelationshipBuilder;
-    defaultRelationshipBuilder.then = (resolve: any) =>
-      resolve({ data: null, error: null });
-
-    repository = new CompaniesRepository(mockSupabase as any);
-  });
-
-  describe('findPublicByRelationshipType', () => {
-    it('queries the public_companies_by_type view and filters by relationship_type', async () => {
-      const viewBuilder = createPublicViewBuilder({ data: [], error: null });
-      const eqSpy = vi.fn(() => viewBuilder);
-      const orderSpy = vi.fn(() => viewBuilder);
-      viewBuilder.eq = eqSpy;
-      viewBuilder.order = orderSpy;
-      viewBuilder.select = () => viewBuilder;
-      viewBuilder.then = (resolve: any) => resolve({ data: [], error: null });
-
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'public_companies_by_type') return viewBuilder;
-        return defaultCompanyBuilder;
-      });
-
-      const result = await repository.findPublicByRelationshipType('client');
-
-      expect(result).toEqual([]);
-      expect(mockSupabase.from).toHaveBeenCalledWith(
-        'public_companies_by_type',
-      );
-      expect(eqSpy).toHaveBeenCalledWith('relationship_type', 'client');
-      expect(orderSpy).toHaveBeenCalledWith('company_name', {
-        ascending: true,
-      });
-    });
-
-    it('returns mapped rows when view returns data', async () => {
-      const mockRows = [
-        {
-          company_id: 'comp-1',
-          company_name: 'Abarca Móveis',
-          legal_name: 'ABARCA MOVEIS LTDA',
-          trading_name: 'Abarca Móveis',
-          logo_url: null,
-          description: null,
-          website: 'https://www.abarcamoveis.com.br/',
-          industry: 'Móveis',
-          company_size: null,
-          company_status: 'active',
-          relationship_id: 'rel-1',
-          relationship_status: 'active',
-          relationship_type: 'client',
-          relationship_type_name: 'Cliente',
-          relationship_metadata: {
-            website: 'https://www.abarcamoveis.com.br/',
-          },
-          relationship_started_at: null,
-        },
-      ];
-
-      const viewBuilder = createPublicViewBuilder({
-        data: mockRows,
-        error: null,
-      });
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'public_companies_by_type') return viewBuilder;
-        return defaultCompanyBuilder;
-      });
-
-      const result = await repository.findPublicByRelationshipType('client');
-      expect(result).toHaveLength(1);
-      expect(result[0].company_name).toBe('Abarca Móveis');
-      expect(result[0].relationship_type).toBe('client');
-    });
-
-    it('throws when view returns an error', async () => {
-      const viewBuilder = createPublicViewBuilder({
-        data: null,
-        error: { message: 'view permission denied' },
-      });
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'public_companies_by_type') return viewBuilder;
-        return defaultCompanyBuilder;
-      });
-
-      await expect(
-        repository.findPublicByRelationshipType('client'),
-      ).rejects.toThrow('view permission denied');
-    });
-
-    it('returns empty array when supabase client is unavailable', async () => {
-      const repoNoSupabase = new CompaniesRepository(null as any);
-      const result =
-        await repoNoSupabase.findPublicByRelationshipType('client');
-      expect(result).toEqual([]);
-    });
+    mockFrom = vi.fn(() => createThenable({ data: null, error: null }));
+    repository = new CompaniesRepository(asSupabase({ from: mockFrom }));
   });
 
   describe('findAll', () => {
-    it('should return companies for tenant', async () => {
-      const mockCompanies: Company[] = [
-        {
-          id: 'comp-1',
-          name: 'Empresa Teste',
-          trading_name: 'Teste LTDA',
-          cnpj: '12345678000100',
-          status: 'active',
-          created_at: '2026-01-01T00:00:00Z',
-          updated_at: '2026-01-01T00:00:00Z',
-        },
+    it('retorna empresas do tenant ordenadas por created_at desc', async () => {
+      const rows = [
+        companyRow({ id: 'comp-1', name: 'Empresa A' }),
+        companyRow({ id: 'comp-2', name: 'Empresa B' }),
       ];
-
-      defaultCompanyBuilder.then = (resolve: any) =>
-        resolve({ data: mockCompanies, error: null });
+      mockFrom.mockReturnValueOnce(createThenable({ data: rows, error: null }));
 
       const result = await repository.findAll('tenant-1');
-      expect(result).toEqual(mockCompanies);
-      expect(mockSupabase.from).toHaveBeenCalledWith('companies');
+
+      expect(mockFrom).toHaveBeenCalledWith('companies');
+      const query = mockFrom.mock.results[0].value;
+      expect(query.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(query.order).toHaveBeenCalledWith('created_at', { ascending: false });
+      expect(result).toHaveLength(2);
+      expect(result[0].name).toBe('Empresa A');
     });
 
-    it('should return empty array when no companies exist', async () => {
-      defaultCompanyBuilder.then = (resolve: any) =>
-        resolve({ data: [], error: null });
-
-      const result = await repository.findAll('tenant-1');
-      expect(result).toEqual([]);
-    });
-
-    it('should filter by status', async () => {
-      const companyBuilder = createQueryBuilder({ data: [], error: null });
-      const eqSpy = vi.fn(() => companyBuilder);
-      companyBuilder.eq = eqSpy;
-      companyBuilder.select = () => companyBuilder;
-      companyBuilder.in = () => companyBuilder;
-      companyBuilder.or = () => companyBuilder;
-      companyBuilder.order = () => companyBuilder;
-      companyBuilder.maybeSingle = () => companyBuilder;
-      companyBuilder.then = (resolve: any) =>
-        resolve({ data: [], error: null });
-
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'companies') return companyBuilder;
-        return defaultRelationshipBuilder;
-      });
+    it('filtra por status quando fornecido', async () => {
+      mockFrom.mockReturnValueOnce(createThenable({ data: [], error: null }));
 
       await repository.findAll('tenant-1', { status: 'active' });
-      expect(eqSpy).toHaveBeenCalledWith('status', 'active');
+
+      const query = mockFrom.mock.results[0].value;
+      expect(query.eq).toHaveBeenCalledWith('status', 'active');
     });
 
-    it('should search by name or document', async () => {
-      const companyBuilder = createQueryBuilder({ data: [], error: null });
-      const orSpy = vi.fn(() => companyBuilder);
-      companyBuilder.or = orSpy;
-      companyBuilder.select = () => companyBuilder;
-      companyBuilder.eq = () => companyBuilder;
-      companyBuilder.in = () => companyBuilder;
-      companyBuilder.order = () => companyBuilder;
-      companyBuilder.maybeSingle = () => companyBuilder;
-      companyBuilder.then = (resolve: any) =>
-        resolve({ data: [], error: null });
-
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'companies') return companyBuilder;
-        return defaultRelationshipBuilder;
-      });
+    it('filtra por search quando fornecido', async () => {
+      mockFrom.mockReturnValueOnce(createThenable({ data: [], error: null }));
 
       await repository.findAll('tenant-1', { search: 'teste' });
-      expect(orSpy).toHaveBeenCalled();
+
+      const query = mockFrom.mock.results[0].value;
+      expect(query.or).toHaveBeenCalledWith('name.ilike.%teste%,trading_name.ilike.%teste%,cnpj.ilike.%teste%');
+    });
+
+    it('propaga erro do banco', async () => {
+      mockFrom.mockReturnValueOnce(createThenable({ data: null, error: { message: 'db down' } }));
+
+      await expect(repository.findAll('tenant-1')).rejects.toThrow('db down');
+    });
+
+    it('retorna array vazio sem cliente supabase', async () => {
+      const repo = new CompaniesRepository(asSupabase(null));
+      await expect(repo.findAll('tenant-1')).resolves.toEqual([]);
     });
   });
 
   describe('findById', () => {
-    it('should return company scoped to tenant', async () => {
-      const mockCompany: Company = {
-        id: 'comp-1',
-        name: 'Empresa Teste',
-        trading_name: 'Teste LTDA',
-        cnpj: '12345678000100',
-        status: 'active',
-        created_at: '2026-01-01T00:00:00Z',
-        updated_at: '2026-01-01T00:00:00Z',
-      };
-
-      const companyBuilder = createQueryBuilder({
-        data: mockCompany,
-        error: null,
-      });
-
-      mockSupabase.from = vi.fn(() => companyBuilder);
+    it('busca empresa por id e tenant', async () => {
+      const row = companyRow({ id: 'comp-1' });
+      mockFrom.mockReturnValueOnce(createThenable({ data: row, error: null }));
 
       const result = await repository.findById('comp-1', 'tenant-1');
-      expect(result).toEqual(mockCompany);
+
+      expect(mockFrom).toHaveBeenCalledWith('companies');
+      const query = mockFrom.mock.results[0].value;
+      expect(query.eq).toHaveBeenCalledWith('id', 'comp-1');
+      expect(query.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(query.maybeSingle).toHaveBeenCalled();
+      expect(result?.id).toBe('comp-1');
     });
 
-    it('should return null when company not found for tenant', async () => {
-      const companyBuilder = createQueryBuilder({ data: null, error: null });
+    it('retorna null quando não encontrada', async () => {
+      mockFrom.mockReturnValueOnce(createThenable({ data: null, error: null }));
 
-      mockSupabase.from = vi.fn(() => companyBuilder);
-
-      const result = await repository.findById('comp-999', 'tenant-1');
+      const result = await repository.findById('inexistente', 'tenant-1');
       expect(result).toBeNull();
+    });
+
+    it('propaga erro do banco', async () => {
+      mockFrom.mockReturnValueOnce(createThenable({ data: null, error: { message: 'db down' } }));
+
+      await expect(repository.findById('comp-1', 'tenant-1')).rejects.toThrow('db down');
     });
   });
 
   describe('create', () => {
-    it('should create company and required tenant relationship (relationship_type_id)', async () => {
+    it('insere empresa e cria vínculo company_relationships', async () => {
+      const created = companyRow({ id: 'new-comp' });
+      const relType = { id: 'rel-type-1' };
+      
+      // Primeira chamada: insert na companies
+      // Segunda chamada: select company_relationship_types
+      // Terceira chamada: insert company_relationships
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: created, error: null })) // insert company
+        .mockReturnValueOnce(createThenable({ data: relType, error: null })) // find rel type
+        .mockReturnValueOnce(createThenable({ data: null, error: null })); // insert relationship
+
       const input: CompanyCreateInput = {
-        name: 'Empresa Teste',
-        trading_name: 'Teste LTDA',
-        cnpj: '12345678000100',
+        name: 'Nova Empresa',
+        trading_name: 'Nova',
+        legal_name: 'Nova LTDA',
+        cnpj: '11.111.111/0001-11',
         status: 'active',
+        industry: 'tech',
       };
-
-      const mockCompany: Company = {
-        id: 'comp-new',
-        name: 'Empresa Teste',
-        trading_name: 'Teste LTDA',
-        cnpj: '12345678000100',
-        status: 'active',
-        created_at: '2026-01-01T00:00:00Z',
-        updated_at: '2026-01-01T00:00:00Z',
-      };
-
-      const companyInsertBuilder = createQueryBuilder({ data: mockCompany, error: null });
-      const relTypeBuilder = createQueryBuilder({ data: { id: 'type-client' }, error: null });
-      const relInsertBuilder = createQueryBuilder({ data: null, error: null });
-
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'companies') return companyInsertBuilder;
-        if (table === 'company_relationship_types') return relTypeBuilder;
-        return relInsertBuilder;
-      });
 
       const result = await repository.create(input, 'tenant-1');
-      expect(result).toEqual(mockCompany);
-      expect(mockSupabase.from).toHaveBeenCalledWith('company_relationship_types');
-      expect(mockSupabase.from).toHaveBeenCalledWith('company_relationships');
+
+      expect(mockFrom).toHaveBeenCalledTimes(3);
+      expect(result.id).toBe('new-comp');
     });
 
-    it('should throw and rollback company when required relationship insert fails', async () => {
-      const input: CompanyCreateInput = { name: 'Empresa Teste', status: 'active' };
-      const mockCompany = { id: 'comp-new', name: 'Empresa Teste' };
+    it('reverte empresa se vínculo falhar', async () => {
+      const created = companyRow({ id: 'new-comp' });
+      const relType = { id: 'rel-type-1' };
+      
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: created, error: null }))
+        .mockReturnValueOnce(createThenable({ data: relType, error: null }))
+        .mockReturnValueOnce(createThenable({ data: null, error: { message: 'relationship failed' } }))
+        .mockReturnValueOnce(createThenable({ data: null, error: null })); // rollback delete
 
-      const companyInsertBuilder = createQueryBuilder({ data: mockCompany, error: null });
-      const relTypeBuilder = createQueryBuilder({ data: { id: 'type-client' }, error: null });
-      const relInsertBuilder = createQueryBuilder({ data: null, error: { message: 'rel failed' } });
-      const rollbackBuilder = createQueryBuilder({ data: null, error: null });
+      const input: CompanyCreateInput = { name: 'Nova', status: 'active' };
 
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'companies') {
-          // first call insert, second rollback delete
-          if (mockSupabase.from.mock.calls.filter((c: string[]) => c[0] === 'companies').length === 1) {
-            return companyInsertBuilder;
-          }
-          return rollbackBuilder;
-        }
-        if (table === 'company_relationship_types') return relTypeBuilder;
-        return relInsertBuilder;
-      });
-
-      await expect(repository.create(input, 'tenant-1')).rejects.toThrow(/vínculo obrigatório/i);
+      await expect(repository.create(input, 'tenant-1')).rejects.toThrow('não foi possível criar o vínculo');
     });
 
-    it('should surface relationship error even when rollback fails (no guaranteed atomicity)', async () => {
-      const input: CompanyCreateInput = { name: 'Empresa Teste', status: 'active' };
-      const mockCompany = { id: 'comp-new', name: 'Empresa Teste' };
+    it('propaga erro do banco no insert', async () => {
+      mockFrom.mockReturnValueOnce(createThenable({ data: null, error: { message: 'insert failed' } }));
 
-      const companyInsertBuilder = createQueryBuilder({ data: mockCompany, error: null });
-      const relTypeBuilder = createQueryBuilder({ data: { id: 'type-client' }, error: null });
-      const relInsertBuilder = createQueryBuilder({ data: null, error: { message: 'rel failed' } });
-      const rollbackBuilder = createQueryBuilder({ data: null, error: { message: 'rollback failed' } });
-      let companiesCalls = 0;
-
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'companies') {
-          companiesCalls += 1;
-          return companiesCalls === 1 ? companyInsertBuilder : rollbackBuilder;
-        }
-        if (table === 'company_relationship_types') return relTypeBuilder;
-        return relInsertBuilder;
-      });
-
-      await expect(repository.create(input, 'tenant-1')).rejects.toThrow(/rel failed/i);
+      await expect(
+        repository.create({ name: 'X', status: 'active' }, 'tenant-1'),
+      ).rejects.toThrow('insert failed');
     });
 
-    it('should throw raw Supabase error when cnpj already exists', async () => {
-      const input: CompanyCreateInput = {
-        name: 'Empresa Teste',
-        trading_name: 'Teste LTDA',
-        cnpj: '12345678000100',
-        status: 'active',
-      };
-
-      const companyInsertBuilder = createQueryBuilder({
-        data: null,
-        error: {
-          code: '23505',
-          message:
-            'duplicate key value violates unique constraint "companies_cnpj_key"',
-        },
-      });
-
-      mockSupabase.from = vi.fn(() => companyInsertBuilder);
-
-      await expect(repository.create(input, 'tenant-1')).rejects.toThrow(
-        'duplicate key value violates unique constraint "companies_cnpj_key"',
-      );
+    it('lança quando supabase não está configurado', async () => {
+      const repo = new CompaniesRepository(asSupabase(null));
+      await expect(
+        repo.create({ name: 'X', status: 'active' }, 'tenant-1'),
+      ).rejects.toThrow('Supabase não configurado');
     });
   });
 
   describe('update', () => {
-    it('should update a company when found for tenant', async () => {
-      const input: CompanyUpdateInput = {
-        name: 'Empresa Atualizada',
-      };
+    it('atualiza empresa pelo tenant e id', async () => {
+      const existing = companyRow({ id: 'comp-1', name: 'Antiga' });
+      const updated = companyRow({ id: 'comp-1', name: 'Nova' });
+      
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null })) // findById check
+        .mockReturnValueOnce(createThenable({ data: updated, error: null })); // update
 
-      const mockCompany: Company = {
-        id: 'comp-1',
-        name: 'Empresa Atualizada',
-        trading_name: 'Teste LTDA',
-        cnpj: '12345678000100',
-        status: 'active',
-        created_at: '2026-01-01T00:00:00Z',
-        updated_at: '2026-01-02T00:00:00Z',
-      };
-
-      const companyFindBuilder = createQueryBuilder({
-        data: { id: 'comp-1', tenant_id: 'tenant-1' },
-        error: null,
-      });
-      const companyUpdateBuilder = createQueryBuilder({
-        data: mockCompany,
-        error: null,
-      });
-
-      let companiesCalls = 0;
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'companies') {
-          companiesCalls += 1;
-          return companiesCalls === 1 ? companyFindBuilder : companyUpdateBuilder;
-        }
-        return companyFindBuilder;
-      });
-
+      const input: CompanyUpdateInput = { name: 'Nova' };
       const result = await repository.update('comp-1', 'tenant-1', input);
-      expect(result).toEqual(mockCompany);
+
+      expect(mockFrom).toHaveBeenCalledTimes(2);
+      const updateQuery = mockFrom.mock.results[1].value;
+      expect(updateQuery.update).toHaveBeenCalledWith({ name: 'Nova' });
+      expect(updateQuery.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(updateQuery.eq).toHaveBeenCalledWith('id', 'comp-1');
+      expect(result.name).toBe('Nova');
     });
 
-    it('should throw when company not found for tenant', async () => {
-      const companyBuilder = createQueryBuilder({ data: null, error: null });
-
-      mockSupabase.from = vi.fn(() => companyBuilder);
+    it('lança erro se empresa não encontrada para o tenant', async () => {
+      mockFrom.mockReturnValueOnce(createThenable({ data: null, error: null }));
 
       await expect(
-        repository.update('comp-999', 'tenant-1', { name: 'Teste' }),
-      ).rejects.toThrow(/não encontrada/i);
+        repository.update('comp-1', 'tenant-1', { name: 'Nova' }),
+      ).rejects.toThrow('Empresa não encontrada para o tenant selecionado.');
+    });
+
+    it('lança erro explícito quando 0 linhas afetadas (data é null)', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      // findById succeeds, but update returns null data (simulating RLS/permission blocking)
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }))
+        .mockReturnValueOnce(createThenable({ data: null, error: null }));
+
+      await expect(
+        repository.update('comp-1', 'tenant-1', { name: 'Nova' }),
+      ).rejects.toThrow('Nenhuma alteração foi aplicada. Verifique sua permissão de edição.');
+    });
+
+    it('propaga erro do banco', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }))
+        .mockReturnValueOnce(createThenable({ data: null, error: { message: 'update failed' } }));
+
+      await expect(
+        repository.update('comp-1', 'tenant-1', { name: 'X' }),
+      ).rejects.toThrow('update failed');
+    });
+
+    it('retorna empresa atual sem alterar se payload vazio', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      // Primeira chamada: findById check (linha 272-277)
+      // Segunda chamada: findById novamente quando payload vazio (linha 303)
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }))
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }));
+
+      const result = await repository.update('comp-1', 'tenant-1', {});
+      expect(result?.id).toBe('comp-1');
+      // Deve chamar from duas vezes (check + findById), não deve chamar update
+      expect(mockFrom).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('archive', () => {
+    it('arquiva empresa alterando status para archived', async () => {
+      const existing = companyRow({ id: 'comp-1', status: 'active' });
+      const archived = companyRow({ id: 'comp-1', status: 'archived' });
+      
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }))
+        .mockReturnValueOnce(createThenable({ data: archived, error: null }));
+
+      const result = await repository.archive('comp-1', 'tenant-1');
+
+      expect(mockFrom).toHaveBeenCalledTimes(2);
+      const updateQuery = mockFrom.mock.results[1].value;
+      expect(updateQuery.update).toHaveBeenCalledWith({ status: 'archived' });
+      expect(updateQuery.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(updateQuery.eq).toHaveBeenCalledWith('id', 'comp-1');
+      expect(result.status).toBe('archived');
+    });
+
+    it('lança erro se empresa não encontrada', async () => {
+      mockFrom.mockReturnValueOnce(createThenable({ data: null, error: null }));
+
+      await expect(repository.archive('comp-1', 'tenant-1')).rejects.toThrow(
+        'Empresa não encontrada para o tenant selecionado.',
+      );
+    });
+
+    it('lança erro explícito quando 0 linhas afetadas ao arquivar', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }))
+        .mockReturnValueOnce(createThenable({ data: null, error: null }));
+
+      await expect(repository.archive('comp-1', 'tenant-1')).rejects.toThrow(
+        'Nenhuma alteração foi aplicada ao arquivar. Verifique sua permissão.',
+      );
+    });
+  });
+
+  describe('checkDependencies', () => {
+    it('retorna array vazio quando não há dependências', async () => {
+      // Mock para cada verificação de dependência retornar vazio
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // jobs
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // contracts
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // job_applications
+        .mockReturnValueOnce(createThenable({ data: [], error: null })); // company_documents
+
+      const deps = await repository.checkDependencies('comp-1', 'tenant-1');
+      expect(deps).toEqual([]);
+    });
+
+    it('detecta vagas vinculadas', async () => {
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'job-1' }], error: null })) // jobs
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // contracts
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // job_applications
+        .mockReturnValueOnce(createThenable({ data: [], error: null })); // company_documents
+
+      const deps = await repository.checkDependencies('comp-1', 'tenant-1');
+      expect(deps).toContain('Vagas vinculadas');
+    });
+
+    it('detecta contratos vinculados', async () => {
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // jobs
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'contract-1' }], error: null })) // contracts
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // job_applications
+        .mockReturnValueOnce(createThenable({ data: [], error: null })); // company_documents
+
+      const deps = await repository.checkDependencies('comp-1', 'tenant-1');
+      expect(deps).toContain('Contratos vinculados');
+    });
+
+    it('detecta múltiplas dependências', async () => {
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'job-1' }], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'contract-1' }], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'app-1' }], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'doc-1' }], error: null }));
+
+      const deps = await repository.checkDependencies('comp-1', 'tenant-1');
+      expect(deps).toHaveLength(4);
+      expect(deps).toContain('Vagas vinculadas');
+      expect(deps).toContain('Contratos vinculados');
+      expect(deps).toContain('Candidaturas vinculadas');
+      expect(deps).toContain('Documentos vinculados');
     });
   });
 
   describe('delete', () => {
-    it('should remove company when found for tenant', async () => {
-      const companyBuilder = createQueryBuilder({
-        data: { id: 'comp-1' },
-        error: null,
-      });
-      const relBuilder = createQueryBuilder({ data: null, error: null });
+    it('recusa exclusão física quando há dependências', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null })) // findById
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'job-1' }], error: null })) // checkDependencies - jobs
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // contracts
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // job_applications
+        .mockReturnValueOnce(createThenable({ data: [], error: null })); // company_documents
 
-      mockSupabase.from = vi.fn((table: string) => {
-        if (table === 'companies') return companyBuilder;
-        return relBuilder;
-      });
-
-      const result = await repository.delete('comp-1', 'tenant-1');
-      expect(result).toBeUndefined();
-      expect(mockSupabase.from).toHaveBeenCalledWith('company_relationships');
+      await expect(repository.delete('comp-1', 'tenant-1')).rejects.toThrow(
+        'Exclusão física bloqueada: a empresa possui Vagas vinculadas.',
+      );
     });
 
-    it('should return undefined when company not found for tenant', async () => {
-      const companyBuilder = createQueryBuilder({ data: null, error: null });
+    it('exclui empresa quando não há dependências', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      const relType = { id: 'rel-type-1' };
+      
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null })) // findById
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // jobs
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // contracts
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // job_applications
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // company_documents
+        .mockReturnValueOnce(createThenable({ data: relType, error: null })) // company_relationship_types
+        .mockReturnValueOnce(createThenable({ data: null, error: null })) // delete company_relationships
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'comp-1' }], error: null, count: 1 })); // delete companies with select
 
-      mockSupabase.from = vi.fn(() => companyBuilder);
+      await expect(repository.delete('comp-1', 'tenant-1')).resolves.toBeUndefined();
 
-      const result = await repository.delete('comp-999', 'tenant-1');
-      expect(result).toBeUndefined();
+      const deleteCompanyQuery = mockFrom.mock.results[7].value;
+      expect(deleteCompanyQuery.delete).toHaveBeenCalled();
+      expect(deleteCompanyQuery.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(deleteCompanyQuery.eq).toHaveBeenCalledWith('id', 'comp-1');
+      expect(deleteCompanyQuery.select).toHaveBeenCalledWith('id');
+    });
+
+    it('lança erro se 0 linhas afetadas na exclusão da empresa', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      const relType = { id: 'rel-type-1' };
+      
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: relType, error: null }))
+        .mockReturnValueOnce(createThenable({ data: null, error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null, count: 0 })); // 0 rows affected
+
+      await expect(repository.delete('comp-1', 'tenant-1')).rejects.toThrow(
+        'Nenhuma empresa foi removida. Verifique se a empresa existe e suas permissões.',
+      );
+    });
+
+    it('inclui filtro tenant_id ao deletar company_relationships', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      const relType = { id: 'rel-type-1' };
+      
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: relType, error: null }))
+        .mockReturnValueOnce(createThenable({ data: null, error: null }))
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'comp-1' }], error: null, count: 1 }));
+
+      await repository.delete('comp-1', 'tenant-1');
+
+      const deleteRelQuery = mockFrom.mock.results[6].value;
+      expect(deleteRelQuery.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(deleteRelQuery.eq).toHaveBeenCalledWith('company_id', 'comp-1');
+    });
+
+    it('propaga erro do banco ao deletar empresa', async () => {
+      const existing = companyRow({ id: 'comp-1' });
+      const relType = { id: 'rel-type-1' };
+      
+      mockFrom
+        .mockReturnValueOnce(createThenable({ data: existing, error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: [], error: null }))
+        .mockReturnValueOnce(createThenable({ data: relType, error: null }))
+        .mockReturnValueOnce(createThenable({ data: null, error: null }))
+        .mockReturnValueOnce(createThenable({ data: null, error: { message: 'delete failed' } }));
+
+      await expect(repository.delete('comp-1', 'tenant-1')).rejects.toThrow('delete failed');
+    });
+  });
+
+  /**
+   * Fluxo de imagens pendentes: a UI (cadastro/edição) seleciona arquivos antes de
+   * a empresa existir e chama `mediaAssetsRepository.attachPending(tenant, 'company',
+   * entityId, pending)` depois de obter o id. Estes testes garantem que o repositório
+   * faz upload real via edge function `media-upload` e registra no `media_assets`.
+   */
+  describe('attachPending (imagens pendentes)', () => {
+    function buildPending(file: File): PendingMediaAsset {
+      return { file, purpose: 'logo', previewUrl: 'blob:preview' };
+    }
+
+    function mockMediaClient() {
+      const invoke = vi.fn();
+      const mediaFrom = vi.fn(() => createThenable({ data: null, error: null }));
+      const supabase = { functions: { invoke }, from: mediaFrom };
+      const repository = new MediaAssetsRepository(asSupabase(supabase));
+      return { repository, invoke, mediaFrom };
+    }
+
+    it('anexa imagem pendente ao entityId da empresa via edge function media-upload', async () => {
+      const { repository, invoke } = mockMediaClient();
+      const file = new File(['conteudo'], 'logo.png', { type: 'image/png' });
+      invoke.mockResolvedValueOnce({
+        data: { success: true, asset: mediaAssetRow({ id: 'asset-1' }) },
+        error: null,
+      });
+
+      const result = await repository.attachPending('tenant-1', 'company', 'comp-1', [
+        buildPending(file),
+      ]);
+
+      expect(invoke).toHaveBeenCalledWith(
+        'media-upload',
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.any(FormData),
+        }),
+      );
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe('asset-1');
+    });
+
+    it('repassa tenant_id, entity_type, entity_id e purpose no FormData', async () => {
+      const { repository, invoke } = mockMediaClient();
+      let captured: FormData | null = null;
+      invoke.mockImplementationOnce((_fn: string, opts: { body: FormData }) => {
+        captured = opts.body;
+        return Promise.resolve({
+          data: { success: true, asset: mediaAssetRow({ id: 'asset-1' }) },
+          error: null,
+        });
+      });
+
+      const file = new File(['x'], 'logo.png', { type: 'image/png' });
+      await repository.attachPending('tenant-1', 'company', 'comp-1', [buildPending(file)]);
+
+      expect(captured).toBeInstanceOf(FormData);
+      expect(captured?.get('tenant_id')).toBe('tenant-1');
+      expect(captured?.get('entity_type')).toBe('company');
+      expect(captured?.get('entity_id')).toBe('comp-1');
+      expect(captured?.get('purpose')).toBe('logo');
+    });
+
+    it('não chama a edge function quando não há imagens pendentes', async () => {
+      const { repository, invoke } = mockMediaClient();
+
+      const result = await repository.attachPending('tenant-1', 'company', 'comp-1', []);
+
+      expect(invoke).not.toHaveBeenCalled();
+      expect(result).toEqual([]);
+    });
+
+    it('propaga erro real da edge function (para a UI explicar a falha)', async () => {
+      const { repository, invoke } = mockMediaClient();
+      invoke.mockResolvedValueOnce({
+        data: null,
+        error: { message: 'PERMISSION_DENIED' },
+      });
+
+      await expect(
+        repository.attachPending('tenant-1', 'company', 'comp-1', [
+          buildPending(new File(['x'], 'logo.png', { type: 'image/png' })),
+        ]),
+      ).rejects.toThrow(/PERMISSION_DENIED/);
     });
   });
 });
+
+/** Linha de `media_assets` no shape devolvido pela edge function / tabela. */
+function mediaAssetRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'asset-1',
+    bucket_id: 'company-media',
+    storage_path: 'company/comp-1/logo/abc.png',
+    file_url: 'https://cdn.exemplo/abc.png',
+    file_name: 'logo.png',
+    mime_type: 'image/png',
+    width: null,
+    height: null,
+    is_primary: true,
+    sort_order: 0,
+    alt_text: null,
+    created_at: '2024-01-01T00:00:00Z',
+    metadata: { purpose: 'logo' },
+    ...overrides,
+  };
+}

@@ -2,8 +2,7 @@
 
 import { ModuleWorkspace } from '@/components/legacy/portal/ModuleWorkspace';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Settings, Plus } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { EmptyState } from '@/components/fallback';
 
 const settingsGroups = [
@@ -28,15 +27,9 @@ export default function Configuracoes() {
   return (
     <ModuleWorkspace
       title="Configurações"
-      description="Configurações do sistema."
+      description="Central de parâmetros e preferências. Exibe apenas domínios com contrato e persistência real confirmados."
       icon={Settings}
       breadcrumbItems={[{ label: 'Configurações' }]}
-      actions={
-        <Button variant="primary" size="sm">
-          <Plus className="h-4 w-4" />
-          Nova configuração
-        </Button>
-      }
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {settingsGroups.map((item) => (
@@ -46,6 +39,9 @@ export default function Configuracoes() {
               <p className="text-muted-foreground text-xs">
                 {item.description}
               </p>
+              <p className="text-muted-foreground mt-3 text-[11px]">
+                Contrato/persistência auditável: pendente de integração verificada para este domínio.
+              </p>
             </div>
           </Card>
         ))}
@@ -53,8 +49,8 @@ export default function Configuracoes() {
 
       <Card className="p-6">
         <EmptyState
-          title="Nenhuma configuração adicional"
-          description="Quando houver configurações personalizadas, elas aparecerão aqui."
+          title="Nenhuma configuração persistida disponível"
+          description="A criação/edição só será habilitada quando houver repository, RBAC e auditoria confirmados. Sem CTAs ou valores fictícios."
         />
       </Card>
     </ModuleWorkspace>

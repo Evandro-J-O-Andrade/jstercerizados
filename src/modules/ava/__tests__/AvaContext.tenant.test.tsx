@@ -91,7 +91,9 @@ describe('AvaProvider — tenant/contexto (Fase A+C)', () => {
 
     await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('false'));
     expect(mocks.listVideoAssets).toHaveBeenCalledWith('tenant-a');
-    expect(screen.getByTestId('count')).toHaveTextContent('1');
+    // filteredTutorials é derivado em um effect posterior ao fim do loading;
+    // sem waitFor a asserção é flaky em máquinas lentas.
+    await waitFor(() => expect(screen.getByTestId('count')).toHaveTextContent('1'));
     expect(screen.getByTestId('modules')).toHaveTextContent('rh');
     expect(screen.getByTestId('error')).toHaveTextContent('');
   });

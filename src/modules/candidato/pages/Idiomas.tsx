@@ -11,7 +11,7 @@ import { candidateLanguagesRepository } from '@/modules/candidato/repositories/c
 import { LanguageDialog } from '@/modules/candidato/components/candidate/LanguageDialog';
 import type { CandidateLanguage } from '@/modules/candidato/types/candidate';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export default function CandidateIdiomas() {
   const { candidate, isLoading, error, refetch } = useCandidato();

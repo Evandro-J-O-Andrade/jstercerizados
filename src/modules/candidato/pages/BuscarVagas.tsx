@@ -11,7 +11,7 @@ import { COMPANY } from '@/config';
 import { Search, MapPin, Briefcase } from 'lucide-react';
 import type { PublishedJobWithSkills } from '@/modules/candidato/repositories/candidate-portal';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 function formatSalary(min?: number | null, max?: number | null): string {
   const fmt = (n: number) =>

@@ -1,5 +1,5 @@
-/**
- * PlatformUserContext — Contrato único de identidade/contexto para o CHECK BOULER 24H
+ï»¿/**
+ * PlatformUserContext â€” Contrato Ãºnico de identidade/contexto para o CHECK BOULER 24H
  */
 export interface PlatformUserContextIdentity {
   userId: string;

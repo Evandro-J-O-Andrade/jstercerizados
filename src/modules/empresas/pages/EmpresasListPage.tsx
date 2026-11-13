@@ -25,8 +25,11 @@ import { CompanyForm } from '@/modules/empresas/components/CompanyForm';
 import { StatusBadge } from '@/modules/empresas/dashboard/EmpresasDashboardPage';
 import { useAuth } from '@/contexts/AuthContext';
 import { companiesRepository } from '@/repositories/companies.repository';
+import { mediaAssetsRepository } from '@/repositories/media-assets.repository';
 import type { Company, CompanyStatus } from '@/types/domain/company';
 import type { CompanyFormData } from '@/modules/empresas/components/CompanyForm';
+import { buildCompanyPayload } from '@/modules/empresas/forms';
+import type { PendingMediaAsset } from '@/components/media/MediaUploader.types';
 import { cn } from '@/utils';
 
 const PAGE_SIZES = [10, 20, 50] as const;
@@ -50,6 +53,8 @@ export default function EmpresasListPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<(typeof PAGE_SIZES)[number]>(10);
   const requestId = useRef(0);
+  // Imagens selecionadas antes de a empresa existir; anexadas após obter o id.
+  const [pendingAssets, setPendingAssets] = useState<PendingMediaAsset[]>([]);
 
   const activeTenantId = currentTenantId;
   const canCreate = hasPermission('companies.create');
@@ -119,7 +124,27 @@ export default function EmpresasListPage() {
       return;
     }
     try {
-      await companiesRepository.create(data, activeTenantId);
+      const payload = buildCompanyPayload(data);
+      const created = await companiesRepository.create(payload, activeTenantId);
+      // Anexar imagens pendentes ao id recém-criado. Falha de mídia não desfaz
+      // a empresa: informa o usuário para tentar novamente pela edição.
+      if (pendingAssets.length > 0) {
+        try {
+          await mediaAssetsRepository.attachPending(
+            activeTenantId,
+            'company',
+            created.id,
+            pendingAssets,
+          );
+          setPendingAssets([]);
+        } catch (attachErr) {
+          setError(
+            attachErr instanceof Error
+              ? `Empresa criada, mas houve falha ao anexar as imagens: ${attachErr.message}`
+              : 'Empresa criada, mas houve falha ao anexar as imagens.',
+          );
+        }
+      }
       setIsModalOpen(false);
       await loadCompanies();
     } catch (err) {
@@ -386,6 +411,7 @@ export default function EmpresasListPage() {
               onSubmit={handleSubmit}
               onCancel={() => setIsModalOpen(false)}
               embedded
+              onPendingAssetsChange={setPendingAssets}
             />
           </div>
         </div>

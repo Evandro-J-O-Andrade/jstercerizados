@@ -23,8 +23,8 @@ export const HERO_SLIDES: HeroSlideData[] = [
     title: 'Mais eficiência em RH. Mais resultados para sua empresa.',
     description:
       'Mão de obra temporária e efetiva, recrutamento, seleção e soluções em RH para empresas.',
-    image: '/images/servicos/assessoria-rh.png',
-    imageAlt: 'Equipe em reunião corporativa de recrutamento',
+    image: '/images/global/brand/banneroficial.webp',
+    imageAlt: 'Banner oficial J&S Empregos — assessoria em RH e recrutamento',
     primaryCta: {
       label: 'Contratar Funcionários',
       href: '/servicos/assessoria-rh',

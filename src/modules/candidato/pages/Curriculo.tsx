@@ -41,7 +41,7 @@ import { SkillDialog } from '@/modules/candidato/components/candidate/SkillDialo
 import { DocumentDialog } from '@/modules/candidato/components/candidate/DocumentDialog';
 import { PreferencesDialog } from '@/modules/candidato/components/candidate/PreferencesDialog';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export default function CandidateCurriculo() {
   const { candidate, preferences, isLoading, error, refetch } = useCandidato();

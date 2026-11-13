@@ -101,33 +101,96 @@ const server = createServer(async (req, res) => {
   } else if (url.pathname === '/api/handoff' && req.method === 'POST') {
     const n8nWebhook = process.env.N8N_WEBHOOK_URL;
     if (!n8nWebhook) {
-      sendJson(res, 500, { ok: false, error: 'N8N webhook not configured' });
+      console.error('[handoff] N8N_WEBHOOK_URL not configured');
+      sendJson(res, 500, {
+        ok: false,
+        code: 'server_misconfigured',
+        error: 'N8N webhook not configured',
+      });
       return;
     }
 
+    let parsed;
     try {
       const rawBody = await getBody(req);
-      const body = JSON.parse(rawBody);
-
-      const response = await fetch(n8nWebhook, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...body,
-          sentAt: new Date().toISOString(),
-          source: 'website-dev',
-        }),
+      parsed = JSON.parse(rawBody);
+    } catch {
+      sendJson(res, 400, {
+        ok: false,
+        code: 'invalid_payload',
+        error: 'Payload inválido',
       });
-
-      if (!response.ok) {
-        throw new Error(`n8n responded with ${response.status}`);
-      }
-
-      sendJson(res, 200, { ok: true });
-    } catch (error) {
-      const err = error instanceof Error ? error.message : 'Unknown error';
-      sendJson(res, 500, { ok: false, error: err });
+      return;
     }
+
+    // Contrato canônico: payload deve ser objeto não vazio.
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      Array.isArray(parsed) ||
+      Object.keys(parsed).length === 0
+    ) {
+      sendJson(res, 400, {
+        ok: false,
+        code: 'invalid_payload',
+        error: 'Payload inválido',
+      });
+      return;
+    }
+
+    // Carimbo do servidor: sentAt/source nunca vêm do cliente.
+    const body = {
+      ...parsed,
+      idempotencyKey:
+        typeof parsed.idempotencyKey === 'string' && parsed.idempotencyKey
+          ? parsed.idempotencyKey
+          : globalThis.crypto.randomUUID(),
+      sentAt: new Date().toISOString(),
+      source: 'website-dev',
+    };
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (process.env.N8N_WEBHOOK_SECRET) {
+      headers['x-n8n-secret'] = process.env.N8N_WEBHOOK_SECRET;
+    }
+
+    let lastError = 'Falha desconhecida ao chamar o n8n';
+    let ok = false;
+
+    // Retenta apenas 5xx/erro de rede.
+    for (let attempt = 0; attempt <= 2; attempt++) {
+      try {
+        const response = await fetch(n8nWebhook, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(body),
+        });
+        if (response.ok) {
+          ok = true;
+          break;
+        }
+        if (response.status >= 400 && response.status < 500) {
+          lastError = `n8n respondeu ${response.status}`;
+          break;
+        }
+        lastError = `n8n respondeu ${response.status}`;
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : 'Erro de rede';
+      }
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 250 * 2 ** attempt));
+      }
+    }
+
+    if (!ok) {
+      console.error('[handoff] n8n delivery failed:', lastError);
+    }
+
+    sendJson(res, ok ? 200 : 502, {
+      ok,
+      code: ok ? 'ok' : 'upstream_error',
+      error: ok ? undefined : lastError,
+    });
   } else {
     sendJson(res, 404, { ok: false, error: 'Not found' });
   }

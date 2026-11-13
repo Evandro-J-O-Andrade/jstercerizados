@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Trash2,
   Users,
+  Archive,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -26,9 +27,12 @@ import { ErrorState } from '@/components/fallback/ErrorState';
 import { EmptyState } from '@/components/fallback/EmptyState';
 import { RouteLoadingFallback } from '@/components/ui/RouteLoadingFallback';
 import { companiesRepository } from '@/repositories/companies.repository';
+import { mediaAssetsRepository } from '@/repositories/media-assets.repository';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Company } from '@/types/domain/company';
 import { CompanyForm, type CompanyFormData } from '@/modules/empresas/components/CompanyForm';
+import { buildCompanyUpdatePayload } from '@/modules/empresas/forms';
+import type { PendingMediaAsset } from '@/components/media/MediaUploader.types';
 import { StatusBadge } from '@/modules/empresas/dashboard/EmpresasDashboardPage';
 import { classifyUuidRouteParam } from '@/utils/uuid';
 import { cn } from '@/utils';
@@ -45,13 +49,18 @@ export default function EmpresaDetailPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Imagens selecionadas na edição pendentes de attach ao `entityId` (substituição).
+  // Persistir essas imagens é responsabilidade da página, via `attachPending`.
+  const [pendingAssets, setPendingAssets] = useState<PendingMediaAsset[]>([]);
 
   const activeTenantId = currentTenantId;
   const idParam = classifyUuidRouteParam(id);
   const validId = idParam.kind === 'valid' ? idParam.value : null;
   const canUpdate = hasPermission('companies.update');
   const canDelete = hasPermission('companies.delete');
+  const canArchive = hasPermission('companies.update'); // arquivamento usa permissão de update
 
   const loadCompany = useCallback(async () => {
     if (!activeTenantId) {
@@ -103,15 +112,41 @@ export default function EmpresaDetailPage() {
     navigate('/dashboard/empresas/lista');
   };
 
+  /**
+   * Anexa imagens pendentes selecionadas durante a edição ao `entityId` da empresa.
+   * Usa o mesmo contrato `mediaAssetsRepository.attachPending` do fluxo de criação;
+   * sem isso, a substituição de imagem na edição nunca é persistida.
+   */
+  const handleAttachPendingAssets = useCallback(async () => {
+    if (!validId || !activeTenantId || pendingAssets.length === 0) return;
+    try {
+      await mediaAssetsRepository.attachPending(
+        activeTenantId,
+        'company',
+        validId,
+        pendingAssets,
+      );
+      setPendingAssets([]);
+    } catch (attachErr) {
+      setError(
+        attachErr instanceof Error
+          ? attachErr.message
+          : 'Não foi possível anexar as imagens pendentes.',
+      );
+    }
+  }, [validId, activeTenantId, pendingAssets]);
+
   const handleSave = async (formData: CompanyFormData) => {
     if (!validId || !activeTenantId) return;
     try {
-      const updated = await companiesRepository.update(
-        validId,
-        activeTenantId,
-        formData,
-      );
-      if (updated) setCompany(updated);
+      const payload = buildCompanyUpdatePayload(formData);
+      await companiesRepository.update(validId, activeTenantId, payload);
+      // Anexa as imagens pendentes (substituição/adição) ao id real da empresa
+      // antes de encerrar a edição, para não perder a seleção do usuário.
+      await handleAttachPendingAssets();
+      // Recarregar do banco para garantir estado consistente
+      const refreshed = await companiesRepository.findById(validId, activeTenantId);
+      if (refreshed) setCompany(refreshed);
       setEditing(false);
       setError(null);
     } catch (err) {
@@ -123,9 +158,28 @@ export default function EmpresaDetailPage() {
     }
   };
 
+  const handleArchive = async () => {
+    if (!validId || !activeTenantId) return;
+    if (!window.confirm('Tem certeza que deseja arquivar esta empresa? O status será alterado para "arquivado".')) return;
+    try {
+      setArchiving(true);
+      const archived = await companiesRepository.archive(validId, activeTenantId);
+      if (archived) setCompany(archived);
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível arquivar a empresa.',
+      );
+    } finally {
+      setArchiving(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!validId || !activeTenantId) return;
-    if (!window.confirm('Tem certeza que deseja remover esta empresa?')) return;
+    if (!window.confirm('Tem certeza que deseja remover esta empresa? Esta ação é irreversível e só é permitida se não houver dependências (vagas, contratos, candidaturas, documentos).')) return;
     try {
       setDeleting(true);
       await companiesRepository.delete(validId, activeTenantId);
@@ -185,6 +239,7 @@ export default function EmpresaDetailPage() {
   const displayName = company.trading_name || company.legal_name || company.name || 'Empresa';
   const address = (company.address ?? {}) as Record<string, unknown>;
   const addressLine = [address.street, address.city, address.state, address.zip].filter(Boolean).join(', ');
+  const isArchived = company.status === 'archived';
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
@@ -212,12 +267,17 @@ export default function EmpresaDetailPage() {
           <Button variant="outline" size="sm" onClick={() => void loadCompany()}>
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden /> Atualizar
           </Button>
-          {!editing && canUpdate && (
+          {!editing && canUpdate && !isArchived && (
             <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
               <Pencil className="mr-2 h-4 w-4" aria-hidden /> Editar
             </Button>
           )}
-          {!editing && canDelete && (
+          {!editing && canArchive && !isArchived && (
+            <Button variant="outline" size="sm" onClick={() => void handleArchive()} disabled={archiving}>
+              <Archive className="mr-2 h-4 w-4" aria-hidden /> {archiving ? 'Arquivando...' : 'Arquivar'}
+            </Button>
+          )}
+          {!editing && canDelete && !isArchived && (
             <Button variant="danger" size="sm" onClick={() => void handleDelete()} disabled={deleting}>
               <Trash2 className="mr-2 h-4 w-4" aria-hidden /> {deleting ? 'Removendo...' : 'Excluir'}
             </Button>
@@ -242,6 +302,8 @@ export default function EmpresaDetailPage() {
             onSubmit={handleSave}
             onCancel={() => setEditing(false)}
             embedded
+            entityId={validId}
+            onPendingAssetsChange={setPendingAssets}
           />
         </Card>
       ) : (
@@ -311,7 +373,7 @@ export default function EmpresaDetailPage() {
               <SectionHead icon={FileText} title="Ações rápidas" />
               <div className="mt-4 grid gap-2">
                 <Link to="/dashboard/empresas/lista" className="text-sm font-medium text-primary hover:underline">Voltar à listagem</Link>
-                {canUpdate && (
+                {canUpdate && !isArchived && (
                   <button type="button" onClick={() => setEditing(true)} className="text-left text-sm font-medium text-primary hover:underline">
                     Editar cadastro
                   </button>

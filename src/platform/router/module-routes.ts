@@ -15,6 +15,7 @@ import { adminRoutes } from '@/modules/admin/routes';
 import { mediaRoutes } from '@/modules/media/routes';
 import { avaRoutes } from '@/modules/ava/routes';
 import { adminTenantRoutes } from '@/modules/admin-tenant/routes';
+import { integracoesRoutes } from '@/modules/integracoes/routes';
 
 export const moduleRouteRegistries: Record<string, ModuleRoute[]> = {
   rh: rhRoutes,
@@ -33,4 +34,5 @@ export const moduleRouteRegistries: Record<string, ModuleRoute[]> = {
   pos: posRoutes,
   ava: avaRoutes,
   'admin-tenant': adminTenantRoutes,
+  integracoes: integracoesRoutes,
 };

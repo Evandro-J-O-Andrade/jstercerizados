@@ -8,7 +8,7 @@ import { COMPANY } from '@/config';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export const KANBAN_COLUMNS: { id: string; label: string; color: string }[] = [
   {

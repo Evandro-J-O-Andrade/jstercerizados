@@ -9,7 +9,7 @@ import { Clock, Briefcase, CalendarDays, CheckCircle } from 'lucide-react';
 import type { Application } from '@/types/domain/application';
 import type { ApplicationStatus } from '@/types/domain/application';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 const INTERVIEW_STAGES: ApplicationStatus[] = [
   'interview',

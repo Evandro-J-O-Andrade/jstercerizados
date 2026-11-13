@@ -49,10 +49,13 @@ export default function GlobalDashboardPage() {
       {
         id: 'tenants',
         label: 'Tenants',
-        value: stats.tenants,
-        description: 'Ambientes ativos na plataforma',
+        value: stats.kpiErrors?.tenants != null ? 'Indisponível' : stats.tenants,
+        description:
+          stats.kpiErrors?.tenants != null
+            ? `Fonte indisponível: ${stats.kpiErrors.tenants}`
+            : 'Ambientes ativos na plataforma',
         icon: Building2,
-        tone: 'primary',
+        tone: stats.kpiErrors?.tenants != null ? 'warning' : 'primary',
         href: '/dashboard/tenants',
         permission: 'tenants.read',
         format: 'number',
@@ -60,10 +63,13 @@ export default function GlobalDashboardPage() {
       {
         id: 'companies',
         label: 'Empresas',
-        value: stats.companies,
-        description: 'Empresas cadastradas',
+        value: stats.kpiErrors?.companies != null ? 'Indisponível' : stats.companies,
+        description:
+          stats.kpiErrors?.companies != null
+            ? `Fonte indisponível: ${stats.kpiErrors.companies}`
+            : 'Empresas cadastradas',
         icon: Building2,
-        tone: 'success',
+        tone: stats.kpiErrors?.companies != null ? 'warning' : 'success',
         href: '/dashboard/empresas',
         permission: 'companies.read',
         format: 'number',
@@ -71,10 +77,13 @@ export default function GlobalDashboardPage() {
       {
         id: 'people',
         label: 'Pessoas',
-        value: stats.people,
-        description: 'Pessoas com identidade na plataforma',
+        value: stats.kpiErrors?.people != null ? 'Indisponível' : stats.people,
+        description:
+          stats.kpiErrors?.people != null
+            ? `Fonte indisponível: ${stats.kpiErrors.people}`
+            : 'Pessoas com identidade na plataforma',
         icon: Users,
-        tone: 'primary',
+        tone: stats.kpiErrors?.people != null ? 'warning' : 'primary',
         href: '/dashboard/pessoas',
         permission: 'people.read',
         format: 'number',
@@ -82,10 +91,13 @@ export default function GlobalDashboardPage() {
       {
         id: 'candidates',
         label: 'Candidatos',
-        value: stats.candidates,
-        description: 'Candidatos no banco de talentos',
+        value: stats.kpiErrors?.candidates != null ? 'Indisponível' : stats.candidates,
+        description:
+          stats.kpiErrors?.candidates != null
+            ? `Fonte indisponível: ${stats.kpiErrors.candidates}`
+            : 'Candidatos no banco de talentos',
         icon: UserPlus,
-        tone: 'warning',
+        tone: stats.kpiErrors?.candidates != null ? 'warning' : 'warning',
         href: '/dashboard/recrutamento/candidatos',
 
         permission: 'candidates.read',
@@ -94,10 +106,13 @@ export default function GlobalDashboardPage() {
       {
         id: 'jobs',
         label: 'Vagas',
-        value: stats.jobs,
-        description: 'Vagas cadastradas',
+        value: stats.kpiErrors?.jobs != null ? 'Indisponível' : stats.jobs,
+        description:
+          stats.kpiErrors?.jobs != null
+            ? `Fonte indisponível: ${stats.kpiErrors.jobs}`
+            : 'Vagas cadastradas',
         icon: BriefcaseBusiness,
-        tone: 'success',
+        tone: stats.kpiErrors?.jobs != null ? 'warning' : 'success',
         href: '/dashboard/vagas',
         permission: 'jobs.read',
         format: 'number',
@@ -105,10 +120,13 @@ export default function GlobalDashboardPage() {
       {
         id: 'applications',
         label: 'Candidaturas',
-        value: stats.applications,
-        description: 'Candidaturas registradas',
+        value: stats.kpiErrors?.applications != null ? 'Indisponível' : stats.applications,
+        description:
+          stats.kpiErrors?.applications != null
+            ? `Fonte indisponível: ${stats.kpiErrors.applications}`
+            : 'Candidaturas registradas',
         icon: ClipboardList,
-        tone: 'primary',
+        tone: stats.kpiErrors?.applications != null ? 'warning' : 'primary',
         href: '/dashboard/candidaturas',
         permission: 'applications.read',
         format: 'number',
@@ -116,10 +134,13 @@ export default function GlobalDashboardPage() {
       {
         id: 'service-orders',
         label: 'Ordens de serviço',
-        value: stats.serviceOrders,
-        description: 'Ordens operacionais registradas',
+        value: stats.kpiErrors?.serviceOrders != null ? 'Indisponível' : stats.serviceOrders,
+        description:
+          stats.kpiErrors?.serviceOrders != null
+            ? `Fonte indisponível: ${stats.kpiErrors.serviceOrders}`
+            : 'Ordens operacionais registradas',
         icon: Wrench,
-        tone: 'neutral',
+        tone: stats.kpiErrors?.serviceOrders != null ? 'warning' : 'neutral',
         href: '/dashboard/servicos',
         permission: 'service_orders.read',
         format: 'number',
@@ -127,10 +148,13 @@ export default function GlobalDashboardPage() {
       {
         id: 'support-tickets',
         label: 'Chamados',
-        value: stats.supportTickets,
-        description: 'Chamados de suporte registrados',
+        value: stats.kpiErrors?.supportTickets != null ? 'Indisponível' : stats.supportTickets,
+        description:
+          stats.kpiErrors?.supportTickets != null
+            ? `Fonte indisponível: ${stats.kpiErrors.supportTickets}`
+            : 'Chamados de suporte registrados',
         icon: Headphones,
-        tone: 'danger',
+        tone: stats.kpiErrors?.supportTickets != null ? 'warning' : 'danger',
         href: '/dashboard/suporte',
         permission: 'support_tickets.read',
         format: 'number',
@@ -145,6 +169,14 @@ export default function GlobalDashboardPage() {
       stats.serviceOrders,
       stats.supportTickets,
       stats.tenants,
+      stats.kpiErrors.applications,
+      stats.kpiErrors.candidates,
+      stats.kpiErrors.companies,
+      stats.kpiErrors.jobs,
+      stats.kpiErrors.people,
+      stats.kpiErrors.serviceOrders,
+      stats.kpiErrors.supportTickets,
+      stats.kpiErrors.tenants,
     ],
   );
   const visibleMetrics = filterDashboardMetrics(metrics, activePermissions);

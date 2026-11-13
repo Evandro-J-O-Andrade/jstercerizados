@@ -1,5 +1,10 @@
 /**
- * Manifesto da célula candidato — Portal do candidato.
+ * Manifesto da célula candidato — célula de primeira classe do SaaS.
+ *
+ * O Candidato não é mais um portal separado: é uma célula operacional
+ * montada no shell compartilhado, com home em /dashboard/candidato.
+ * O caminho /candidato permanece apenas como redirecionamento de
+ * compatibilidade (CandidatoLegacyRedirect).
  *
  * Cada célula declara seu domínio, rotas, permissões e contratos.
  * O CellRegistry utiliza este manifesto para registrar a célula
@@ -13,8 +18,8 @@ export const candidatoCellManifest = {
   scope: 'tenant',
   profile: 'candidato',
   description:
-    'Vagas, candidaturas, currículo e configurações do portal candidato.',
-  homeRoute: '/candidato',
+    'Vagas, candidaturas, currículo e configurações do candidato.',
+  homeRoute: '/dashboard/candidato',
   sidebarLabel: 'Área do Candidato',
   sidebarIcon: 'Briefcase',
   isGlobal: false,

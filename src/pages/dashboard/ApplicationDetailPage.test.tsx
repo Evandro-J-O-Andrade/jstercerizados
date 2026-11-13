@@ -41,7 +41,7 @@ describe('ApplicationDetailPage — IDOR Protection', () => {
     mockFindById.mockResolvedValue(null);
 
     render(
-      <MemoryRouter initialEntries={['/dashboard/candidaturas/app-1']}>
+      <MemoryRouter initialEntries={['/dashboard/candidaturas/11111111-1111-4111-8111-111111111111']}>
         <Routes>
           <Route
             path="/dashboard/candidaturas/:id"
@@ -52,7 +52,7 @@ describe('ApplicationDetailPage — IDOR Protection', () => {
     );
 
     await waitFor(() => {
-      expect(mockFindById).toHaveBeenCalledWith('app-1', 'tenant-A');
+      expect(mockFindById).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 'tenant-A');
     });
     expect(mockFindById).toHaveBeenCalledTimes(1);
   });
@@ -61,7 +61,7 @@ describe('ApplicationDetailPage — IDOR Protection', () => {
     mockUseAuth.mockReturnValue({ currentTenantId: null });
 
     render(
-      <MemoryRouter initialEntries={['/dashboard/candidaturas/app-1']}>
+      <MemoryRouter initialEntries={['/dashboard/candidaturas/11111111-1111-4111-8111-111111111111']}>
         <Routes>
           <Route
             path="/dashboard/candidaturas/:id"
@@ -96,7 +96,7 @@ describe('ApplicationDetailPage — IDOR Protection', () => {
     mockFindById.mockResolvedValue(null);
 
     render(
-      <MemoryRouter initialEntries={['/dashboard/candidaturas/app-1']}>
+      <MemoryRouter initialEntries={['/dashboard/candidaturas/11111111-1111-4111-8111-111111111111']}>
         <Routes>
           <Route
             path="/dashboard/candidaturas/:id"
@@ -107,10 +107,10 @@ describe('ApplicationDetailPage — IDOR Protection', () => {
     );
 
     await waitFor(() => {
-      expect(mockFindById).toHaveBeenCalledWith('app-1', 'tenant-A');
+      expect(mockFindById).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 'tenant-A');
     });
 
-    expect(mockFindById).toHaveBeenCalledWith('app-1', 'tenant-A');
+    expect(mockFindById).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 'tenant-A');
   });
 
   it('BLOCKED: does not use direct getSupabaseClient query', async () => {
@@ -121,7 +121,7 @@ describe('ApplicationDetailPage — IDOR Protection', () => {
     mockFindById.mockResolvedValue(null);
 
     render(
-      <MemoryRouter initialEntries={['/dashboard/candidaturas/app-1']}>
+      <MemoryRouter initialEntries={['/dashboard/candidaturas/11111111-1111-4111-8111-111111111111']}>
         <Routes>
           <Route
             path="/dashboard/candidaturas/:id"
@@ -132,7 +132,7 @@ describe('ApplicationDetailPage — IDOR Protection', () => {
     );
 
     await waitFor(() => {
-      expect(mockFindById).toHaveBeenCalledWith('app-1', 'tenant-A');
+      expect(mockFindById).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 'tenant-A');
     });
 
     expect(getSupabaseClientSpy).not.toHaveBeenCalled();

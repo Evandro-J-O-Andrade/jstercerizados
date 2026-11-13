@@ -1,10 +1,10 @@
-import { X, Star, ArrowUpDown } from 'lucide-react';
+import { X, Star, ArrowUpDown, FileText } from 'lucide-react';
 import { cn } from '@/utils';
-import type { MediaAsset } from './MediaUploader.types';
+import type { MediaAsset, MediaPurpose } from './MediaUploader.types';
 
 interface PreviewProps {
   asset: MediaAsset;
-  purpose: 'logo' | 'hero' | 'card' | 'gallery';
+  purpose: MediaPurpose;
   isPrimary?: boolean;
   onRemove?: (assetId: string) => void;
   onSetPrimary?: (assetId: string) => void;
@@ -26,16 +26,33 @@ export function Preview({
   className,
 }: PreviewProps) {
   const aspectRatio = purpose === 'hero' ? 'aspect-video' : purpose === 'card' ? 'aspect-[4/3]' : 'aspect-square';
+  // Como qualquer formato é aceito, nem todo arquivo é renderizável como imagem.
+  const isImage = (asset.mime_type ?? '').startsWith('image/');
 
   return (
     <div className={cn('relative group', className)}>
       <div className={cn('rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800', aspectRatio)}>
-        <img
-          src={asset.file_url}
-          alt={asset.alt_text || `Imagem ${asset.file_name}`}
-          className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
-          loading="lazy"
-        />
+        {isImage ? (
+          <img
+            src={asset.file_url}
+            alt={asset.alt_text || `Imagem ${asset.file_name}`}
+            className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+            loading="lazy"
+          />
+        ) : (
+          // Arquivo não visualizável como imagem (PDF, documento, arquivo em geral).
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-center">
+            <FileText className="h-8 w-8 text-muted-foreground" aria-hidden />
+            <span className="line-clamp-2 text-xs font-medium text-foreground">
+              {asset.file_name}
+            </span>
+            {asset.mime_type ? (
+              <span className="text-[10px] uppercase text-muted-foreground">
+                {asset.mime_type}
+              </span>
+            ) : null}
+          </div>
+        )}
       </div>
 
       <div className="absolute inset-0 flex items-center justify-between p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">

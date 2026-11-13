@@ -14,17 +14,18 @@ interface UseMediaUploadResult {
   uploading: boolean;
   progress: UploadProgress;
   errors: UploadError;
-  uploadFile: (file: File) => Promise<void>;
-  deleteAsset: (assetId: string) => Promise<void>;
-  setPrimaryAsset: (assetId: string) => Promise<void>;
-  reorderAssets: (assetId: string, newSortOrder: number) => Promise<void>;
+  uploadFile: (file: File, tenantId?: string) => Promise<void>;
+  deleteAsset: (assetId: string, tenantId?: string) => Promise<void>;
+  setPrimaryAsset: (assetId: string, tenantId?: string) => Promise<void>;
+  reorderAssets: (assetId: string, newSortOrder: number, tenantId?: string) => Promise<void>;
 }
 
 async function invokeMediaAdmin(
-  action: 'archive' | 'set_primary' | 'reorder',
+  action: 'archive' | 'set_primary' | 'reorder' | 'delete',
   props: MediaUploaderProps,
   mediaId: string,
   sortOrder?: number,
+  tenantId?: string,
 ): Promise<void> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error('Supabase não configurado.');
@@ -36,6 +37,7 @@ async function invokeMediaAdmin(
       entity_type: props.entityType,
       entity_id: props.entityId,
       sort_order: sortOrder,
+      tenant_id: tenantId, // Enviar tenantId explícito se disponível
     },
     method: 'POST',
   });
@@ -55,10 +57,7 @@ export function useMediaUpload(props: MediaUploaderProps): UseMediaUploadResult 
   const [errors, setErrors] = useState<UploadError>({});
 
   const validateFile = useCallback((file: File): string | null => {
-    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      return 'Formato não suportado. Use PNG, JPG ou WebP.';
-    }
+    // Qualquer formato é aceito; o único critério é o tamanho.
     const maxSize = (props.maxSizeMB ?? 10) * 1024 * 1024;
     if (file.size > maxSize) {
       return `Arquivo muito grande. Máximo ${props.maxSizeMB ?? 10} MB.`;
@@ -66,7 +65,7 @@ export function useMediaUpload(props: MediaUploaderProps): UseMediaUploadResult 
     return null;
   }, [props.maxSizeMB]);
 
-  const uploadFile = useCallback(async (file: File) => {
+  const uploadFile = useCallback(async (file: File, tenantId?: string) => {
     const validationError = validateFile(file);
     if (validationError) {
       setErrors((e) => ({ ...e, [file.name]: validationError }));
@@ -85,8 +84,12 @@ export function useMediaUpload(props: MediaUploaderProps): UseMediaUploadResult 
       const formData = new FormData();
       formData.append('file', file);
       formData.append('entity_type', props.entityType);
-      formData.append('entity_id', props.entityId);
+      formData.append('entity_id', props.entityId ?? '');
       formData.append('purpose', props.purpose);
+      // Enviar tenantId explícito para a função media-upload
+      if (tenantId) {
+        formData.append('tenant_id', tenantId);
+      }
       if (props.purpose === 'gallery') {
         // sort_order will be auto-assigned server-side if not provided
       }
@@ -96,8 +99,6 @@ export function useMediaUpload(props: MediaUploaderProps): UseMediaUploadResult 
         method: 'POST',
       });
 
-      // Note: supabase.functions.invoke doesn't provide progress events
-      // For progress, we'd need to use XMLHttpRequest or fetch with stream
       setProgress((p) => ({ ...p, [file.name]: 100 }));
 
       if (error) {
@@ -118,19 +119,56 @@ export function useMediaUpload(props: MediaUploaderProps): UseMediaUploadResult 
       setUploading(false);
       setProgress((p) => { const n = { ...p }; delete n[file.name]; return n; });
     }
-  }, [props]);
+  }, [props, validateFile]);
 
-  const deleteAsset = useCallback(async (assetId: string) => {
-    await invokeMediaAdmin('archive', props, assetId);
+  const deleteAsset = useCallback(async (assetId: string, tenantId?: string) => {
+    // Exclusão real: media-admin remove o objeto do Storage (service_role) e só
+    // então apaga o registro. Não há fallback via client porque as policies de
+    // storage bloqueiam remove para buckets gerenciados por service_role, e apagar
+    // apenas a linha deixaria arquivo órfão sem qualquer sinalização.
+    await invokeMediaAdmin('delete', props, assetId, undefined, tenantId);
     props.onDelete?.(assetId);
   }, [props]);
 
-  const setPrimaryAsset = useCallback(async (assetId: string) => {
-    await invokeMediaAdmin('set_primary', props, assetId);
+  const setPrimaryAsset = useCallback(async (assetId: string, tenantId?: string) => {
+    try {
+      await invokeMediaAdmin('set_primary', props, assetId, undefined, tenantId);
+    } catch (adminError) {
+      console.warn('[useMediaUpload] media-admin set_primary falhou, tentando RPC direto:', adminError);
+      // Fallback: chamar RPC set_primary_media diretamente
+      const supabase = getSupabaseClient();
+      if (!supabase) throw new Error('Supabase não configurado.');
+
+      const { error } = await supabase.rpc('set_primary_media', {
+        p_entity_type: props.entityType,
+        p_entity_id: props.entityId,
+        p_media_id: assetId,
+      });
+
+      if (error) {
+        throw new Error(`Falha ao definir como principal: ${error.message}`);
+      }
+    }
   }, [props]);
 
-  const reorderAssets = useCallback(async (assetId: string, newSortOrder: number) => {
-    await invokeMediaAdmin('reorder', props, assetId, newSortOrder);
+  const reorderAssets = useCallback(async (assetId: string, newSortOrder: number, tenantId?: string) => {
+    try {
+      await invokeMediaAdmin('reorder', props, assetId, newSortOrder, tenantId);
+    } catch (adminError) {
+      console.warn('[useMediaUpload] media-admin reorder falhou, tentando update direto:', adminError);
+      // Fallback: update direto no media_assets
+      const supabase = getSupabaseClient();
+      if (!supabase) throw new Error('Supabase não configurado.');
+
+      const { error } = await supabase
+        .from('media_assets')
+        .update({ sort_order: newSortOrder })
+        .eq('id', assetId);
+
+      if (error) {
+        throw new Error(`Falha ao reordenar: ${error.message}`);
+      }
+    }
   }, [props]);
 
   return {

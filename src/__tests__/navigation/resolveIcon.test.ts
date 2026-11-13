@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { resolveIcon } from '@/utils/navigation-icons';
-import { Home, Briefcase, Bell } from 'lucide-react';
+import { Home, Briefcase, Bell, LayoutGrid } from 'lucide-react';
 
 describe('resolveIcon', () => {
   it('resolve nome conhecido para componente lucide', () => {
@@ -9,8 +9,12 @@ describe('resolveIcon', () => {
     expect(resolveIcon('Bell')).toBe(Bell);
   });
 
-  it('cai no fallback Home para nome desconhecido', () => {
-    expect(resolveIcon('NaoExiste')).toBe(Home);
-    expect(resolveIcon('')).toBe(Home);
+  it('usa LayoutGrid como fallback para nome desconhecido', () => {
+    // Decisão de 2026-11-11: um ícone desconhecido NÃO pode ser representado
+    // como "Home" (página inicial), para não confundir falha de cadastro com
+    // navegação de início. Fallback neutro: LayoutGrid.
+    expect(resolveIcon('NaoExiste')).toBe(LayoutGrid);
+    expect(resolveIcon('')).toBe(LayoutGrid);
+    expect(resolveIcon('NaoExiste')).not.toBe(Home);
   });
 });

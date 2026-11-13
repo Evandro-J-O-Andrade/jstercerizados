@@ -12,4 +12,8 @@ export class SupabaseRepository {
       this.supabase = getSupabaseClient();
     }
   }
+
+  setClient(client: ReturnType<typeof getSupabaseClient>) {
+    this.supabase = client;
+  }
 }

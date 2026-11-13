@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+﻿import { useState, useEffect, useMemo } from 'react';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/contexts/AuthContext';
 import { DataTable } from './DataTable';
@@ -11,6 +11,7 @@ import {
   CrudEmptyState,
   CrudCreateButton,
 } from './CrudStates';
+import { HelpTrigger } from '@/components/help';
 import type { ModulePageConfig } from './types';
 
 export function ModulePage<T extends { id: string; created_at?: string }, C>({
@@ -36,6 +37,7 @@ export function ModulePage<T extends { id: string; created_at?: string }, C>({
   modalOpen: modalOpenProp,
   onModalOpenChange,
   refreshKey,
+  helpTarget,
 }: ModulePageConfig<T, C>) {
   const { currentTenantId, isAdminMaster } = useAuth();
   const [items, setItems] = useState<T[]>([]);
@@ -197,6 +199,11 @@ export function ModulePage<T extends { id: string; created_at?: string }, C>({
     <>
       {formSuccess && <FormSuccessAlert message={formSuccess} />}
       {formError && <FormErrorAlert message={formError} />}
+      {helpTarget && (
+        <div className="mb-2 flex justify-end">
+          <HelpTrigger target={helpTarget} label="Ajuda desta página" size="sm" />
+        </div>
+      )}
 
       <CrudFilters
         search={search}

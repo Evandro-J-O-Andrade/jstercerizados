@@ -23,7 +23,7 @@ import { MatchScoreBadge } from '@/modules/candidato/components/candidate/MatchS
 import { MatchBreakdown } from '@/modules/candidato/components/candidate/MatchBreakdown';
 import type { MatchReason } from '@/types/domain/matching';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 const CONTRACT_LABELS: Record<string, string> = {
   clt: 'CLT',

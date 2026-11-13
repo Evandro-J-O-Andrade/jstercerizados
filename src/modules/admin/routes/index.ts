@@ -17,7 +17,6 @@ const SegurancaPage = lazy(() => import('@/pages/dashboard/SegurancaPage'));
 const SessoesPage = lazy(() => import('@/pages/dashboard/SessoesPage'));
 const AssinaturasPage = lazy(() => import('@/pages/dashboard/AssinaturasPage'));
 const GestaoSaaSPage = lazy(() => import('@/pages/dashboard/GestaoSaaSPage'));
-const IntegracoesPage = lazy(() => import('@/pages/dashboard/IntegracoesPage'));
 const RbacAuditPage = lazy(() => import('@/pages/dashboard/RbacAuditPage'));
 const CompanyRelationshipsPage = lazy(() =>
   import('@/pages/dashboard/CompanyRelationshipsPage'),
@@ -87,13 +86,6 @@ export const adminRoutes: ModuleRoute[] = [
     element: GestaoSaaSPage as unknown as ComponentType,
     requiredPermissions: [ADMIN_PERMISSIONS.subscriptionWrite],
     icon: 'Settings',
-  },
-  {
-    path: 'integracoes',
-    label: 'Integrações',
-    element: IntegracoesPage as unknown as ComponentType,
-    requiredPermissions: [ADMIN_PERMISSIONS.integrationRead],
-    icon: 'PlugZap',
   },
   {
     path: 'rbac-auditoria',

@@ -1,4 +1,4 @@
-'use client';
+ï»¿'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -33,9 +33,9 @@ import type { Company, CompanyStatus } from '@/types/domain/company';
 import { cn } from '@/utils';
 
 /**
- * Dashboard da célula Empresas ? reconstruído do zero (referências dashaboard/03_codigo_react + 11_empresas).
+ * Dashboard da cÃ©lula Empresas ? reconstruÃ­do do zero (referÃªncias dashaboard/03_codigo_react + 11_empresas).
  * Fonte de dados: `companies` do tenant ativo via `companiesRepository` (Supabase/RLS).
- * Indicadores sem fonte contratual comprovada são exibidos como "Indisponível" (sem dado fictício).
+ * Indicadores sem fonte contratual comprovada sÃ£o exibidos como "IndisponÃ­vel" (sem dado fictÃ­cio).
  */
 export default function EmpresasDashboardPage() {
   const { currentTenantId, hasPermission } = useAuth();
@@ -68,7 +68,7 @@ export default function EmpresasDashboardPage() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Não foi possível carregar os dados de empresas.',
+          : 'NÃ£o foi possÃ­vel carregar os dados de empresas.',
       );
     } finally {
       if (req === requestId.current) setLoading(false);
@@ -124,7 +124,7 @@ export default function EmpresasDashboardPage() {
   if (error) {
     return (
       <ErrorState
-        title="Não foi possível carregar o painel"
+        title="NÃ£o foi possÃ­vel carregar o painel"
         message={error}
         onRetry={() => void load()}
         retryLabel="Tentar novamente"
@@ -134,7 +134,7 @@ export default function EmpresasDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Cabeçalho operacional */}
+      {/* CabeÃ§alho operacional */}
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
@@ -142,7 +142,7 @@ export default function EmpresasDashboardPage() {
             Relacionamento / Empresas
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Gestão de Empresas
+            GestÃ£o de Empresas
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Clientes, parceiros, fornecedores e relacionamentos ? indicadores calculados a partir
@@ -175,20 +175,20 @@ export default function EmpresasDashboardPage() {
       <section aria-label="Indicadores principais" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         <KpiCard icon={Building2} label="Empresas (total)" value={stats.total} tone="primary" hint="Registros no tenant" />
         <KpiCard icon={ShieldCheck} label="Ativas" value={stats.active} tone="success" hint="Status ativo" />
-        <KpiCard icon={Users} label="Clientes" value={null} tone="info" hint="Fonte de relacionamento não confirmada" />
-        <KpiCard icon={Handshake} label="Parceiros" value={null} tone="violet" hint="Fonte de relacionamento não confirmada" />
-        <KpiCard icon={Briefcase} label="Vagas abertas" value={null} tone="amber" hint="Fonte jobs/vínculo não comprovada" />
-        <KpiCard icon={Phone} label="Contatos" value={null} tone="sky" hint="Fonte company_contacts não integrada" />
+        <KpiCard icon={Users} label="Clientes" value={null} tone="info" hint="Fonte de relacionamento nÃ£o confirmada" />
+        <KpiCard icon={Handshake} label="Parceiros" value={null} tone="violet" hint="Fonte de relacionamento nÃ£o confirmada" />
+        <KpiCard icon={Briefcase} label="Vagas abertas" value={null} tone="amber" hint="Fonte jobs/vÃ­nculo nÃ£o comprovada" />
+        <KpiCard icon={Phone} label="Contatos" value={null} tone="sky" hint="Fonte company_contacts nÃ£o integrada" />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        {/* Distribuição por situação (real) */}
+        {/* DistribuiÃ§Ã£o por situaÃ§Ã£o (real) */}
         <Card className="xl:col-span-2 p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                 <BarChart3 className="h-5 w-5 text-primary" aria-hidden />
-                Distribuição por situação
+                DistribuiÃ§Ã£o por situaÃ§Ã£o
               </h2>
               <p className="text-xs text-muted-foreground">Calculado sobre as empresas carregadas do tenant</p>
             </div>
@@ -197,7 +197,7 @@ export default function EmpresasDashboardPage() {
           {stats.total === 0 ? (
             <EmptyState
               title="Sem dados para distribuir"
-              description="Cadastre empresas para visualizar a distribuição por situação."
+              description="Cadastre empresas para visualizar a distribuiÃ§Ã£o por situaÃ§Ã£o."
               actionLabel={canCreate ? 'Nova empresa' : undefined}
               onAction={canCreate ? () => navigate('/dashboard/empresas/nova') : undefined}
             />
@@ -228,26 +228,26 @@ export default function EmpresasDashboardPage() {
           )}
         </Card>
 
-        {/* Ações rápidas e indicadores operacionais */}
+        {/* AÃ§Ãµes rÃ¡pidas e indicadores operacionais */}
         <Card className="p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
             <LayoutGrid className="h-5 w-5 text-primary" aria-hidden />
-            Central de ações
+            Central de aÃ§Ãµes
           </h2>
           <div className="space-y-2">
-            <QuickAction to="/dashboard/empresas/lista" icon={Search} title="Pesquisar e filtrar" desc="Busca, status e paginação na listagem" />
+            <QuickAction to="/dashboard/empresas/lista" icon={Search} title="Pesquisar e filtrar" desc="Busca, status e paginaÃ§Ã£o na listagem" />
             {canCreate && (
-              <QuickAction to="/dashboard/empresas/nova" icon={Plus} title="Cadastrar empresa" desc="Novo registro com validação" />
+              <QuickAction to="/dashboard/empresas/nova" icon={Plus} title="Cadastrar empresa" desc="Novo registro com validaÃ§Ã£o" />
             )}
-            <QuickAction to="/dashboard/empresas/lista" icon={Download} title="Exportar relação" desc="Exportação a partir da listagem carregada" />
-            <QuickAction to="/dashboard/empresas/lista" icon={Filter} title="Analisar vínculos" desc="Segmentos/contatos: conforme contrato disponível" muted />
+            <QuickAction to="/dashboard/empresas/lista" icon={Download} title="Exportar relaÃ§Ã£o" desc="ExportaÃ§Ã£o a partir da listagem carregada" />
+            <QuickAction to="/dashboard/empresas/lista" icon={Filter} title="Analisar vÃ­nculos" desc="Segmentos/contatos: conforme contrato disponÃ­vel" muted />
           </div>
           <div className="mt-5 rounded-lg border border-dashed border-border bg-muted/30 p-3 text-xs text-muted-foreground">
             <p className="flex items-center gap-1.5 font-medium text-foreground">
               <Activity className="h-3.5 w-3.5 text-amber-500" aria-hidden />
               Indicadores condicionados a contrato
             </p>
-            <p className="mt-1">Clientes/Parceiros/Fornecedores, Vagas abertas e Contatos dependem de relacionamentos e tabelas/vínculos confirmados (DB/RLS). Exibidos como indisponíveis até reconciliação.</p>
+            <p className="mt-1">Clientes/Parceiros/Fornecedores, Vagas abertas e Contatos dependem de relacionamentos e tabelas/vÃ­nculos confirmados (DB/RLS). Exibidos como indisponÃ­veis atÃ© reconciliaÃ§Ã£o.</p>
           </div>
         </Card>
       </div>
@@ -258,9 +258,9 @@ export default function EmpresasDashboardPage() {
           <div>
             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
               <TrendingUp className="h-5 w-5 text-primary" aria-hidden />
-              Atualizações recentes
+              AtualizaÃ§Ãµes recentes
             </h2>
-            <p className="text-xs text-muted-foreground">Empresas com atualização/cadastro mais recente no conjunto carregado</p>
+            <p className="text-xs text-muted-foreground">Empresas com atualizaÃ§Ã£o/cadastro mais recente no conjunto carregado</p>
           </div>
           {canRead && (
             <Link to="/dashboard/empresas/lista" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
@@ -269,7 +269,7 @@ export default function EmpresasDashboardPage() {
           )}
         </div>
         {stats.recent.length === 0 ? (
-          <EmptyState title="Nenhuma empresa registrada" description="As atualizações recentes aparecerão aqui quando houver registros." />
+          <EmptyState title="Nenhuma empresa registrada" description="As atualizaÃ§Ãµes recentes aparecerÃ£o aqui quando houver registros." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
@@ -277,9 +277,9 @@ export default function EmpresasDashboardPage() {
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
                   <th className="px-3 py-2 font-medium">Empresa</th>
                   <th className="px-3 py-2 font-medium">CNPJ</th>
-                  <th className="px-3 py-2 font-medium">Situação</th>
+                  <th className="px-3 py-2 font-medium">SituaÃ§Ã£o</th>
                   <th className="px-3 py-2 font-medium">Contato</th>
-                  <th className="px-3 py-2 font-medium">Atualização</th>
+                  <th className="px-3 py-2 font-medium">AtualizaÃ§Ã£o</th>
                 </tr>
               </thead>
               <tbody>
@@ -332,7 +332,7 @@ function KpiCard({
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted-foreground">{label}</p>
           {value === null ? (
-            <p className="mt-1 text-sm font-semibold text-muted-foreground">Indisponível</p>
+            <p className="mt-1 text-sm font-semibold text-muted-foreground">IndisponÃ­vel</p>
           ) : (
             <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{value}</p>
           )}
@@ -395,6 +395,8 @@ export function StatusBadge({ status }: { status: CompanyStatus | string | null 
     pending: { label: 'Pendente', className: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30' },
     inactive: { label: 'Inativa', className: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30' },
     suspended: { label: 'Suspensa', className: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30' },
+    // Arquivamento lÃ³gico (soft delete): preserva histÃ³rico sem excluir.
+    archived: { label: 'Arquivada', className: 'bg-muted text-muted-foreground border-border' },
   };
   const key = status ?? '';
   const item = map[key] ?? { label: key || '?', className: 'bg-muted text-muted-foreground border-border' };

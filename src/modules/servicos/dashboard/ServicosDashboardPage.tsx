@@ -1,4 +1,4 @@
-'use client';
+ï»¿'use client';
 
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -21,7 +21,7 @@ import { SERVICOS_PERMISSIONS } from '@/modules/servicos/permissions';
 const STAT_CARDS = [
   {
     key: 'services',
-    label: 'Serviços Publicados',
+    label: 'ServiÃ§os Publicados',
     icon: Briefcase,
     color: 'text-primary',
     bg: 'bg-primary/10',
@@ -35,14 +35,14 @@ const STAT_CARDS = [
   },
   {
     key: 'ordersInProgress',
-    label: 'Em Execução',
+    label: 'Em ExecuÃ§Ã£o',
     icon: Play,
     color: 'text-info',
     bg: 'bg-info/10',
   },
   {
     key: 'ordersCompleted',
-    label: 'Concluídas',
+    label: 'ConcluÃ­das',
     icon: CheckCircle,
     color: 'text-success',
     bg: 'bg-success/10',
@@ -56,14 +56,14 @@ const STAT_CARDS = [
   },
   {
     key: 'occurrences',
-    label: 'Ocorrências',
+    label: 'OcorrÃªncias',
     icon: AlertTriangle,
     color: 'text-destructive',
     bg: 'bg-destructive/10',
   },
   {
     key: 'ratings',
-    label: 'Avaliações',
+    label: 'AvaliaÃ§Ãµes',
     icon: Star,
     color: 'text-warning',
     bg: 'bg-warning/10',
@@ -114,7 +114,7 @@ export default function ServicosDashboardPage() {
         companies: 0,
       });
     } catch (err) {
-      console.error('Erro ao carregar estatísticas de serviços:', err);
+      console.error('Erro ao carregar estatÃ­sticas de serviÃ§os:', err);
     } finally {
       setLoading(false);
     }
@@ -137,10 +137,10 @@ export default function ServicosDashboardPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <Briefcase className="h-6 w-6" />
-            Dashboard de Serviços
+            Dashboard de ServiÃ§os
           </h1>
           <p className="text-muted-foreground mt-1">
-            Gestão de catálogo, ordens, execuções e aceites
+            GestÃ£o de catÃ¡logo, ordens, execuÃ§Ãµes e aceites
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -156,7 +156,7 @@ export default function ServicosDashboardPage() {
             <Link to="/dashboard/servicos/catalogo/novo">
               <Button variant="outline">
                 <Plus className="h-4 w-4 mr-2" />
-                Novo Serviço
+                Novo ServiÃ§o
               </Button>
             </Link>
           )}
@@ -180,30 +180,30 @@ export default function ServicosDashboardPage() {
       </div>
 
       <Card className="p-6">
-        <h2 className="text-lg font-semibold mb-4">Ações Rápidas</h2>
+        <h2 className="text-lg font-semibold mb-4">AÃ§Ãµes RÃ¡pidas</h2>
         <div className="grid gap-2 md:grid-cols-3 lg:grid-cols-4">
           <Link to="/dashboard/servicos/catalogo" className="p-3 border rounded-lg hover:bg-accent transition-colors">
-            <div className="font-medium">Catálogo de Serviços</div>
-            <div className="text-sm text-muted-foreground">Gerenciar serviços oferecidos</div>
+            <div className="font-medium">CatÃ¡logo de ServiÃ§os</div>
+            <div className="text-sm text-muted-foreground">Gerenciar serviÃ§os oferecidos</div>
           </Link>
           <Link to="/dashboard/servicos/ordens" className="p-3 border rounded-lg hover:bg-accent transition-colors">
-            <div className="font-medium">Ordens de Serviço</div>
+            <div className="font-medium">Ordens de ServiÃ§o</div>
             <div className="text-sm text-muted-foreground">Acompanhar ordens</div>
           </Link>
           <Link to="/dashboard/servicos/execucoes" className="p-3 border rounded-lg hover:bg-accent transition-colors">
-            <div className="font-medium">Execuções</div>
-            <div className="text-sm text-muted-foreground">Controle de execução</div>
+            <div className="font-medium">ExecuÃ§Ãµes</div>
+            <div className="text-sm text-muted-foreground">Controle de execuÃ§Ã£o</div>
           </Link>
           <Link to="/dashboard/servicos/aceites" className="p-3 border rounded-lg hover:bg-accent transition-colors">
             <div className="font-medium">Aceites</div>
             <div className="text-sm text-muted-foreground">Aceites de clientes</div>
           </Link>
           <Link to="/dashboard/servicos/ocorrencias" className="p-3 border rounded-lg hover:bg-accent transition-colors">
-            <div className="font-medium">Ocorrências</div>
-            <div className="text-sm text-muted-foreground">Intercorrências</div>
+            <div className="font-medium">OcorrÃªncias</div>
+            <div className="text-sm text-muted-foreground">IntercorrÃªncias</div>
           </Link>
           <Link to="/dashboard/servicos/avaliacoes" className="p-3 border rounded-lg hover:bg-accent transition-colors">
-            <div className="font-medium">Avaliações</div>
+            <div className="font-medium">AvaliaÃ§Ãµes</div>
             <div className="text-sm text-muted-foreground">Feedback de clientes</div>
           </Link>
         </div>

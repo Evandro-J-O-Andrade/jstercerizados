@@ -20,10 +20,11 @@ import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAccount } from '@/contexts/AccountContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { COMPANY } from '@/config';
+import { COMPANY, IMAGES } from '@/config';
 import { cn } from '@/utils';
 import { formatRoleLabel } from '@/contexts/UserIdentity';
 import { normalizeError } from '@/lib/error-normalizer';
+import { HelpTrigger } from '@/components/help';
 
 interface AdminHeaderProps {
   onMenuClick: () => void;
@@ -219,19 +220,30 @@ export function AdminHeader({
           <Menu className="h-5 w-5" />
         </Button>
         <div className="hidden items-center gap-3 lg:flex">
-          <div className="bg-primary/10 text-primary flex h-8 w-8 items-center justify-center rounded-lg">
-            <Shield className="h-4 w-4" />
+          <div className="bg-[var(--brand-js-maroon)]/10 text-[var(--brand-js-maroon)] flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--brand-js-maroon)]/20">
+            <img
+              src={IMAGES.logo.sidebar}
+              alt={COMPANY.brand}
+              className="h-5 w-5"
+            />
           </div>
           <div className="hidden text-right lg:block">
-            <p className="text-foreground text-sm font-semibold">
+            <p className="text-[var(--brand-js-maroon)] text-sm font-semibold">
               {moduleTitle ? `${contextLabel} / ${moduleTitle}` : contextLabel}
             </p>
             <p className="text-muted-foreground text-xs">{tenantLabel}</p>
           </div>
         </div>
         <div className="lg:hidden">
-          <div className="text-foreground text-base font-semibold">
-            {COMPANY.name}
+          <div className="flex items-center gap-2">
+            <img
+              src={IMAGES.logo.sidebar}
+              alt={COMPANY.brand}
+              className="h-6 w-6"
+            />
+            <div className="text-[var(--brand-js-maroon)] text-base font-semibold">
+              {COMPANY.name}
+            </div>
           </div>
         </div>
       </div>
@@ -266,6 +278,8 @@ export function AdminHeader({
           <Bell className="h-5 w-5" />
           <span className="bg-destructive absolute top-1 right-1 h-2 w-2 rounded-full" />
         </Button>
+
+        <HelpTrigger label="Ajuda desta página" className="hidden sm:flex" />
 
         <div className="relative">
           <Button

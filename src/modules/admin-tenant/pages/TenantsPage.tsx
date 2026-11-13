@@ -1,30 +1,60 @@
 /**
  * TenantsPage — Gestão de tenants para o proprietário.
  *
- * Lista e permite gerenciar os tenants cadastrados no ambiente J&S.
- * Acesso restrito ao perfil de proprietário.
+ * Lista os tenants do ambiente J&S a partir de tenantRepository (Supabase/RLS).
+ * Nunca inventa dados: erro de consulta = estado honesto, nunca lista vazia falsa.
+ * Acesso restrito ao perfil de proprietário (ou admin_master global).
  */
-
-import { useMemo } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { EmptyState } from '@/components/fallback';
 import { useAccount } from '@/contexts/AccountContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { tenantRepository } from '@/repositories/tenant.repository';
+import type { Tenant } from '@/types/domain/tenant';
 
 interface TenantRow {
   id: string;
   name: string;
-  status: 'active' | 'inactive' | 'pending';
+  status: string;
   createdAt: string;
-  personCount: number;
 }
 
 export default function TenantsPage() {
-  const { permissions, isAdminMaster } = useAuth();
+  const { permissions, isAdminMaster, currentTenantId } = useAuth();
   const { identity } = useAccount();
-  const mockTenants: TenantRow[] = useMemo(() => [], []);
+  const [tenants, setTenants] = useState<TenantRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const hasPermission = permissions.some((p: any) => p.name === 'owner.tenants.read');
+  const hasPermission = permissions.some((p) => p.name === 'owner.tenants.read');
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await tenantRepository.findAll(currentTenantId ?? '');
+        if (cancelled) return;
+        setTenants(
+          (data ?? []).map((t: Tenant) => ({
+            id: t.id,
+            name: t.name,
+            status: t.status ?? 'active',
+            createdAt: t.created_at ?? '',
+          })),
+        );
+      } catch (e) {
+        if (cancelled) return;
+        setError(e instanceof Error ? e.message : 'Não foi possível carregar os tenants.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => { cancelled = true; };
+  }, [currentTenantId]);
 
   if (!hasPermission && !isAdminMaster) {
     return (
@@ -51,6 +81,13 @@ export default function TenantsPage() {
         </div>
       </section>
 
+      {error && (
+        <div className="flex items-start gap-3 rounded-xl border border-destructive/35 bg-destructive/10 p-4 text-sm">
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
+          <p>Consulta não concluída: {error}. Verifique a autorização (owner.tenants.read) e a conexão.</p>
+        </div>
+      )}
+
       <div className="border border-border rounded-lg bg-card p-6 shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-border">
@@ -65,26 +102,30 @@ export default function TenantsPage() {
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">
                   Criado em
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">
-                  Pessoas
-                </th>
                 <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">
                   Ações
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {mockTenants.length === 0 ? (
+              {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center">
+                  <td colSpan={4} className="px-4 py-8 text-center">
+                    <Loader2 aria-hidden="true" className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
+                    <p className="mt-2 text-sm text-muted-foreground">Carregando tenants…</p>
+                  </td>
+                </tr>
+              ) : tenants.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center">
                     <EmptyState
-                      title="Nenhum tenant cadastrado"
-                      description="Não há tenants cadastrados neste ambiente."
+                      title="Nenhum tenant encontrado"
+                      description="A consulta autorizada não retornou tenants para este contexto. Estado vazio honesto; não indica erro de permissão."
                     />
                   </td>
                 </tr>
               ) : (
-                mockTenants.map((t) => (
+                tenants.map((t) => (
                   <tr key={t.id} className="hover:bg-muted/30 transition-colors">
                     <td className="px-4 py-3 text-foreground text-sm font-medium">
                       {t.name}
@@ -103,15 +144,10 @@ export default function TenantsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground text-sm">
-                      {new Date(t.createdAt).toLocaleDateString('pt-BR')}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground text-sm">
-                      {t.personCount}
+                      {t.createdAt ? new Date(t.createdAt).toLocaleDateString('pt-BR') : '—'}
                     </td>
                     <td className="px-4 py-3 text-right text-sm">
-                      <button className="text-primary hover:text-primary/80 transition-colors">
-                        Detalhes
-                      </button>
+                      <span className="text-muted-foreground">Detalhes em desenvolvimento</span>
                     </td>
                   </tr>
                 ))

@@ -129,7 +129,6 @@ export default function AdminMasterCandidatoDetalhePage() {
               <div><dt className="text-muted-foreground">Nome</dt><dd>{item.person?.full_name || '—'}</dd></div>
               <div><dt className="text-muted-foreground">E-mail</dt><dd>{item.person?.email || '—'}</dd></div>
               <div><dt className="text-muted-foreground">Telefone</dt><dd>{item.person?.phone || '—'}</dd></div>
-              <div><dt className="text-muted-foreground">Localidade</dt><dd>{[item.person?.city, item.person?.state].filter(Boolean).join(' / ') || '—'}</dd></div>
               <div><dt className="text-muted-foreground">Pessoa (status)</dt><dd>{item.person?.status || '—'}</dd></div>
             </dl>
           </Card>
@@ -152,7 +151,7 @@ export default function AdminMasterCandidatoDetalhePage() {
                 {item.applications.map((app) => (
                   <li key={app.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                     <span className="font-mono text-xs text-muted-foreground">{app.id}</span>
-                    <span>{app.current_stage}</span>
+                    <span>{app.current_stage_id ?? '—'}</span>
                     <span className="text-muted-foreground">{new Date(app.applied_at).toLocaleDateString('pt-BR')}</span>
                   </li>
                 ))}

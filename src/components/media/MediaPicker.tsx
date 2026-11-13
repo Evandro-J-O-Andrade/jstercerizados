@@ -10,6 +10,7 @@ import { Image, Search } from 'lucide-react';
 import { cn } from '@/utils';
 import { MediaUploader } from './MediaUploader';
 import { mediaAssetsRepository } from '@/repositories/media-assets.repository';
+import type { MediaEntityType } from '@/repositories/media-assets.repository';
 import type { MediaAsset } from './MediaUploader.types';
 import type { MediaPickerProps } from './MediaPicker.types';
 
@@ -40,9 +41,9 @@ export function MediaPicker({
     try {
       const assets = await mediaAssetsRepository.findByEntity(
         tenantId,
-        entityType as any,
+        entityType as MediaEntityType,
         entityId,
-        purpose as any,
+        purpose,
       );
       setExistingAssets(assets);
     } catch (err) {

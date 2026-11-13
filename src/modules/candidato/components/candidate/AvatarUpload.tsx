@@ -13,7 +13,6 @@ interface AvatarUploadProps {
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 export function AvatarUpload({
   candidateId,
@@ -29,13 +28,7 @@ export function AvatarUpload({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      addToast({
-        type: 'error',
-        message: 'Formato não suportado. Use PNG, JPG ou WebP.',
-      });
-      return;
-    }
+    // Qualquer formato é aceito; o único critério é o tamanho.
     if (file.size > MAX_FILE_SIZE) {
       addToast({
         type: 'error',
@@ -67,7 +60,8 @@ export function AvatarUpload({
         .upload(filePath, selectedFile, {
           cacheControl: '3600',
           upsert: true,
-          contentType: selectedFile.type,
+          // `type` pode vir vazio; o Storage exige um content-type.
+          contentType: selectedFile.type || 'application/octet-stream',
         });
 
       if (uploadError) throw new Error(uploadError.message);
@@ -160,8 +154,8 @@ export function AvatarUpload({
 
         <input
           id="avatar-file-input"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
+        type="file"
+        accept="*/*"
           onChange={handleFileChange}
           className="hidden"
         />

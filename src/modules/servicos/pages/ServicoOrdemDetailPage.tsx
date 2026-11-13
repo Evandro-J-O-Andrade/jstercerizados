@@ -8,8 +8,18 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { servicesRepository } from '@/repositories/services.repository';
+import { useToast } from '@/components/feedback';
 import { useAuth } from '@/contexts/AuthContext';
-import type { ServiceOrder } from '@/types/domain/service';
+import type {
+  ServiceOrder,
+  ServiceOrderItem,
+  ServiceOrderStatusHistory,
+  ServiceExecution,
+  ServiceAcceptance,
+  ServiceOccurrence,
+  CustomerRating,
+  ServiceAttachment,
+} from '@/types/domain/service';
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
   pending: 'Pendente',
@@ -34,16 +44,17 @@ export default function ServicoOrdemDetailPage() {
   const navigate = useNavigate();
   const { currentTenantId } = useAuth();
   const [order, setOrder] = useState<ServiceOrder | null>(null);
-  const [items, setItems] = useState<any[]>([]);
-  const [history, setHistory] = useState<any[]>([]);
-  const [executions, setExecutions] = useState<any[]>([]);
-  [executions];
-  const [acceptances, setAcceptances] = useState<any[]>([]);
-  const [occurrences, setOccurrences] = useState<any[]>([]);
-  const [ratings, setRatings] = useState<any[]>([]);
-  const [attachments, setAttachments] = useState<any[]>([]);
+  const [items, setItems] = useState<ServiceOrderItem[]>([]);
+  const [history, setHistory] = useState<ServiceOrderStatusHistory[]>([]);
+  const [executions, setExecutions] = useState<ServiceExecution[]>([]);
+  const [acceptances, setAcceptances] = useState<ServiceAcceptance[]>([]);
+  const [occurrences, setOccurrences] = useState<ServiceOccurrence[]>([]);
+  const [ratings, setRatings] = useState<CustomerRating[]>([]);
+  const [attachments, setAttachments] = useState<ServiceAttachment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const { addToast } = useToast();
 
   useEffect(() => {
     if (!id || !currentTenantId) {
@@ -53,30 +64,39 @@ export default function ServicoOrdemDetailPage() {
     const load = async () => {
       try {
         setIsLoading(true);
-        const [orderData, itemsData, historyData, executionsData, acceptancesData, occurrencesData, ratingsData, attachmentsData] = await Promise.all([
-          servicesRepository.findOrders(currentTenantId),
-          servicesRepository.findOrderItems(currentTenantId, id),
-          servicesRepository.findOrderStatusHistory(currentTenantId, id),
-          servicesRepository.findExecutions(currentTenantId),
-          servicesRepository.findAcceptances(currentTenantId),
-          servicesRepository.findOccurrencesByOrder(currentTenantId, id),
-          servicesRepository.findRatingsByOrder(currentTenantId, id),
-          servicesRepository.findAttachments(currentTenantId, 'service_order', id),
-        ]);
-
-        const found = orderData.find((o) => o.id === id);
-        if (found) {
-          setOrder(found);
-          setItems(itemsData);
-          setHistory(historyData);
-          setExecutions(executionsData.filter((e) => e.service_order_id === id));
-          setAcceptances(acceptancesData.filter((a) => a.service_order_id === id));
-          setOccurrences(occurrencesData);
-          setRatings(ratingsData);
-          setAttachments(attachmentsData);
-        } else {
+        // Busca a ordem diretamente por (tenant_id, id). Carregar todas as ordens
+        // do tenant apenas para encontrar uma unidade é ineficiente e vazaria
+        // dados de outras ordens para a memória do navegador.
+        const orderData = await servicesRepository.findOrderById(
+          currentTenantId,
+          id,
+        );
+        if (!orderData) {
+          setOrder(null);
           setError('Ordem de serviço não encontrada');
+          return;
         }
+
+        const [itemsData, historyData, executionsData, acceptancesData, occurrencesData, ratingsData, attachmentsData] =
+          await Promise.all([
+            servicesRepository.findOrderItems(currentTenantId, id),
+            servicesRepository.findOrderStatusHistory(currentTenantId, id),
+            servicesRepository.findExecutionsByOrder(currentTenantId, id),
+            servicesRepository.findAcceptancesByOrder(currentTenantId, id),
+            servicesRepository.findOccurrencesByOrder(currentTenantId, id),
+            servicesRepository.findRatingsByOrder(currentTenantId, id),
+            servicesRepository.findAttachments(currentTenantId, 'service_order', id),
+          ]);
+
+        setOrder(orderData);
+        setItems(itemsData);
+        setHistory(historyData);
+        setExecutions(executionsData);
+        setAcceptances(acceptancesData);
+        setOccurrences(occurrencesData);
+        setRatings(ratingsData);
+        setAttachments(attachmentsData);
+        setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao carregar ordem');
       } finally {
@@ -85,6 +105,30 @@ export default function ServicoOrdemDetailPage() {
     };
     load();
   }, [id, currentTenantId]);
+
+  /**
+   * Exclui a ordem de serviço em produção.
+   * Antes este botão apenas redirecionava, simulando uma exclusão que nunca
+   * ocorria. A remoção é feita pelo repository, que filtra por tenant_id e id
+   * (além da RLS do Supabase), e o sucesso/falha é comunicado ao usuário.
+   */
+  const handleDelete = async () => {
+    if (!id || !currentTenantId) return;
+    if (!window.confirm('Excluir esta ordem?')) return;
+    try {
+      setIsDeleting(true);
+      await servicesRepository.deleteOrder(currentTenantId, id);
+      addToast('Ordem de serviço excluída.', 'success');
+      navigate('/dashboard/servicos/ordens');
+    } catch (err) {
+      addToast(
+        err instanceof Error ? err.message : 'Erro ao excluir ordem',
+        'error',
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -126,8 +170,8 @@ export default function ServicoOrdemDetailPage() {
           <Button variant="outline" size="sm" onClick={() => navigate(`/dashboard/servicos/ordens/${id}/editar`)}>
             <Edit className="mr-2 h-4 w-4" /> Editar
           </Button>
-          <Button variant="danger" size="sm" onClick={() => { if (window.confirm('Excluir esta ordem?')) { navigate('/dashboard/servicos/ordens'); } }}>
-            <Trash2 className="mr-2 h-4 w-4" /> Excluir
+          <Button variant="danger" size="sm" onClick={handleDelete} disabled={isDeleting}>
+            <Trash2 className="mr-2 h-4 w-4" /> {isDeleting ? 'Excluindo...' : 'Excluir'}
           </Button>
         </div>
       </div>

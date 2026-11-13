@@ -94,7 +94,7 @@ export default function Funcionarios() {
     setSelected(employee);
     setForm({
       employee_code: employee.employee_code,
-      hire_date: employee.hire_date,
+      hire_date: employee.hire_date || '',
       termination_date: employee.termination_date || '',
       salary: employee.salary?.toString() || '',
       status: employee.status,

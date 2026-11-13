@@ -134,6 +134,21 @@ export class ServicesRepository extends SupabaseRepository {
     return (data || []) as ServiceOrder[];
   }
 
+  async findOrderById(
+    tenantId: string,
+    id: string,
+  ): Promise<ServiceOrder | null> {
+    if (!this.supabase) return null;
+    const { data, error } = await this.supabase
+      .from('service_orders')
+      .select('*')
+      .eq('tenant_id', tenantId)
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw error;
+    return (data as ServiceOrder) ?? null;
+  }
+
   async createOrder(input: ServiceOrderCreateInput): Promise<ServiceOrder> {
     if (!this.supabase) throw new Error('Supabase não configurado');
     const { data, error } = await this.supabase
@@ -178,6 +193,21 @@ export class ServicesRepository extends SupabaseRepository {
       .from('service_executions')
       .select('*')
       .eq('tenant_id', tenantId)
+      .order('started_at', { ascending: false });
+    if (error) throw error;
+    return (data || []) as ServiceExecution[];
+  }
+
+  async findExecutionsByOrder(
+    tenantId: string,
+    serviceOrderId: string,
+  ): Promise<ServiceExecution[]> {
+    if (!this.supabase) return [];
+    const { data, error } = await this.supabase
+      .from('service_executions')
+      .select('*')
+      .eq('tenant_id', tenantId)
+      .eq('service_order_id', serviceOrderId)
       .order('started_at', { ascending: false });
     if (error) throw error;
     return (data || []) as ServiceExecution[];
@@ -307,6 +337,21 @@ export class ServicesRepository extends SupabaseRepository {
       .from('service_acceptances')
       .select('*')
       .eq('tenant_id', tenantId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data || []) as ServiceAcceptance[];
+  }
+
+  async findAcceptancesByOrder(
+    tenantId: string,
+    serviceOrderId: string,
+  ): Promise<ServiceAcceptance[]> {
+    if (!this.supabase) return [];
+    const { data, error } = await this.supabase
+      .from('service_acceptances')
+      .select('*')
+      .eq('tenant_id', tenantId)
+      .eq('service_order_id', serviceOrderId)
       .order('created_at', { ascending: false });
     if (error) throw error;
     return (data || []) as ServiceAcceptance[];

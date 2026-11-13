@@ -133,11 +133,11 @@ describe('AdminSidebar - Primeiro item: Meu Usuário', () => {
 
   it('1. Exibe a Central 24H como primeiro item para Admin Master', () => {
     renderSidebar();
-    const nav = screen.getByRole('navigation', { name: 'Módulos' });
+    const nav = screen.getByRole('navigation', { name: 'Navegação central' });
     const links = nav.querySelectorAll('a');
     expect(links[0]).toHaveTextContent('Central 24H');
     expect(links[0]).toHaveAttribute('href', '/dashboard/global');
-    expect(links[1]).toHaveTextContent('Admin Master');
+    expect(links[1]).toHaveTextContent('Home Master');
     expect(links[1]).toHaveAttribute('href', '/dashboard/admin-master');
   });
 
@@ -149,9 +149,10 @@ describe('AdminSidebar - Primeiro item: Meu Usuário', () => {
       isAdminMaster: false,
     };
     renderSidebar({ isAdminMaster: false });
-    const nav = screen.getByRole('navigation', { name: 'Módulos' });
+    const nav = screen.getByRole('navigation', { name: 'Navegação central' });
     const primeiroLink = nav.querySelector('a');
     expect(primeiroLink).toHaveTextContent('Meu Usuário');
+    expect(primeiroLink).toHaveAttribute('href', '/minha-conta');
   });
 
   it('3. mantém acesso à conta no rodapé para admin_master', () => {

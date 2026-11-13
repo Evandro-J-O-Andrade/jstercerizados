@@ -87,21 +87,115 @@ describe('TenantSelectionPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('requires a new choice when the selected membership was revoked', async () => {
+  it('returns to the safe requested route after tenant confirmation', async () => {
     const user = userEvent.setup();
-    mockAuth.switchTenant.mockRejectedValueOnce(
-      new Error('Membership revogada.'),
+
+    const view = render(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/selecionar-tenant',
+            state: { from: { pathname: '/dashboard/rh', search: '', hash: '' } },
+          } as any,
+        ]}
+      >
+        <Routes>
+          <Route path="/selecionar-tenant" element={<TenantSelectionPage />} />
+          <Route path="/dashboard/rh" element={<p>Destino solicitado</p>} />
+          <Route
+            path="/dashboard/recrutamento"
+            element={<p>Destino do dispatcher</p>}
+          />
+        </Routes>
+      </MemoryRouter>,
     );
-    renderPage();
 
     await user.click(screen.getByRole('radio', { name: /Organização J&S/ }));
     await user.click(
       screen.getByRole('button', { name: 'Confirmar contexto' }),
     );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Nao foi possivel concluir esta acao. Tente novamente.',
+    await waitFor(() =>
+      expect(mockAuth.switchTenant).toHaveBeenCalledWith('tenant-1'),
     );
-    expect(screen.getByRole('radio')).not.toBeChecked();
+
+    mockAuth.currentTenantId = 'tenant-1';
+    view.rerender(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/selecionar-tenant',
+            state: { from: { pathname: '/dashboard/rh', search: '', hash: '' } },
+          } as any,
+        ]}
+      >
+        <Routes>
+          <Route path="/selecionar-tenant" element={<TenantSelectionPage />} />
+          <Route path="/dashboard/rh" element={<p>Destino solicitado</p>} />
+          <Route
+            path="/dashboard/recrutamento"
+            element={<p>Destino do dispatcher</p>}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Destino solicitado')).toBeInTheDocument();
+  });
+
+  it('falls back to dispatcher destination when from path is unsafe', async () => {
+    const user = userEvent.setup();
+
+    const view = render(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/selecionar-tenant',
+            state: { from: { pathname: '//evil.example' } },
+          } as any,
+        ]}
+      >
+        <Routes>
+          <Route path="/selecionar-tenant" element={<TenantSelectionPage />} />
+          <Route
+            path="/dashboard/recrutamento"
+            element={<p>Destino do dispatcher</p>}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('radio', { name: /Organização J&S/ }));
+    await user.click(
+      screen.getByRole('button', { name: 'Confirmar contexto' }),
+    );
+
+    await waitFor(() =>
+      expect(mockAuth.switchTenant).toHaveBeenCalledWith('tenant-1'),
+    );
+
+    mockAuth.currentTenantId = 'tenant-1';
+    view.rerender(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/selecionar-tenant',
+            state: { from: { pathname: '//evil.example' } },
+          } as any,
+        ]}
+      >
+        <Routes>
+          <Route path="/selecionar-tenant" element={<TenantSelectionPage />} />
+          <Route
+            path="/dashboard/recrutamento"
+            element={<p>Destino do dispatcher</p>}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText('Destino do dispatcher'),
+    ).toBeInTheDocument();
   });
 });

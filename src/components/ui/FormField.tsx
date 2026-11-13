@@ -1,6 +1,8 @@
 import { type ReactNode } from 'react';
 import { cn } from '@/utils';
 import { Label } from '@/components/ui/Label';
+import { HelpTrigger } from '@/components/help';
+import type { HelpTarget } from '@/platform/help';
 
 interface FormFieldProps {
   label?: string;
@@ -9,6 +11,7 @@ interface FormFieldProps {
   required?: boolean;
   className?: string;
   children: ReactNode;
+  helpTarget?: Partial<HelpTarget>;
 }
 
 export function FormField({
@@ -18,18 +21,24 @@ export function FormField({
   required,
   className,
   children,
+  helpTarget,
 }: FormFieldProps) {
   const fieldId =
     (children as any)?.props?.id ?? (children as any)?.props?.name;
 
   return (
     <div className={cn('w-full', className)}>
-      {label && (
-        <Label htmlFor={fieldId}>
-          {label}
-          {required && <span className="text-destructive ml-1">*</span>}
-        </Label>
-      )}
+      <div className="flex items-center gap-2">
+        {label && (
+          <Label htmlFor={fieldId}>
+            {label}
+            {required && <span className="text-destructive ml-1">*</span>}
+          </Label>
+        )}
+        {helpTarget && (
+          <HelpTrigger target={helpTarget} label="Ajuda deste campo" size="sm" />
+        )}
+      </div>
       {children}
       {error && (
         <p

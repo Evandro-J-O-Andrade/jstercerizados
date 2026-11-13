@@ -20,7 +20,7 @@ import {
 import { getAvailableModulesFromCellRegistry } from '@/core/cells/cell-to-module-definition';
 import { AdminModuleLayout } from '@/shell/AdminModuleLayout';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
-import { EmptyState } from '@/components/fallback';
+import DashboardNotFound from '@/pages/dashboard/DashboardNotFound';
 import { RouteLoadingFallback } from '@/components/ui/RouteLoadingFallback';
 import { Clock, ShieldAlert } from 'lucide-react';
 import { cn } from '@/utils';
@@ -179,18 +179,6 @@ function FeatureCard({ feature }: { feature: ModuleFeature }) {
   );
 }
 
-function ModulePlaceholder() {
-  return (
-    <div className="min-w-0 flex-1 py-8">
-      <EmptyState
-        title="Em breve"
-        description="Esta funcionalidade está em desenvolvimento e estará disponível em breve."
-        icon={Clock}
-      />
-    </div>
-  );
-}
-
 /**
  * Converte uma rota absoluta legada (`/dashboard/vagas`) no path relativo usado
  * pelas rotas deste router, trocando segmentos de parâmetro (`:id`) pelo
@@ -339,10 +327,12 @@ export function ModuleRouter({
               {registry?.map((route) =>
                 renderModuleRoute(route, module, activePermissions),
               )}
-              <Route path="*" element={<ModulePlaceholder />} />
+              <Route path="*" element={<DashboardNotFound />} />
             </Route>
           );
         })}
+        {/* Rota inexistente dentro do dashboard: 404 explícito, nunca tela vazia. */}
+        <Route path="*" element={<DashboardNotFound />} />
       </Routes>
     </Suspense>
   );

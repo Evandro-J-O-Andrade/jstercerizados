@@ -81,7 +81,7 @@ export default function CandidateRegister() {
       } else if (result.status === 'email_pending') {
         setPendingNotice(true);
       } else {
-        navigate('/candidato');
+        navigate('/dashboard/candidato');
       }
     } catch (err) {
       submittedRef.current = true;

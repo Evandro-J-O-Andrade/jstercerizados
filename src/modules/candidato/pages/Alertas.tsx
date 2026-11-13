@@ -12,7 +12,7 @@ import { SEO } from '@/components/ui/SEO';
 import { COMPANY } from '@/config';
 import type { JobAlertFrequency } from '@/modules/candidato/repositories/candidate-portal';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 const FREQUENCY_LABELS: Record<JobAlertFrequency, string> = {
   instant: 'Imediato',

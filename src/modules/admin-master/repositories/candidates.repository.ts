@@ -19,8 +19,6 @@ export interface AdminCandidatePersonRef {
   full_name: string | null;
   email: string | null;
   phone: string | null;
-  city: string | null;
-  state: string | null;
   status: string | null;
 }
 
@@ -34,7 +32,7 @@ export interface AdminCandidateDetail extends CandidateRow {
   applications: Array<{
     id: string;
     job_id: string;
-    current_stage: string;
+    current_stage_id: string | null;
     applied_at: string;
     updated_at: string;
     source: string | null;
@@ -79,7 +77,7 @@ export function createAdminCandidateRepository(): AdminCandidateRepository {
         .select(
           `
           *,
-          person:people(id, full_name, email, phone, city, state, status),
+          person:people(id, full_name, email, phone, status),
           applications(id)
         `,
         )
@@ -135,8 +133,8 @@ export function createAdminCandidateRepository(): AdminCandidateRepository {
         .select(
           `
           *,
-          person:people(id, full_name, email, phone, city, state, status),
-          applications(id, job_id, current_stage, applied_at, updated_at, source)
+          person:people(id, full_name, email, phone, status),
+          applications(id, job_id, current_stage_id, applied_at, updated_at, source)
         `,
         )
         .eq('id', id)
@@ -185,11 +183,17 @@ export function createAdminCandidateRepository(): AdminCandidateRepository {
         .from('candidates')
         .update(updates)
         .eq('id', id)
-        .select('*')
-        .single();
+        .select('*');
 
+      // PostgREST devolve 406 PGRST116 quando nenhuma linha é afetada
+      // (ex.: id inexistente ou RLS negando). .single() reescreve isso como
+      // erro genérico; com .select() (array) propagamos o caso vazio como
+      // erro explícito em vez de mascarar como "sucesso vazio".
       if (error) return { error: error.message };
-      return { updated: data as CandidateRow };
+      if (!data || data.length === 0) {
+        return { error: 'Nenhum registro foi atualizado (id inexistente ou permissão negada).' };
+      }
+      return { updated: data[0] as CandidateRow };
     },
   };
 }

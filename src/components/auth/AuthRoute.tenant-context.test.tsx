@@ -55,6 +55,14 @@ function renderRoute(initialPath: string) {
             </AuthRoute>
           }
         />
+        <Route
+          path="/dashboard/modulos"
+          element={
+            <AuthRoute>
+              <p>Catálogo de módulos</p>
+            </AuthRoute>
+          }
+        />
         <Route path="/onboarding" element={<p>Onboarding</p>} />
       </Routes>
     </MemoryRouter>,
@@ -101,5 +109,41 @@ describe('AuthRoute tenant context', () => {
     renderRoute('/dashboard/seguranca');
 
     expect(screen.getByText('Segurança global')).toBeInTheDocument();
+  });
+
+  it('keeps the module catalog available for Admin Master without a tenant selection', () => {
+    mockAuth.isAdminMaster = true;
+    renderRoute('/dashboard/modulos');
+
+    expect(screen.getByText('Catálogo de módulos')).toBeInTheDocument();
+  });
+
+  it('routes Admin Master with memberships but no tenant to tenant selection for tenant-scoped routes', () => {
+    mockAuth.isAdminMaster = true;
+    mockAuth.currentTenantId = null;
+    mockAuth.tenantMemberships = [
+      { id: 'membership-1', tenant_id: 'tenant-1', status: 'active' },
+    ];
+    renderRoute('/dashboard/rh');
+
+    expect(screen.getByText('Seleção de tenant')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Conteúdo tenant-scoped'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows explicit context state for Admin Master without tenant and without memberships', () => {
+    mockAuth.isAdminMaster = true;
+    mockAuth.currentTenantId = null;
+    mockAuth.tenantMemberships = [];
+    renderRoute('/dashboard/rh');
+
+    expect(
+      screen.getByText('Contexto de organização necessário'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Seleção de tenant')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Conteúdo tenant-scoped'),
+    ).not.toBeInTheDocument();
   });
 });

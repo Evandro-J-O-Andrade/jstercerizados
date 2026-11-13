@@ -146,8 +146,10 @@ function buildStats(employees: Employee[]): RhStats {
     const status = employee.status || 'unknown';
     counts.set(status, (counts.get(status) || 0) + 1);
 
-    const hireDate = new Date(employee.hire_date);
-    if (!Number.isNaN(hireDate.getTime())) {
+    // hire_date é opcional no contrato (pode ser nulo); sem a guarda o construtor
+    // de Date recebia null e quebrava a tipagem em build estrito.
+    const hireDate = employee.hire_date ? new Date(employee.hire_date) : null;
+    if (hireDate && !Number.isNaN(hireDate.getTime())) {
       const key = monthKey(hireDate);
       if (admissions.has(key)) {
         admissions.set(key, (admissions.get(key) || 0) + 1);
@@ -222,8 +224,8 @@ function buildStats(employees: Employee[]): RhStats {
     total: employees.length,
     active: employees.filter((employee) => employee.status === 'active').length,
     admissions30d: employees.filter((employee) => {
-      const date = new Date(employee.hire_date);
-      return !Number.isNaN(date.getTime()) && date >= limit30;
+      const date = employee.hire_date ? new Date(employee.hire_date) : null;
+      return date !== null && !Number.isNaN(date.getTime()) && date >= limit30;
     }).length,
     onLeave: employees.filter((employee) => employee.status === 'on_leave')
       .length,

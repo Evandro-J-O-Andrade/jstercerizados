@@ -88,7 +88,9 @@ describe('CHECK BOULER 24H — DispatcherMaster Flow & State Machine', () => {
       false, // hasMembership (candidato não tem tenant membership)
       { isCandidate: true, roleNames: ['candidato'] },
     );
-    expect(dest).toBe('/candidato');
+    // Célula Candidato: home canônica no shell compartilhado do SaaS.
+    // O antigo portal separado (/candidato) foi extinto.
+    expect(dest).toBe('/dashboard/candidato');
   });
 
   it('6. Direciona Administrador Master para /dashboard/global (Central 24H)', () => {

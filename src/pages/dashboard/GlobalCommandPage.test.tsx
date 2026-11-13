@@ -64,7 +64,11 @@ describe('GlobalCommandPage observability', () => {
         <GlobalCommandPage />
       </MemoryRouter>,
     );
-    await waitFor(() => expect(screen.getByText('OK')).toBeInTheDocument());
+    // O nome da célula de teste é "OK" e o selo de saúde também é "OK";
+    // por isso a asserção usa getAllByText para não depender de unicidade.
+    await waitFor(() =>
+      expect(screen.getAllByText('OK').length).toBeGreaterThan(0),
+    );
     expect(screen.getAllByText(/Probes locais:/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Heartbeat funcional:/i).length).toBeGreaterThan(0);
     expect(
@@ -101,8 +105,10 @@ describe('GlobalCommandPage observability', () => {
         <GlobalCommandPage />
       </MemoryRouter>,
     );
-    await waitFor(() => expect(screen.getByText('OK')).toBeInTheDocument());
-    expect(screen.getByText('BROKEN')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getAllByText('OK').length).toBeGreaterThan(0),
+    );
+    expect(screen.getAllByText('BROKEN').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Falha isolada/i).length).toBeGreaterThan(0);
   });
 });

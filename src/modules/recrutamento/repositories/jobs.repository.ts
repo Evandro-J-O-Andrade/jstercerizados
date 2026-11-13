@@ -217,28 +217,49 @@ export const jobsRepository = {
    *
    * When tenantId is empty/null, the query runs WITHOUT a tenant_id filter.
    * This preserves the public-slug lookup behavior used by /vagas/:slug.
+   *
+   * `publishedOnly` é usado pela busca pública: além de não depender de sessão,
+   * restringe a `status = 'published'` para que um rascunho, uma vaga pausada ou
+   * encerrada nunca seja entregue pela URL pública (a RLS é a primeira barreira,
+   * esta é a segunda).
+   *
+   * Usa `limit(1) + maybeSingle()` em vez de `single()` porque `single()` falha
+   * com PGRST116 tanto quando não há linha quanto quando há mais de uma (slug
+   * repetido entre tenants). Com `maybeSingle()` a ausência vira `data = null`
+   * sem erro, permitindo à interface distinguir "não existe" de "falha de rede".
    */
   async getBySlug(
     tenantId: string | null,
     slug: string,
+    options?: { publishedOnly?: boolean },
   ): Promise<RepositoryResult<Job>> {
     try {
       const supabase = getSupabaseClient();
       if (!supabase) throw new Error('Supabase client not available');
 
-      let query = supabase.from('jobs').select('*').eq('slug', slug);
+      const column = '*, companies ( name, trading_name, logo_url )';
+      let query = supabase.from('jobs').select(column).eq('slug', slug);
 
       if (tenantId && tenantId.trim() !== '') {
         query = query.eq('tenant_id', tenantId);
       }
+      if (options?.publishedOnly) {
+        query = query.eq('status', 'published');
+      }
 
-      const { data, error } = await query.single();
+      const { data, error } = await query
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
 
       if (error) {
         return { data: null, error };
       }
+      if (!data) {
+        return { data: null, error: null };
+      }
 
-      return { data: mapJobRow(data), error: null };
+      return { data: mapJobListItemRow(data), error: null };
     } catch (error) {
       return { data: null, error: error as Error };
     }

@@ -87,7 +87,12 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
     if (!isLoading && isAuthenticated && person) {
       // Sempre navegar para a tela de boas-vindas após o login.
       // O destino final é escolhido pelo usuário ao clicar em "Continuar".
-      navigate('/auth/welcome', { replace: true });
+      // Preserva o destino original (rom) para que o usuário que recebeu um
+      // link profundo retorne a ele depois das boas-vindas, em vez de cair na home.
+      navigate('/auth/welcome', {
+        replace: true,
+        state: { from: (location.state as { from?: unknown } | null)?.from ?? location },
+      });
     }
   }, [isLoading, isAuthenticated, person, navigate]);
 
@@ -248,7 +253,7 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
       <div className="bg-card lg:border-border mx-auto grid min-h-dvh w-full max-w-[1680px] grid-cols-1 lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.88fr)] lg:overflow-hidden lg:rounded-2xl lg:border">
         <section
           aria-label="J&S Empregos"
-          className="bg-surface text-foreground relative hidden min-h-[calc(100dvh-3rem)] flex-col justify-between overflow-hidden p-12 lg:flex xl:p-16"
+          className="bg-surface text-foreground relative min-h-[calc(100dvh-3rem)] flex-col justify-between overflow-hidden p-4 lg:p-12 xl:p-16 lg:min-h-[calc(100dvh-3rem)] lg:flex"
         >
           <SafeImage
             src={IMAGES.hero.login.src}
@@ -259,20 +264,20 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
             skeleton={false}
           />
           <div className="bg-surface/85 absolute inset-0" aria-hidden="true" />
-          <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center py-16 text-center">
+          <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center py-8 lg:py-16 text-center">
             <img
               src="/images/global/brand/Login.png"
               alt=""
-              className="mb-10 h-40 w-40 shrink-0 object-contain"
+              className="mb-6 lg:mb-10 h-32 lg:h-40 w-auto shrink-0 object-contain"
               fetchPriority="high"
             />
-            <p className="text-primary text-sm font-semibold uppercase">
+            <p className="text-[var(--brand-js-maroon)] text-sm font-semibold uppercase">
               Portal de acesso · {COMPANY.brand}
             </p>
-            <h2 className="mt-4 text-4xl leading-tight font-bold xl:text-5xl">
+            <h2 className="mt-3 lg:mt-4 text-4xl leading-tight font-bold xl:text-5xl">
               {COMPANY.tagline}
             </h2>
-            <p className="text-foreground/75 mt-5 max-w-lg text-base leading-relaxed">
+            <p className="text-foreground/75 mt-4 lg:mt-5 max-w-lg text-base leading-relaxed">
               {COMPANY.description}
             </p>
           </div>
@@ -314,7 +319,7 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
                           className={cn(
                             'flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition-all duration-200 sm:flex-row sm:gap-2 sm:px-4 sm:text-sm',
                             accessFlow === flow
-                              ? 'bg-primary text-primary-foreground shadow-md'
+                              ? 'bg-[var(--brand-js-maroon)] text-[var(--brand-js-on-maroon)] shadow-md'
                               : 'text-muted-foreground hover:bg-muted',
                           )}
                           data-flow={flow}
@@ -345,8 +350,8 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
                         className={cn(
                           'mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl backdrop-blur-sm',
                           accessFlow === 'admin'
-                            ? 'bg-primary/20 text-primary'
-                            : 'bg-primary/10 text-primary',
+                            ? 'bg-[var(--brand-js-maroon)]/20 text-[var(--brand-js-maroon)]'
+                            : 'bg-[var(--brand-js-maroon)]/10 text-[var(--brand-js-maroon)]',
                         )}
                       >
                         {config.icon}

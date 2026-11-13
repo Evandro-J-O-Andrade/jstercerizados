@@ -1,4 +1,4 @@
-export type ServiceStatus = 'draft' | 'published' | 'archived';
+﻿export type ServiceStatus = 'draft' | 'published' | 'archived';
 
 export interface Service {
   id: string;
@@ -191,13 +191,20 @@ export interface WorkOrder {
   id: string;
   tenant_id: string;
   service_order_id: string | null;
+  contract_id: string | null;
+  customer_id: string | null;
+  location_id: string | null;
+  assigned_employee_id: string | null;
   title: string;
   description: string | null;
   status: ServiceOrderStatus;
-  priority: 'baixa' | 'media' | 'alta' | 'critica';
-  scheduled_at: string | null;
+  priority: 'low' | 'normal' | 'high' | 'critical';
+  scheduled_start: string | null;
+  scheduled_end: string | null;
   started_at: string | null;
   completed_at: string | null;
+  completion_notes: string | null;
+  created_by: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -206,10 +213,16 @@ export interface WorkOrderAssignment {
   id: string;
   tenant_id: string;
   work_order_id: string;
-  person_id: string;
+  employee_id: string;
   role: string | null;
-  assigned_at: string;
+  scheduled_start: string | null;
+  scheduled_end: string | null;
+  actual_start: string | null;
+  actual_end: string | null;
+  status: 'assigned' | 'confirmed' | 'in_progress' | 'completed' | 'absent' | 'cancelled';
+  notes: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 export interface ServiceExecution {
@@ -283,4 +296,108 @@ export interface CustomerRating {
   rated_by: string | null;
   rated_at: string;
   created_at: string;
+}
+
+export interface WorkOrderChecklist {
+  id: string;
+  tenant_id: string;
+  work_order_id: string;
+  item_text: string;
+  is_checked: boolean;
+  checked_by: string | null;
+  checked_at: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkOrderChecklistCreateInput {
+  tenant_id: string;
+  work_order_id: string;
+  item_text: string;
+  is_checked?: boolean;
+  checked_by?: string | null;
+  checked_at?: string | null;
+  notes?: string | null;
+}
+
+export interface WorkOrderMaterial {
+  id: string;
+  tenant_id: string;
+  work_order_id: string;
+  product_id: string;
+  stock_lot_id: string | null;
+  planned_quantity: number;
+  used_quantity: number;
+  returned_quantity: number;
+  unit_cost: number | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkOrderMaterialCreateInput {
+  tenant_id: string;
+  work_order_id: string;
+  product_id: string;
+  stock_lot_id?: string | null;
+  planned_quantity?: number;
+  used_quantity?: number;
+  returned_quantity?: number;
+  unit_cost?: number | null;
+  notes?: string | null;
+}
+
+export interface WorkOrderOccurrence {
+  id: string;
+  tenant_id: string;
+  work_order_id: string;
+  occurrence_type: string;
+  description: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  reported_by: string | null;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkOrderOccurrenceCreateInput {
+  tenant_id: string;
+  work_order_id: string;
+  occurrence_type: string;
+  description: string;
+  severity?: 'low' | 'medium' | 'high' | 'critical';
+  reported_by?: string | null;
+  resolved_by?: string | null;
+  resolved_at?: string | null;
+  notes?: string | null;
+}
+
+export interface WorkOrderAcceptance {
+  id: string;
+  tenant_id: string;
+  work_order_id: string;
+  customer_id: string | null;
+  approved_by: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  approved_at: string | null;
+  rejected_at: string | null;
+  comments: string | null;
+  signature_document_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkOrderAcceptanceCreateInput {
+  tenant_id: string;
+  work_order_id: string;
+  customer_id?: string | null;
+  approved_by?: string | null;
+  status?: 'pending' | 'approved' | 'rejected';
+  approved_at?: string | null;
+  rejected_at?: string | null;
+  comments?: string | null;
+  signature_document_id?: string | null;
 }

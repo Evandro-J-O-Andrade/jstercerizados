@@ -195,6 +195,7 @@ function createThenable(value: { data: any; error: any }) {
   promise.update = vi.fn(() => promise);
   promise.delete = vi.fn(() => promise);
   promise.single = vi.fn(() => Promise.resolve(value));
+  promise.maybeSingle = vi.fn(() => Promise.resolve(value));
   return promise;
 }
 
@@ -544,6 +545,109 @@ describe('ServicesRepository — tenant CRUD', () => {
       const query = mockFrom.mock.results[0].value;
       expect(query.delete).toHaveBeenCalled();
       expect(query.eq).toHaveBeenCalledWith('id', 'exec-1');
+    });
+  });
+
+  describe('findOrderById', () => {
+    it('busca a ordem por tenant e id sem carregar a lista completa', async () => {
+      mockFrom.mockReturnValueOnce(
+        createThenable({ data: orderRow(), error: null }),
+      );
+
+      const result = await repository.findOrderById('tenant-1', 'ord-1');
+
+      expect(mockFrom).toHaveBeenCalledWith('service_orders');
+      const query = mockFrom.mock.results[0].value;
+      expect(query.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(query.eq).toHaveBeenCalledWith('id', 'ord-1');
+      expect(query.maybeSingle).toHaveBeenCalled();
+      expect(query.order).not.toHaveBeenCalled();
+      expect(result?.id).toBe('ord-1');
+    });
+
+    it('retorna null quando a ordem não existe', async () => {
+      mockFrom.mockReturnValueOnce(
+        createThenable({ data: null, error: null }),
+      );
+
+      await expect(
+        repository.findOrderById('tenant-1', 'ord-inexistente'),
+      ).resolves.toBeNull();
+    });
+
+    it('propaga erro do banco', async () => {
+      mockFrom.mockReturnValueOnce(
+        createThenable({ data: null, error: { message: 'db down' } }),
+      );
+
+      await expect(
+        repository.findOrderById('tenant-1', 'ord-1'),
+      ).rejects.toThrow('db down');
+    });
+
+    it('retorna null sem cliente supabase', async () => {
+      const repo = new ServicesRepository(null as any);
+      await expect(repo.findOrderById('tenant-1', 'ord-1')).resolves.toBeNull();
+    });
+  });
+
+  describe('findExecutionsByOrder', () => {
+    it('filtra execuções por tenant e ordem de serviço', async () => {
+      const rows = [executionRow(), executionRow({ id: 'exec-2' })];
+      mockFrom.mockReturnValueOnce(createThenable({ data: rows, error: null }));
+
+      const result = await repository.findExecutionsByOrder(
+        'tenant-1',
+        'ord-1',
+      );
+
+      expect(mockFrom).toHaveBeenCalledWith('service_executions');
+      const query = mockFrom.mock.results[0].value;
+      expect(query.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(query.eq).toHaveBeenCalledWith('service_order_id', 'ord-1');
+      expect(query.order).toHaveBeenCalledWith('started_at', {
+        ascending: false,
+      });
+      expect(result).toHaveLength(2);
+    });
+
+    it('retorna array vazio sem cliente supabase', async () => {
+      const repo = new ServicesRepository(null as any);
+      await expect(
+        repo.findExecutionsByOrder('tenant-1', 'ord-1'),
+      ).resolves.toEqual([]);
+    });
+  });
+
+  describe('findAcceptancesByOrder', () => {
+    it('filtra aceites por tenant e ordem de serviço', async () => {
+      const rows = [
+        {
+          id: 'acc-1',
+          tenant_id: 'tenant-1',
+          service_order_id: 'ord-1',
+          created_at: '2024-01-01',
+        },
+      ];
+      mockFrom.mockReturnValueOnce(createThenable({ data: rows, error: null }));
+
+      const result = await repository.findAcceptancesByOrder(
+        'tenant-1',
+        'ord-1',
+      );
+
+      expect(mockFrom).toHaveBeenCalledWith('service_acceptances');
+      const query = mockFrom.mock.results[0].value;
+      expect(query.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+      expect(query.eq).toHaveBeenCalledWith('service_order_id', 'ord-1');
+      expect(result).toHaveLength(1);
+    });
+
+    it('retorna array vazio sem cliente supabase', async () => {
+      const repo = new ServicesRepository(null as any);
+      await expect(
+        repo.findAcceptancesByOrder('tenant-1', 'ord-1'),
+      ).resolves.toEqual([]);
     });
   });
 });

@@ -12,7 +12,7 @@ import { candidateDocumentsRepository } from '@/modules/candidato/repositories/c
 import { DocumentDialog } from '@/modules/candidato/components/candidate/DocumentDialog';
 import type { CandidateDocument } from '@/modules/candidato/types/candidate';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 function documentTypeName(type: string | null | undefined): string {
   if (!type) return 'Documento';

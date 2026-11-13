@@ -2,6 +2,9 @@
 import { lazy } from 'react';
 import { CANDIDATO_PERMISSIONS } from '../permissions';
 
+// Componentes de negócio preservados (lazy) — nenhuma funcionalidade removida.
+// A célula passa a viver sob a base canônica `/dashboard/candidato`; os paths
+// abaixo são relativos e resolvidos pelo ModuleRouter com moduleRouteBase.
 const CandidatoDashboard = lazy(() =>
   import('@/modules/candidato/DashboardCandidato').then((m) => ({
     default: m.DashboardCandidato,
@@ -63,6 +66,11 @@ const CandidatoConfiguracoes = lazy(
   () => import('@/modules/candidato/pages/Configuracoes'),
 );
 
+/**
+ * 22 rotas funcionais da célula Candidato.
+ * Paths relativos preservados para montagem sob `/dashboard/candidato`.
+ * requiredPermissions mantêm os códigos reais já existentes (ver permissions/index.ts).
+ */
 export const CandidatoRoutes: ModuleRoute[] = [
   {
     path: '',

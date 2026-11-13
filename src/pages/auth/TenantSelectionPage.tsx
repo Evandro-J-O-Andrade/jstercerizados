@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Building2, Globe2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import { normalizeError } from '@/lib/error-normalizer';
+import { resolveReturnPath } from '@/core/routing/access-policy';
+
+// A resolução do destino de retorno é canônica em `@/core/routing/access-policy`.
+// Antes, esta página só aceitava `/dashboard/*` e perdia links legítimos (ex.:
+// `/minha-conta`), além de não bloquear portões de autenticação fora daqui.
+
 
 export default function TenantSelectionPage() {
   const {
@@ -17,6 +23,7 @@ export default function TenantSelectionPage() {
     resolvePostLoginDestination,
   } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [selectedTenantId, setSelectedTenantId] = useState(
     currentTenantId ?? '',
   );
@@ -41,11 +48,23 @@ export default function TenantSelectionPage() {
       (!confirmedTenantId || currentTenantId === confirmedTenantId)
     ) {
       setConfirmedTenantId(null);
-      navigate(resolvePostLoginDestination(), { replace: true });
+      const returnTo = resolveReturnPath(location.state);
+      const destination = returnTo ?? resolvePostLoginDestination();
+      if (import.meta.env.DEV) {
+        console.debug('[TenantSelectionPage] Navegando pós-seleção', {
+          returnTo,
+          destination,
+          currentTenantId,
+          confirmedTenantId,
+          hasState: !!location.state,
+        });
+      }
+      navigate(destination, { replace: true });
     }
   }, [
     confirmedTenantId,
     currentTenantId,
+    location.state,
     navigate,
     resolvePostLoginDestination,
   ]);
@@ -89,15 +108,15 @@ export default function TenantSelectionPage() {
           <div>
             <p className="text-muted-foreground text-sm">
               {person?.full_name
-                ? `Olá, ${person.full_name}.`
+                ? `OlÃ¡, ${person.full_name}.`
                 : 'Contexto de acesso'}
             </p>
             <h1 className="text-foreground mt-1 text-2xl font-bold">
-              Selecione uma organização
+              Selecione uma organizaÃ§Ã£o
             </h1>
             <p className="text-muted-foreground mt-2 text-sm leading-6">
-              A associação será validada novamente antes de carregar funções e
-              permissões. Nenhuma organização é escolhida automaticamente.
+              A associaÃ§Ã£o serÃ¡ validada novamente antes de carregar funÃ§Ãµes e
+              permissÃµes. Nenhuma organizaÃ§Ã£o Ã© escolhida automaticamente.
             </p>
           </div>
         </div>
@@ -114,7 +133,7 @@ export default function TenantSelectionPage() {
         {availableTenants.length > 0 ? (
           <fieldset className="space-y-3">
             <legend className="text-foreground mb-3 text-sm font-semibold">
-              Organizações disponíveis
+              OrganizaÃ§Ãµes disponÃ­veis
             </legend>
             {availableTenants.map((tenant) => {
               const isSelected = selectedTenantId === tenant.id;
@@ -170,12 +189,12 @@ export default function TenantSelectionPage() {
           </fieldset>
         ) : tenantMemberships.length > 0 ? (
           <p className="bg-destructive/10 text-destructive rounded-xl p-4 text-sm">
-            Há associações ativas, mas nenhum tenant correspondente foi
-            carregado. Atualize a sessão ou contate o administrador.
+            HÃ¡ associaÃ§Ãµes ativas, mas nenhum tenant correspondente foi
+            carregado. Atualize a sessÃ£o ou contate o administrador.
           </p>
         ) : (
           <p className="bg-muted/40 text-muted-foreground rounded-xl p-4 text-sm">
-            Não há uma associação ativa disponível para selecionar.
+            NÃ£o hÃ¡ uma associaÃ§Ã£o ativa disponÃ­vel para selecionar.
           </p>
         )}
 
@@ -189,7 +208,7 @@ export default function TenantSelectionPage() {
               disabled={isSubmitting}
             >
               <Globe2 className="mr-2 h-4 w-4" aria-hidden="true" />
-              Acessar administração global sem tenant
+              Acessar administraÃ§Ã£o global sem tenant
             </Button>
           </div>
         )}
@@ -199,9 +218,9 @@ export default function TenantSelectionPage() {
             type="button"
             variant="outline"
             className="mt-4 w-full"
-            onClick={() => navigate('/candidato', { replace: true })}
+            onClick={() => navigate('/dashboard/candidato', { replace: true })}
           >
-            Continuar para o portal do candidato
+            Continuar para a Ã¡rea do candidato
           </Button>
         )}
       </section>

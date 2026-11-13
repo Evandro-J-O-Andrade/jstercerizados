@@ -85,3 +85,58 @@ Quando a tarefa for de auditoria, não implementar. Produzir evidências e class
 **DOCUMENTAÇÃO PRIMEIRO. CÓDIGO DEPOIS. IMPLEMENTAÇÃO SOMENTE APÓS VERIFICAÇÃO. COMMIT, PUSH E DEPLOY SOMENTE COM AUTORIZAÇÃO EXPLÍCITA.**
 
 Quando houver dúvida, parar, documentar a dúvida e perguntar antes de alterar.
+
+
+---
+
+## EXCEÇÃO DOCUMENTADA — RODAPÉ CONTEXTUAL POR CÉLULA
+
+**Versão:** 1.0
+**Data:** 2026-11-13
+**Escopo:** exclusivo para o texto do rodapé do shell autenticado (`src/shell/AdminShell.tsx`)
+
+A regra "NUNCA alterar o conteúdo do footer" permanece válida para:
+
+- o rodapé institucional do **site público**;
+- o rodapé do **Admin Master** e das demais células administrativas;
+- layout, estrutura, cores, tipografia e espaçamento do rodapé.
+
+Fica autorizada, exclusivamente, a **variação do texto do rodapé por contexto da célula ativa**
+dentro do shell autenticado, quando a célula não for administrativa. O texto padrão
+(`<Empresa> — Sistema de Administração` / `Área restrita · Tenant isolado`) continua sendo o
+default de todas as células que não tenham identidade própria declarada.
+
+A variação deve:
+
+- ser resolvida por contexto da célula ativa, nunca por duplicação do shell;
+- manter o nome `J&S Empregos LTDA` (via `COMPANY`);
+- não alterar a estrutura visual do rodapé;
+- ser registrada em `IDENTIDADE_POR_CELULA` em `src/shell/AdminShell.tsx`.
+
+Esta exceção não autoriza rebranding, mudança de identidade da empresa nem alteração do footer público.
+
+---
+
+## DIRETRIZ PERMANENTE — ORQUESTRAÇÃO MULTIPLO AGENTE
+
+Para implementações complexas do CHECK BOULER 24H, utilizar um agente coordenador e subagentes
+especializados disponíveis no Kilo, separando CORE, interfaces, dados, segurança, testes e integração.
+Cada subagente deve ter responsabilidade clara, arquivos sob sua gestão, critérios de aceite e
+evidências de implementação. Evitar alterações concorrentes no mesmo arquivo. Se a delegação falhar,
+registrar o erro real e continuar somente com as ferramentas disponíveis, sem simular agentes executados.
+### 6.1 Identidade profissional obrigatória dos superagentes
+
+É proibido designar tarefa apenas por número ("Agente 1", "Agente 2"). Toda delegação deve nomear a especialidade e o nível de senioridade, além de: responsabilidade arquitetural, arquivos sob sua gestão, limites de modificação, entregáveis e critérios de aceite/testes.
+
+| Especialidade | Responsabilidade típica |
+|---|---|
+| Arquiteto de Software Staff — SaaS Multi-Tenant | CORE, CellRegistry, contratos, Dispatcher Master, fronteiras entre células |
+| Engenheiro de Segurança de Aplicações Sênior — IAM/RBAC/RLS | Porteiro, permissões efetivas, titularidade, isolamento multi-tenant |
+| Engenheiro de Banco de Dados Sênior — PostgreSQL/Supabase | Schema, migrations versionadas, RLS, policies, grants, índices, reconciliação com o remoto |
+| Engenheiro Frontend Sênior — React/TypeScript | Router, sidebar única, navegação contextual, componentes |
+| Engenheiro Full-Stack Sênior — ATS/HR Tech | Célula Candidato, dashboards, integrações funcionais |
+| Engenheiro de Plataforma Frontend — React Architecture | Providers, shell, contexto, ciclo de vida, Error Boundaries |
+| Engenheiro QA Automation Sênior | Vitest, RTL, contratos, autorização, regressão, evidências |
+| Tech Lead de Integração | Revisão, conflitos, checkpoints, homologação do gate |
+
+O Orquestrador Master não delega alteração concorrente do mesmo arquivo e não aprova gate com build vermelho por causa de sessão paralela.

@@ -252,25 +252,70 @@ describe('CompaniesRepository', () => {
   });
 
   describe('delete', () => {
-    it('deve remover relacionamento e retornar sem erro', async () => {
+    /**
+     * Ordem real das chamadas em delete():
+     * 1 companies (find) | 2 jobs | 3 contracts | 4 job_applications |
+     * 5 company_documents (checkDependencies) | 6 company_relationship_types |
+     * 7 company_relationships (delete) | 8 companies (delete)
+     */
+    function mockDeleteSemDependencias(tipo: { id: string } | null) {
       mockFrom
         .mockReturnValueOnce(
           createThenable({ data: { id: '1', tenant_id: 'tenant-1' }, error: null }),
-        )
-        .mockReturnValueOnce(createThenable({ data: null, error: null }));
+        ) // 1 companies find
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // 2 jobs
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // 3 contracts
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // 4 job_applications
+        .mockReturnValueOnce(createThenable({ data: [], error: null })) // 5 company_documents
+        .mockReturnValueOnce(createThenable({ data: tipo, error: null })) // 6 type lookup
+        .mockReturnValueOnce(createThenable({ data: null, error: null })) // 7 relationships delete
+        .mockReturnValueOnce(createThenable({ data: [{ id: '1' }], error: null })); // 8 companies delete (verifica linhas afetadas)
+    }
+
+    it('deve limpar vínculo (relationship_type_id) e remover a empresa', async () => {
+      mockDeleteSemDependencias({ id: 'type-1' });
 
       await expect(
         repository.delete('1', 'tenant-1'),
       ).resolves.toBeUndefined();
 
-      const findQuery = mockFrom.mock.results[0].value;
-      const deleteQuery = mockFrom.mock.results[1].value;
+      expect(mockFrom).toHaveBeenCalledTimes(8);
+      expect(mockFrom).toHaveBeenNthCalledWith(1, 'companies');
+      expect(mockFrom).toHaveBeenNthCalledWith(6, 'company_relationship_types');
+      expect(mockFrom).toHaveBeenNthCalledWith(7, 'company_relationships');
+      expect(mockFrom).toHaveBeenNthCalledWith(8, 'companies');
 
-      expect(findQuery.eq).toHaveBeenCalledWith('id', '1');
-      expect(findQuery.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
-      expect(deleteQuery.delete).toHaveBeenCalled();
-      expect(deleteQuery.eq).toHaveBeenCalledWith('company_id', '1');
-      expect(deleteQuery.eq).toHaveBeenCalledWith('relationship_type', 'client');
+      const relDelete = mockFrom.mock.results[6].value;
+      expect(relDelete.delete).toHaveBeenCalled();
+      expect(relDelete.eq).toHaveBeenCalledWith('company_id', '1');
+      expect(relDelete.eq).toHaveBeenCalledWith('relationship_type_id', 'type-1');
+      expect(relDelete.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+
+      const companyDelete = mockFrom.mock.results[7].value;
+      expect(companyDelete.delete).toHaveBeenCalled();
+      expect(companyDelete.eq).toHaveBeenCalledWith('id', '1');
+      expect(companyDelete.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+    });
+
+    it('deve usar fallback relationship_type quando tipo indisponível', async () => {
+      mockDeleteSemDependencias(null);
+
+      await repository.delete('1', 'tenant-1');
+
+      const relDelete = mockFrom.mock.results[6].value;
+      expect(relDelete.eq).toHaveBeenCalledWith('relationship_type', 'client');
+    });
+
+    it('deve recusar exclusão quando existem dependências', async () => {
+      mockFrom
+        .mockReturnValueOnce(
+          createThenable({ data: { id: '1', tenant_id: 'tenant-1' }, error: null }),
+        ) // 1 companies find
+        .mockReturnValueOnce(createThenable({ data: [{ id: 'job-1' }], error: null })); // 2 jobs
+
+      await expect(repository.delete('1', 'tenant-1')).rejects.toThrow(
+        /Exclusão física bloqueada/i,
+      );
     });
   });
 });

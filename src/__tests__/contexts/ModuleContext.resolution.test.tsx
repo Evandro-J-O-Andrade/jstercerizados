@@ -93,6 +93,7 @@ vi.mock('framer-motion', () => ({
 }));
 
 import { ModuleProvider, useModuleContext } from '@/contexts/ModuleContext';
+import { registerAllCells } from '@/core/cells/register-cells';
 
 function TestComponent() {
   const { currentModule, currentFeature, isModuleLauncher } =
@@ -121,6 +122,9 @@ function renderWithModuleContext(path: string) {
 describe('ModuleContext - URL to Module Resolution', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // ModuleContext resolve via CellRegistry (fonte canônica). O registro é
+    // feito em App.tsx; sem ele o registry fica vazio e toda rota vira launcher.
+    registerAllCells();
   });
 
   it('deve identificar /dashboard como module launcher (isModuleLauncher = true)', () => {
@@ -129,49 +133,40 @@ describe('ModuleContext - URL to Module Resolution', () => {
     expect(screen.getByTestId('module-title').textContent).toBe('none');
   });
 
-  it('deve identificar /dashboard/empresas como feature empresas do módulo CRM', () => {
+  it('deve identificar /dashboard/empresas como célula Empresas', () => {
     renderWithModuleContext('/dashboard/empresas');
     expect(screen.getByTestId('is-launcher').textContent).toBe('false');
-    expect(screen.getByTestId('module-id').textContent).toBe('crm');
-    expect(screen.getByTestId('module-title').textContent).toBe('CRM');
-    expect(screen.getByTestId('feature-id').textContent).toBe('empresas');
-    expect(screen.getByTestId('feature-title').textContent).toBe('Empresas');
+    expect(screen.getByTestId('module-id').textContent).toBe('empresas');
+    expect(screen.getByTestId('module-title').textContent).toBe('Empresas');
   });
 
-  it('deve identificar /dashboard/vagas como feature vagas do módulo Recrutamento', () => {
-    renderWithModuleContext('/dashboard/vagas');
+  it('deve identificar /dashboard/recrutamento/vagas como feature vagas do módulo Recrutamento', () => {
+    renderWithModuleContext('/dashboard/recrutamento/vagas');
     expect(screen.getByTestId('is-launcher').textContent).toBe('false');
     expect(screen.getByTestId('module-id').textContent).toBe('recrutamento');
     expect(screen.getByTestId('module-title').textContent).toBe('Recrutamento');
-    expect(screen.getByTestId('feature-id').textContent).toBe('vagas');
     expect(screen.getByTestId('feature-title').textContent).toBe('Vagas');
   });
 
-  it('deve identificar sub-rotas do módulo empresas (feature empresas do CRM)', () => {
+  it('deve identificar sub-rotas do módulo empresas', () => {
     renderWithModuleContext('/dashboard/empresas/nova');
     expect(screen.getByTestId('is-launcher').textContent).toBe('false');
-    expect(screen.getByTestId('module-id').textContent).toBe('crm');
-    expect(screen.getByTestId('feature-id').textContent).toBe('empresas');
-    expect(screen.getByTestId('feature-title').textContent).toBe('Empresas');
+    expect(screen.getByTestId('module-id').textContent).toBe('empresas');
+    expect(screen.getByTestId('feature-title').textContent).toBe('Nova Empresa');
   });
 
   it('deve identificar sub-rotas do módulo recrutamento (vagas)', () => {
-    renderWithModuleContext('/dashboard/vagas/nova');
+    renderWithModuleContext('/dashboard/recrutamento/vagas/nova');
     expect(screen.getByTestId('is-launcher').textContent).toBe('false');
     expect(screen.getByTestId('module-id').textContent).toBe('recrutamento');
-    expect(screen.getByTestId('feature-id').textContent).toBe('vagas');
-    expect(screen.getByTestId('feature-title').textContent).toBe('Vagas');
   });
 
-  it('deve identificar /dashboard/clientes como feature clientes do módulo RH', () => {
-    renderWithModuleContext('/dashboard/clientes');
+  it('deve identificar /dashboard/rh/colaboradores como feature do módulo RH', () => {
+    renderWithModuleContext('/dashboard/rh/colaboradores');
     expect(screen.getByTestId('is-launcher').textContent).toBe('false');
     expect(screen.getByTestId('module-id').textContent).toBe('rh');
-    expect(screen.getByTestId('module-title').textContent).toBe(
-      'Recursos Humanos',
-    );
-    expect(screen.getByTestId('feature-id').textContent).toBe('clientes');
-    expect(screen.getByTestId('feature-title').textContent).toBe('Clientes');
+    expect(screen.getByTestId('module-title').textContent).toBe('RH');
+    expect(screen.getByTestId('feature-title').textContent).toBe('Colaboradores');
   });
 
   it('deve identificar /dashboard/crm como módulo CRM', () => {

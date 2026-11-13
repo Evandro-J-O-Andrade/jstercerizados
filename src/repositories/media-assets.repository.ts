@@ -1,6 +1,6 @@
 import { SupabaseRepository } from './supabase.repository';
 import type { Database } from '@/types/database';
-import type { MediaAsset } from '@/components/media/MediaUploader.types';
+import type { MediaAsset, PendingMediaAsset, MediaPurpose } from '@/components/media/MediaUploader.types';
 
 type MediaAssetsRow = Database['public']['Tables']['media_assets']['Row'];
 
@@ -14,8 +14,9 @@ export type MediaEntityType =
   | 'page'
   | 'avatar'
   | 'document'
-  | 'ava';
-export type MediaPurpose = 'logo' | 'hero' | 'card' | 'gallery';
+  | 'ava'
+  | 'candidate_document'
+  | 'employee_document';
 
 export class MediaAssetsRepository extends SupabaseRepository {
   private mapRow(row: MediaAssetsRow): MediaAsset {
@@ -36,6 +37,10 @@ export class MediaAssetsRepository extends SupabaseRepository {
     };
   }
 
+  /**
+   * Busca assets por entidade e finalidade (purpose).
+   * A finalidade é armazenada em metadata.purpose (JSONB), não em coluna dedicada.
+   */
   async findByEntity(
     tenantId: string,
     entityType: MediaEntityType,
@@ -52,11 +57,9 @@ export class MediaAssetsRepository extends SupabaseRepository {
       .eq('entity_id', entityId)
       .order('sort_order', { ascending: true });
 
-    if (purpose === 'logo' || purpose === 'hero' || purpose === 'card') {
-      query = query.eq(
-        'is_primary',
-        purpose === 'logo' || purpose === 'hero' || purpose === 'card',
-      );
+    if (purpose) {
+      // Filtrar por metadata->>'purpose' (JSONB)
+      query = query.eq("metadata->>'purpose'", purpose);
     }
 
     const { data, error } = await query;
@@ -191,6 +194,63 @@ export class MediaAssetsRepository extends SupabaseRepository {
       .eq('tenant_id', tenantId);
 
     if (error) throw error;
+  }
+
+  /**
+   * Associa assets pendentes (selecionados durante cadastro, entityId=null) a uma entidade recém-criada.
+   * Faz upload de cada arquivo e cria o registro no media_assets.
+   * Se algum upload falhar, os anteriores NÃO são revertidos automaticamente (o chamador decide).
+   */
+  async attachPending(
+    tenantId: string,
+    entityType: MediaEntityType,
+    entityId: string,
+    pending: PendingMediaAsset[],
+  ): Promise<MediaAsset[]> {
+    if (!this.supabase) throw new Error('Supabase não configurado');
+    if (pending.length === 0) return [];
+
+    const uploadedAssets: MediaAsset[] = [];
+
+    for (const pendingAsset of pending) {
+      const { file, purpose } = pendingAsset;
+
+      // Qualquer formato é aceito; o único critério é o tamanho.
+      const maxSize = 50 * 1024 * 1024; // 50 MB
+      if (file.size > maxSize) {
+        throw new Error(`Arquivo ${file.name}: muito grande. Máximo 50 MB.`);
+      }
+
+      // Upload via edge function media-upload
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('entity_type', entityType);
+      formData.append('entity_id', entityId);
+      formData.append('purpose', purpose);
+      formData.append('tenant_id', tenantId);
+
+      const { data, error } = await this.supabase!.functions.invoke('media-upload', {
+        body: formData,
+        method: 'POST',
+      });
+
+      if (error) {
+        throw new Error(`Upload falhou para ${file.name}: ${error.message}`);
+      }
+
+      if (!data?.success || !data.asset) {
+        throw new Error(`Resposta inválida do servidor para ${file.name}: ${data?.error}`);
+      }
+
+      uploadedAssets.push(this.mapRow(data.asset as MediaAssetsRow));
+    }
+
+    // Revogar preview URLs após upload bem-sucedido
+    for (const pendingAsset of pending) {
+      URL.revokeObjectURL(pendingAsset.previewUrl);
+    }
+
+    return uploadedAssets;
   }
 }
 

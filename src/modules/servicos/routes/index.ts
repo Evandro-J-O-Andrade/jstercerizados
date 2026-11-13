@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+ï»¿import type { ComponentType } from 'react';
 import { lazy } from 'react';
 import type { ModuleRoute } from '@/platform/router/types';
 
@@ -46,7 +46,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'catalogo',
-    label: 'Catálogo de Serviços',
+    label: 'CatÃ¡logo de ServiÃ§os',
     element: ServicosCatalogoPage as unknown as ComponentType,
     requiredPermissions: ['services.read'],
     icon: 'Briefcase',
@@ -54,7 +54,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'catalogo/novo',
-    label: 'Novo Serviço',
+    label: 'Novo ServiÃ§o',
     element: ServicoFormPage as unknown as ComponentType,
     requiredPermissions: ['services.create'],
     icon: 'Plus',
@@ -62,7 +62,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'catalogo/:id/editar',
-    label: 'Editar Serviço',
+    label: 'Editar ServiÃ§o',
     element: ServicoFormPage as unknown as ComponentType,
     requiredPermissions: ['services.update'],
     icon: 'Pencil',
@@ -70,7 +70,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'catalogo/:id',
-    label: 'Detalhe do Serviço',
+    label: 'Detalhe do ServiÃ§o',
     element: ServicoDetailPage as unknown as ComponentType,
     requiredPermissions: ['services.read'],
     icon: 'FileText',
@@ -78,7 +78,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'ordens',
-    label: 'Ordens de Serviço',
+    label: 'Ordens de ServiÃ§o',
     element: ServicosOrdensPage as unknown as ComponentType,
     requiredPermissions: ['service_orders.read'],
     icon: 'ClipboardList',
@@ -86,7 +86,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'ordens/nova',
-    label: 'Nova Ordem de Serviço',
+    label: 'Nova Ordem de ServiÃ§o',
     element: ServicosOrdensPage as unknown as ComponentType,
     requiredPermissions: ['service_orders.create'],
     icon: 'Plus',
@@ -110,7 +110,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'execucoes',
-    label: 'Execuções',
+    label: 'ExecuÃ§Ãµes',
     element: ServicosExecucoesPage as unknown as ComponentType,
     requiredPermissions: ['service_executions.read'],
     icon: 'Play',
@@ -126,7 +126,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'ocorrencias',
-    label: 'Ocorrências',
+    label: 'OcorrÃªncias',
     element: ServicosOcorrenciasPage as unknown as ComponentType,
     requiredPermissions: ['service_occurrences.read'],
     icon: 'AlertTriangle',
@@ -134,7 +134,7 @@ export const servicosRoutes: ModuleRoute[] = [
   },
   {
     path: 'avaliacoes',
-    label: 'Avaliações de Clientes',
+    label: 'AvaliaÃ§Ãµes de Clientes',
     element: ServicosAvaliacoesPage as unknown as ComponentType,
     requiredPermissions: ['customer_ratings.read'],
     icon: 'Star',

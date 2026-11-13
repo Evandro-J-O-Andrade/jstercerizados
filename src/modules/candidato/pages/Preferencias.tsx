@@ -18,7 +18,7 @@ import {
 import { candidatePreferencesRepository } from '@/modules/candidato/repositories/candidate-preferences.repository';
 import { PreferencesDialog } from '@/modules/candidato/components/candidate/PreferencesDialog';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 function formatCurrency(value: number | null | undefined): string {
   if (value == null) return '—';

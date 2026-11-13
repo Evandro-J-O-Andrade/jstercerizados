@@ -258,8 +258,10 @@ describe('AUTH-HANDOFF: AuthContext post-login state machine', () => {
     ).toBe(true);
     expect(result.current.isAdminMaster).toBe(true);
     expect(result.current.resolvePostLoginDestination()).toBe('/auth/welcome');
+    // ADR-0001 D2: ROOT/admin_master com Central Global tem destino padrão
+    // /dashboard/global (visão executiva), sem exigir seleção prévia de tenant.
     expect(result.current.resolvePostLoginDestination(true)).toBe(
-      '/selecionar-tenant',
+      '/dashboard/global',
     );
 
     await act(async () => {

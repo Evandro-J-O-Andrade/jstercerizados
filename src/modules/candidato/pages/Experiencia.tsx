@@ -17,7 +17,7 @@ import { candidateExperiencesRepository } from '@/modules/candidato/repositories
 import { ExperienceDialog } from '@/modules/candidato/components/candidate/ExperienceDialog';
 import type { CandidateExperience } from '@/modules/candidato/types/candidate';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export default function CandidateExperiencia() {
   const { candidate, isLoading, error, refetch } = useCandidato();

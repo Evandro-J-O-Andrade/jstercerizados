@@ -30,6 +30,16 @@ vi.mock('./AdminHeader', () => ({
   AdminHeader: () => <header data-testid="admin-header" />,
 }));
 
+/**
+ * O painel de ajuda consome `useContextualHelp`, cujo provedor agora vive na
+ * raiz da aplicação (`src/main.tsx`), acima do `AdminShell`. Aqui o foco é a
+ * navegação inferior, então o painel é substituído por um stub — a integração
+ * real do provedor é coberta em `AdminShell.providers.test.tsx`.
+ */
+vi.mock('@/components/help', () => ({
+  ContextualHelpDrawer: () => null,
+}));
+
 import { AdminShell } from './AdminShell';
 
 describe('AdminShell mobile navigation', () => {
@@ -49,5 +59,19 @@ describe('AdminShell mobile navigation', () => {
       'pb-24',
     );
     expect(screen.getByText(/Sistema de Administração/i)).toBeInTheDocument();
+  });
+
+  it('não duplica a barra inferior ao montar o shell', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard/global']}>
+        <AdminShell>
+          <p>Conteúdo</p>
+        </AdminShell>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getAllByRole('navigation', { name: /Navegação inferior do sistema/i }),
+    ).toHaveLength(1);
   });
 });

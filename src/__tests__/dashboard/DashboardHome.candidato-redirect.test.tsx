@@ -30,8 +30,10 @@ const authBase = {
   tenants: [{ id: 't1', name: 'J&S' }],
   permissions: [],
   roleAssignments: [],
-  firstLoginState: null,
-  legalAcceptances: [],
+  // Termos aceitos e boas-vindas concluídas: sem isso o DispatcherMaster
+  // retorna /auth/terms ou /auth/welcome antes de avaliar o papel candidato.
+  firstLoginState: { welcome_completed_at: 'done' } as any,
+  legalAcceptances: [{ document_type: 'terms' }] as any,
   authError: null,
   user: null,
   tenantIds: [],
@@ -109,7 +111,7 @@ function LocationDisplay() {
 }
 
 describe('DashboardHome — RBAC redirect (P0)', () => {
-  it(' candidato-puro em /dashboard é redirecionado para /candidato', () => {
+  it(' candidato-puro em /dashboard é redirecionado para /dashboard/candidato', () => {
     mockUseAuth.mockReturnValue({
       ...authBase,
       roles: [{ id: 'r1', name: 'candidato', scope: 'tenant' } as any],
@@ -123,15 +125,15 @@ describe('DashboardHome — RBAC redirect (P0)', () => {
         <Routes>
           <Route path="/dashboard" element={<DashboardHome />} />
           <Route
-            path="/candidato"
-            element={<div data-testid="candidate-portal">Portal Candidato</div>}
+            path="/dashboard/candidato/*"
+            element={<div data-testid="candidate-portal">Área do Candidato</div>}
           />
           <Route path="*" element={<LocationDisplay />} />
         </Routes>
       </MemoryRouter>,
     );
 
-    // candidato-puro deve ter sido redirecionado para /candidato
+    // candidato-puro deve ter sido redirecionado para a própria célula
     expect(screen.getByTestId('candidate-portal')).toBeInTheDocument();
     expect(screen.queryByText('Dashboard Global')).not.toBeInTheDocument();
   });
@@ -204,14 +206,14 @@ describe('DashboardHome — RBAC redirect (P0)', () => {
       <MemoryRouter initialEntries={['/dashboard']}>
         <Routes>
           <Route path="/dashboard" element={<DashboardHome />} />
-          <Route path="/candidato" element={<div>Candidate Portal</div>} />
+          <Route path="/dashboard/candidato/*" element={<div>Candidate Portal</div>} />
           <Route path="*" element={<LocationDisplay />} />
         </Routes>
       </MemoryRouter>,
     );
 
     // admin_master cai no DashboardHome normal (fetchStats falha silenciosamente, mas renderiza)
-    // Só verificamos que não foi redirecionado para /candidato
+    // Só verificamos que não foi redirecionado para a célula do candidato
     expect(screen.queryByTestId('candidate-portal')).not.toBeInTheDocument();
   });
 });

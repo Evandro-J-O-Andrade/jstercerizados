@@ -98,12 +98,13 @@ describe('AdminSidebar footer compacto', () => {
     const user = userEvent.setup();
     renderSidebar();
 
-    expect(screen.getByRole('complementary')).toHaveClass('w-64');
+    // Dimensões canônicas da ContextualCellSidebar (design atual).
+    expect(screen.getByRole('complementary')).toHaveClass('w-[260px]');
     await user.click(screen.getByRole('button', { name: 'Recolher menu' }));
-    expect(screen.getByRole('complementary')).toHaveClass('w-16');
+    expect(screen.getByRole('complementary')).toHaveClass('w-[72px]');
 
     await user.click(screen.getByRole('button', { name: 'Expandir menu' }));
-    expect(screen.getByRole('complementary')).toHaveClass('w-64');
+    expect(screen.getByRole('complementary')).toHaveClass('w-[260px]');
   });
   it('encaminha os eventos de navegação e fechamento para a sidebar', async () => {
     const user = userEvent.setup();

@@ -6,7 +6,7 @@ import { ContentBoundary } from '@/components/feedback/ContentBoundary';
 import { SEO } from '@/components/ui/SEO';
 import { COMPANY } from '@/config';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 const STATUS_LABELS: Record<string, string> = {
   submitted: 'Enviada',

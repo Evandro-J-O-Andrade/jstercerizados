@@ -9,7 +9,7 @@ import { History, Briefcase, CalendarDays, CheckCircle, XCircle } from 'lucide-r
 import type { Application } from '@/types/domain/application';
 import type { ApplicationStatus } from '@/types/domain/application';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 const TERMINAL_STAGES: ApplicationStatus[] = [
   'hired',

@@ -1,5 +1,12 @@
-import { Suspense, lazy, useCallback } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { useIntro } from '@/contexts/IntroContext';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
@@ -10,14 +17,16 @@ import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { ToastProvider } from '@/components/feedback';
 import { RouteLoadingFallback } from '@/components/ui/RouteLoadingFallback';
 import { CinematicShowcase } from '@/components/sections/CinematicShowcase';
+import {
+  shouldShowCinema,
+  shouldSkipIntroOnEntry,
+} from '@/components/sections/cinema-gate';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AppShell } from '@/components/layout/AppShell';
-import { ModuleProvider } from '@/contexts/ModuleContext';
 import { FloatingHelpWidgets } from '@/components/layout/FloatingHelpWidgets';
 import NotFound from '@/pages/NotFound';
 import DashboardHome from '@/pages/dashboard/DashboardHome';
 import ModuleHubPage from '@/components/navigation/ModuleHubPage';
-import { ServicosPage } from '@/pages/dashboard/ServicosPage';
 import { SuportePage } from '@/pages/dashboard/SuportePage';
 import TenantsPage from '@/pages/dashboard/TenantsPage';
 import OnboardingPage from '@/pages/dashboard/OnboardingPage';
@@ -28,7 +37,6 @@ import UsuariosPage from '@/pages/dashboard/UsuariosPage';
 import AuditoriaPage from '@/pages/dashboard/AuditoriaPage';
 
 import IaPage from '@/pages/dashboard/IaPage';
-import IntegracoesPage from '@/pages/dashboard/IntegracoesPage';
 import SegurancaPage from '@/pages/dashboard/SegurancaPage';
 import { ModuleRouter } from '@/platform/router';
 import { moduleRouteRegistries } from '@/platform/router/module-routes';
@@ -60,8 +68,8 @@ import MinhaConta from '@/pages/MinhaConta';
 import { registerAllCells } from '@/core/cells';
 import { AdminProvider } from '@/modules/admin/AdminContext';
 
-// Registra todas as cÃ©lulas operacionais do CHECK BOULER 24H no CellRegistry
-// e no DispatcherMaster na inicializaÃ§Ã£o da aplicaÃ§Ã£o.
+// Registra todas as células operacionais do CHECK BOULER 24H no CellRegistry
+// e no DispatcherMaster na inicialização da aplicação.
 registerAllCells();
 
 const Home = lazy(() => import('@/pages/Home'));
@@ -106,8 +114,7 @@ const CadastroCandidato = lazy(() => import('@/pages/CadastroCandidato'));
 const CadastroEmpresa = lazy(() => import('@/pages/CadastroEmpresa'));
 const RecuperarSenha = lazy(() => import('@/pages/RecuperarSenha'));
 const RedefinirSenha = lazy(() => import('@/pages/RedefinirSenha'));
-import { CandidatoContainer } from '@/modules/candidato/CandidatoContainer';
-import { CandidatoProvider } from '@/modules/candidato/CandidatoContext';
+import { CandidatoLegacyRedirect } from '@/modules/candidato/CandidatoLegacyRedirect';
 const Onboarding = lazy(() => import('@/pages/Onboarding'));
 const PrimeiroAcessoTermos = lazy(
   () => import('@/pages/primeiro-acesso/Termos'),
@@ -135,25 +142,55 @@ import RelatorioEstoquePage from '@/pages/dashboard/relatorios/RelatorioEstoqueP
 import RelatorioAlmoxarifadoPage from '@/pages/dashboard/relatorios/RelatorioAlmoxarifadoPage';
 import RelatorioServicosPage from '@/pages/dashboard/relatorios/RelatorioServicosPage';
 import RelatorioSuportePage from '@/pages/dashboard/relatorios/RelatorioSuportePage';
-import { RHDashboardPage } from '@/modules/rh/dashboard';
 import { AvaProvider } from '@/modules/ava/context/AvaContext';
 
 function App() {
   const { introComplete, setIntroComplete } = useIntro();
+  const location = useLocation();
+  // O cinema é exclusivo da Home. Em /vagas/:slug, /servicos/:slug, /blog/:slug e
+  // demais rotas públicas o conteúdo solicitado aparece direto, sem exigir que o
+  // visitante assista à abertura (a rota já é o deep link indexado).
+  // Evita inert/aria-hidden no HTML inicial para que conteúdo pré-renderizado permaneça acessível sem JS.
+  const [interactive, setInteractive] = useState(false);
+
+  useEffect(() => {
+    setInteractive(true);
+  }, []);
+
+  // Entrada direta em rota que não é a Home: encerra a introdução sem exibi-la,
+  // para que a navegação interna até a Home também não comece com o cinema.
+  const skipIntroOnce = useRef(false);
+  useEffect(() => {
+    if (skipIntroOnce.current) return;
+    skipIntroOnce.current = true;
+    if (shouldSkipIntroOnEntry(location.pathname) && !introComplete) {
+      setIntroComplete(true);
+    }
+  }, [location.pathname, introComplete, setIntroComplete]);
 
   const handleIntroFinish = useCallback(() => {
     setIntroComplete(true);
   }, [setIntroComplete]);
 
-  if (!introComplete) {
-    return (
-      <AnimatePresence mode="wait">
-        <CinematicShowcase key="intro" onFinish={handleIntroFinish} />
-      </AnimatePresence>
-    );
-  }
+  const showCinema = shouldShowCinema({
+    pathname: location.pathname,
+    introComplete,
+    interactive,
+  });
+  const suppressUnderlying = interactive && showCinema;
 
-  return <RoutesAndLayout />;
+  return (
+    <>
+      <div aria-hidden={suppressUnderlying || undefined} inert={suppressUnderlying || undefined}>
+        <RoutesAndLayout />
+      </div>
+      <AnimatePresence mode="wait">
+        {showCinema && (
+          <CinematicShowcase key="intro" onFinish={handleIntroFinish} />
+        )}
+      </AnimatePresence>
+    </>
+  );
 }
 
 function RoutesAndLayout() {
@@ -184,6 +221,11 @@ function RoutesAndLayout() {
                     'support_agent',
                     'viewer',
                     'company_representative',
+                    // Célula Candidato: o candidato é dono da própria célula em
+                    // /dashboard/candidato. O restante de /dashboard/* continua
+                    // bloqueado pelo hardlock de RBAC em ProtectedRoute
+                    // (isCandidatoCellPath).
+                    'candidato',
                   ]}
                 >
                   <AppShell />
@@ -247,11 +289,14 @@ function RoutesAndLayout() {
               }
             />
             <Route
-              path="rh"
+              path="rh/*"
               element={
-                <PermissionGuard permission={MODULE_PERMISSION_MAP.rh}>
-                  <RHDashboardPage />
-                </PermissionGuard>
+                <ModuleRouter
+                  moduleRegistries={moduleRouteRegistries}
+                  moduleIds={['rh']}
+                  moduleRouteBase="/dashboard/rh"
+                  skipLayout
+                />
               }
             />
             <Route
@@ -460,7 +505,7 @@ function RoutesAndLayout() {
                 <PermissionGuard permission={MODULE_PERMISSION_MAP.suporte}>
                   <SuportePage
                     moduleTitle="Suporte"
-                    moduleDescription="GestÃ£o de chamados e solicitaÃ§Ãµes de suporte"
+                    moduleDescription="Gestão de chamados e solicitações de suporte"
                   />
                 </PermissionGuard>
               }
@@ -491,7 +536,21 @@ function RoutesAndLayout() {
                 </FinanceiroLayout>
               }
             />
-            <Route path="candidato" element={<Navigate to="/dashboard/recrutamento/candidatos" replace />} />
+            {/* Célula Candidato — home /dashboard/candidato. Antigo /candidato fica só como
+                redirecionamento de compatibilidade (CandidatoLegacyRedirect).
+                Sem `skipLayout`: a célula usa o shell SaaS compartilhado
+                (AdminShell via AppShell) + AdminModuleLayout, conforme
+                cellContract.layout.skipLayout = false. */}
+            <Route
+              path="candidato/*"
+              element={
+                <ModuleRouter
+                  moduleRegistries={moduleRouteRegistries}
+                  moduleIds={['candidato']}
+                  moduleRouteBase="/dashboard/candidato"
+                />
+              }
+            />
             <Route
               path="admin-master"
               element={
@@ -531,14 +590,14 @@ function RoutesAndLayout() {
               }
             />
             <Route
-              path="servicos"
+              path="servicos/*"
               element={
-                <PermissionGuard permission={MODULE_PERMISSION_MAP.servicos}>
-                  <ServicosPage
-                    moduleTitle="ServiÃ§os"
-                    moduleDescription="GestÃ£o de ordens de serviÃ§o"
-                  />
-                </PermissionGuard>
+                <ModuleRouter
+                  moduleRegistries={moduleRouteRegistries}
+                  moduleIds={['servicos']}
+                  moduleRouteBase="/dashboard/servicos"
+                  skipLayout
+                />
               }
             />
             <Route
@@ -718,11 +777,14 @@ function RoutesAndLayout() {
               }
             />
             <Route
-              path="integracoes"
+              path="integracoes/*"
               element={
-                <PermissionGuard permission={MODULE_PERMISSION_MAP.integracoes}>
-                  <IntegracoesPage />
-                </PermissionGuard>
+                <ModuleRouter
+                  moduleRegistries={moduleRouteRegistries}
+                  moduleIds={['integracoes']}
+                  moduleRouteBase="/dashboard/integracoes"
+                  skipLayout
+                />
               }
             />
             <Route
@@ -797,47 +859,23 @@ function RoutesAndLayout() {
               </FirstAccessRoute>
             }
           />
+          {/* Compatibilidade: o antigo Portal do Candidato foi extinto. Mantemos o
+              caminho apenas como redirecionamento para a célula canônica em
+              /dashboard/candidato, sem renderizar o container legado. */}
           <Route
             path="/candidato/*"
             element={
               <AuthRoute>
-                <ProtectedRoute allowedRoles={['candidato']}>
-                  <CandidatoProvider>
-                    <ModuleProvider>
-                      <CandidatoContainer />
-                    </ModuleProvider>
-                  </CandidatoProvider>
-                </ProtectedRoute>
-              </AuthRoute>
-            }
-          >
-            <Route
-              path="*"
-              element={
-                <ModuleRouter
-                  moduleRegistries={moduleRouteRegistries}
-                  moduleIds={['candidato']}
-                  moduleRouteBase="/candidato"
-                  skipLayout
-                />
-              }
-            />
-          </Route>
-          <Route
-            path="/dashboard/candidato/*"
-            element={
-              <AuthRoute>
-                <ProtectedRoute allowedRoles={['admin_master']}>
-                  <PermissionGuard permission="candidates.read">
-                    <Navigate
-                      to="/dashboard/recrutamento/candidatos"
-                      replace
-                    />
-                  </PermissionGuard>
+                <ProtectedRoute>
+                  <CandidatoLegacyRedirect />
                 </ProtectedRoute>
               </AuthRoute>
             }
           />
+          {/* A rota /dashboard/candidato/* NÃO é mais um redirecionamento para
+            Recrutamento: ela é a célula Candidato, montada acima dentro do
+            /dashboard/*. A gestão administrativa de candidatos permanece em
+            /dashboard/admin-master/candidatos (Admin Master). */}
           <Route
             path="*"
             element={

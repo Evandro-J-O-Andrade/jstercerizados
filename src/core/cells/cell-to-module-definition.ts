@@ -63,9 +63,8 @@ function normalizeScope(
 export function cellContractToModuleDefinition(
   cell: CellContract,
 ): ModuleDefinition {
-  const isCandidate = cell.id === 'candidato';
   const baseRoute =
-    cell.homeRoute ?? (isCandidate ? '/candidato' : `/dashboard/${cell.id}`);
+    cell.homeRoute ?? `/dashboard/${cell.id}`;
   const scope = normalizeScope(cell.scope ?? cell.domain);
 
   const features = cell.routes.map((route) =>

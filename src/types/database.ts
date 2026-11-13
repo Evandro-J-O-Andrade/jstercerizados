@@ -1,43 +1,55 @@
 export interface Database {
   public: {
     Tables: {
+      /**
+       * `people` — schema REAL do Supabase (verificado em information_schema).
+       *
+       * ATENÇÃO: este bloco estava divergente do banco. O remoto NÃO possui
+       * `document`, `city` nem `state` (que constavam aqui), e possui `metadata`
+       * (jsonb, NOT NULL) e `avatar_url`, que não constavam. Campos que ainda não
+       * existem como coluna (cpf, birth_date, gender, social_name) ficam
+       * OPCIONAIS apenas para o mapeamento via `metadata` e são persistidos lá
+       * até a migration que os promova a coluna própria.
+       */
       people: {
         Row: {
           id: string;
-          auth_user_id: string;
+          auth_user_id: string | null;
           full_name: string;
           email: string;
           phone: string | null;
-          document: string | null;
-          city: string | null;
-          state: string | null;
-          status: 'active' | 'inactive' | 'pending';
+          status: string;
+          metadata: Record<string, unknown>;
+          avatar_url: string | null;
           created_at: string;
           updated_at: string;
+          /** Espelhos de `metadata` (não são colunas no banco atual). */
+          cpf?: string | null;
+          birth_date?: string | null;
+          gender?: 'male' | 'female' | 'other' | 'prefer_not_to_say' | null;
+          social_name?: string | null;
         };
         Insert: {
           id?: string;
-          auth_user_id: string;
+          auth_user_id?: string | null;
           full_name: string;
           email: string;
           phone?: string | null;
-          document?: string | null;
-          city?: string | null;
-          state?: string | null;
-          status?: 'active' | 'inactive' | 'pending';
+          status?: string;
+          metadata?: Record<string, unknown>;
+          avatar_url?: string | null;
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           id?: string;
-          auth_user_id?: string;
+          auth_user_id?: string | null;
           full_name?: string;
           email?: string;
           phone?: string | null;
-          document?: string | null;
-          city?: string | null;
-          state?: string | null;
-          status?: 'active' | 'inactive' | 'pending';
+          status?: string;
+          metadata?: Record<string, unknown>;
+          avatar_url?: string | null;
           created_at?: string;
           updated_at?: string;
         };

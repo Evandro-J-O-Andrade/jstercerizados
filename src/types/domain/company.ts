@@ -1,4 +1,12 @@
-export type CompanyStatus = 'active' | 'inactive' | 'suspended' | 'pending';
+export type CompanyStatus =
+  | 'active'
+  | 'inactive'
+  | 'suspended'
+  | 'pending'
+  // Arquivamento lógico (soft delete). O produto prefere arquivar a excluir
+  // quando existem vínculos históricos. Depende da CHECK constraint ampliada em
+  // supabase/migrations/20261113020000_company_status_archived.sql.
+  | 'archived';
 
 export interface Company {
   id: string;

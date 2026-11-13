@@ -1,4 +1,4 @@
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+﻿import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +19,21 @@ interface ProtectedRouteProps {
 
 function hasRole(roles: Role[], roleName: string): boolean {
   return roles.some((r) => r.name === roleName);
+}
+
+/**
+ * Caminhos da célula Candidato dentro do dashboard.
+ *
+ * O Candidato é uma célula de primeira classe do SaaS e sua home é
+ * `/dashboard/candidato`. O hardlock de RBAC abaixo continua impedindo o
+ * acesso ao restante de `/dashboard/*` (governança, financeiro, RH etc.),
+ * que não pertencem ao escopo do candidato.
+ */
+export function isCandidatoCellPath(pathname: string): boolean {
+  return (
+    pathname === '/dashboard/candidato' ||
+    pathname.startsWith('/dashboard/candidato/')
+  );
 }
 
 export function ProtectedRoute({
@@ -82,41 +97,49 @@ export function ProtectedRoute({
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // RBAC hardlock: candidato puro nunca deve entrar em /dashboard/*
+  // RBAC hardlock: candidato puro nunca deve entrar em /dashboard/*, exceto na
+  // própria célula (/dashboard/candidato*), que é a home do candidato no shell
+  // compartilhado do SaaS.
   if (
     !isAdminMaster &&
     isCandidate &&
-    location.pathname.startsWith('/dashboard')
+    location.pathname.startsWith('/dashboard') &&
+    !isCandidatoCellPath(location.pathname)
   ) {
-    return <Navigate to="/candidato" replace />;
+    return <Navigate to="/dashboard/candidato" replace />;
   }
 
-  // RBAC hardlock: empresa (company_representative) nunca deve entrar em /candidato/*
+  // RBAC hardlock: empresa (company_representative) nunca deve entrar na
+  // célula do candidato.
   if (
     !isAdminMaster &&
     isEmpresa &&
-    location.pathname.startsWith('/candidato')
+    isCandidatoCellPath(location.pathname)
   ) {
     return <Navigate to="/dashboard" replace />;
   }
 
+  /**
+   * Negação de acesso é SEMPRE um 403 explícito.
+   *
+   * Antes, alguns caminhos caíam em `Navigate to="/dashboard"`. Quando o
+   * dispatcher de `/dashboard` resolvia de volta para a rota negada (ou o
+   * próprio guard estava montado em `/dashboard`), isso reabria o guard e
+   * produzia loop de navegação. Renderizar o 403 mantém a URL, informa o
+   * usuário e não depende de nenhum redirect para sair do estado.
+   */
+  const denyAccess = (): React.ReactElement => <AccessDenied />;
+
   if (requireAdminMaster && !isAdminMaster) {
-    return <Navigate to="/dashboard" replace />;
+    return denyAccess();
   }
 
   if (requireTenantAccess && tenantMemberships.length === 0) {
+    // Onboarding é um portão de primeiro acesso, não uma negação de rota.
+    // A rota `/onboarding` fica fora de `/dashboard`, portanto não reabre
+    // este guard.
     return <Navigate to="/onboarding" replace />;
   }
-
-  // Nunca redirecionar para a própria rota que acabou de negar acesso:
-  // isso reabriria o mesmo guard e produziria um loop de navegação.
-  const denyAccess = (): React.ReactElement => {
-    const preferred = isCandidate ? '/candidato' : '/dashboard';
-    if (sameRoute(preferred, location.pathname)) {
-      return <AccessDenied />;
-    }
-    return <Navigate to={preferred} replace />;
-  };
 
   if (allowedRoles && allowedRoles.length > 0) {
     const hasAllowedRole = allowedRoles.some((role) => hasRole(roles, role));
@@ -141,14 +164,7 @@ export function ProtectedRoute({
   return <>{children}</>;
 }
 
-function sameRoute(a: string, b: string): boolean {
-  const normalize = (value: string) =>
-    value.length > 1 && value.endsWith('/') ? value.slice(0, -1) : value;
-  return normalize(a) === normalize(b) || b.startsWith(`${normalize(a)}/`);
-}
-
 function AccessDenied() {
-  const navigate = useNavigate();
   return (
     <div
       role="alert"
@@ -163,6 +179,7 @@ function AccessDenied() {
         <div className="bg-destructive/10 mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full">
           <Shield className="text-destructive h-10 w-10" />
         </div>
+        <h2 className="text-foreground mb-2 text-4xl font-bold">403</h2>
         <h2 className="text-foreground mb-4 text-2xl font-bold">
           Acesso não autorizado
         </h2>
@@ -170,7 +187,7 @@ function AccessDenied() {
           Você não tem permissão para acessar esta área. Se acredita que isso é
           um engano, fale com o administrador.
         </p>
-        <Button variant="primary" size="lg" onClick={() => navigate('/')}>
+        <Button variant="primary" size="lg" to="/">
           Voltar ao início
         </Button>
       </motion.div>

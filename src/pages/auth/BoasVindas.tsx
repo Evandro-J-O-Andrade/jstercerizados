@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Shield,
@@ -18,6 +18,7 @@ import { SEO } from '@/components/ui/SEO';
 import { useAccount } from '@/contexts/AccountContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { COMPANY } from '@/config';
+import { resolveReturnPath } from '@/core/routing/access-policy';
 
 type AreaInfo = {
   title: string;
@@ -167,6 +168,7 @@ export default function AuthWelcome() {
   } = useAuth();
   const { identity, userIdentity } = useAccount();
   const navigate = useNavigate();
+  const location = useLocation();
 
   if (!userIdentity) {
     return <PageLoader />;
@@ -205,7 +207,11 @@ export default function AuthWelcome() {
     }
 
     try {
-      const destination = resolvePostLoginDestination(true);
+      // O destino original (location.state.from) tem prioridade sobre o destino
+      // padrão do DispatcherMaster. Sem isso, o usuário que pediu um link profundo
+      // (ex.: /dashboard/rh/colaboradores) era descartado de volta para a home.
+      const returnTo = resolveReturnPath(location.state);
+      const destination = returnTo ?? resolvePostLoginDestination(true);
       navigate(destination, { replace: true });
     } catch {
       setError('Erro ao acessar. Tente novamente.');

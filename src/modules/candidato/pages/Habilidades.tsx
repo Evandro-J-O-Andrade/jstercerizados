@@ -12,7 +12,7 @@ import { candidateSkillsRepository } from '@/modules/candidato/repositories/cand
 import { SkillDialog } from '@/modules/candidato/components/candidate/SkillDialog';
 import type { CandidateSkill } from '@/modules/candidato/types/candidate';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export default function CandidateHabilidades() {
   const { candidate, isLoading, error, refetch } = useCandidato();

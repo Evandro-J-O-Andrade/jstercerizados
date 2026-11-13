@@ -1,16 +1,8 @@
 /**
- * OwnerDashboardPage — Dashboard do SaaS Control Center (proprietário).
+ * OwnerDashboardPage — Dashboard do SaaS Control Center (proprietário/tenant).
  *
- * Visão central do ambiente J&S para o perfil de proprietário.
- * Lê contratos de células dinamicamente do CellRegistry, sem conhecer
- * a implementação interna de cada célula. Exibe:
- *  - Visão executiva: indicadores consolidados do registry.
- *  - Mosaico de módulos: contêineres gerados a partir dos contratos.
- *  - Saúde do sistema: DispatcherMaster, CellRegistry, contratos e versões.
- *
- * Cada célula aparece como um contêiner próprio, com suas rotas e
- * permissões declaradas no contrato. O Admin Tenant não importa
- * implementação privada de nenhuma célula.
+ * Indicadores e mosaicos derivados de contratos/fontes reais disponíveis nesta execução
+ * (CellRegistry/navegação canônica). Não inventa contagem de tenants nem rotas manuais.
  */
 
 import { useMemo } from 'react';
@@ -18,8 +10,7 @@ import { Link } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
-  BriefcaseBusiness,
-  Building2,
+  Boxes,
   LayoutDashboard,
   Lock,
   ShieldCheck,
@@ -37,83 +28,9 @@ import { EmptyState } from '@/components/fallback';
 import { useAccount } from '@/contexts/AccountContext';
 import { cellRegistry } from '@/core/registry/CellRegistryContract';
 import type { CellContract } from '@/core/types';
-
-interface CellTileProps {
-  cell: CellContract;
-  permissions: { name: string }[];
-}
-
-function CellTile({ cell, permissions }: CellTileProps) {
-  const hasPermission = (perm: string) =>
-    permissions.some((p) => p.name === perm);
-
-  const firstRoute = cell.routes[0];
-  const routePath = firstRoute?.path
-    ? firstRoute.path.startsWith('/')
-      ? firstRoute.path
-      : `/dashboard/${cell.id}${firstRoute.path ? `/${firstRoute.path}` : ''}`
-    : `/dashboard/${cell.id}`;
-
-  const routePerm = firstRoute?.requiredPermissions?.[0];
-
-  const canAccess = !routePerm || hasPermission(routePerm);
-
-  return canAccess ? (
-    <Link
-      to={routePath}
-      className="border-border bg-card hover:bg-accent hover:text-accent-foreground flex flex-col gap-3 rounded-xl border p-4 text-left transition-colors"
-    >
-      <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex h-10 w-10 items-center justify-center rounded-lg transition-colors">
-        <LayoutDashboard className="h-5 w-5" />
-      </div>
-      <h3 className="text-foreground group-hover:text-primary-foreground text-sm font-semibold transition-colors">
-        {cell.name}
-      </h3>
-      <p className="text-muted-foreground line-clamp-2 text-xs">
-        {cell.description ?? 'Sem descrição declarada no contrato.'}
-      </p>
-      <div className="mt-auto flex items-center gap-1 text-xs">
-        <span
-          className={`rounded px-1.5 py-0.5 ${
-            cell.enabled
-              ? 'bg-green/10 text-green-foreground border-green/20 border'
-              : 'bg-muted/50 text-muted-foreground border-border border'
-          }`}
-        >
-          {cell.enabled ? 'Ativo' : 'Inativo'}
-        </span>
-        {cell.version && (
-          <span className="text-muted-foreground/70">v{cell.version}</span>
-        )}
-      </div>
-    </Link>
-  ) : (
-    <div className="border-border/30 bg-muted/50 flex flex-col gap-3 rounded-xl border p-4 text-left opacity-60">
-      <div className="bg-muted text-muted-foreground flex h-10 w-10 items-center justify-center rounded-lg">
-        <LayoutDashboard className="h-5 w-5" />
-      </div>
-      <h3 className="text-foreground text-sm font-semibold">{cell.name}</h3>
-      <p className="text-muted-foreground line-clamp-2 text-xs">
-        {cell.description ?? 'Sem descrição declarada no contrato.'}
-      </p>
-      <div className="mt-auto flex items-center gap-1 text-xs">
-        <span
-          className={`rounded px-1.5 py-0.5 ${
-            cell.enabled
-              ? 'bg-green/10 text-green-foreground border-green/20 border'
-              : 'bg-muted/50 text-muted-foreground border-border border'
-          }`}
-        >
-          {cell.enabled ? 'Ativo' : 'Inativo'}
-        </span>
-        {cell.version && (
-          <span className="text-muted-foreground/70">v{cell.version}</span>
-        )}
-      </div>
-      <span className="text-destructive text-xs">Sem permissão</span>
-    </div>
-  );
-}
+import { useCellNavigation } from '@/components/navigation/useCellNavigation';
+import { getModuleName } from '@/components/navigation/cell-navigation-model';
+import { resolveIcon } from '@/utils/navigation-icons';
 
 interface SystemHealthProps {
   stats: ReturnType<typeof cellRegistry.stats>;
@@ -133,8 +50,8 @@ function SystemHealth({ stats, allCells }: SystemHealthProps) {
 
   return (
     <DashboardSection
-      title="Saúde do sistema"
-      description="Espinha dorsal: DispatcherMaster, CellRegistry e contratos de células."
+      title="Saúde declarada (contratos locais)"
+      description="Evidência local do CellRegistry/ciclo de vida. Não comprova saúde funcional remota ou telemetria de serviços."
       icon={Activity}
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -143,8 +60,8 @@ function SystemHealth({ stats, allCells }: SystemHealthProps) {
             id: 'cells-registered',
             label: 'Células registradas',
             value: stats.total,
-            description: 'Contratos descobertos pelo CellRegistry',
-            icon: Building2,
+            description: 'Contratos no CellRegistry (memória local)',
+            icon: Boxes,
             tone: 'primary',
             format: 'number',
           }}
@@ -152,9 +69,9 @@ function SystemHealth({ stats, allCells }: SystemHealthProps) {
         <DashboardCard
           metric={{
             id: 'cells-enabled',
-            label: 'Células ativas',
+            label: 'Células habilitadas',
             value: stats.enabled,
-            description: 'Células habilitadas para acesso',
+            description: 'Contratos com enabled=true',
             icon: ShieldCheck,
             tone: 'success',
             format: 'number',
@@ -163,9 +80,9 @@ function SystemHealth({ stats, allCells }: SystemHealthProps) {
         <DashboardCard
           metric={{
             id: 'cells-disabled',
-            label: 'Células inativas',
+            label: 'Células desabilitadas',
             value: stats.disabled,
-            description: 'Células desabilitadas',
+            description: 'Contratos desabilitados',
             icon: Lock,
             tone: 'neutral',
             format: 'number',
@@ -174,7 +91,7 @@ function SystemHealth({ stats, allCells }: SystemHealthProps) {
         <DashboardCard
           metric={{
             id: 'system-health',
-            label: 'Saúde do sistema',
+            label: 'Saúde declarada',
             value:
               unavailableCells > 0
                 ? 'Indisponível'
@@ -183,7 +100,7 @@ function SystemHealth({ stats, allCells }: SystemHealthProps) {
                   : healthyCells === stats.total && stats.total > 0
                     ? 'Saudável'
                     : 'Desconhecido',
-            description: 'Com base nos contratos de ciclo de vida',
+            description: 'Baseada em lifecycle.health declarado; sem telemetria remota',
             icon: Activity,
             tone: (unavailableCells > 0
               ? 'danger'
@@ -192,18 +109,13 @@ function SystemHealth({ stats, allCells }: SystemHealthProps) {
                 : healthyCells === stats.total && stats.total > 0
                   ? 'success'
                   : 'neutral') as DashboardMetricTone,
-            format: undefined,
           }}
         />
       </div>
-
       {Object.keys(stats.byModule).length > 0 && (
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
           {Object.entries(stats.byModule).map(([module, count]) => (
-            <div
-              key={module}
-              className="border-border rounded-lg border p-3 text-sm"
-            >
+            <div key={module} className="border-border rounded-lg border p-3 text-sm">
               <div className="mb-1 flex justify-between">
                 <span className="text-muted-foreground">{module}</span>
                 <span className="text-foreground font-medium">{count}</span>
@@ -217,63 +129,55 @@ function SystemHealth({ stats, allCells }: SystemHealthProps) {
 }
 
 export default function OwnerDashboardPage() {
-  const { identity, permissions, availableModules } = useAccount();
+  const { identity, permissions } = useAccount();
+  const { cells } = useCellNavigation();
 
   const allCells = useMemo(
     () => cellRegistry.getAll().map((entry) => entry.cell),
     [],
   );
-  const enabledCells = useMemo(
-    () => cellRegistry.getEnabled().map((entry) => entry.cell),
-    [],
-  );
   const stats = useMemo(() => cellRegistry.stats(), []);
 
-  const modules = useMemo(
-    () =>
-      availableModules.filter(
-        (module) => module.id !== 'inicio' && module.id !== 'core',
-      ),
-    [availableModules],
+  const authorizedMosaic = useMemo(
+    () => cells.filter((cell) => cell.homeRoute),
+    [cells],
   );
 
   const metrics = useMemo(
     () => [
       {
-        id: 'tenants',
-        label: 'Tenants',
-        value: stats.total,
-        description: 'Células registradas no CellRegistry',
-        icon: Building2,
+        id: 'authorized-cells',
+        label: 'Células autorizadas',
+        value: cells.length,
+        description: 'Módulos visíveis por CellRegistry/permissões/escopo neste contexto',
+        icon: Boxes,
         tone: 'primary' as const,
-        href: '/dashboard/admin-tenant/tenants',
-        permission: 'owner.tenants.read',
+        href: '/dashboard/modulos',
+        permission: 'owner.management.read',
         format: 'number' as const,
       },
       {
-        id: 'sistemas',
-        label: 'Sistemas ativos',
+        id: 'cells-enabled-registry',
+        label: 'Células habilitadas (catálogo)',
         value: stats.enabled,
-        description: 'Células habilitadas para acesso',
+        description: 'Contratos habilitados no CellRegistry local',
         icon: ShieldCheck,
         tone: 'success' as const,
-        href: '/dashboard/admin-tenant/sistemas',
         permission: 'owner.systems.read',
         format: 'number' as const,
       },
       {
-        id: 'unidades',
-        label: 'Módulos disponíveis',
-        value: modules.length,
-        description: 'Módulos operacionais para o seu perfil',
+        id: 'cells-registered-registry',
+        label: 'Células registradas (catálogo)',
+        value: stats.total,
+        description: 'Total de contratos registrados; não representa contagem de tenants',
         icon: LayoutDashboard,
         tone: 'neutral' as const,
-        href: '/dashboard/admin-tenant/gestao',
-        permission: 'owner.management.read',
+        permission: 'owner.systems.read',
         format: 'number' as const,
       },
     ],
-    [stats, modules.length],
+    [cells.length, stats.enabled, stats.total],
   );
 
   const visibleMetrics = filterDashboardMetrics(metrics, permissions);
@@ -291,8 +195,8 @@ export default function OwnerDashboardPage() {
               {identity.greeting}, {identity.firstName}.
             </h2>
             <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">
-              Central de comando e gestão do ambiente. Indicadores consolidados,
-              mosaico de módulos e visão da espinha dorsal do sistema.
+              Visão do contexto autorizado: células/módulos, rotas canônicas e estado declarado dos contratos.
+              Contagens de tenants/usuários remotos exigem fonte autorizada específica (não inferida de células).
             </p>
           </div>
           <div className="text-muted-foreground text-sm lg:text-right">
@@ -319,60 +223,52 @@ export default function OwnerDashboardPage() {
         />
       )}
 
-      <DashboardSection
-        title="Saúde do sistema"
-        description="Espinha dorsal: DispatcherMaster, CellRegistry e contratos de células."
-        icon={Activity}
-      >
-        <SystemHealth stats={stats} allCells={allCells} />
-      </DashboardSection>
+      <SystemHealth stats={stats} allCells={allCells} />
 
       <DashboardSection
-        title="Mosaico de módulos"
-        description="Contêineres gerados a partir dos contratos de células registradas."
+        title="Mosaico de células autorizadas"
+        description="Destinos canônicos do catálogo (CellRegistry/navegação). Sem rotas montadas manualmente."
         icon={BarChart3}
       >
-        {enabledCells.length > 0 ? (
+        {authorizedMosaic.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {enabledCells.map((cell) => (
-              <CellTile key={cell.id} cell={cell} permissions={permissions} />
-            ))}
+            {authorizedMosaic.map((cell) => {
+              const Icon = resolveIcon(cell.navigation?.icon);
+              return (
+                <Link
+                  key={cell.id}
+                  to={cell.homeRoute!}
+                  className="border-border bg-card hover:bg-accent hover:text-accent-foreground group flex flex-col gap-3 rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <div className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-lg transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-foreground text-sm font-semibold">
+                    {getModuleName(cell)}
+                  </h3>
+                  <p className="text-muted-foreground line-clamp-2 text-xs">
+                    {cell.description ?? 'Sem descrição declarada no contrato.'}
+                  </p>
+                  <div className="mt-auto flex items-center gap-2 text-xs">
+                    <span className="bg-muted text-muted-foreground border-border rounded border px-1.5 py-0.5">
+                      {cell.scope === 'global' ? 'Global' : 'Tenant'}
+                    </span>
+                    {cell.version && (
+                      <span className="text-muted-foreground/70">v{cell.version}</span>
+                    )}
+                    <span className="text-primary ml-auto text-[11px] font-semibold">Abrir</span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         ) : (
           <EmptyState
-            title="Nenhuma célula ativa"
-            description="Não há células habilitadas no CellRegistry para este tenant."
+            title="Nenhuma célula autorizada"
+            description="Não há células visíveis para este contexto. Revise permissões/escopo."
           />
         )}
       </DashboardSection>
-
-      {modules.length > 0 && (
-        <DashboardSection
-          title="Módulos do Portal"
-          description="Acesse as áreas operacionais disponíveis para o seu perfil."
-          icon={BriefcaseBusiness}
-        >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {modules.slice(0, 6).map((module) => (
-              <Link
-                key={module.id}
-                to={module.route}
-                className="border-border bg-card hover:bg-accent hover:text-accent-foreground flex flex-col gap-3 rounded-xl border p-4 text-left transition-colors"
-              >
-                <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex h-10 w-10 items-center justify-center rounded-lg transition-colors">
-                  <LayoutDashboard className="h-5 w-5" />
-                </div>
-                <h3 className="text-foreground group-hover:text-primary-foreground text-sm font-semibold transition-colors">
-                  {module.title}
-                </h3>
-                <p className="text-muted-foreground text-xs">
-                  {module.description || 'Acesse o módulo'}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </DashboardSection>
-      )}
     </div>
   );
 }

@@ -138,7 +138,7 @@ export function HeroSplit({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="bg-primary/10 border-primary/20 text-primary mb-6 inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium backdrop-blur"
+              className="bg-[var(--brand-js-maroon)]/10 border-[var(--brand-js-maroon)]/20 text-[var(--brand-js-maroon)] mb-6 inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium backdrop-blur"
             >
               {slideEyebrow}
             </motion.div>
@@ -222,7 +222,7 @@ export function HeroSplit({
                     aria-pressed={isActive}
                   >
                     <motion.div
-                      className="bg-primary absolute inset-0.5 rounded-full"
+                      className="bg-[var(--brand-js-maroon)] absolute inset-0.5 rounded-full"
                       initial={{ scaleX: 0, transformOrigin: 'left' }}
                       animate={{
                         scaleX: isActive ? 1 : 0.1,

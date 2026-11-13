@@ -23,10 +23,10 @@ const STATUS_TONE: Record<string, string> = {
 };
 
 const PRIORITY_TONE: Record<string, string> = {
-  baixa: 'text-muted-foreground',
-  media: 'text-amber-600 dark:text-amber-400',
-  alta: 'text-orange-600 dark:text-orange-400',
-  critica: 'text-destructive',
+  low: 'text-muted-foreground',
+  normal: 'text-amber-600 dark:text-amber-400',
+  high: 'text-orange-600 dark:text-orange-400',
+  critical: 'text-destructive',
 };
 
 export default function WorkOrdersPage() {
@@ -44,9 +44,9 @@ export default function WorkOrdersPage() {
         {item.priority.charAt(0).toUpperCase() + item.priority.slice(1)}
       </span>
     )},
-    { key: 'scheduled_at', header: 'Agendado', sortable: true, width: 'w-[15%]', render: (item: WorkOrder) => (
+    { key: 'scheduled_start', header: 'Agendado', sortable: true, width: 'w-[15%]', render: (item: WorkOrder) => (
       <span className="text-muted-foreground text-[11px]">
-        {item.scheduled_at ? new Date(item.scheduled_at).toLocaleDateString('pt-BR') : '-'}
+        {item.scheduled_start ? new Date(item.scheduled_start).toLocaleDateString('pt-BR') : '-'}
       </span>
     )},
     { key: 'created_at', header: 'Criado em', sortable: true, width: 'w-[18%]', render: (item: WorkOrder) => (
@@ -66,23 +66,30 @@ export default function WorkOrdersPage() {
       { value: 'cancelled', label: 'Cancelada' },
     ] },
     { key: 'priority', label: 'Prioridade', type: 'select' as const, options: [
-      { value: 'baixa', label: 'Baixa' },
-      { value: 'media', label: 'Média' },
-      { value: 'alta', label: 'Alta' },
-      { value: 'critica', label: 'Crítica' },
+      { value: 'low', label: 'Baixa' },
+      { value: 'normal', label: 'Normal' },
+      { value: 'high', label: 'Alta' },
+      { value: 'critical', label: 'Crítica' },
     ] },
   ];
 
   const defaultForm: Omit<WorkOrder, 'id' | 'tenant_id' | 'created_at' | 'updated_at'> & { tenant_id: string } = {
     tenant_id: currentTenantId || '',
     service_order_id: null,
+    contract_id: null,
+    customer_id: null,
+    location_id: null,
+    assigned_employee_id: null,
     title: '',
     description: null,
     status: 'pending',
-    priority: 'media',
-    scheduled_at: null,
+    priority: 'normal',
+    scheduled_start: null,
+    scheduled_end: null,
     started_at: null,
     completed_at: null,
+    completion_notes: null,
+    created_by: null,
   };
 
   const renderForm = (form: typeof defaultForm, setForm: (form: typeof defaultForm) => void) => {
@@ -104,14 +111,34 @@ export default function WorkOrdersPage() {
           <div className="space-y-2">
             <label className="text-xs font-medium text-muted-foreground uppercase">Prioridade</label>
             <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value as typeof defaultForm['priority'] })} className="w-full rounded-lg border px-3 py-2 text-sm">
-              {['baixa', 'media', 'alta', 'critica'].map((p) => (
-                <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>
-              ))}
+          {['low', 'normal', 'high', 'critical'].map((p) => (
+            <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>
+          ))}
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground uppercase">Agendamento</label>
-            <input type="datetime-local" value={form.scheduled_at ?? ''} onChange={(e) => setForm({ ...form, scheduled_at: e.target.value || null })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+            <label className="text-xs font-medium text-muted-foreground uppercase">Agendamento inicial</label>
+            <input type="datetime-local" value={form.scheduled_start ?? ''} onChange={(e) => setForm({ ...form, scheduled_start: e.target.value || null })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-muted-foreground uppercase">Agendamento final</label>
+            <input type="datetime-local" value={form.scheduled_end ?? ''} onChange={(e) => setForm({ ...form, scheduled_end: e.target.value || null })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-muted-foreground uppercase">Contrato (ID)</label>
+            <input value={form.contract_id ?? ''} onChange={(e) => setForm({ ...form, contract_id: e.target.value || null })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-muted-foreground uppercase">Cliente (ID)</label>
+            <input value={form.customer_id ?? ''} onChange={(e) => setForm({ ...form, customer_id: e.target.value || null })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-muted-foreground uppercase">Local (ID)</label>
+            <input value={form.location_id ?? ''} onChange={(e) => setForm({ ...form, location_id: e.target.value || null })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-muted-foreground uppercase">Responsável (person_id)</label>
+            <input value={form.assigned_employee_id ?? ''} onChange={(e) => setForm({ ...form, assigned_employee_id: e.target.value || null })} className="w-full rounded-lg border px-3 py-2 text-sm" />
           </div>
         </div>
         <div className="space-y-2">

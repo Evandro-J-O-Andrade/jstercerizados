@@ -183,9 +183,16 @@ export function usePublicJob(slug?: string) {
     setError(null);
 
     jobsRepository
-      .getBySlug('', slug)
+      .getBySlug('', slug, { publishedOnly: true })
       .then((result) => {
-        if (!cancelled && !result.error) setItem(result.data);
+        if (cancelled) return;
+        // Só grava quando a consulta deu certo: um erro de rede não pode virar
+        // "vaga inexistente" nem apagar um resultado anterior já exibido.
+        if (result.error) {
+          setError(result.error.message || 'Erro ao carregar vaga');
+          return;
+        }
+        setItem(result.data);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -205,14 +212,16 @@ export function usePublicJob(slug?: string) {
     job: item,
     isLoading,
     error,
-    refetch: () => slug && jobsRepository.getBySlug('', slug),
+    isNotFound: !isLoading && !error && item === null,
+    refetch: () => slug && jobsRepository.getBySlug('', slug, { publishedOnly: true }),
   };
 }
 
 /**
  * Public hook used by /vagas and Home (Vagas em Destaque).
  * Returns the legacy `Vaga` shape consumed by both pages — same UI, DB-backed.
- * Falls back to MOCK when DB returns nothing so the snapshot stays visible.
+ * Sem mock: quando a base não responde, `error` é preenchido e `source` fica
+ * `none`, para a interface não exibir vaga inexistente.
  */
 export function usePublicJobsAsVagas(opts?: {
   search?: string;
@@ -232,6 +241,16 @@ export function usePublicJobsAsVagas(opts?: {
         search: opts?.search,
         limit: opts?.limit,
       });
+
+      // Erro de consulta não pode ser confundido com "não há vagas publicadas":
+      // a listagem pública ficaria mentindo por omissão.
+      if (result.error) {
+        setItems([]);
+        setSource('none');
+        setError(result.error.message || 'Erro ao carregar vagas');
+        return;
+      }
+
       const rows = result.data || [];
 
       if (rows.length > 0) {
@@ -269,7 +288,11 @@ export function usePublicJobsAsVagas(opts?: {
 
 /**
  * Public hook used by /vagas/:slug.
- * Returns the legacy `Vaga` shape, DB-backed with MOCK fallback.
+ * Returns the legacy `Vaga` shape, DB-backed.
+ *
+ * `isNotFound` só é verdadeiro quando a consulta pública retornou sucesso sem
+ * linha. Falha de rede/RLS/PostgREST cai em `error` e a página deve oferecer
+ * nova tentativa, nunca a mensagem enganosa de "vaga não encontrada".
  */
 export function usePublicJobBySlugAsVaga(slug?: string) {
   const [item, setItem] = useState<Vaga | null>(null);
@@ -279,6 +302,7 @@ export function usePublicJobBySlugAsVaga(slug?: string) {
   const load = useCallback(async () => {
     if (!slug) {
       setItem(null);
+      setError('Slug de vaga ausente na URL.');
       setIsLoading(false);
       return;
     }
@@ -286,14 +310,19 @@ export function usePublicJobBySlugAsVaga(slug?: string) {
       setIsLoading(true);
       setError(null);
 
-      const result = await jobsRepository.getBySlug('', slug);
-      const row = result.data;
+      const result = await jobsRepository.getBySlug('', slug, {
+        publishedOnly: true,
+      });
 
-      if (row) {
-        setItem(mapJobListItemToVaga(row));
-      } else {
+      if (result.error) {
+        // Mantém o item anterior visível? Não: sem dado confirmado, o correto é
+        // não afirmar que a vaga existe nem que ela não existe.
         setItem(null);
+        setError(result.error.message || 'Erro ao carregar vaga');
+        return;
       }
+
+      setItem(result.data ? mapJobListItemToVaga(result.data) : null);
     } catch (err) {
       setItem(null);
       setError(err instanceof Error ? err.message : 'Erro ao carregar vaga');

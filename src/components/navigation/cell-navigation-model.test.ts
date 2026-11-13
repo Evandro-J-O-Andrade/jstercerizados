@@ -71,4 +71,19 @@ describe('CellRegistry ownership -> navegação contextual', () => {
     const grants2 = new Set(['candidates.profile.read']);
     expect(getCellNavigation([core, candidato], ['global','tenant'], grants2, false, true).map(c=>c.id)).toEqual([]);
   });
+
+  it('ROOT vê células no catálogo mesmo sem grants no role_permissions (visibilidade ≠ autorização)', () => {
+    // Simula um admin_master cujo role_permissions não contém permissões de cada célula.
+    const rh = { id:'rh', name:'RH', enabled:true, scope:'tenant', homeRoute:'/dashboard/rh', navigation:{sidebar:true,label:'RH'}, permissions:['people.read'], routes:[] } as CellContract;
+    const emptyGrants = new Set<string>([]);
+    const available = getCellNavigation([rh], ['global'], emptyGrants, true, false);
+    expect(available.map((c) => c.id)).toEqual(['rh']);
+    // Mesmo sem grants, as ações do módulo seguem filtradas em getCellSidebarEntries.
+    expect(getCellSidebarEntries(rh, emptyGrants).map((e) => e.path)).toEqual(['/dashboard/rh']);
+  });
+
+  it('não-ROOT sem grants perde a célula (gate real)', () => {
+    const rh = { id:'rh', name:'RH', enabled:true, scope:'tenant', homeRoute:'/dashboard/rh', navigation:{sidebar:true,label:'RH'}, permissions:['people.read'], routes:[] } as CellContract;
+    expect(getCellNavigation([rh], ['tenant'], new Set([]), false, true)).toEqual([]);
+  });
 });

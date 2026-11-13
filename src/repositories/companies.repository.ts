@@ -311,8 +311,118 @@ export class CompaniesRepository extends SupabaseRepository {
       .eq('tenant_id', tenantId)
       .select('*')
       .single();
+
     if (error) throw error;
+    if (!data) {
+      throw new Error('Nenhuma alteração foi aplicada. Verifique sua permissão de edição.');
+    }
     return data as Company;
+  }
+
+  /**
+   * Arquiva a empresa alterando status para 'archived'.
+   * Verifica se a linha existe para o tenant e exige que exatamente 1 linha seja afetada.
+   */
+  async archive(id: string, tenantId: string): Promise<Company> {
+    if (!this.supabase) throw new Error('Supabase não configurado');
+
+    const { data: existing, error: findError } = await this.supabase
+      .from('companies')
+      .select('id, tenant_id')
+      .eq('id', id)
+      .eq('tenant_id', tenantId)
+      .maybeSingle();
+
+    if (findError) throw findError;
+    if (!existing) {
+      throw new Error('Empresa não encontrada para o tenant selecionado.');
+    }
+
+    const { data, error } = await this.supabase
+      .from('companies')
+      .update({ status: 'archived' })
+      .eq('id', id)
+      .eq('tenant_id', tenantId)
+      .select('*')
+      .single();
+
+    if (error) throw error;
+    if (!data) {
+      throw new Error('Nenhuma alteração foi aplicada ao arquivar. Verifique sua permissão.');
+    }
+    return data as Company;
+  }
+
+  /**
+   * Verifica se existem dependências que impedem a exclusão física.
+   * Retorna array com descrições das dependências encontradas (vazio = sem bloqueios).
+   */
+  async checkDependencies(id: string, tenantId: string): Promise<string[]> {
+    if (!this.supabase) return [];
+
+    const dependencies: string[] = [];
+
+    // Verifica vagas vinculadas
+    try {
+      const { data: jobs, error: jobsError } = await this.supabase
+        .from('jobs')
+        .select('id')
+        .eq('company_id', id)
+        .eq('tenant_id', tenantId)
+        .limit(1);
+      if (!jobsError && jobs && jobs.length > 0) {
+        dependencies.push('Vagas vinculadas');
+      }
+    } catch {
+      // ignora erro de tabela inexistente
+    }
+
+    // Verifica contratos (se tabela existir)
+    try {
+      const { data: contracts, error: contractsError } = await this.supabase
+        .from('contracts')
+        .select('id')
+        .eq('company_id', id)
+        .eq('tenant_id', tenantId)
+        .limit(1);
+      if (!contractsError && contracts && contracts.length > 0) {
+        dependencies.push('Contratos vinculados');
+      }
+    } catch {
+      // ignora erro de tabela inexistente
+    }
+
+    // Verifica candidaturas (se tabela existir)
+    try {
+      const { data: applications, error: appsError } = await this.supabase
+        .from('job_applications')
+        .select('id')
+        .eq('company_id', id)
+        .eq('tenant_id', tenantId)
+        .limit(1);
+      if (!appsError && applications && applications.length > 0) {
+        dependencies.push('Candidaturas vinculadas');
+      }
+    } catch {
+      // ignora erro de tabela inexistente
+    }
+
+    // Verifica documentos (se tabela existir)
+    try {
+      const { data: docs, error: docsError } = await this.supabase
+        .from('company_documents')
+        .select('id')
+        .eq('company_id', id)
+        .eq('tenant_id', tenantId)
+        .limit(1);
+      if (!docsError && docs && docs.length > 0) {
+        dependencies.push('Documentos vinculados');
+      }
+    } catch {
+      // ignora erro de tabela inexistente
+    }
+
+    return dependencies;
   }
 
   async delete(id: string, tenantId: string): Promise<void> {
@@ -328,12 +438,73 @@ export class CompaniesRepository extends SupabaseRepository {
     if (findError) throw findError;
     if (!existing) return;
 
-    const { error } = await this.supabase
-      .from('company_relationships')
+    // Verifica dependências antes de exclusão física
+    const dependencies = await this.checkDependencies(id, tenantId);
+    if (dependencies.length > 0) {
+      throw new Error(
+        `Exclusão física bloqueada: a empresa possui ${dependencies.join(', ')}. ` +
+          `Use arquivamento (status = 'archived') para preservar o histórico.`,
+      );
+    }
+
+    // Limpa o vínculo de relationship antes de remover a empresa, usando o mesmo
+    // contrato de shape de create(): relationship_type_id (FK) com fallback para
+    // relationship_type (string) quando a migration de tipos não estiver disponível.
+    // IMPORTANTE: incluir filtro tenant_id para não remover vínculos de outro tenant.
+    let relError: { message?: string } | null = null;
+    try {
+      const { data: relType, error: relTypeError } = await this.supabase
+        .from('company_relationship_types')
+        .select('id')
+        .eq('code', 'client')
+        .maybeSingle();
+
+      if (relTypeError) throw relTypeError;
+
+      if (relType?.id) {
+        const res = await this.supabase
+          .from('company_relationships')
+          .delete()
+          .eq('company_id', id)
+          .eq('tenant_id', tenantId)
+          .eq('relationship_type_id', relType.id);
+        relError = res.error;
+      } else {
+        const res = await this.supabase
+          .from('company_relationships')
+          .delete()
+          .eq('company_id', id)
+          .eq('tenant_id', tenantId)
+          .eq('relationship_type', 'client');
+        relError = res.error;
+      }
+    } catch (relErr) {
+      relError =
+        relErr instanceof Error
+          ? { message: relErr.message }
+          : { message: String(relErr) };
+    }
+
+    // A empresa é removida — o .select('id') devolve as linhas efetivamente
+    // apagadas. NÃO usar `count`: sem { count: 'exact' } o PostgREST retorna
+    // count = null, o que faria este método lançar erro mesmo em uma exclusão
+    // bem-sucedida.
+    const { data: removed, error: companyError } = await this.supabase
+      .from('companies')
       .delete()
-      .eq('company_id', id)
-      .eq('relationship_type', 'client');
-    if (error) throw error;
+      .eq('id', id)
+      .eq('tenant_id', tenantId)
+      .select('id');
+
+    if (companyError) throw companyError;
+
+    // Verifica se alguma linha foi de fato removida
+    const affected = Array.isArray(removed) ? removed.length : 0;
+    if (affected === 0) {
+      throw new Error('Nenhuma empresa foi removida. Verifique se a empresa existe e suas permissões.');
+    }
+
+    if (relError) throw relError;
   }
 }
 

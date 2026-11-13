@@ -4,6 +4,7 @@
  */
 import type { CellContract, CellRoute } from '@/core/types';
 import { MODULE_PERMISSION_MAP } from '@/core/permissions/modulePermissionMap';
+import { isGlobalRoute } from '@/core/routing/access-policy';
 
 export type NavCell = CellContract;
 export type NavGroup = 'overview' | 'resource' | 'action';
@@ -13,14 +14,26 @@ export interface NavEntry {
   icon?: string;
   group: NavGroup;
   permissionKeys: string[];
+  /**
+   * Rótulo da seção na sidebar. Quando ausente, a seção usa o rótulo padrão do
+   * `group`. Células com navegação própria (ex.: Candidato) declaram suas seções
+   * aqui, sem que a sidebar precise conhecer a célula.
+   */
+  section?: string;
 }
 
-const GLOBAL_ROUTES = new Set([
-  '/dashboard',
-  '/dashboard/modulos',
-  '/dashboard/global',
-  '/dashboard/admin-master',
-]);
+/**
+ * Rótulos padrão das seções da sidebar. Mantêm o texto atual de todas as células
+ * que não declaram `section` própria.
+ */
+export const DEFAULT_NAV_SECTION_LABEL: Readonly<Record<NavGroup, string>> = {
+  overview: 'Visão geral',
+  resource: 'Gestão e processos',
+  action: 'Ações autorizadas',
+};
+
+// As rotas globais (sem tenant) são canônicas em @/core/routing/access-policy.
+// Manter uma segunda lista aqui foi a causa do desencontro de rotas permitidas.
 
 function normalizePath(pathname: string): string {
   const value = (pathname || '/').split(/[?#]/, 1)[0].replace(/\/+$/, '');
@@ -35,6 +48,24 @@ export function isPathInside(pathname: string, base: string): boolean {
 
 export function canAccess(keys: readonly string[] | undefined, grants: ReadonlySet<string>): boolean {
   return !keys?.length || keys.some((key) => grants.has(key));
+}
+
+/**
+ * Avaliação ESTRITA: exige TODAS as permissões declaradas.
+ *
+ * POR QUE NÃO SUBSTITUIR `canAccess`
+ *
+ * `canAccess` governa a DESCOBERTA de células e rotas do catálogo geral, onde a
+ * semântica histórica é "qualquer permissão da lista basta". Trocar esse `some()`
+ * por `every()` esconderia módulos legítimos de usuários reais.
+ *
+ * Rotas que declaram mais de uma permissão como requisito CONJUNTO (ex.: a
+ * navegação pessoal do Candidato) usam esta função, de forma explícita e
+ * restrita ao seu próprio contexto. Autorização continua sendo decidida no
+ * porteiro/guard, não no menu.
+ */
+export function canAccessAll(keys: readonly string[] | undefined, grants: ReadonlySet<string>): boolean {
+  return !keys?.length || keys.every((key) => grants.has(key));
 }
 
 function isEligibleRoute(route: CellRoute): boolean {
@@ -68,13 +99,11 @@ export function getCellNavigation(
     const masterAdminDestination = isMaster ? MASTER_ADMIN_DESTINATIONS[cell.id] : undefined;
     if (cell.navigation?.sidebar === false && !masterAdminDestination) return [];
 
+    // ROOT/Admin Master: visibilidade do catálogo global é separada da autorização operacional.
+    // O catálogo exibe todas as células registradas/habilitadas com destino canônico/administrativo;
+    // acesso efetivo a rotas, dados e ações continua protegido por guards, RBAC, RLS e auditoria.
     if (masterAdminDestination) {
-      // Catálogo global do ROOT: inclui as 26 células com destino administrativo canônico real.
-      // Permissões/gates reais continuam exigidos; operações seguem protegidas por RBAC/RLS/guards.
       if (cell.id === 'admin-master' && !isMaster) return [];
-      const moduleGate = MODULE_PERMISSION_MAP[cell.id];
-      if (moduleGate && !grants.has(moduleGate)) return [];
-      if (cell.permissions?.length && !cell.permissions.some((key) => grants.has(key))) return [];
       return [{ ...cell, homeRoute: masterAdminDestination }];
     }
 
@@ -82,8 +111,7 @@ export function getCellNavigation(
     if (cell.id === 'core' || cell.id === 'candidato') return [];
     if (cell.homeRoute === '/dashboard/global' || cell.homeRoute === '/dashboard/modulos') return [];
     if (cell.id === 'admin-master' && !isMaster) return [];
-    // Admin Master (ROOT) pode ver o catálogo global de células tenant sem tenant selecionado;
-    // o acesso efetivo às operações/dados continua protegido por RBAC/RLS/guards de rota.
+    // Admin Master (ROOT) pode ver o catálogo global de células tenant sem tenant selecionado.
     if (cell.scope === 'tenant' && !hasTenant && !isMaster) return [];
     if (
       cell.scope &&
@@ -92,11 +120,12 @@ export function getCellNavigation(
     ) {
       return [];
     }
-    // A mesma permissão do gate canônico do módulo, quando definida.
-    const moduleGate = MODULE_PERMISSION_MAP[cell.id];
-    if (moduleGate && !grants.has(moduleGate)) return [];
-    // Uma permissão da célula abre sua entrada; cada ação tem guarda própria.
-    if (cell.permissions?.length && !cell.permissions.some((key) => grants.has(key))) return [];
+    // Não-ROOT: gates/permissões controlam visibilidade e acesso conforme contrato.
+    if (!isMaster) {
+      const moduleGate = MODULE_PERMISSION_MAP[cell.id];
+      if (moduleGate && !grants.has(moduleGate)) return [];
+      if (cell.permissions?.length && !cell.permissions.some((key) => grants.has(key))) return [];
+    }
     return [cell];
   });
   // Colisão de ownership é calculada antes dos filtros de permissão.
@@ -118,7 +147,7 @@ export function getConflictingHomeRoutes(cells: readonly CellContract[]): string
 /** A home do Master é global; as subrotas Admin Master podem ter contexto próprio. */
 export function resolveNavigationCell(pathname: string, cells: readonly NavCell[]): NavCell | null {
   const pathnameNormalized = normalizePath(pathname);
-  if (GLOBAL_ROUTES.has(pathnameNormalized)) return null;
+  if (isGlobalRoute(pathnameNormalized)) return null;
   return cells
     .filter((cell) => cell.homeRoute && isPathInside(pathnameNormalized, cell.homeRoute))
     .sort((a, b) => (b.homeRoute?.length || 0) - (a.homeRoute?.length || 0))[0] ?? null;

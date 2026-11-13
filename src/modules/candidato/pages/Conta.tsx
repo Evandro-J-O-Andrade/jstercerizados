@@ -20,7 +20,7 @@ import {
   XCircle,
 } from 'lucide-react';
 
-const CANDIDATO_HOME = '/candidato';
+const CANDIDATO_HOME = '/dashboard/candidato';
 
 export default function CandidateConta() {
   const { person, logout } = useAuth();
