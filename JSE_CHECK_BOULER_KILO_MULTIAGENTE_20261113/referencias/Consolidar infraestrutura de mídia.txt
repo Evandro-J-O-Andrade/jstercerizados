@@ -1,0 +1,240 @@
+Perfeito. Agora temos uma definição arquitetural mais clara: **um único bucket `bunker`, uma única tabela de catálogo `media_assets` e uma única célula `media` responsável por toda a gestão de arquivos do CHECK BOULER 24H.**
+
+E sobre sua pergunta das vagas: eu recomendo ir além de colocar somente uma imagem ou logo na vaga.
+
+Vamos criar uma experiência em que cada vaga possa apresentar a empresa responsável pela contratação, com identidade visual, galeria de fotos e informações institucionais. Isso agrega credibilidade e melhora a experiência do candidato.
+
+# 1. Como ficará a página de vagas
+
+Minha proposta é trabalhar com três níveis de conteúdo.
+
+<box gap={3}>
+  <box border radius="lg" padding={3} gap={2}>
+    <badge color="success">Nível 1 — Listagem</badge>
+    **Cards de vagas com identidade da empresa**
+    <AsyncImage query="modern recruitment job listing website card company logo professional clean interface" aspectRatio="16:9" width="100%"/>
+    Cada vaga apresenta:
+    - Logo da empresa.
+    - Nome da empresa, quando autorizado.
+    - Cargo e localização.
+    - Tipo de contratação.
+    - Faixa salarial, quando divulgável.
+    - Imagem de destaque opcional.
+    - Botão Ver oportunidade.
+  </box>
+  <box border radius="lg" padding={3} gap={2}>
+    <badge color="success">Nível 2 — Página da vaga</badge>
+    **Detalhes da oportunidade**
+    <AsyncImage query="modern job detail recruitment website company banner job description application page" aspectRatio="16:9" width="100%"/>
+    Informações:
+    - Banner ou imagem da empresa.
+    - Cargo e descrição completa.
+    - Responsabilidades.
+    - Requisitos.
+    - Benefícios.
+    - Salário.
+    - Localização.
+    - Botão Candidatar-se.
+    - Apresentação resumida da empresa.
+  </box>
+  <box border radius="lg" padding={3} gap={2}>
+    <badge color="success">Nível 3 — Mini página da empresa</badge>
+    **Perfil institucional público**
+    <AsyncImage query="corporate company profile landing page office building facade employee team photo gallery website" aspectRatio="16:9" width="100%"/>
+    Uma página própria para a empresa:
+    - Logo e capa.
+    - Descrição institucional.
+    - História e segmento.
+    - Fotos internas e fachada.
+    - Ambiente de trabalho.
+    - Localização.
+    - Vagas disponíveis.
+    - Botão visualizar oportunidades.
+  </box>
+</box>
+
+## 2. Como relacionar vaga, empresa e imagens
+
+Não recomendo usar SKU como identificador principal das imagens. SKU é mais apropriado para identificação comercial de produtos.
+
+Também não recomendo usar o slug como chave de relacionamento.
+
+A estrutura correta será:
+
+```text id="dlxmh3"
+companies
+    │
+    ├── id
+    ├── tenant_id
+    ├── name
+    ├── slug
+    ├── description
+    ├── website
+    │
+    ├── media_assets
+    │     ├── logo
+    │     ├── hero
+    │     ├── gallery
+    │     └── workplace
+    │
+    └── jobs
+          ├── id
+          ├── company_id
+          ├── title
+          ├── slug
+          ├── description
+          └── status
+```
+
+Atenção: `company_id` precisa ser confirmado no schema atual de `jobs`; não vou presumir que essa FK já existe.
+
+A relação das mídias será:
+
+| Entidade | Identificador | Finalidade |
+|---|---|---|
+| Empresa | `company.id` | Logo |
+| Empresa | `company.id` | Capa |
+| Empresa | `company.id` | Galeria |
+| Vaga | `job.id` | Imagem de destaque |
+| Vaga | `job.id` | Material complementar |
+| Candidato | `person.id` | Avatar |
+| Candidato | `person.id` | Currículo privado |
+
+Assim, se a empresa publicar 20 vagas, todas poderão aproveitar sua identidade visual sem duplicar 20 vezes as mesmas imagens.
+
+## 3. Onde aparecerão os CTAs de upload
+
+| Local do sistema | CTA | Finalidade |
+|---|---|---|
+| Administração ROOT | Gerenciar mídias | Gestão global autorizada |
+| Administração do tenant | Adicionar arquivos | Identidade da organização |
+| Empresas | Adicionar logo e fotos | Perfil institucional |
+| Serviços | Adicionar imagens | Cards e galerias |
+| Cadastro de vagas | Imagem da oportunidade | Banner e apresentação |
+| Cadastro de empresas | Personalizar página | Logo, capa e galeria |
+| RH | Adicionar documentos | Arquivos funcionais |
+| Candidatos | Enviar currículo | PDF e documentos |
+| Minha conta | Alterar foto | Avatar |
+| Parceiros | Adicionar imagens | Identidade e apresentação |
+| Blog/CMS | Adicionar capa | Artigos e conteúdo |
+
+Os CTAs serão pontos de entrada do mesmo serviço, não implementações independentes.
+
+# 4. Bucket único `bunker`
+
+<box border radius="lg" padding={3} gap={2}>
+  <row align="center">
+    <icon name="database" size="2xl"/>
+    **Supabase Storage**
+    <spacer/>
+    <badge color="success">Arquitetura definida</badge>
+  </row>
+  <title size="2xl" color="default">bunker</title>
+  <text color="secondary" size="xs">Bucket único para arquivos do sistema</text>
+  ```text
+  bunker/
+  ├── site/
+  │   ├── home/
+  │   ├── institutional/
+  │   └── branding/
+  │
+  ├── entities/
+  │   ├── companies/{id}/
+  │   ├── services/{id}/
+  │   ├── jobs/{id}/
+  │   ├── candidates/{id}/
+  │   ├── partners/{id}/
+  │   └── suppliers/{id}/
+  │
+  ├── users/{person_id}/
+  ├── tenants/{tenant_id}/
+  │
+  └── documents/
+      ├── resumes/
+      ├── contracts/
+      └── certificates/
+  ```
+  <divider color="subtle"/>
+  <row align="center" justify="between">
+    **Catálogo central**
+    <badge>media_assets</badge>
+  </row>
+  Todos os objetos terão registro, contexto, finalidade e política de acesso.
+</box>
+
+Uma ressalva importante: o bucket único não significa acesso público único. A privacidade será controlada por políticas, metadados de classificação e operações autorizadas. Documentos privados terão URLs assinadas, nunca URLs públicas.
+
+# 5. Como ficará a célula Media
+
+Ela será independente dos módulos consumidores.
+
+```text id="vrdpfe"
+src/
+├── core/
+│   ├── dispatcher/
+│   ├── authorization/
+│   ├── identity/
+│   ├── tenancy/
+│   └── registry/
+│
+├── modules/
+│   └── media/
+│       ├── cellContract.ts
+│       ├── permissions/
+│       ├── routes/
+│       ├── services/
+│       ├── repositories/
+│       ├── components/
+│       ├── pages/
+│       │   ├── Dashboard.tsx
+│       │   ├── Assets.tsx
+│       │   ├── Gallery.tsx
+│       │   └── Upload.tsx
+│       └── contracts/
+│
+└── components/
+    └── media/
+        ├── MediaUploader.tsx
+        ├── MediaPicker.tsx
+        ├── MediaGallery.tsx
+        ├── MediaPreview.tsx
+        └── MediaDropzone.tsx
+```
+
+O `MediaPicker` será especialmente importante: ao cadastrar uma vaga, o gestor poderá selecionar imagens que já estão na biblioteca da empresa, sem precisar fazer upload novamente.
+
+# 6. Uma regra importante para as páginas das empresas
+
+Eu separaria o cadastro da empresa da publicação da vaga.
+
+A empresa terá um perfil institucional reutilizável, com controle de publicação:
+
+- `draft`: cadastro em elaboração.
+- `pending_review`: aguardando aprovação.
+- `published`: perfil público.
+- `archived`: não aparece mais publicamente.
+
+A vaga terá seu próprio ciclo de publicação.
+
+Isso permite que uma empresa tenha perfil institucional publicado, mas nenhuma vaga ativa; ou várias vagas utilizando o mesmo perfil.
+
+Também precisamos permitir que uma empresa não autorize a divulgação pública do seu nome. Nesse caso, a página da vaga exibe uma identificação neutra, respeitando a configuração de confidencialidade.
+
+---
+
+# 7. Próxima execução técnica
+
+Eu manteria sua restrição original: nada de banco remoto, migrations, RLS, grants, commit ou push nesta etapa.
+
+A ordem correta agora é:
+
+1. Cruzar os 648 arquivos do inventário informado com todas as referências em `src/`.
+2. Confirmar o schema real de `media_assets`, especialmente `purpose`, `file_hash` e `tenant_id`.
+3. Verificar se `jobs` possui relacionamento real com `companies`.
+4. Auditar `media-upload` e `media-admin`.
+5. Identificar todos os componentes de cadastro de vagas e empresas onde entrarão os CTAs.
+6. Preparar o plano de consolidação para o bucket `bunker`.
+
+**Minha recomendação final:** vamos construir a página de empresa como um perfil institucional reutilizável, e cada vaga terá sua própria página de oportunidade vinculada a esse perfil. Assim, o site deixa de ser apenas um mural de vagas e passa a ser uma plataforma de recrutamento com apresentação profissional das empresas contratantes.
+
+E manteremos o CHECK BOULER 24H como autoridade de identidade, contexto e autorização, sem deixar o módulo Mídia assumir permissões por conta própria.

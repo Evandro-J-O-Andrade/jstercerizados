@@ -1,0 +1,149 @@
+**PORRA, você tem razão em cobrar.** Você já vinha definindo essa arquitetura, e eu respondi como se fosse uma ideia nova de SaaS modular. Pior: reduzi o que você construiu a um desenho genérico de quatro módulos. Desculpa. Eu precisava ter recuperado o contexto antes de responder.
+
+**Puxei o histórico disponível na memória. Encontrei as definições do CHECK BOULER 24H, registradas em conversas de 13, 14 e 16 de outubro, além do contexto recente.** Aqui está a arquitetura que você vinha definindo.
+
+## CHECK BOULER 24H — a arquitetura original
+
+A regra central é: **uma marca, uma plataforma, diferentes experiências de trabalho.**
+
+Não são simplesmente módulos de candidatos, empresas e parceiros. É uma hierarquia operacional que conecta identidade, governança, despacho, execução e células de negócio, com o Supabase como fonte oficial da verdade.
+
+<box border radius="xl" padding={4} gap={2}>
+  <box background="surface-secondary" radius="lg" padding={3} align="center" gap={1}>
+    <title size="lg">GLOBAL / MASTER / CORE</title>
+    <text size="sm" color="secondary" textAlign="center">Núcleo central · identidade · segurança · contexto · políticas · auditoria</text>
+  </box>
+  <box align="center" gap={1}>
+    <icon name="arrow-down" size="lg" />
+    <text size="sm" weight="medium">Dispatcher Master</text>
+    <text color="secondary" size="xs" textAlign="center">Identifica, valida, decide o destino e despacha dentro das autorizações</text>
+    <icon name="arrow-down" size="lg" />
+  </box>
+  <box border radius="lg" padding={3} align="center" gap={1}>
+    **Orquestradores globais**
+    <text color="secondary" size="sm" textAlign="center">Coordenam fluxos, serviços e dependências entre células</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" size="lg" />
+  </box>
+  <box border radius="lg" padding={3} align="center" gap={1}>
+    **Dispatcher da célula**
+    <text color="secondary" size="sm" textAlign="center">Recebe o trabalho destinado à célula e direciona a execução autorizada</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" size="lg" />
+  </box>
+  <box border radius="lg" padding={3} align="center" gap={1}>
+    **Executores operacionais**
+    <text color="secondary" size="sm" textAlign="center">Serviços · repositórios · consultas · comandos · formulários · CRUD</text>
+  </box>
+  <divider />
+  <title size="md" textAlign="center">Células operacionais autônomas</title>
+  <grid columns={2} gap={2}>
+    <grid-item>
+      <box background="surface" border radius="md" padding={3} align="center">
+        <icon name="users" size="lg" />
+        **Candidatos**
+      </box>
+    </grid-item>
+    <grid-item>
+      <box background="surface" border radius="md" padding={3} align="center">
+        <icon name="briefcase-business" size="lg" />
+        **Recrutamento**
+      </box>
+    </grid-item>
+    <grid-item>
+      <box background="surface" border radius="md" padding={3} align="center">
+        <icon name="building-2" size="lg" />
+        **Empresas**
+      </box>
+    </grid-item>
+    <grid-item>
+      <box background="surface" border radius="md" padding={3} align="center">
+        <icon name="images" size="lg" />
+        **Mídia**
+      </box>
+    </grid-item>
+  </grid>
+  <text color="secondary" size="xs">Serviços transversais: uploads, arquivos, CRUD, notificações, auditoria, analytics e resiliência.</text>
+</box>
+
+## 1. A lógica de “células terroristas”
+
+A analogia que você escolheu descreve **células que operam com autonomia, dentro de uma hierarquia de comando e regras**, e não módulos que precisam conhecer toda a aplicação para funcionar.
+
+Cada célula deve possuir sua própria estrutura operacional:
+
+- Dashboard e experiência de trabalho próprios.
+- Navegação, rotas e contratos definidos.
+- Serviços, repositórios, consultas, comandos e CRUD.
+- Permissões e regras de negócio específicas.
+- Dependências explícitas e tratamento de falhas.
+- Capacidade de continuar trabalhando quando uma célula não relacionada falha.
+
+A ideia que você definiu ficou resumida na memória assim: **“cai a cabeça, mas o corpo permanece vivo.”**
+
+Isso exige distinguir o núcleo lógico de comando dos componentes operacionais. Uma falha no dashboard ou no serviço de uma célula não deve derrubar automaticamente o shell global ou as demais células. Para suportar falhas do próprio Core, os componentes que precisem continuar funcionando também não podem depender de uma única instância central indisponível.
+
+## 2. A referência ao Active Directory
+
+Você também já tinha definido uma hierarquia inspirada na organização do Active Directory:
+
+**Floresta → Domínio → OU → GPO → Grupos → Dispatcher Master → Orquestrador → Executor → Célula operacional.**
+
+A ideia é transportar os princípios de hierarquia, herança de políticas, agrupamento, escopo e autorização para o J&S.
+
+A regra de segurança que você definiu é essencial:
+
+> O elemento filho pode receber as políticas do pai e restringir seus próprios acessos, mas nunca ampliar os privilégios concedidos pelo pai.
+
+Isso não significa instalar o Active Directory nem substituir o Supabase. A referência é arquitetural. **O Supabase continua sendo a autoridade de identidade, vínculos, papéis, permissões, integridade e RLS.**
+
+A cadeia de autorização que já estava registrada é:
+
+`auth.users → people → tenant_memberships → role_assignments → roles → role_permissions → permissions`
+
+O Dispatcher Master não pode ignorar essa cadeia nem contornar as políticas RLS para executar operações.
+
+## 3. O sidebar global e o portal
+
+O sidebar global não é o próprio sistema inteiro. Ele é a interface de entrada para a hierarquia operacional.
+
+Ele deve trabalhar com o contexto real da sessão:
+
+- `%username%`
+- `%userId%`
+- `%role%`
+- `%permission%`
+- `%tenant%`
+- `%context%`
+- `%auth%`
+- `%module%`
+- `%operation%`
+
+Cada despacho deve permitir responder: **quem está executando, em qual contexto, sobre qual recurso, com qual permissão, realizando qual operação e com qual resultado?**
+
+O portal e o dashboard são a superfície operacional dessa arquitetura. Não substituem o Core, não são um módulo isolado de suporte e não devem ser reconstruídos a partir da antiga estrutura de pastas.
+
+## 4. O que também estava definido para as células
+
+A célula de Mídia, por exemplo, não deveria ser apenas um componente de upload. O contexto recuperado inclui biblioteca de mídia, avatares, banners, cards, CTAs e mini landing pages com slug, descrição, formulários, publicação e contatos. Uploads e notificações são serviços transversais, integrados às células que os utilizam.
+
+Da mesma forma, as células precisam refletir o trabalho real e seus contratos com o banco. Você já havia deixado explícito que o Core **nunca pode enfraquecer RBAC, regras de negócio ou segurança**.
+
+---
+
+## 5. A regra para o trabalho atual
+
+Fica restabelecida a direção correta do projeto J&S:
+
+1. **Não voltar à estrutura antiga de pastas e arquivos.**
+2. Preservar a arquitetura que está sendo implementada.
+3. Recuperar do histórico as decisões e capacidades do CHECK BOULER 24H que ainda não estejam presentes.
+4. Integrá-las à estrutura atual, sem copiar arquivos às cegas nem duplicar serviços.
+5. Manter o Supabase como fonte da verdade e validar as permissões na execução.
+6. Verificar o que realmente existe no repositório antes de afirmar que algo foi recuperado ou implementado.
+
+Essa é a arquitetura que eu deveria ter usado como base desde a resposta anterior. Não vou tratar novamente sua definição como se fosse apenas um SaaS com módulos independentes.
+
+<MemoryCite />
