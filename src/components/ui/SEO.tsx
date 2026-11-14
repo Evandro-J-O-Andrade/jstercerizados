@@ -20,6 +20,23 @@ export interface ServiceSchemaInput {
   providerName?: string;
 }
 
+/**
+ * Dados editoriais autorais para o schema BlogPosting.
+ *
+ * Só deve ser informado por conteúdo de fato editorial (blog/artigo). Páginas de
+ * vaga usam `jobPosting` e recebem `type="Article"` apenas para `og:type=article`,
+ * sem emitir BlogPosting.
+ */
+export interface ArticleSchemaInput {
+  headline: string;
+  description?: string;
+  image?: string;
+  datePublished?: string;
+  dateModified?: string;
+  authorName?: string;
+  slug?: string;
+}
+
 interface SEOProps {
   title?: string;
   description?: string;
@@ -29,6 +46,7 @@ interface SEOProps {
   type?: 'WebSite' | 'Organization' | 'FAQPage' | 'Service' | 'Article' | 'WebPage';
   breadcrumbs?: BreadcrumbItem[];
   service?: ServiceSchemaInput;
+  article?: ArticleSchemaInput;
   // Compat: se true e type Service, evita emitir LD-JSON aqui (página pode ter contrato próprio)
   suppressJsonLd?: boolean;
   jobPosting?: {
@@ -70,6 +88,7 @@ export function SEO({
   breadcrumbs,
   jobPosting,
   service,
+  article,
   suppressJsonLd = false,
 }: SEOProps) {
   const location = useLocation();
@@ -171,6 +190,37 @@ export function SEO({
       delete jp['@context'];
       graph.push(jp);
     }
+  }
+
+  // BlogPosting apenas para conteúdo editorial de fato.
+  //
+  // Uma página de vaga passa `type="Article"` só para obter `og:type=article`,
+  // mas já emite `JobPosting` com os dados reais da vaga; sem a guarda
+  // `!jobPosting` o graph sairia com dois tipos concorrentes para a mesma URL
+  // (BlogPosting + JobPosting), o que é inconsistente para o indexador.
+  if ((article || type === 'Article') && !jobPosting) {
+    const artSource = article || {
+      headline: pageTitle,
+      description: pageDesc,
+      image: pageImage,
+    };
+    const art: Record<string, unknown> = {
+      '@type': 'BlogPosting',
+      headline: artSource.headline || pageTitle,
+      description: artSource.description || pageDesc,
+      url,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      publisher: { '@id': SITE_URL + '/#organization' },
+    };
+    if (artSource.image || pageImage) art.image = [artSource.image || pageImage];
+    if (artSource.datePublished) art.datePublished = artSource.datePublished;
+    if (artSource.dateModified || artSource.datePublished) {
+      art.dateModified = artSource.dateModified || artSource.datePublished;
+    }
+    if (artSource.authorName) {
+      art.author = { '@type': 'Person', name: artSource.authorName };
+    }
+    graph.push(art);
   }
 
   if (type === 'FAQPage') {

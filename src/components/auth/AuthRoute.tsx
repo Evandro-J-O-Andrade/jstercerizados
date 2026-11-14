@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import {
   carryReturnTo,
   isGlobalAdminRoute,
+  isGlobalRoute,
   isTenantSelectionPath,
 } from '@/core/routing/access-policy';
 
