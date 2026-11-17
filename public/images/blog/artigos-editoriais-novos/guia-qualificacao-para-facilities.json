@@ -1,0 +1,38 @@
+{
+  "slug": "guia-qualificacao-para-facilities",
+  "title": "Qualificação profissional em facilities: por onde começar",
+  "category": "Cursos e Qualificação",
+  "description": "Áreas de capacitação que ajudam na preparação para funções de portaria, recepção, limpeza e serviços de apoio.",
+  "intro": "A qualificação pode ajudar a compreender rotinas de trabalho e a desenvolver competências práticas. O melhor ponto de partida depende da função desejada e das exigências efetivas da vaga.",
+  "sections": [
+    [
+      "Explore as funções de apoio",
+      "Portaria, controle de acesso, recepção, limpeza e outras atividades exigem conhecimentos específicos. Analise descrições reais de vagas para identificar habilidades necessárias."
+    ],
+    [
+      "Valorize atendimento e comunicação",
+      "A capacidade de ouvir, registrar informações e agir de acordo com procedimentos é importante em diferentes ambientes profissionais."
+    ],
+    [
+      "Conheça procedimentos e segurança",
+      "Busque formações que expliquem rotinas e limites de atuação. Não confunda cursos livres de apoio operacional com habilitações reguladas em segurança privada."
+    ],
+    [
+      "Verifique quem oferece o curso",
+      "Confira instituição, programa, modalidade, carga horária, critérios de conclusão e natureza do certificado antes de se inscrever."
+    ],
+    [
+      "Transforme o aprendizado em apresentação profissional",
+      "Registre cursos concluídos de forma fiel no currículo e esteja preparado para explicar como aplicaria o aprendizado no trabalho."
+    ]
+  ],
+  "cta": {
+    "label": "Conhecer cursos disponíveis",
+    "href": "/cursos"
+  },
+  "status": "DRAFT",
+  "type": "BlogPosting",
+  "canonical_candidate": "https://jsempregos.com.br/blog/guia-qualificacao-para-facilities",
+  "banner_reference": "referencias-visuais-recortadas/card-blog-cursos-qualificacao.webp",
+  "requires_editorial_approval": true
+}

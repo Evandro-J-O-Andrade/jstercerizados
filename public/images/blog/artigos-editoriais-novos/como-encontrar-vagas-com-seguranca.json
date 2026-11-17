@@ -1,0 +1,38 @@
+{
+  "slug": "como-encontrar-vagas-com-seguranca",
+  "title": "Vagas e oportunidades: um guia para buscar emprego com segurança",
+  "category": "Vagas e Oportunidades",
+  "description": "Como pesquisar vagas, verificar anúncios e organizar candidaturas sem cair em armadilhas.",
+  "intro": "Buscar emprego fica mais organizado quando você utiliza fontes confiáveis, mantém informações profissionais consistentes e acompanha cada candidatura.",
+  "sections": [
+    [
+      "Procure vagas em páginas oficiais",
+      "Priorize o site de recrutamento da empresa, portais confiáveis e canais identificáveis. Confirme se a oportunidade ainda está aberta e se a localidade corresponde ao seu interesse."
+    ],
+    [
+      "Leia requisitos antes de se candidatar",
+      "Compare atribuições, turnos, modalidade de trabalho, localização e critérios obrigatórios com sua experiência. Quando houver dúvida, procure o canal oficial da vaga."
+    ],
+    [
+      "Proteja suas informações",
+      "Evite enviar documentos sensíveis por links suspeitos e desconfie de pedidos de pagamento para participar de uma seleção. Antes de compartilhar dados, verifique a legitimidade do destinatário."
+    ],
+    [
+      "Acompanhe seus processos",
+      "Guarde o nome da vaga, a data de candidatura, o contato da empresa e as etapas previstas. Isso evita candidaturas duplicadas e ajuda na preparação para entrevistas."
+    ],
+    [
+      "Use a página de vagas da J&S",
+      "Consulte as oportunidades efetivamente publicadas e confira as instruções específicas de candidatura de cada anúncio."
+    ]
+  ],
+  "cta": {
+    "label": "Ver vagas publicadas",
+    "href": "/vagas"
+  },
+  "status": "DRAFT",
+  "type": "BlogPosting",
+  "canonical_candidate": "https://jsempregos.com.br/blog/como-encontrar-vagas-com-seguranca",
+  "banner_reference": "referencias-visuais-recortadas/card-blog-vagas-oportunidades.webp",
+  "requires_editorial_approval": true
+}

@@ -1,0 +1,19 @@
+{
+  "source": "Paleta derivada de amostras visuais da montagem enviada; ajustar por contraste nos componentes finais",
+  "tokens": {
+    "espresso": "#311A12",
+    "cacau": "#542907",
+    "cobre-escuro": "#6A3313",
+    "cobre": "#9B521D",
+    "bronze": "#B8702A",
+    "dourado": "#E8AD61",
+    "creme": "#FBF8F5",
+    "papel": "#F6EFE8",
+    "ink": "#291910",
+    "borda": "#DFC8B1",
+    "dark-bg": "#191310",
+    "dark-surface": "#261C17",
+    "dark-border": "#594030",
+    "dark-text": "#F8F2EA"
+  }
+}

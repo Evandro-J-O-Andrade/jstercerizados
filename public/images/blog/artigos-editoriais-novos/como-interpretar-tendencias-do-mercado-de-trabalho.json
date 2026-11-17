@@ -1,0 +1,38 @@
+{
+  "slug": "como-interpretar-tendencias-do-mercado-de-trabalho",
+  "title": "Tendências do mercado de trabalho: como transformar sinais em decisões",
+  "category": "Tendências",
+  "description": "Um guia para analisar indicadores, evolução de competências e demandas de contratação sem depender de previsões vagas.",
+  "intro": "Nem toda tendência publicada nas redes representa uma mudança consolidada. Empresas e profissionais se beneficiam quando diferenciam dados, opiniões e sinais locais do mercado.",
+  "sections": [
+    [
+      "Comece por fontes verificáveis",
+      "Compare estatísticas públicas, dados de emprego formal, pesquisas setoriais e comunicados de empresas. Confira período, recorte geográfico e metodologia antes de tirar conclusões."
+    ],
+    [
+      "Observe funções e competências",
+      "Mudanças de tecnologia podem alterar tarefas sem eliminar necessariamente ocupações inteiras. Analise quais atividades exigem adaptação e quais competências permanecem valorizadas."
+    ],
+    [
+      "Conecte o cenário à realidade local",
+      "O que cresce em uma região ou segmento pode não representar o país inteiro. Use dados territoriais quando discutir Alto Tietê, São Paulo ou outras localidades."
+    ],
+    [
+      "Atualize conteúdo sem fabricar números",
+      "Quando houver um indicador novo, indique a fonte, a data e a comparação correta. Uma matéria explicativa pode orientar decisões mesmo sem apresentar previsões numéricas."
+    ],
+    [
+      "Faça um plano de ação",
+      "Profissionais podem identificar lacunas de qualificação. Empresas podem revisar descrições de cargo, treinamento e planejamento de equipes com base em evidências."
+    ]
+  ],
+  "cta": {
+    "label": "Explorar conteúdos de carreira",
+    "href": "/blog"
+  },
+  "status": "DRAFT",
+  "type": "BlogPosting",
+  "canonical_candidate": "https://jsempregos.com.br/blog/como-interpretar-tendencias-do-mercado-de-trabalho",
+  "banner_reference": "referencias-visuais-recortadas/card-blog-tendencias-mercado.webp",
+  "requires_editorial_approval": true
+}

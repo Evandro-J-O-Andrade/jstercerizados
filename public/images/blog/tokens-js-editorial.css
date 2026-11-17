@@ -1,0 +1,82 @@
+/* Identidade J&S derivada da referência editorial enviada em 15/11/2026.
+   ADICIONAR aos estilos canônicos; não substituir ou duplicar src/styles/index.css.
+   Os tokens --js-brand-* são NOVOS; mapear --primary etc. só após testes dark/light. */
+:root {
+  --js-brand-espresso: #311a12;
+  --js-brand-cacau: #542907;
+  --js-brand-cobre-escuro: #6a3313;
+  --js-brand-cobre: #9b521d;
+  --js-brand-bronze: #b8702a;
+  --js-brand-dourado: #e8ad61;
+  --js-brand-creme: #fbf8f5;
+  --js-brand-papel: #f6efe8;
+  --js-brand-ink: #291910;
+  --js-brand-borda: #dfc8b1;
+  --js-layout-sidebar-expanded: 240px;
+  --js-layout-sidebar-collapsed: 72px;
+  --js-layout-header-height: 64px;
+  --js-layout-content-max: 1600px;
+  --js-layout-card-radius: 16px;
+  --js-layout-grid-gap: 24px;
+  --js-layout-table-row-height: 44px;
+}
+.js-editorial-theme,
+.js-dashboard-theme {
+  --js-ui-bg: var(--js-brand-creme);
+  --js-ui-surface: #ffffff;
+  --js-ui-text: var(--js-brand-ink);
+  --js-ui-muted: #684e40;
+  --js-ui-border: var(--js-brand-borda);
+  --js-ui-action: var(--js-brand-cobre-escuro);
+  --js-ui-action-text: #ffffff;
+}
+.dark .js-editorial-theme,
+.dark .js-dashboard-theme {
+  --js-ui-bg: #191310;
+  --js-ui-surface: #261c17;
+  --js-ui-text: #f8f2ea;
+  --js-ui-muted: #d0bba8;
+  --js-ui-border: #594030;
+  --js-ui-action: #e8ad61;
+  --js-ui-action-text: #291910;
+}
+.js-editorial-surface {
+  background: var(--js-ui-surface);
+  color: var(--js-ui-text);
+  border: 1px solid var(--js-ui-border);
+}
+.js-editorial-action {
+  background: var(--js-ui-action);
+  color: var(--js-ui-action-text);
+}
+.js-editorial-action:focus-visible {
+  outline: 3px solid var(--js-brand-dourado);
+  outline-offset: 2px;
+}
+.js-editorial-cover--photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
+.js-editorial-cover--lettered {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.js-editorial-article {
+  max-width: 72ch;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.js-editorial-article h2 {
+  scroll-margin-top: calc(var(--js-layout-header-height) + 24px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-editorial-theme *,
+  .js-dashboard-theme * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "publication_policy": "Todos os novos itens = DRAFT, sem publicação/sitemap até aprovação e fonte real",
+  "assets_are_reference_crops": true,
+  "original_site_routes": [
+    "/",
+    "/sobre",
+    "/empresas",
+    "/blog",
+    "/vagas",
+    "/servicos"
+  ],
+  "requested_routes": [
+    "/empresas/conteudos",
+    "/noticias",
+    "/noticias/:slug",
+    "/cursos",
+    "/cursos/:slug"
+  ],
+  "banner_refs": {
+    "principal": "referencias-visuais-recortadas/banner-hero-institucional.webp",
+    "jornal": "referencias-visuais-recortadas/banner-chamada-jornal.webp",
+    "newsletter": "referencias-visuais-recortadas/banner-cta-newsletter.webp",
+    "cta_jornal": "referencias-visuais-recortadas/banner-cta-jornal.webp"
+  },
+  "cards": [
+    {
+      "title": "Currículo Profissional",
+      "slug": "como-fazer-um-curriculo-que-se-destaque",
+      "category": "carreira",
+      "reference_image": "referencias-visuais-recortadas/card-blog-curriculo.webp",
+      "action": "REUSE_EXISTING"
+    },
+    {
+      "title": "Entrevista de Emprego",
+      "slug": "como-se-preparar-para-entrevista",
+      "category": "carreira",
+      "reference_image": "referencias-visuais-recortadas/card-blog-entrevista.webp",
+      "action": "REUSE_EXISTING"
+    },
+    {
+      "title": "Primeiro Emprego",
+      "slug": "como-conseguir-o-primeiro-emprego",
+      "category": "carreira",
+      "reference_image": "referencias-visuais-recortadas/card-blog-primeiro-emprego.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    },
+    {
+      "title": "Processo Seletivo",
+      "slug": "recrutamento-e-selecao-como-funciona",
+      "category": "rh",
+      "reference_image": "referencias-visuais-recortadas/card-blog-processo-seletivo.webp",
+      "action": "REUSE_EXISTING"
+    },
+    {
+      "title": "LinkedIn e Oportunidades",
+      "slug": "como-usar-o-linkedin-para-encontrar-vagas",
+      "category": "carreira",
+      "reference_image": "referencias-visuais-recortadas/card-blog-linkedin.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    },
+    {
+      "title": "Cursos e Qualificação",
+      "slug": "cursos-e-qualificacao-para-crescer-na-carreira",
+      "category": "educacao",
+      "reference_image": "referencias-visuais-recortadas/card-blog-cursos-qualificacao.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    },
+    {
+      "title": "RH e Gestão de Pessoas",
+      "slug": "rh-gestao-de-pessoas-para-empresas",
+      "category": "rh",
+      "reference_image": "referencias-visuais-recortadas/card-blog-rh-gestao.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    },
+    {
+      "title": "Empresas e Negócios",
+      "slug": "empresas-planejamento-de-mao-de-obra",
+      "category": "empresas",
+      "reference_image": "referencias-visuais-recortadas/card-blog-empresas-negocios.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    },
+    {
+      "title": "Tendências do Mercado",
+      "slug": "como-interpretar-tendencias-do-mercado-de-trabalho",
+      "category": "tendencias",
+      "reference_image": "referencias-visuais-recortadas/card-blog-tendencias-mercado.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    },
+    {
+      "title": "Facilities e Terceirização",
+      "slug": "facilities-gestao-integrada-e-qualidade",
+      "category": "facilities",
+      "reference_image": "referencias-visuais-recortadas/card-blog-facilities-terceirizacao.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    },
+    {
+      "title": "Vagas e Oportunidades",
+      "slug": "como-encontrar-vagas-com-seguranca",
+      "category": "vagas",
+      "reference_image": "referencias-visuais-recortadas/card-blog-vagas-oportunidades.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    },
+    {
+      "title": "Legislação e Direitos Trabalhistas",
+      "slug": "direitos-trabalhistas-orientacoes-gerais",
+      "category": "legislacao",
+      "reference_image": "referencias-visuais-recortadas/card-blog-legislacao-trabalhista.webp",
+      "action": "RECONCILE_WITH_WORKTREE_OR_ADD_DRAFT"
+    }
+  ],
+  "course_cards": [
+    {
+      "title": "Portaria e Controle de Acesso",
+      "reference_image": "referencias-visuais-recortadas/card-curso-portaria.webp",
+      "publication": "NOT_PUBLISHED_UNTIL_REAL_COURSE"
+    },
+    {
+      "title": "Atendimento e Recepção",
+      "reference_image": "referencias-visuais-recortadas/card-curso-recepcao.webp",
+      "publication": "NOT_PUBLISHED_UNTIL_REAL_COURSE"
+    },
+    {
+      "title": "Facilities e Serviços Gerais",
+      "reference_image": "referencias-visuais-recortadas/card-curso-servicos-gerais.webp",
+      "publication": "NOT_PUBLISHED_UNTIL_REAL_COURSE"
+    },
+    {
+      "title": "Segurança e Rotinas Operacionais",
+      "reference_image": "referencias-visuais-recortadas/card-curso-rotinas.webp",
+      "publication": "NOT_PUBLISHED_UNTIL_REAL_COURSE"
+    },
+    {
+      "title": "Gestão de Equipes (RH)",
+      "reference_image": "referencias-visuais-recortadas/card-curso-gestao-rh.webp",
+      "publication": "NOT_PUBLISHED_UNTIL_REAL_COURSE"
+    },
+    {
+      "title": "Qualificação Profissional",
+      "reference_image": "referencias-visuais-recortadas/card-curso-qualificacao.webp",
+      "publication": "NOT_PUBLISHED_UNTIL_REAL_COURSE"
+    }
+  ],
+  "SEO": [
+    {
+      "route": "/empresas/conteudos",
+      "type": "WebPage+BreadcrumbList",
+      "sitemap": "pages",
+      "publish": "only when implemented and useful"
+    },
+    {
+      "route": "/blog/:slug",
+      "type": "BlogPosting+BreadcrumbList",
+      "sitemap": "blog",
+      "publish": "only published"
+    },
+    {
+      "route": "/noticias/:slug",
+      "type": "NewsArticle+BreadcrumbList",
+      "sitemap": "blog/news",
+      "publish": "only factual verified news"
+    },
+    {
+      "route": "/cursos/:slug",
+      "type": "Course when real course exists",
+      "sitemap": "cursos",
+      "publish": "only published courses"
+    },
+    {
+      "route": "/servicos/:slug",
+      "type": "Service when valid service exists",
+      "sitemap": "servicos",
+      "publish": "only published services"
+    },
+    {
+      "route": "/vagas/:slug",
+      "type": "JobPosting when job is eligible",
+      "sitemap": "vagas",
+      "publish": "only valid jobs"
+    }
+  ]
+}
