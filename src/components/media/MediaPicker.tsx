@@ -81,7 +81,6 @@ export function MediaPicker({
 
   return (
     <div className={cn('space-y-4', className)}>
-      {/* Seletor de arquivos existentes */}
       {showExisting && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
@@ -91,7 +90,7 @@ export function MediaPicker({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Busar ativos existentes..."
+                placeholder="Buscar ativos existentes..."
                 disabled={disabled || isLoading}
                 className="bg-surface text-foreground w-full rounded-lg border py-2 pr-3 pl-9 text-sm"
               />
@@ -139,7 +138,6 @@ export function MediaPicker({
         </div>
       )}
 
-      {/* Separador */}
       {showExisting && existingAssets.length > 0 && (
         <div className="flex items-center gap-3">
           <div className="border-border flex-1 border-t" />
@@ -148,11 +146,11 @@ export function MediaPicker({
         </div>
       )}
 
-      {/* Upload de novos arquivos */}
       <MediaUploader
         entityType={entityType}
         entityId={entityId}
         purpose={purpose}
+        tenantId={tenantId}
         onUploadComplete={handleUploadComplete}
         onError={onError}
         maxFiles={maxFiles}

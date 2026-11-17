@@ -55,14 +55,20 @@ describe('useMediaUpload', () => {
     });
 
     it('rejects file too large', async () => {
-      const { result } = renderHook(() => useMediaUpload({ ...defaultProps, maxSizeMB: 1 }));
+      const { result } = renderHook(() =>
+        useMediaUpload({ ...defaultProps, maxSizeMB: 1 }),
+      );
       const file = createFile('large.png', 'image/png', 2 * 1024 * 1024);
 
       await act(async () => {
-        await result.current.uploadFile(file);
+        await expect(result.current.uploadFile(file)).rejects.toThrow(
+          'Arquivo muito grande. Máximo 1 MB.',
+        );
       });
 
-      expect(result.current.errors[file.name]).toBe('Arquivo muito grande. Máximo 1 MB.');
+      expect(result.current.errors[file.name]).toBe(
+        'Arquivo muito grande. Máximo 1 MB.',
+      );
       expect(mockSupabaseClient.functions.invoke).not.toHaveBeenCalled();
     });
 
@@ -71,7 +77,13 @@ describe('useMediaUpload', () => {
       const file = createFile('valid.png', 'image/png', 1000);
 
       mockSupabaseClient.functions.invoke.mockResolvedValue({
-        data: { success: true, asset: { id: 'asset-1', file_url: 'https://example.com/asset-1.webp' } },
+        data: {
+          success: true,
+          asset: {
+            id: 'asset-1',
+            file_url: 'https://example.com/asset-1.webp',
+          },
+        },
         error: null,
       });
 
@@ -97,7 +109,13 @@ describe('useMediaUpload', () => {
       const file = createFile('valid.jpg', 'image/jpeg', 1000);
 
       mockSupabaseClient.functions.invoke.mockResolvedValue({
-        data: { success: true, asset: { id: 'asset-2', file_url: 'https://example.com/asset-2.webp' } },
+        data: {
+          success: true,
+          asset: {
+            id: 'asset-2',
+            file_url: 'https://example.com/asset-2.webp',
+          },
+        },
         error: null,
       });
 
@@ -113,7 +131,13 @@ describe('useMediaUpload', () => {
       const file = createFile('valid.webp', 'image/webp', 1000);
 
       mockSupabaseClient.functions.invoke.mockResolvedValue({
-        data: { success: true, asset: { id: 'asset-3', file_url: 'https://example.com/asset-3.webp' } },
+        data: {
+          success: true,
+          asset: {
+            id: 'asset-3',
+            file_url: 'https://example.com/asset-3.webp',
+          },
+        },
         error: null,
       });
 
@@ -129,12 +153,18 @@ describe('useMediaUpload', () => {
       const file = createFile('test.png', 'image/png', 1000);
 
       mockSupabaseClient.functions.invoke.mockResolvedValue({
-        data: { success: false, error: 'PERMISSION_DENIED', code: 'PERMISSION_DENIED' },
+        data: {
+          success: false,
+          error: 'PERMISSION_DENIED',
+          code: 'PERMISSION_DENIED',
+        },
         error: null,
       });
 
       await act(async () => {
-        await result.current.uploadFile(file);
+        await expect(result.current.uploadFile(file)).rejects.toThrow(
+          'PERMISSION_DENIED',
+        );
       });
 
       expect(result.current.errors[file.name]).toBe('PERMISSION_DENIED');
@@ -145,10 +175,14 @@ describe('useMediaUpload', () => {
       const { result } = renderHook(() => useMediaUpload(defaultProps));
       const file = createFile('test.png', 'image/png', 1000);
 
-      mockSupabaseClient.functions.invoke.mockRejectedValue(new Error('Network error'));
+      mockSupabaseClient.functions.invoke.mockRejectedValue(
+        new Error('Network error'),
+      );
 
       await act(async () => {
-        await result.current.uploadFile(file);
+        await expect(result.current.uploadFile(file)).rejects.toThrow(
+          'Network error',
+        );
       });
 
       expect(result.current.errors[file.name]).toBe('Network error');
@@ -173,7 +207,10 @@ describe('useMediaUpload', () => {
       expect(result.current.uploading).toBe(true);
       expect(result.current.progress[file.name]).toBe(0);
 
-      resolveInvoke!({ data: { success: true, asset: { id: 'asset-1' } }, error: null });
+      resolveInvoke!({
+        data: { success: true, asset: { id: 'asset-1' } },
+        error: null,
+      });
       await act(async () => {
         await uploadPromise;
       });

@@ -15,11 +15,14 @@ const ENTITY_TO_RESOURCE: Record<string, string> = {
   partner: 'partners.media',
   supplier: 'suppliers.media',
   job: 'jobs.media',
+  person: 'people.media',
 };
 
 function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get('origin') ?? '';
-  const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  const allowed = ALLOWED_ORIGINS.includes(origin)
+    ? origin
+    : ALLOWED_ORIGINS[0];
   return {
     'Access-Control-Allow-Origin': allowed,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -94,7 +97,14 @@ serve(async (req: Request) => {
     const authUserId = user.id;
 
     const body = await req.json();
-    const { action, media_id, entity_type, entity_id, sort_order } = body;
+    const {
+      action,
+      media_id,
+      entity_type,
+      entity_id,
+      sort_order,
+      tenant_id: requestedTenantId,
+    } = body;
 
     if (!action || !media_id) {
       return errorResponse(
@@ -153,16 +163,45 @@ serve(async (req: Request) => {
     }
     const personId = person.id;
 
-    const { data: membership, error: membershipError } = await userClient
-      .from('tenant_memberships')
-      .select('tenant_id')
-      .eq('person_id', personId)
-      .eq('status', 'active')
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    let tenantId: string | null = null;
+    if (requestedTenantId) {
+      const { data: membership, error: membershipError } = await userClient
+        .from('tenant_memberships')
+        .select('tenant_id')
+        .eq('person_id', personId)
+        .eq('tenant_id', requestedTenantId)
+        .eq('status', 'active')
+        .maybeSingle();
+      if (membershipError || !membership) {
+        return errorResponse(
+          'TENANT_NOT_FOUND',
+          'Nenhum tenant ativo encontrado para o usuário neste contexto.',
+          403,
+          req,
+        );
+      }
+      tenantId = membership.tenant_id;
+    } else {
+      const { data: membership, error: membershipError } = await userClient
+        .from('tenant_memberships')
+        .select('tenant_id')
+        .eq('person_id', personId)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (membershipError || !membership) {
+        return errorResponse(
+          'TENANT_NOT_FOUND',
+          'Nenhum tenant ativo encontrado para o usuário.',
+          403,
+          req,
+        );
+      }
+      tenantId = membership.tenant_id;
+    }
 
-    if (membershipError || !membership) {
+    if (!tenantId) {
       return errorResponse(
         'TENANT_NOT_FOUND',
         'Nenhum tenant ativo encontrado para o usuário.',
@@ -170,7 +209,6 @@ serve(async (req: Request) => {
         req,
       );
     }
-    const tenantId = membership.tenant_id;
 
     const { data: hasPermission, error: permError } = await userClient.rpc(
       'user_has_permission',
@@ -193,7 +231,9 @@ serve(async (req: Request) => {
 
     const { data: asset, error: assetError } = await adminClient
       .from('media_assets')
-      .select('id, tenant_id, bucket_id, storage_path, entity_type, entity_id, is_primary')
+      .select(
+        'id, tenant_id, bucket_id, storage_path, entity_type, entity_id, is_primary, metadata',
+      )
       .eq('id', media_id)
       .maybeSingle();
 
@@ -253,23 +293,6 @@ serve(async (req: Request) => {
       }
 
       case 'set_primary': {
-        if (!PRIMARY_PURPOSES.some((p) => (asset as Record<string, unknown>).metadata?.purpose === p)) {
-          const { data: mediaData, error: mediaError } = await adminClient
-            .from('media_assets')
-            .select('metadata')
-            .eq('id', media_id)
-            .single();
-
-          if (mediaError || !mediaData) {
-            return errorResponse(
-              'MEDIA_NOT_FOUND',
-              'Mídia não encontrada.',
-              404,
-              req,
-            );
-          }
-        }
-
         const { error: primaryError } = await adminClient.rpc(
           'set_primary_media',
           {
@@ -376,5 +399,3 @@ serve(async (req: Request) => {
     );
   }
 });
-
-const PRIMARY_PURPOSES = ['logo', 'hero', 'card'];

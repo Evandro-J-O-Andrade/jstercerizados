@@ -6,29 +6,31 @@ import { DropZone } from './DropZone';
 import { Preview } from './Preview';
 import { GalleryGrid } from './GalleryGrid';
 import { useMediaUpload } from '@/hooks/useMediaUpload';
-import type { MediaAsset, MediaUploaderProps, PendingMediaAsset } from './MediaUploader.types';
+import type {
+  MediaAsset,
+  MediaUploaderProps,
+  PendingMediaAsset,
+} from './MediaUploader.types';
 
 const EMPTY_ASSETS: MediaAsset[] = [];
 
-export function MediaUploader({
-  entityType,
-  entityId,
-  purpose,
-  onUploaded,
-  onUploadComplete,
-  onError,
-  onDelete,
-  disabled = false,
-  maxFiles,
-  // Sem `accept` = seletor aceita qualquer arquivo. A restrição de tipo foi
-  // removida por decisão de produto; apenas o tamanho limita o upload.
-  accept,
-  maxSizeMB = 10,
-  showPreview = true,
-  className,
-  existingAssets = EMPTY_ASSETS,
-  // multiple mantido para compatibilidade; não usado no novo fluxo
-}: MediaUploaderProps) {
+export function MediaUploader(props: MediaUploaderProps) {
+  const {
+    entityType,
+    entityId,
+    purpose,
+    onUploaded,
+    onUploadComplete,
+    onError,
+    onDelete,
+    disabled = false,
+    maxFiles,
+    accept,
+    maxSizeMB = 10,
+    showPreview = true,
+    className,
+    existingAssets = EMPTY_ASSETS,
+  } = props;
   // Para logo/hero: maxFiles padrão é 1. Para gallery: 10.
   const defaultMaxFiles = purpose === 'gallery' ? 10 : 1;
   const effectiveMaxFiles = maxFiles ?? defaultMaxFiles;
@@ -49,11 +51,14 @@ export function MediaUploader({
     reorderAssets,
   } = useMediaUpload({
     entityType,
-    entityId: entityId ?? '', // hook espera string; entityId null = cadastro
+    entityId: entityId ?? '',
     purpose,
+    maxSizeMB,
+    tenantId: props.tenantId,
+    altText: props.altText,
+    title: props.title,
+    description: props.description,
     onUploadComplete: (asset) => {
-      // Quando entityId é null, o upload não acontece aqui.
-      // O onUploaded será chamado pelo pai após attachPending.
       if (entityId) {
         setAssets((prev) =>
           purpose === 'gallery'
@@ -61,7 +66,7 @@ export function MediaUploader({
             : [{ ...asset, is_primary: true }],
         );
         onUploaded?.([asset]);
-        onUploadComplete?.(asset); // compatibilidade
+        onUploadComplete?.(asset);
       }
     },
     onError: (err) => {
@@ -86,14 +91,17 @@ export function MediaUploader({
     };
   }, []);
 
-  const validateFile = useCallback((file: File): string | null => {
-    // Qualquer formato é aceito; o único critério é o tamanho.
-    const maxSize = maxSizeMB * 1024 * 1024;
-    if (file.size > maxSize) {
-      return `Arquivo muito grande. Máximo ${maxSizeMB} MB.`;
-    }
-    return null;
-  }, [maxSizeMB]);
+  const validateFile = useCallback(
+    (file: File): string | null => {
+      // Qualquer formato é aceito; o único critério é o tamanho.
+      const maxSize = maxSizeMB * 1024 * 1024;
+      if (file.size > maxSize) {
+        return `Arquivo muito grande. Máximo ${maxSizeMB} MB.`;
+      }
+      return null;
+    },
+    [maxSizeMB],
+  );
 
   const handleFilesSelected = useCallback(
     (files: File[]) => {
@@ -127,9 +135,12 @@ export function MediaUploader({
         }
 
         // Para gallery: adicionar até o limite
-        const remainingSlots = effectiveMaxFiles - assets.length - pendingAssets.length;
+        const remainingSlots =
+          effectiveMaxFiles - assets.length - pendingAssets.length;
         if (remainingSlots <= 0) {
-          setValidationError(`Limite de ${effectiveMaxFiles} imagens atingido.`);
+          setValidationError(
+            `Limite de ${effectiveMaxFiles} imagens atingido.`,
+          );
           break;
         }
 
@@ -149,19 +160,22 @@ export function MediaUploader({
     setValidationError(error);
   }, []);
 
-  const removePendingAsset = useCallback((index: number) => {
-    setPendingAssets((prev) => {
-      const removed = prev[index];
-      if (removed) {
-        previewUrlsRef.current.delete(removed.previewUrl);
-        URL.revokeObjectURL(removed.previewUrl);
+  const removePendingAsset = useCallback(
+    (index: number) => {
+      setPendingAssets((prev) => {
+        const removed = prev[index];
+        if (removed) {
+          previewUrlsRef.current.delete(removed.previewUrl);
+          URL.revokeObjectURL(removed.previewUrl);
+        }
+        return prev.filter((_, i) => i !== index);
+      });
+      if (pendingAssets.length === 1) {
+        setReplacingAssetId(null);
       }
-      return prev.filter((_, i) => i !== index);
-    });
-    if (pendingAssets.length === 1) {
-      setReplacingAssetId(null);
-    }
-  }, [pendingAssets.length]);
+    },
+    [pendingAssets.length],
+  );
 
   const handleUploadAll = useCallback(async () => {
     if (!entityId) {
@@ -170,48 +184,74 @@ export function MediaUploader({
       return;
     }
 
+    let hadError = false;
     for (const pending of pendingAssets) {
-      await uploadFile(pending.file);
+      try {
+        await uploadFile(pending.file, props.tenantId);
+      } catch {
+        hadError = true;
+      }
     }
-    setPendingAssets([]);
-    setReplacingAssetId(null);
-  }, [entityId, pendingAssets, uploadFile, onUploaded]);
+    if (!hadError) {
+      setPendingAssets([]);
+      setReplacingAssetId(null);
+    }
+  }, [entityId, pendingAssets, uploadFile, onUploaded, props.tenantId]);
 
   const handleRemoveAsset = useCallback(
     async (assetId: string) => {
-      // Se estamos substituindo este asset, cancelar a substituição
       if (replacingAssetId === assetId) {
         setReplacingAssetId(null);
         setPendingAssets([]);
         return;
       }
 
-      await deleteAssetHook(assetId);
-      setAssets((prev) => prev.filter((a) => a.id !== assetId));
+      try {
+        await deleteAssetHook(assetId, props.tenantId);
+        setAssets((prev) => prev.filter((a) => a.id !== assetId));
+      } catch (err) {
+        onError?.(
+          err instanceof Error ? err : new Error('Falha ao remover mídia'),
+        );
+      }
     },
-    [deleteAssetHook, replacingAssetId],
+    [deleteAssetHook, replacingAssetId, props.tenantId, onError],
   );
 
   const handleSetPrimary = useCallback(
     async (assetId: string) => {
-      await setPrimaryAsset(assetId);
-      setAssets((prev) =>
-        prev.map((a) => ({ ...a, is_primary: a.id === assetId })),
-      );
+      try {
+        await setPrimaryAsset(assetId, props.tenantId);
+        setAssets((prev) =>
+          prev.map((a) => ({ ...a, is_primary: a.id === assetId })),
+        );
+      } catch (err) {
+        onError?.(
+          err instanceof Error
+            ? err
+            : new Error('Falha ao definir mídia principal'),
+        );
+      }
     },
-    [setPrimaryAsset],
+    [setPrimaryAsset, props.tenantId, onError],
   );
 
   const handleReorder = useCallback(
     async (assetId: string, newSortOrder: number) => {
-      await reorderAssets(assetId, newSortOrder);
-      setAssets((prev) =>
-        prev.map((a) =>
-          a.id === assetId ? { ...a, sort_order: newSortOrder } : a,
-        ),
-      );
+      try {
+        await reorderAssets(assetId, newSortOrder, props.tenantId);
+        setAssets((prev) =>
+          prev.map((a) =>
+            a.id === assetId ? { ...a, sort_order: newSortOrder } : a,
+          ),
+        );
+      } catch (err) {
+        onError?.(
+          err instanceof Error ? err : new Error('Falha ao reordenar mídia'),
+        );
+      }
     },
-    [reorderAssets],
+    [reorderAssets, props.tenantId, onError],
   );
 
   const hasPrimary = assets.some((a) => a.is_primary);
@@ -225,13 +265,15 @@ export function MediaUploader({
   // Mostrar dropzone se:
   // - Não é gallery E (não tem assets OU não tem principal OU está substituindo)
   // - É gallery E tem espaço
-  const showDropZone = purpose !== 'gallery'
-    ? !assets.length || !hasPrimary || replacingAssetId !== null
-    : assets.length < effectiveMaxFiles;
+  const showDropZone =
+    purpose !== 'gallery'
+      ? !assets.length || !hasPrimary || replacingAssetId !== null
+      : assets.length < effectiveMaxFiles;
 
-  const dropZoneMaxFiles = purpose !== 'gallery'
-    ? effectiveMaxFiles - assets.length - pendingAssets.length
-    : effectiveMaxFiles - assets.length;
+  const dropZoneMaxFiles =
+    purpose !== 'gallery'
+      ? effectiveMaxFiles - assets.length - pendingAssets.length
+      : effectiveMaxFiles - assets.length;
 
   return (
     <div className={cn('space-y-4', className)}>
@@ -279,7 +321,10 @@ export function MediaUploader({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <FileText className="h-6 w-6 text-gray-500 dark:text-gray-400" aria-hidden />
+                    <FileText
+                      className="h-6 w-6 text-gray-500 dark:text-gray-400"
+                      aria-hidden
+                    />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -287,7 +332,8 @@ export function MediaUploader({
                     {pending.file.name}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {(pending.file.size / 1024 / 1024).toFixed(2)} MB • {pending.file.type}
+                    {(pending.file.size / 1024 / 1024).toFixed(2)} MB •{' '}
+                    {pending.file.type}
                   </p>
                   {errors[pending.file.name] && (
                     <p className="flex items-center gap-1 text-xs text-red-600 dark:text-red-400">
@@ -332,7 +378,12 @@ export function MediaUploader({
       {!entityId && pendingAssets.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">
-            Selecionado para {purpose === 'logo' ? 'Logo' : purpose === 'hero' ? 'Hero' : 'Galeria'}
+            Selecionado para{' '}
+            {purpose === 'logo'
+              ? 'Logo'
+              : purpose === 'hero'
+                ? 'Hero'
+                : 'Galeria'}
           </h4>
           <div className="space-y-2">
             {pendingAssets.map((pending, index) => (
@@ -348,7 +399,10 @@ export function MediaUploader({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <FileText className="h-6 w-6 text-gray-500 dark:text-gray-400" aria-hidden />
+                    <FileText
+                      className="h-6 w-6 text-gray-500 dark:text-gray-400"
+                      aria-hidden
+                    />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -356,7 +410,8 @@ export function MediaUploader({
                     {pending.file.name}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {(pending.file.size / 1024 / 1024).toFixed(2)} MB • {pending.file.type}
+                    {(pending.file.size / 1024 / 1024).toFixed(2)} MB •{' '}
+                    {pending.file.type}
                   </p>
                 </div>
                 <button
@@ -377,15 +432,19 @@ export function MediaUploader({
       {showMainPreview && (
         <div className="space-y-2">
           <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">
-            {replacingAssetId ? 'Nova imagem (substituirá a atual)' : 'Imagem atual'}
+            {replacingAssetId
+              ? 'Nova imagem (substituirá a atual)'
+              : 'Imagem atual'}
           </h4>
           {replacingAssetId && pendingAssets.length > 0 && (
             <Preview
-              asset={{
-                ...primaryAsset!,
-                file_url: pendingAssets[0].previewUrl,
-                file_name: pendingAssets[0].file.name,
-              } satisfies MediaAsset}
+              asset={
+                {
+                  ...primaryAsset!,
+                  file_url: pendingAssets[0].previewUrl,
+                  file_name: pendingAssets[0].file.name,
+                } satisfies MediaAsset
+              }
               purpose={purpose}
               isPrimary={true}
               onRemove={handleRemoveAsset}

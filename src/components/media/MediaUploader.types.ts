@@ -1,4 +1,5 @@
-export type MediaPurpose = 'logo' | 'hero' | 'gallery' | 'card' | 'avatar' | 'banner' | 'cover' | 'cv';
+export type MediaPurpose =
+  'logo' | 'hero' | 'gallery' | 'card' | 'avatar' | 'banner' | 'cover' | 'cv';
 
 export interface MediaAsset {
   id: string;
@@ -24,7 +25,8 @@ export interface PendingMediaAsset {
 
 export interface MediaUploaderProps {
   /** Tipo de entidade. O contrato novo foca em 'company', mas mantemos compatibilidade. */
-  entityType: 'company' | 'service' | 'partner' | 'supplier' | 'job' | 'candidate';
+  entityType:
+    'company' | 'service' | 'partner' | 'supplier' | 'job' | 'candidate';
   /** null = entidade ainda não persistida (cadastro em andamento). */
   entityId?: string | null;
   purpose: MediaPurpose;
@@ -35,6 +37,10 @@ export interface MediaUploaderProps {
   maxSizeMB?: number;
   showPreview?: boolean;
   className?: string;
+  tenantId?: string;
+  altText?: string | null;
+  title?: string | null;
+  description?: string | null;
   /** Dispara quando a seleção pendente muda (apenas quando entityId é null). */
   onPendingAssetsChange?: (assets: PendingMediaAsset[]) => void;
   /** Dispara após upload/associação bem-sucedida (novo contrato). */

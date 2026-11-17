@@ -40,16 +40,16 @@ const MAGIC_BYTES: Record<string, Uint8Array[]> = {
   'image/png': [
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
   ],
-  'image/jpeg': [
-    new Uint8Array([0xff, 0xd8, 0xff, 0xdb]),
-    new Uint8Array([0xff, 0xd8, 0xff, 0xe0]),
-    new Uint8Array([0xff, 0xd8, 0xff, 0xe1]),
-  ],
-  'image/webp': [
-    new Uint8Array([0x52, 0x49, 0x46, 0x46]), // RIFF
-    new Uint8Array([0x57, 0x45, 0x42, 0x50]), // WEBP at offset 8
-  ],
+  'image/jpeg': [new Uint8Array([0xff, 0xd8, 0xff])],
   'application/pdf': [new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d])],
+};
+
+// Limites alinhados aos buckets conhecidos (fallback conservador).
+const BUCKET_SIZE_LIMITS: Record<string, number> = {
+  'public-media': 10 * 1024 * 1024,
+  avatars: 5 * 1024 * 1024,
+  'private-documents': 20 * 1024 * 1024,
+  'services-images': 5 * 1024 * 1024,
 };
 
 const N8N_WEBHOOK_URL = Deno.env.get('N8N_WEBHOOK_URL');
@@ -90,21 +90,30 @@ async function computeSha256(buffer: ArrayBuffer): Promise<string> {
   return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/**
+ * Valida assinaturas reais para PNG, JPEG e WebP quando o MIME declarado é de imagem.
+ * Outros formatos retornam false (diagnóstico) para manter a política de aceitar qualquer arquivo.
+ */
 function validateMagicBytes(
   file: File,
   declaredMime: string,
 ): Promise<boolean> {
-  const expectedSignatures = MAGIC_BYTES[declaredMime];
-  if (!expectedSignatures) return Promise.resolve(false);
-
   return file
     .slice(0, 12)
     .arrayBuffer()
     .then((buffer) => {
       const header = new Uint8Array(buffer);
 
+      if (declaredMime === 'image/png') {
+        const sig = MAGIC_BYTES['image/png'][0];
+        return sig.every((byte, i) => header[i] === byte);
+      }
+
+      if (declaredMime === 'image/jpeg') {
+        return header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+      }
+
       if (declaredMime === 'image/webp') {
-        // RIFF at offset 0-3, WEBP at offset 8-11
         const riffOk =
           header[0] === 0x52 &&
           header[1] === 0x49 &&
@@ -118,6 +127,8 @@ function validateMagicBytes(
         return riffOk && webpOk;
       }
 
+      const expectedSignatures = MAGIC_BYTES[declaredMime];
+      if (!expectedSignatures) return false;
       return expectedSignatures.some((sig) =>
         sig.every((byte, i) => header[i] === byte),
       );
@@ -206,7 +217,9 @@ serve(async (req: Request) => {
     const entityType = formData.get('entity_type') as string;
     const entityId = formData.get('entity_id') as string;
     const purpose = formData.get('purpose') as string;
-    const altText = formData.get('alt_text') as string | null;
+    const altText = (formData.get('alt_text') as string | null) ?? null;
+    const title = (formData.get('title') as string | null) ?? null;
+    const description = (formData.get('description') as string | null) ?? null;
     const sortOrderStr = formData.get('sort_order') as string | null;
 
     if (!file || !entityType || !entityId || !purpose) {
@@ -259,8 +272,11 @@ serve(async (req: Request) => {
       );
     }
 
-    // 5. Limite de tamanho (único critério de rejeição de arquivo)
-    const maxSize = MAX_FILE_SIZE_BYTES;
+    const bucketName = BUCKET_FOR_PURPOSE[purpose];
+
+    // 5. Limite de tamanho compatível com o bucket (fallback para teto global).
+    const bucketLimit = BUCKET_SIZE_LIMITS[bucketName] ?? MAX_FILE_SIZE_BYTES;
+    const maxSize = Math.min(bucketLimit, MAX_FILE_SIZE_BYTES);
 
     // 6. Diagnóstico de conteúdo: NÃO bloqueia o upload.
     // Qualquer formato é aceito; a divergência entre o MIME declarado e os bytes
@@ -280,7 +296,7 @@ serve(async (req: Request) => {
     if (file.size > maxSize) {
       return errorResponse(
         'FILE_TOO_LARGE',
-        `Arquivo muito grande. Máximo ${maxSize / 1024 / 1024} MB.`,
+        `Arquivo muito grande. Máximo ${maxSize / 1024 / 1024} MB para este destino.`,
         413,
         req,
       );
@@ -456,7 +472,11 @@ serve(async (req: Request) => {
     // entityId e extensão são sanitizados antes de compor o caminho: o id precisa ser
     // um UUID (as etapas anteriores já validaram a existência da entidade) e a extensão
     // nunca vem crua de file.name para evitar segmentos de path inesperados.
-    if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(entityId)) {
+    if (
+      !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+        entityId,
+      )
+    ) {
       return errorResponse(
         'INVALID_ENTITY_ID',
         'entity_id deve ser um UUID válido.',
@@ -468,27 +488,31 @@ serve(async (req: Request) => {
     const rawExt = file.name.split('.').pop()?.toLowerCase() ?? '';
     const fileExt = /^[a-z0-9]{1,8}$/.test(rawExt) ? rawExt : 'bin';
     const uuid = crypto.randomUUID();
-    const bucketName = BUCKET_FOR_PURPOSE[purpose];
     const storagePath = `${entityType}/${entityId}/${purpose}/${uuid}.${fileExt}`;
 
     // 14. Read file buffer and compute integrity hash
     const fileBuffer = await file.arrayBuffer();
     const fileHash = await computeSha256(fileBuffer);
 
-    // 14.5. Deduplication: check if an asset with the same hash AND purpose already exists for this tenant
-    // A finalidade (purpose) é armazenada em metadata->>'purpose' (JSONB), não em coluna dedicada.
+    // 14.5. Deduplicação segura: só reutiliza registro quando o mesmo conteúdo já
+    // está associado à mesma entidade, tenant e finalidade (mesmo bucket). Isso evita
+    // perder associações entre entidades diferentes — o schema atual (UNIQUE bucket_id,storage_path)
+    // não permite múltiplas linhas para o mesmo objeto; duplicar arquivo seria necessário para
+    // dedupe cross-entity, mas aqui preferimos não sobrescrever/reaproveitar associação alheia.
     const { data: existingAsset } = await adminClient
       .from('media_assets')
       .select(
-        'id, bucket_id, storage_path, file_url, file_name, mime_type, file_size_bytes, file_hash, entity_type, entity_id, is_primary, sort_order, alt_text, created_at, metadata',
+        'id, bucket_id, storage_path, file_url, file_name, mime_type, file_size_bytes, file_hash, entity_type, entity_id, is_primary, sort_order, alt_text, title, description, created_at, metadata',
       )
       .eq('tenant_id', tenantId)
+      .eq('entity_type', entityType)
+      .eq('entity_id', entityId)
+      .eq('bucket_id', bucketName)
       .eq('file_hash', fileHash)
       .eq("metadata->>'purpose'", purpose)
       .maybeSingle();
 
     if (existingAsset) {
-      // Return existing asset without re-uploading
       return json(
         {
           success: true,
@@ -504,6 +528,8 @@ serve(async (req: Request) => {
             is_primary: existingAsset.is_primary,
             sort_order: existingAsset.sort_order,
             alt_text: existingAsset.alt_text,
+            title: existingAsset.title ?? null,
+            description: existingAsset.description ?? null,
             created_at: existingAsset.created_at,
             metadata: existingAsset.metadata,
           },
@@ -585,7 +611,7 @@ serve(async (req: Request) => {
         storage_path: storagePath,
         file_url: fileUrl,
         file_name: `${uuid}.${fileExt}`,
-        mime_type: file.type,
+        mime_type: file.type || 'application/octet-stream',
         file_size_bytes: file.size,
         file_hash: fileHash,
         width: null,
@@ -594,8 +620,8 @@ serve(async (req: Request) => {
         entity_id: entityId,
         uploaded_by: personId,
         alt_text: altText,
-        title: null,
-        description: null,
+        title: title,
+        description: description,
         metadata: { purpose, original_name: file.name },
         is_primary: PRIMARY_PURPOSES.includes(purpose),
         sort_order: sortOrder,
@@ -689,7 +715,10 @@ serve(async (req: Request) => {
           is_primary: asset.is_primary,
           sort_order: asset.sort_order,
           alt_text: asset.alt_text,
+          title: asset.title ?? null,
+          description: asset.description ?? null,
           created_at: asset.created_at,
+          metadata: asset.metadata ?? { purpose, original_name: file.name },
         },
         logo_sync: logoSyncSuccess,
         bucket: bucketName,
