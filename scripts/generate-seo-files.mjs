@@ -15,6 +15,39 @@ function loadSeoRegistry() {
   return JSON.parse(raw);
 }
 
+/**
+ * Catálogo editorial local do blog (src/content/blog-posts.json).
+ *
+ * É a fonte publicada de /blog: cada slug gera card, página HTML individual,
+ * canonical própria e entrada de sitemap — mesmo sem registros em blog_posts e
+ * mesmo sem credenciais do Supabase. Por isso a leitura é obrigatória: se o
+ * catálogo sumir, o pipeline falha em vez de publicar um blog sem artigos.
+ * As datas vêm como 'YYYY-MM-DD' (sem timezone) e são usadas como estão.
+ */
+function loadLocalBlogArticles() {
+  const p = path.join(process.cwd(), 'src', 'content', 'blog-posts.json');
+  if (!fs.existsSync(p)) throw new Error(`Catálogo editorial do blog ausente: ${p}`);
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    throw new Error(`Catálogo editorial do blog inválido: ${e.message}`);
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error('Catálogo editorial do blog deve ser um array não vazio.');
+  }
+  const seen = new Set();
+  for (const item of parsed) {
+    const slug = typeof item?.slug === 'string' ? item.slug.trim() : '';
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new Error(`Slug editorial inválido no catálogo do blog: ${JSON.stringify(item?.slug)}`);
+    }
+    if (seen.has(slug)) throw new Error(`Slug editorial duplicado no catálogo do blog: ${slug}`);
+    seen.add(slug);
+  }
+  return parsed;
+}
+
 function loadDotEnv(file) {
   const p = path.join(process.cwd(), file);
   if (!fs.existsSync(p)) return;
@@ -131,6 +164,27 @@ async function fetchPublishedServices(supabase) {
     .filter(r => !r.status || String(r.status) === 'published');
 }
 
+/**
+ * Publicações de blog no banco (complementares ao catálogo editorial local).
+ * `tenant_id` é aplicado quando o tenant canônico é resolvido, para não vazar
+ * artigo de outro tenant no sitemap público.
+ */
+async function fetchPublishedBlogPosts(supabase, tenantId) {
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('slug,tenant_id,published_at,updated_at,created_at,status')
+    .eq('status', 'published')
+    .not('slug', 'is', null);
+  if (error) throw error;
+  return (data || []).filter(r => {
+    if (typeof r.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.slug.trim())) return false;
+    // Sem tenant resolvido não é possível escopar com segurança: nesse caso o
+    // artigo remoto é omitido (o catálogo local continua público).
+    if (tenantId && r.tenant_id !== tenantId) return false;
+    return true;
+  });
+}
+
 async function resolveTenantId(supabase) {
   const { data, error } = await supabase.from('tenants').select('id,slug').eq('slug', TENANT_SLUG).maybeSingle();
   if (error) {
@@ -140,14 +194,16 @@ async function resolveTenantId(supabase) {
   return data?.id || null;
 }
 
-function buildStaticPages(fallbackDate) {
+function buildStaticPages() {
   const reg = loadSeoRegistry();
   const pages = Array.isArray(reg.staticPages) ? reg.staticPages : [];
   return pages
     .filter(p => p && p.indexable && p.sitemap === 'pages' && typeof p.path === 'string')
     .map(p => ({
       path: p.path === '/' ? '/' : String(p.path).replace(/\/+$/, '') || '/',
-      lastmod: toDate(p.lastmod) || fallbackDate,
+      // Sem data de conteúdo real, `lastmod` é OMITIDO: repetir a data de geração
+      // anunciaria uma modificação inexistente a cada build.
+      lastmod: toDate(p.lastmod) || null,
     }));
 }
 
@@ -160,24 +216,31 @@ function write(file, content) {
 function buildRobots() {
   return `# ROBOTS.TXT - J&S Empregos LTDA
 # Controle de indexação para motores de busca
+#
+# Observação: robots.txt NÃO é controle de acesso. Áreas privadas continuam
+# protegidas por autenticação, RBAC e RLS — este arquivo apenas evita crawling.
 
 Sitemap: ${SITE_URL}/sitemap.xml
+Sitemap: ${SITE_URL}/sitemap-index.xml
 
 User-agent: *
 Allow: /
 
 # Áreas privadas / autenticação
+# Regras por prefixo (sem barra final) bloqueiam /rota, /rota/ e /rota/sub.
 Disallow: /login
-Disallow: /entrar/
-Disallow: /cadastro/
+Disallow: /entrar
+Disallow: /cadastro
 Disallow: /recuperar-senha
 Disallow: /redefinir-senha
 Disallow: /auth/
 Disallow: /onboarding
 Disallow: /primeiro-acesso/
+Disallow: /minha-conta
+Disallow: /selecionar-tenant
 
 # Áreas administrativas / dashboard
-Disallow: /dashboard/
+Disallow: /dashboard
 Disallow: /candidato/
 Disallow: /admin/
 
@@ -195,7 +258,7 @@ Disallow: /*?redirect_to=*
 }
 
 function makeSitemapFiles(prefix, label, items, fallbackDate, issues) {
-  const normalized = items.map(i => ({ loc: normalizeLoc(`${SITE_URL}${i.path}`), lastmod: i.lastmod || fallbackDate }));
+  const normalized = items.map(i => ({ loc: normalizeLoc(`${SITE_URL}${i.path}`), lastmod: i.lastmod ?? null }));
   const deduped = dedupeEntries(normalized, prefix, issues);
   const chunks = chunkEntries(deduped.map(i => ({ ...i, xml: urlEntry(i.loc, i.lastmod) })));
   const files = [];
@@ -203,13 +266,25 @@ function makeSitemapFiles(prefix, label, items, fallbackDate, issues) {
     const name = `${prefix}.xml`;
     write(name, wrapUrlset(chunks[0].map(x => x.xml), label));
     const lm = chunks[0].map(x => x.lastmod).filter(Boolean).sort().at(-1) || fallbackDate;
-    files.push({ loc: `${SITE_URL}/${name}`, lastmod: lm, urls: chunks[0].map(x => x.loc) });
+    files.push({
+      loc: `${SITE_URL}/${name}`,
+      lastmod: lm,
+      urls: chunks[0].map(x => x.loc),
+      // `lastmod` real por URL: o sitemap consolidado reaproveita estas datas em
+      // vez de repetir a data de geração em todas as linhas.
+      entries: chunks[0].map(x => ({ loc: x.loc, lastmod: x.lastmod })),
+    });
   } else {
     for (let i = 0; i < chunks.length; i++) {
       const name = `${prefix}-${i + 1}.xml`;
       write(name, wrapUrlset(chunks[i].map(x => x.xml), `${label} (parte ${i + 1})`));
       const lm = chunks[i].map(x => x.lastmod).filter(Boolean).sort().at(-1) || fallbackDate;
-      files.push({ loc: `${SITE_URL}/${name}`, lastmod: lm, urls: chunks[i].map(x => x.loc) });
+      files.push({
+        loc: `${SITE_URL}/${name}`,
+        lastmod: lm,
+        urls: chunks[i].map(x => x.loc),
+        entries: chunks[i].map(x => ({ loc: x.loc, lastmod: x.lastmod })),
+      });
     }
   }
   return files;
@@ -224,10 +299,11 @@ async function main() {
   const warnings = [];
   const issues = [];
 
+  let tenantId = null;
   if (SUPABASE_URL && SUPABASE_KEY) {
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     try {
-      const tenantId = await resolveTenantId(supabase);
+      tenantId = await resolveTenantId(supabase);
       if (!tenantId) warnings.push(`Tenant '${TENANT_SLUG}' not resolved; skipping job URLs to avoid cross-tenant leakage.`);
       else jobs = await fetchPublishedJobs(supabase, tenantId);
     } catch (e) {
@@ -238,27 +314,69 @@ async function main() {
     } catch (e) {
       warnings.push(`Services fetch failed: ${e.message}`);
     }
-    // Blog/regional: integrar apenas fontes reais/publicadas quando existirem no futuro (sem sitemap vazio)
-    void blogArticles; void regionalPages;
+    try {
+      blogArticles = await fetchPublishedBlogPosts(supabase, tenantId);
+    } catch (e) {
+      warnings.push(`Blog fetch failed: ${e.message}`);
+    }
+    void regionalPages;
   } else {
     warnings.push('Supabase credentials missing; dynamic job/service URLs omitted (static pages only).');
   }
 
-  const staticItems = buildStaticPages(fallbackDate);
+  const staticItems = buildStaticPages();
   const jobItems = jobs.map(j => ({ path: `/vagas/${j.slug}`, lastmod: toDate(j.updated_at || j.published_at || j.created_at) || fallbackDate }));
-  const serviceItems = services.map(s => ({ path: `/servicos/${s.slug}`, lastmod: toDate(s.updated_at || s.published_at) || fallbackDate }));
+  // `public_services_v1` não expõe `updated_at`: a data de publicação é a única
+  // data real disponível e é a usada como `lastmod`.
+  const serviceItems = services.map(s => ({ path: `/servicos/${s.slug}`, lastmod: toDate(s.published_at) || null }));
+
+  // Blog: catálogo local é a fonte autoritativa. Publicações de blog_posts só
+  // entram quando o slug não conflita com um artigo local (evita duas URLs para
+  // o mesmo conteúdo) e nunca são a única fonte de /blog.
+  const localArticles = loadLocalBlogArticles();
+  const localSlugs = new Set(localArticles.map(a => a.slug));
+  const remoteBlog = blogArticles.filter(a => a?.slug && !localSlugs.has(a.slug));
+  for (const a of blogArticles) {
+    if (localSlugs.has(a?.slug)) warnings.push(`Slug de blog já publicado localmente; fonte local usada: ${a.slug}`);
+  }
+  const localBlogItems = localArticles.map(a => ({ path: `/blog/${a.slug}`, lastmod: toDate(a.updatedDate) || toDate(a.date) || fallbackDate }));
+  const remoteBlogItems = remoteBlog.map(b => ({ path: `/blog/${b.slug}`, lastmod: toDate(b.updated_at || b.published_at || b.created_at) || fallbackDate }));
+  const blogItems = [...localBlogItems, ...remoteBlogItems];
 
   const pageFiles = makeSitemapFiles('sitemap-pages', 'Páginas públicas', staticItems, fallbackDate, issues);
   const jobFiles = makeSitemapFiles('sitemap-vagas', `Vagas publicadas (tenant: ${TENANT_SLUG})`, jobItems, fallbackDate, issues);
   const serviceFiles = makeSitemapFiles('sitemap-servicos', `Serviços publicados (tenant: ${TENANT_SLUG})`, serviceItems, fallbackDate, issues);
+  const blogFiles = makeSitemapFiles('sitemap-blog', `Artigos publicados (tenant: ${TENANT_SLUG})`, blogItems, fallbackDate, issues);
 
-  const indexItems = [...pageFiles, ...jobFiles, ...serviceFiles].map(f => ({ loc: f.loc, lastmod: f.lastmod }));
+  // Sitemap principal = SITEMAPINDEX (decisão aprovada no gate 15/11/2026).
+// `sitemap.xml` aponta para os sitemaps especializados em vez de repetir todas
+// as URLs num único urlset: evita duplicação de conteúdo entre sitemap raiz e
+// filhos e mantém a arquitetura upstream. O `lastmod` de cada especializado
+// continua vindo da fonte real (não da data de geração).
+  const categoryFiles = [...pageFiles, ...jobFiles, ...serviceFiles, ...blogFiles];
+  const indexItems = categoryFiles.map(f => ({ loc: f.loc, lastmod: f.lastmod }));
   const indexXml = wrapIndex(indexItems);
-  write('sitemap-index.xml', indexXml);
   write('sitemap.xml', indexXml);
+  // Compatibilidade: `sitemap-index.xml` circulou em versões anteriores e em
+  // tooling auxiliar. É gerado a partir da MESMA string raiz (mesmos filhos e
+  // mesmas datas), portanto nunca diverge do `sitemap.xml` canônico.
+  write('sitemap-index.xml', indexXml);
+
+  // Alias de compatibilidade: `sitemap-paginas.xml` circulou em versões antigas e
+  // em tooling auxiliar. É gerado a partir da MESMA fonte (mesmos URLs e datas)
+  // para nunca divergir do sitemap canônico `sitemap-pages.xml`.
+  const paginasAlias = pageFiles
+    .flatMap(f => f.entries ?? [])
+    .map(e => urlEntry(e.loc, e.lastmod))
+    .join('\n\n');
+  write(
+    'sitemap-paginas.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <!-- Alias de compatibilidade de sitemap-pages.xml (mesma fonte gerada) -->\n\n${paginasAlias}\n</urlset>\n`,
+  );
+
   write('robots.txt', buildRobots());
 
-  const allUrls = [...pageFiles, ...jobFiles, ...serviceFiles].flatMap(f => f.urls);
+  const allUrls = [...pageFiles, ...jobFiles, ...serviceFiles, ...blogFiles].flatMap(f => f.urls);
   const unique = new Set(allUrls);
   if (unique.size !== allUrls.length) issues.push(`Duplicatas canônicas detectadas entre sitemaps: ${allUrls.length - unique.size}`);
   for (const u of allUrls) {
@@ -269,7 +387,7 @@ async function main() {
     tenant: TENANT_SLUG,
     site: SITE_URL,
     generatedAt: new Date().toISOString(),
-    counts: { pages: staticItems.length, jobs: jobItems.length, services: serviceItems.length, blog: blogArticles.length, regional: regionalPages.length, sitemapFiles: indexItems.length, urlsUnique: unique.size },
+    counts: { pages: staticItems.length, jobs: jobItems.length, services: serviceItems.length, blog: blogItems.length, blogLocal: localBlogItems.length, blogRemote: remoteBlogItems.length, regional: regionalPages.length, sitemapFiles: indexItems.length, urlsUnique: unique.size },
     warnings,
     issues,
   };
@@ -285,4 +403,4 @@ if (isDirect) {
   main().catch(e => { console.error(e); process.exit(1); });
 }
 
-export { main, buildStaticPages, fetchPublishedJobs, fetchPublishedServices, resolveTenantId, loadDotEnv, SITE_URL, TENANT_SLUG, OUT_DIR };
+export { main, buildStaticPages, fetchPublishedJobs, fetchPublishedServices, fetchPublishedBlogPosts, loadLocalBlogArticles, resolveTenantId, loadDotEnv, SITE_URL, TENANT_SLUG, OUT_DIR };

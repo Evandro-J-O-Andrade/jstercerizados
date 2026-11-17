@@ -1,23 +1,30 @@
 # ROBOTS.TXT - J&S Empregos LTDA
-# Controle de indexacao para motores de busca
+# Controle de indexação para motores de busca
+#
+# Observação: robots.txt NÃO é controle de acesso. Áreas privadas continuam
+# protegidas por autenticação, RBAC e RLS — este arquivo apenas evita crawling.
 
 Sitemap: https://jsempregos.com.br/sitemap.xml
+Sitemap: https://jsempregos.com.br/sitemap-index.xml
 
 User-agent: *
 Allow: /
 
-# Areas privadas / autenticacao
+# Áreas privadas / autenticação
+# Regras por prefixo (sem barra final) bloqueiam /rota, /rota/ e /rota/sub.
 Disallow: /login
-Disallow: /entrar/
-Disallow: /cadastro/
+Disallow: /entrar
+Disallow: /cadastro
 Disallow: /recuperar-senha
 Disallow: /redefinir-senha
 Disallow: /auth/
 Disallow: /onboarding
 Disallow: /primeiro-acesso/
+Disallow: /minha-conta
+Disallow: /selecionar-tenant
 
-# Areas administrativas / dashboard
-Disallow: /dashboard/
+# Áreas administrativas / dashboard
+Disallow: /dashboard
 Disallow: /candidato/
 Disallow: /admin/
 
@@ -25,7 +32,7 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /supabase/
 
-# Parametros de sessao/autenticacao
+# Parâmetros de sessão/autenticação
 Disallow: /*?session=*
 Disallow: /*?code=*
 Disallow: /*?token=*

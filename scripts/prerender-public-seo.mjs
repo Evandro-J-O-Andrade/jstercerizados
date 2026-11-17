@@ -78,6 +78,11 @@ function loadLocalBlogPosts() {
       readTime: safeText(item.readTime),
       keywords: Array.isArray(item.keywords) ? item.keywords.map(safeText).filter(Boolean) : [],
       blocks: Array.isArray(item.blocks) ? item.blocks : [],
+      // Arte editorial do kit (usada como hero e og:image no HTML estático).
+      coverImage: safeText(item.coverImage || item.cover_image),
+      cardImage: safeText(item.cardImage || item.card_image),
+      imageAlt: safeText(item.imageAlt || item.image_alt),
+      gallery: Array.isArray(item.gallery) ? item.gallery.map(safeText).filter(Boolean) : [],
     });
   }
   if (!out.length) throw new Error(`Catálogo editorial sem artigos válidos em ${BLOG_POSTS_FILE}.`);
@@ -134,32 +139,6 @@ function toPublicImageUrl(v) {
 function validSlug(s) { return typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.trim()); }
 function jsonLd(obj) { return JSON.stringify(obj).replace(/</g, '\\u003c'); }
 function toDate(v) { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10); }
-function escXml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
-function normalizeLoc(loc) {
-  try {
-    const u = new URL(loc);
-    if (u.protocol !== 'https:') throw new Error('URL nao-HTTPS');
-    u.hash = '';
-    let pth = u.pathname || '/';
-    if (pth !== '/' && pth.endsWith('/')) pth = pth.slice(0, -1);
-    u.pathname = pth;
-    return u.toString();
-  } catch { throw new Error(`URL invalida/nao canonica no sitemap: ${loc}`); }
-}
-function urlEntry(loc, lastmod) {
-  const canonical = normalizeLoc(loc);
-  const lines = ['  <url>', `    <loc>${escXml(canonical)}</loc>`];
-  if (lastmod) lines.push(`    <lastmod>${lastmod}</lastmod>`);
-  lines.push('  </url>');
-  return lines.join('\n');
-}
-function wrapUrlset(entries, comment) { const body = entries.length ? `\n${entries.join('\n\n')}\n` : '\n'; return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${comment ? `  <!-- ${comment} -->\n` : ''}${body}</urlset>\n`; }
-function wrapIndex(items) { const body = items.map(i => `  <sitemap>\n    <loc>${escXml(normalizeLoc(i.loc))}</loc>${i.lastmod ? `\n    <lastmod>${i.lastmod}</lastmod>` : ''}\n  </sitemap>`).join('\n'); return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`; }
-function dedupeLocEntries(entries, issues, label) {
-  const seen = new Set(); const out = [];
-  for (const e of entries) { if (seen.has(e.loc)) { issues.push(`Duplicata removida (${label}): ${e.loc}`); continue; } seen.add(e.loc); out.push(e); }
-  return out;
-}
 
 const STATIC_META = Object.fromEntries(
   (REGISTRY.staticPages || []).filter(p => p && p.indexable && p.sitemap === 'pages').map(p => [
@@ -236,7 +215,11 @@ function buildLocalBlogEntry(article) {
     description: desc,
     h1: name,
     intro: trimDesc(article.excerpt || desc, 220),
-    image: '/images/brand/og-image.svg',
+    // Capa editorial do kit quando o tema tem arte; sem arte, mantém a imagem
+    // institucional genérica (nunca aponta para arquivo inexistente).
+    image: toPublicImageUrl(
+      article.coverImage || article.cover_image || '/images/brand/og-image.svg',
+    ),
     // `localArticle` mantém os campos do JSON separados do formato do Supabase:
     // as datas já são 'YYYY-MM-DD' e não devem ser reinterpretadas por fuso.
     source: { localArticle: article },
@@ -282,6 +265,27 @@ function renderArticleBlocks(blocks, h, t) {
     if (block.type === 'list') {
       const items = (Array.isArray(block.items) ? block.items : []).map(v => safeText(v)).filter(Boolean);
       if (items.length) out.push(`<ul>${items.map(i => `<li>${h(i)}</li>`).join('')}</ul>`);
+      continue;
+    }
+    // CTA contextual ao fim do artigo. Paridade com o bloco `cta` de
+    // src/pages/BlogPost.tsx; o destino é rota interna já existente.
+    if (block.type === 'cta') {
+      const label = t(block.label);
+      const href = safeText(block.href);
+      if (!label || !href || !href.startsWith('/')) continue;
+      out.push(`<p><a href="${h(href)}">${label}</a></p>`);
+      continue;
+    }
+    // Imagem interna entre seções (arte do kit sem texto impresso). Mantém
+    // paridade com `ArticleBlocks` em src/pages/BlogPost.tsx.
+    if (block.type === 'image') {
+      const src = safeText(block.src);
+      const alt = safeText(block.alt);
+      if (!src) continue;
+      const caption = t(block.caption);
+      out.push(
+        `<figure><img src="${h(src)}" alt="${h(alt)}" loading="lazy" decoding="async" class="aspect-video w-full rounded-xl object-cover" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`,
+      );
       continue;
     }
     const text = t(block.text);
@@ -407,6 +411,26 @@ function renderFooter() {
   ].join('\n');
 }
 
+/**
+ * Lê os conceitos de curso do mesmo JSON consumido por `src/content/cursos.ts`.
+ * Fonte única: evita que o HTML inicial e o React descrevam grades diferentes.
+ */
+let cursoConceitosCache = null;
+function readCursoConceitos() {
+  if (cursoConceitosCache) return cursoConceitosCache;
+  try {
+    const raw = fs.readFileSync(
+      path.join(process.cwd(), 'src/content/cursos-conceitos.json'),
+      'utf8',
+    );
+    const parsed = JSON.parse(raw);
+    cursoConceitosCache = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    cursoConceitosCache = [];
+  }
+  return cursoConceitosCache;
+}
+
 function renderBody(entry, allServices, allJobs, allBlogPosts) {
   const h = escHtml; const t = (v) => h(safeText(v));
   let nav = `<nav aria-label="Navegação"><a href="/">Início</a>`;
@@ -452,6 +476,18 @@ function renderBody(entry, allServices, allJobs, allBlogPosts) {
       if (safeText(local.excerpt)) inner += `<p>${t(local.excerpt)}</p>`;
       const body = renderArticleBlocks(local.blocks, h, t);
       if (body) inner += `<section><h2>Conteúdo</h2>${body}</section>`;
+      // Galeria contextual: paridade com a seção "Galeria" de
+      // src/pages/BlogPost.tsx. Sem isso, o HTML rastreável (e o leitor sem JS)
+      // perdia as fotos complementares do artigo.
+      const galeria = Array.isArray(local.gallery) ? local.gallery.filter(v => safeText(v)) : [];
+      if (galeria.length) {
+        inner += `<section><h2>Galeria</h2><div>${galeria
+          .map(
+            (src, i) =>
+              `<figure><img src="${h(src)}" alt="${t(local.imageAlt || local.title)} — imagem complementar ${i + 1}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></figure>`,
+          )
+          .join('')}</div></section>`;
+      }
       inner += `<p><a href="/blog">Voltar ao blog</a> · <a href="/vagas">Vagas</a> · <a href="/contato">Contato</a></p>`;
     } else {
       if (safeText(p.category)) inner += `<p><strong>Categoria:</strong> ${t(p.category)}</p>`;
@@ -470,6 +506,44 @@ function renderBody(entry, allServices, allJobs, allBlogPosts) {
     } else {
       inner += `<section><h2>Artigos publicados</h2><p>Novos conteúdos serão publicados em breve.</p></section>`;
     }
+  } else if (entry.path === '/noticias') {
+    // Jornal: sem matéria publicada e aprovada, o HTML inicial declara o estado
+    // vazio e descreve as editorias cobertas. Manchete fictícia nunca é gerada.
+    inner += `<section><h2>Últimas notícias</h2><p>Nenhuma notícia publicada no momento. O Jornal está em estruturação editorial: as matérias entram aqui depois de apuradas e aprovadas, com fonte e data identificadas.</p></section>`;
+    inner += `<section><h2>Editorias</h2><ul>${['Notícias de Emprego', 'Empresas & Negócios', 'Recursos Humanos', 'Facilities', 'Tendências', 'Cursos & Carreira'].map(e => `<li>${t(e)}</li>`).join('')}</ul></section>`;
+    inner += `<p><a href="/vagas">Vagas publicadas</a> · <a href="/servicos">Serviços para empresas</a> · <a href="/cursos">Cursos</a> · <a href="/blog">Guias e artigos</a></p>`;
+  } else if (entry.path === '/empresas/conteudos') {
+    // Conteúdos para Empresas: os cartões e os três recortes de leitura existem
+    // no HTML inicial, com destino real (artigo publicado, filtro do Blog ou
+    // serviço cadastrado). Nenhum número de clientes, cidade ou certificação é
+    // afirmado — a política do pacote institucional proíbe.
+    const features = [
+      ['Recrutamento e seleção', 'Como estruturar requisitos, etapas e comunicação de processos seletivos.', '/blog/recrutamento-e-selecao-como-funciona'],
+      ['Mão de obra temporária e efetiva', 'Entenda diferenças de objetivos, planejamento e responsabilidades.', '/blog/mao-de-obra-temporaria-ou-efetiva'],
+      ['Contratação com mais agilidade', 'Orientações para definir escopo, critérios e prazos de contratação.', '/blog/como-reduzir-tempo-de-contratacao'],
+      ['Facilities e serviços de apoio', 'Rotinas de portaria, limpeza, jardinagem e controle de acesso descritas em serviços reais.', '/servicos/facilities'],
+      ['RH e gestão de pessoas', 'Artigos publicados sobre rotinas de RH, integração e desenvolvimento de equipes.', '/blog?categoria=RH'],
+      ['Tendências do mercado', 'Análises editoriais sobre competências e mudanças no mercado de trabalho.', '/blog?categoria=Tend%C3%AAncias'],
+    ];
+    inner += `<section><h2>Recortes de conteúdo</h2><ul>${features
+      .map(([title, desc, href]) => `<li><a href="${h(href)}">${t(title)}</a> — ${t(desc)}</li>`)
+      .join('')}</ul></section>`;
+    inner += `<section><h2>Para quem é este conteúdo</h2><ul>
+      <li>Para o RH: seleção, integração e desenvolvimento de profissionais.</li>
+      <li>Para gestores de operações: organização de postos, rotinas de facilities e acompanhamento de serviços.</li>
+      <li>Para empresas com demandas de contratação: função, localidade, turnos, quantidade de postos e requisitos.</li>
+    </ul></section>`;
+    inner += `<p><a href="/empresas/divulgar-vaga">Solicitar profissionais</a> · <a href="/servicos">Serviços</a> · <a href="/blog?categoria=RH">Artigos de RH</a> · <a href="/sobre">Sobre a J&amp;S</a> · <a href="/contato">Contato</a></p>`;
+  } else if (entry.path === '/cursos') {
+    // Catálogo de cursos: nenhum curso publicado no banco até o contrato público
+    // ser aprovado, portanto o HTML inicial descreve o estado vazio e lista os
+    // temas em preparação — sem preço, carga horária, certificado ou matrícula.
+    inner += `<section><h2>Formações publicadas</h2><p>Nenhuma formação publicada no momento. A grade de cursos está em estruturação; quando houver turmas publicadas, elas aparecem aqui com informações reais de conteúdo, modalidade e inscrição.</p></section>`;
+    const conceitos = readCursoConceitos();
+    if (conceitos.length) {
+      inner += `<section><h2>Em preparação</h2><p>Temas em desenvolvimento editorial. As páginas existem para apresentar o conteúdo previsto e não representam turma aberta, matrícula ou certificação.</p><ul>${conceitos.map(c => `<li><a href="/cursos/${h(c.slug)}">${t(c.title)}</a> — ${t(c.summary)}</li>`).join('')}</ul></section>`;
+    }
+    inner += `<p><a href="/vagas">Vagas abertas</a> · <a href="/contato">Falar com a J&amp;S</a></p>`;
   } else if (entry.path === '/') {
     inner += `<section><h2>Vagas em destaque</h2><ul>${allJobs.slice(0, 10).map(j => `<li><a href="/vagas/${h(j.slug)}">${t(j.title)}</a></li>`).join('')}</ul><p><a href="/vagas">Ver todas as vagas</a></p></section>`;
     inner += `<section><h2>Serviços</h2><ul>${allServices.slice(0, 10).map(s => `<li><a href="/servicos/${h(s.slug)}">${t(s.name)}</a></li>`).join('')}</ul><p><a href="/servicos">Ver todos os serviços</a></p></section>`;
@@ -641,61 +715,51 @@ async function main() {
     await writeRouteHtml(entry, html);
   }
 
-  // Sitemaps/robots consistentes com o inventario usado no prerender
-  const today = new Date().toISOString().slice(0, 10);
-  const seoIssues = [];
-
-  const staticUrlEntries = dedupeLocEntries(STATIC_PATHS.map(p => ({ loc: normalizeLoc(absUrl(p)), lastmod: today })), seoIssues, 'pages');
-  const jobUrlEntries = dedupeLocEntries(eligibleJobs.map(j => ({ loc: normalizeLoc(absUrl(`/vagas/${j.slug}`)), lastmod: toDate(j.updated_at || j.published_at || j.created_at) || today })), seoIssues, 'vagas');
-  const serviceUrlEntries = dedupeLocEntries(eligibleServices.map(s => ({ loc: normalizeLoc(absUrl(`/servicos/${s.slug}`)), lastmod: toDate(s.published_at) || today })), seoIssues, 'servicos');
-  const blogUrlEntries = dedupeLocEntries(eligibleBlog.map(p => ({ loc: normalizeLoc(absUrl(`/blog/${p.slug}`)), lastmod: p.lastmod || toDate(p.updated_at || p.published_at || p.created_at) || today })), seoIssues, 'blog');
-
-  const sitemapPages = wrapUrlset(staticUrlEntries.map(e => urlEntry(e.loc, e.lastmod)), 'Paginas publicas');
-  const sitemapVagas = wrapUrlset(jobUrlEntries.map(e => urlEntry(e.loc, e.lastmod)), `Vagas publicadas (tenant: ${TENANT_SLUG})`);
-  const sitemapServicos = wrapUrlset(serviceUrlEntries.map(e => urlEntry(e.loc, e.lastmod)), `Servicos publicados (tenant: ${TENANT_SLUG})`);
-  const sitemapBlog = blogUrlEntries.length ? wrapUrlset(blogUrlEntries.map(e => urlEntry(e.loc, e.lastmod)), `Artigos publicados (tenant: ${TENANT_SLUG})`) : null;
-
-  // Consolidado: todas as URLs indexáveis em sitemap.xml (decisão aprovada neste gate)
-  const allUrlEntries = [...staticUrlEntries, ...jobUrlEntries, ...serviceUrlEntries, ...blogUrlEntries];
-  const sitemapConsolidado = wrapUrlset(allUrlEntries.map(e => urlEntry(e.loc, e.lastmod)), 'Todas as paginas publicas indexaveis');
-
-  const indexItems = [
-    { loc: `${SITE_URL}/sitemap-pages.xml`, lastmod: staticUrlEntries.map(x => x.lastmod).filter(Boolean).sort().at(-1) || today },
-    { loc: `${SITE_URL}/sitemap-vagas.xml`, lastmod: jobUrlEntries.map(x => x.lastmod).filter(Boolean).sort().at(-1) || today },
-    { loc: `${SITE_URL}/sitemap-servicos.xml`, lastmod: serviceUrlEntries.map(x => x.lastmod).filter(Boolean).sort().at(-1) || today },
+  // Sitemaps/robots: o ÚNICO escritor é `scripts/generate-seo-files.mjs`, rodado
+  // ANTES do prerender no orquestrador. Aqui os artefatos já gerados são apenas
+  // copiados para `dist/`, garantindo paridade público/dist sem duas fontes
+  // divergentes (era isso que fazia o prerender sobrescrever sitemaps e robots
+  // com regras antigas, anulando as correções do gerador).
+  const SEO_ARTEFATOS = [
+    'sitemap-pages.xml',
+    'sitemap-paginas.xml',
+    'sitemap-vagas.xml',
+    'sitemap-servicos.xml',
+    'sitemap-blog.xml',
+    'sitemap-index.xml',
+    'sitemap.xml',
+    'robots.txt',
   ];
-  if (blogUrlEntries.length) indexItems.push({ loc: `${SITE_URL}/sitemap-blog.xml`, lastmod: blogUrlEntries.map(x => x.lastmod).filter(Boolean).sort().at(-1) || today });
-  const sitemapIndex = wrapIndex(indexItems);
-
-  const robots = `# ROBOTS.TXT - J&S Empregos LTDA\n# Controle de indexacao para motores de busca\n\nSitemap: ${SITE_URL}/sitemap.xml\n\nUser-agent: *\nAllow: /\n\n# Areas privadas / autenticacao\nDisallow: /login\nDisallow: /entrar/\nDisallow: /cadastro/\nDisallow: /recuperar-senha\nDisallow: /redefinir-senha\nDisallow: /auth/\nDisallow: /onboarding\nDisallow: /primeiro-acesso/\n\n# Areas administrativas / dashboard\nDisallow: /dashboard/\nDisallow: /candidato/\nDisallow: /admin/\n\n# APIs e internos\nDisallow: /api/\nDisallow: /supabase/\n\n# Parametros de sessao/autenticacao\nDisallow: /*?session=*\nDisallow: /*?code=*\nDisallow: /*?token=*\nDisallow: /*?error=*\nDisallow: /*?redirect_to=*\n`;
-
-  const seoFiles = {
-    'sitemap-pages.xml': sitemapPages,
-    'sitemap-paginas.xml': sitemapPages, // alias compatibilidade
-    'sitemap-vagas.xml': sitemapVagas,
-    'sitemap-servicos.xml': sitemapServicos,
-    'sitemap-index.xml': sitemapIndex,
-    'sitemap.xml': sitemapConsolidado, // principal consolidado (urlset)
-    'robots.txt': robots,
-  };
-  if (sitemapBlog) seoFiles['sitemap-blog.xml'] = sitemapBlog;
-
-  // Remove sitemap-blog.xml antigo quando não há artigos publicados
-  if (!sitemapBlog) {
-    for (const base of [PUBLIC_DIR, DIST]) {
-      const p = path.join(base, 'sitemap-blog.xml');
-      try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch { /* ignore */ }
-    }
+  const seoPublicados = new Set();
+  for (const nome of SEO_ARTEFATOS) {
+    const origem = path.join(PUBLIC_DIR, nome);
+    if (!fs.existsSync(origem)) continue;
+    await fsp.writeFile(path.join(DIST, nome), fs.readFileSync(origem), 'utf8');
+    seoPublicados.add(nome);
+  }
+  // Fail-closed: sem artefatos gerados não há como afirmar A = B = C.
+  if (!seoPublicados.has('sitemap.xml') || !seoPublicados.has('robots.txt')) {
+    throw new Error(
+      'Artefatos de SEO ausentes em public/ — execute scripts/generate-seo-files.mjs antes do prerender.',
+    );
+  }
+  // Remove sitemap-blog.xml antigo quando a fonte gerada não o produziu.
+  if (!seoPublicados.has('sitemap-blog.xml')) {
+    const p = path.join(DIST, 'sitemap-blog.xml');
+    try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch { /* ignore */ }
   }
 
-  for (const [name, content] of Object.entries(seoFiles)) {
-    await fsp.writeFile(path.join(PUBLIC_DIR, name), content, 'utf8');
-    await fsp.writeFile(path.join(DIST, name), content, 'utf8');
-  }
-
-  // Cruzamento A (elegíveis), B (sitemaps de categoria), C (prerenderizados)
+  // Cruzamento A (elegíveis), B (sitemaps realmente publicados), C (prerenderizados)
   const setA = new Set(allEntries.map(e => absUrl(e.path)));
-  const urlsB = new Set([...staticUrlEntries, ...jobUrlEntries, ...serviceUrlEntries, ...blogUrlEntries].map(e => e.loc));
+  // B vem dos arquivos publicados — não de uma lista recalculada aqui. É o que
+  // garante que o cruzamento compare o sitemap real com os elegíveis e o HTML.
+  const urlsB = new Set();
+  for (const nome of ['sitemap-pages.xml', 'sitemap-vagas.xml', 'sitemap-servicos.xml', 'sitemap-blog.xml', 'sitemap-paginas.xml']) {
+    const p = path.join(PUBLIC_DIR, nome);
+    if (!fs.existsSync(p)) continue;
+    for (const m of fs.readFileSync(p, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) urlsB.add(m[1]);
+  }
+  const seoIssues = [];
   const setC = new Set();
   const brokenHtml = [];
   for (const e of allEntries) {

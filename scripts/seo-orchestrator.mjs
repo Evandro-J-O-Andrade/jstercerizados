@@ -60,7 +60,7 @@ function readJsonSafe(file) {
 function extractLocs(xml) { return [...String(xml || '').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]); }
 
 async function snapshotSeoFiles(where, label) {
-  const files = ['sitemap.xml','sitemap-pages.xml','sitemap-vagas.xml','sitemap-servicos.xml','sitemap-index.xml','robots.txt'];
+  const files = ['sitemap.xml','sitemap-pages.xml','sitemap-vagas.xml','sitemap-servicos.xml','sitemap-blog.xml','sitemap-index.xml','sitemap-paginas.xml','robots.txt'];
   const snap = { label, where, files: {} };
   for (const f of files) {
     const p = path.join(where, f);
@@ -81,16 +81,54 @@ function validateSitemaps(snap) {
     if (name === 'robots.txt' && !meta.exists) issues.push(`robots ausente (${snap.label})`);
     if (meta.exists && meta.bytes < 20) issues.push(`arquivo suspeito/vazio: ${name} (${snap.label})`);
   }
-  const urls = [...(snap.files['sitemap-pages.xml']?.locs || []), ...(snap.files['sitemap-vagas.xml']?.locs || []), ...(snap.files['sitemap-servicos.xml']?.locs || [])];
+  // sitemap-blog.xml é opcional (só existe quando há artigo publicado), mas
+  // quando existe as URLs precisam entrar na contagem — senão o relatório mede
+  // menos URLs do que o inventário realmente publicado.
+  const urls = [
+    ...(snap.files['sitemap-pages.xml']?.locs || []),
+    ...(snap.files['sitemap-vagas.xml']?.locs || []),
+    ...(snap.files['sitemap-servicos.xml']?.locs || []),
+    ...(snap.files['sitemap-blog.xml']?.locs || []),
+  ];
   const seen = new Set(); const dups = [];
   for (const u of urls) { if (seen.has(u)) dups.push(u); seen.add(u); }
   if (dups.length) issues.push(`URLs duplicadas nos sitemaps (${snap.label}): ${dups.slice(0,10).join(', ')}`);
   return { urls, unique: seen.size, issues, duplicates: dups };
 }
 
+/**
+ * Slugs do catálogo editorial local (src/content/blog-posts.json) — mesma fonte
+ * usada por generate-seo-files.mjs e prerender-public-seo.mjs. Cada slug precisa
+ * ter HTML próprio em dist e entrada de sitemap: é o contrato de publicação do
+ * blog (um card -> uma página individual -> uma URL canônica).
+ */
+function loadLocalBlogSlugs() {
+  const p = path.join(ROOT, 'src', 'content', 'blog-posts.json');
+  if (!fs.existsSync(p)) throw new Error(`Catálogo editorial do blog ausente: ${p}`);
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    throw new Error(`Catálogo editorial do blog inválido: ${e.message}`);
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error('Catálogo editorial do blog deve ser um array não vazio.');
+  }
+  const slugs = [];
+  for (const item of parsed) {
+    const slug = typeof item?.slug === 'string' ? item.slug.trim() : '';
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new Error(`Slug editorial inválido no catálogo do blog: ${JSON.stringify(item?.slug)}`);
+    }
+    if (slugs.includes(slug)) throw new Error(`Slug editorial duplicado no catálogo do blog: ${slug}`);
+    slugs.push(slug);
+  }
+  return slugs;
+}
+
 function validateDistHtml(distSnapUrls, distDir) {
   const issues = [];
-  const required = ['/', '/vagas', '/servicos', '/servicos/processo-de-rh', '/servicos/mao-de-obra-temporaria', '/vagas/consultor-de-vendas-hibrido'];
+  const required = ['/', '/vagas', '/servicos', '/servicos/processo-de-rh', '/servicos/mao-de-obra-temporaria', '/vagas/consultor-de-vendas-hibrido', '/blog', ...loadLocalBlogSlugs().map((slug) => `/blog/${slug}`)];
   const all = new Set();
   if (fs.existsSync(path.join(distDir, 'index.html'))) all.add(SITE_URL + '/');
   for (const rel of fileSet(distDir)) {
@@ -110,6 +148,11 @@ function validateDistHtml(distSnapUrls, distDir) {
     if (!/<h1\b/i.test(c)) htmlIssues.push(`${r}: sem h1`);
     if (!/application\/ld\+json/i.test(c)) htmlIssues.push(`${r}: sem JSON-LD`);
     if (!/data-prerendered="true"/.test(c)) htmlIssues.push(`${r}: sem marcador prerender`);
+    // Artigo individual exige BlogPosting e h1 preenchido, não apenas um WebPage genérico.
+    if (/^\/blog\/[^/]+$/.test(r)) {
+      if (!/"@type"\s*:\s*"BlogPosting"/.test(c)) htmlIssues.push(`${r}: sem JSON-LD BlogPosting`);
+      if (!/<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(c)) htmlIssues.push(`${r}: sem h1 preenchido`);
+    }
   }
   issues.push(...htmlIssues);
   return { count: all.size, urls: [...all], issues };
@@ -192,7 +235,6 @@ async function main() {
 
       // Paridade sitemap (public) x prerender/dist
       const sitemapUrls = new Set(smVal.urls);
-      const prerUrls = new Set((prer?.crossCheck?.eligibleA ? null : null, []));
       if (prer?.crossCheck) {
         for (const u of (prer.crossCheck.missingInSitemap || [])) report.errors.push(`Sitemap sem URL elegível: ${u}`);
         for (const u of (prer.crossCheck.orphanInSitemap || [])) report.errors.push(`Sitemap com órfã: ${u}`);
