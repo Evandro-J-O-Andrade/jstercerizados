@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, Send } from 'lucide-react';
+import {
+  BriefcaseBusiness,
+  CheckCircle2,
+  ClipboardCheck,
+  MessageCircle,
+} from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,6 +18,7 @@ import { FormAlert } from '@/components/ui/FormAlert';
 import { Button } from '@/components/ui/Button';
 import { Section } from '@/components/sections/Section';
 import { Container } from '@/components/common/Container';
+import { SubmissionPreparedNotice } from '@/components/forms/SubmissionPreparedNotice';
 import { COMPANY, getWhatsAppUrl, WHATSAPP_MESSAGES } from '@/config';
 import type { JobCreatePayload } from '@/types/common';
 import { normalizeError } from '@/lib/error-normalizer';
@@ -81,7 +87,7 @@ type JobFormData = z.infer<typeof jobSchema>;
 export default function DivulgarVagaForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitPrepared, setSubmitPrepared] = useState(false);
 
   const {
     register,
@@ -97,6 +103,10 @@ export default function DivulgarVagaForm() {
     setSubmitError(null);
 
     try {
+      // Sem endpoint/RPC autorizado para solicitação pública de vaga no fluxo atual:
+      // não gravamos nem publicamos automaticamente. Preparamos a mensagem no
+      // WhatsApp com os dados validados/sanitizados; o envio só ocorre quando o
+      // visitante confirmar no aplicativo (estado honesto: "mensagem preparada").
       const payload: JobCreatePayload = {
         company: {
           name: sanitizeText(data.companyName),
@@ -112,9 +122,10 @@ export default function DivulgarVagaForm() {
           city: sanitizeText(data.city),
           state: data.state.toUpperCase(),
           contractType: data.contractType,
-          salary: data.salaryMin
-            ? `R$ ${data.salaryMin.toLocaleString('pt-BR')}`
-            : 'A combinar',
+          salary:
+            data.salaryMin || data.salaryMax
+              ? `${data.salaryMin ? `R$ ${data.salaryMin.toLocaleString('pt-BR')}` : ''}${data.salaryMin && data.salaryMax ? ' a ' : ''}${data.salaryMax ? `R$ ${data.salaryMax.toLocaleString('pt-BR')}` : ''} (${data.salaryType})`
+              : `A combinar (${data.salaryType})`,
           benefits: data.benefits ? sanitizeTextarea(data.benefits) : undefined,
           schedule: data.workMode,
           description: sanitizeTextarea(data.description),
@@ -129,19 +140,33 @@ export default function DivulgarVagaForm() {
 
       const message = `${WHATSAPP_MESSAGES.comercial}
 
+Solicitação de divulgação de vaga (site ${COMPANY.name})
+
 📋 *Vaga:* ${payload.job.title}
 🏢 *Empresa:* ${payload.company.name}
+👤 *Responsável:* ${payload.company.contactName}
+📧 *E-mail:* ${payload.company.email}
+📞 *Telefone:* ${payload.company.phone}
 📍 *Local:* ${payload.job.city}/${payload.job.state}
 💼 *Tipo:* ${payload.job.contractType}
 🏠 *Modalidade:* ${payload.job.schedule}
 💰 *Salário:* ${payload.job.salary}
 👥 *Vagas:* ${payload.job.quantity}
 
-📝 *Descrição:* ${payload.job.description}`;
+📝 *Descrição:* ${payload.job.description}
+${payload.job.requirements ? `\n✅ *Requisitos:* ${payload.job.requirements}` : ''}
+${payload.job.benefits ? `\n🎁 *Benefícios:* ${payload.job.benefits}` : ''}
+${payload.job.education ? `\n🎓 *Escolaridade:* ${payload.job.education}` : ''}
 
-      window.open(getWhatsAppUrl(COMPANY.whatsapp, message), '_blank');
+A vaga não é publicada automaticamente; envio esta solicitação para análise da equipe.`;
 
-      setSubmitSuccess(true);
+      window.open(
+        getWhatsAppUrl(COMPANY.whatsapp, message),
+        '_blank',
+        'noopener,noreferrer',
+      );
+
+      setSubmitPrepared(true);
       reset();
     } catch (err) {
       setSubmitError(normalizeError(err).userMessage);
@@ -150,35 +175,21 @@ export default function DivulgarVagaForm() {
     }
   };
 
-  if (submitSuccess) {
+  if (submitPrepared) {
     return (
       <Section className="pt-20 md:pt-28">
         <Container>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mx-auto max-w-2xl text-center"
-          >
-            <Card variant="default" className="rounded-2xl p-8 text-center">
-              <div className="bg-success/10 text-success mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full">
-                <CheckCircle2 className="h-8 w-8" />
-              </div>
-              <h2 className="text-foreground mb-2 text-2xl font-bold">
-                Vaga enviada para publicação!
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                Recebemos os dados da sua vaga. Nossa equipe revisará e
-                publicará em até 24 horas úteis.
-              </p>
-              <Button
-                variant="secondary"
-                onClick={() => setSubmitSuccess(false)}
-              >
-                Publicar outra vaga
-              </Button>
-            </Card>
-          </motion.div>
+          <div className="mx-auto max-w-2xl">
+            <SubmissionPreparedNotice
+              contexto="sua solicitação de divulgação de vaga"
+              onRetry={() => setSubmitPrepared(false)}
+            />
+            <p className="text-muted-foreground mt-4 text-center text-sm">
+              A vaga não é publicada automaticamente. Após o envio no WhatsApp,
+              nossa equipe analisa a solicitação e orienta os próximos passos de
+              divulgação.
+            </p>
+          </div>
         </Container>
       </Section>
     );
@@ -195,29 +206,48 @@ export default function DivulgarVagaForm() {
               viewport={{ once: true }}
             >
               <div className="bg-primary/10 text-primary mb-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
-                <CheckCircle2 className="h-4 w-4" />
-                Divulgar Vaga
+                <BriefcaseBusiness className="h-4 w-4" />
+                Para empresas
               </div>
               <h1 className="text-foreground text-3xl font-bold sm:text-4xl">
-                Publique sua vaga
+                Divulgue sua vaga com a J&amp;S Empregos
               </h1>
               <p className="text-muted-foreground mt-4">
-                Preencha os dados da empresa e da vaga. Nossa equipe revisa e
-                publica em até 24 horas.
+                Envie os dados da empresa e da oportunidade para nossa equipe
+                analisar. A solicitação é preparada no WhatsApp — nada é
+                publicado automaticamente antes da revisão.
               </p>
 
               <div className="mt-8 space-y-4">
                 {[
-                  'Publicação em até 24 horas',
-                  'Divulgação em nosso banco de talentos',
-                  'Suporte na seleção',
-                  'Sem custo para a primeira publicação',
+                  'Análise da solicitação pela equipe J&S',
+                  'Orientação sobre divulgação e perfil da vaga',
+                  'Contato direto pelo canal oficial informado',
+                  'Tratamento dos dados conforme a Política de Privacidade',
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-3">
                     <CheckCircle2 className="text-primary h-5 w-5 flex-shrink-0" />
                     <span className="text-muted-foreground">{item}</span>
                   </div>
                 ))}
+              </div>
+
+              <div className="border-border bg-surface-alt mt-8 rounded-2xl border p-5">
+                <h2 className="text-foreground flex items-center gap-2 text-sm font-semibold">
+                  <ClipboardCheck className="text-primary h-4 w-4" />
+                  Como funciona
+                </h2>
+                <ol className="text-muted-foreground mt-3 space-y-2 text-sm">
+                  <li>1. Preencha os dados da empresa e da vaga.</li>
+                  <li>
+                    2. Revise as informações e confirme o consentimento LGPD.
+                  </li>
+                  <li>3. Abra o WhatsApp com a mensagem preparada e envie.</li>
+                  <li>
+                    4. Aguarde o retorno da equipe para análise e próximos
+                    passos.
+                  </li>
+                </ol>
               </div>
             </motion.div>
           </div>
@@ -485,15 +515,20 @@ export default function DivulgarVagaForm() {
                     )}
                   </div>
 
+                  <p className="text-muted-foreground text-xs">
+                    Ao continuar, abriremos o WhatsApp com a solicitação
+                    preenchida. A vaga só será considerada após envio da
+                    mensagem e análise da equipe — não há publicação automática.
+                  </p>
                   <Button
                     type="submit"
                     variant="primary"
                     size="lg"
                     className="w-full"
                     loading={isSubmitting}
-                    leftIcon={<Send className="h-5 w-5" />}
+                    leftIcon={<MessageCircle className="h-5 w-5" />}
                   >
-                    Publicar vaga
+                    Preparar solicitação no WhatsApp
                   </Button>
                 </div>
               </Card>

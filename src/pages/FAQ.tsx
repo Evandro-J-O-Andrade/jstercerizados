@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Phone, Mail, Send, Search } from 'lucide-react';
+import { ChevronDown, Phone, Mail, Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Section } from '@/components/sections/Section';
@@ -263,7 +263,7 @@ export default function FAQ() {
         </Container>
       </Section>
 
-      {/* Newsletter */}
+      {/* Atualizações */}
       <Section className="bg-surface-alt">
         <Container>
           <motion.div
@@ -274,42 +274,32 @@ export default function FAQ() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="text-foreground text-3xl font-bold sm:text-4xl">
-              Fique por dentro
+              Acompanhe novidades da J&amp;S
             </h2>
             <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-lg">
-              Receba novidades, dicas e conteúdos exclusivos sobre recrutamento,
-              RH e oportunidades de emprego e gestão de serviços diretamente no
-              seu e-mail.
+              Consulte vagas, conteúdos e canais oficiais da J&amp;S Empregos. A
+              inscrição por newsletter ainda não está disponível neste site.
             </p>
-            <form
-              className="mt-8 flex flex-col gap-3 sm:flex-row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.currentTarget;
-                const email = (
-                  form.elements.namedItem(
-                    'newsletter-email',
-                  ) as HTMLInputElement
-                ).value;
-                if (email) {
-                  form.reset();
-                }
-              }}
-            >
-              <Input
-                type="email"
-                name="newsletter-email"
-                placeholder="Seu melhor e-mail"
-                required
-                className="flex-1"
-              />
-              <Button type="submit" variant="primary" size="lg">
-                <Send className="mr-2 h-5 w-5" />
-                Inscrever-se
-              </Button>
-            </form>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link to="/vagas">
+                <Button variant="primary" size="lg">
+                  Ver vagas
+                </Button>
+              </Link>
+              <Link to="/blog">
+                <Button variant="outline" size="lg">
+                  Ler conteúdos
+                </Button>
+              </Link>
+              <Link to="/contato">
+                <Button variant="ghost" size="lg">
+                  Falar com a J&amp;S
+                </Button>
+              </Link>
+            </div>
             <p className="text-muted-foreground mt-4 text-xs">
-              Sem spam. Cancele quando quiser.
+              Quando a inscrição por e-mail estiver disponível, ela será
+              apresentada com confirmação real de cadastro.
             </p>
           </motion.div>
         </Container>

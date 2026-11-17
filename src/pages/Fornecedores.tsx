@@ -1,7 +1,6 @@
 ﻿import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, Send, Phone, Shield, Truck } from 'lucide-react';
+import { Phone, Shield, Truck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,15 +11,9 @@ import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { PartnerSupplierCard } from '@/components/sections/PartnerSupplierCard';
 import { ErrorState } from '@/components/fallback/ErrorState';
-import { mockSubmitSupplier } from '@/services/mock/fornecedores';
+import { SubmissionUnavailableNotice } from '@/components/forms/SubmissionUnavailableNotice';
 import { usePublicSuppliersAsSupplierVisuals } from '@/hooks/usePublicSuppliers';
-import { COMPANY, WHATSAPP_MESSAGES, getWhatsAppUrl } from '@/config';
-import {
-  sanitizeText,
-  sanitizeName,
-  sanitizeEmail,
-  sanitizePhone,
-} from '@/utils/sanitize';
+import { COMPANY } from '@/config';
 
 const supplierSchema = z.object({
   company: z.string().min(2, 'Nome da empresa é obrigatório'),
@@ -48,61 +41,24 @@ export default function Fornecedores() {
   });
 
   const onSubmit = async (data: SupplierFormData): Promise<void> => {
-    mockSubmitSupplier({
-      company: sanitizeText(data.company),
-      cnpj: sanitizeText(data.cnpj),
-      products: sanitizeText(data.products),
-      representative: sanitizeName(data.representative),
-      phone: sanitizePhone(data.phone),
-      email: sanitizeEmail(data.email),
-      status: 'active',
-      catalog: '',
-      documents: '',
-    });
+    // Sem backend autorizado para leads de fornecedores: a versão anterior gravava
+    // em `localStorage` (mockSubmitSupplier) e exibia "Cadastro Enviado!". Agora o
+    // visitante recebe um estado explícito de não envio, com WhatsApp/e-mail reais.
+    // `data` segue tipado e sanitizável para quando o endpoint for contratado.
+    void data;
     setSubmitted(true);
     reset();
   };
 
   if (submitted) {
     return (
-      <div className="flex min-h-[70dvh] items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-md text-center"
-        >
-          <div className="bg-success/10 mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full">
-            <CheckCircle2 className="text-success h-10 w-10" />
-          </div>
-          <h2 className="text-foreground mb-4 text-2xl font-bold">
-            Cadastro Enviado!
-          </h2>
-          <p className="text-muted-foreground mb-8">
-            Nossa equipe de Compras analisará seu cadastro e entrará em contato
-            em breve.
-          </p>
-          <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <a
-              href={getWhatsAppUrl(
-                COMPANY.whatsapp,
-                WHATSAPP_MESSAGES.suppliers,
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button variant="secondary" size="lg">
-                <Send className="mr-2 h-5 w-5" />
-                Continuar no WhatsApp
-              </Button>
-            </a>
-            <Link to="/">
-              <Button variant="outline" size="lg">
-                Voltar ao Início
-              </Button>
-            </Link>
-          </div>
-        </motion.div>
+      <div className="flex min-h-[70dvh] items-center justify-center px-4">
+        <div className="w-full max-w-2xl">
+          <SubmissionUnavailableNotice
+            contexto="Seu cadastro de fornecedor"
+            onRetry={() => setSubmitted(false)}
+          />
+        </div>
       </div>
     );
   }
@@ -185,7 +141,6 @@ export default function Fornecedores() {
                   </div>
                 </>
               )}
-
             </>
           )}
         </Container>
@@ -284,8 +239,13 @@ export default function Fornecedores() {
                     disabled={isSubmitting}
                     leftIcon={<Phone className="h-5 w-5" />}
                   >
-                    Enviar Cadastro e Abrir WhatsApp
+                    {isSubmitting ? 'Validando...' : 'Continuar cadastro'}
                   </Button>
+                  <p className="text-muted-foreground mt-3 text-xs">
+                    O envio online de cadastro de fornecedor ainda não está
+                    disponível. Ao continuar, mostraremos os canais oficiais
+                    para contato.
+                  </p>
                 </div>
               </motion.form>
             </div>

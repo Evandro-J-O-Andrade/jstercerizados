@@ -1,0 +1,80 @@
+{
+  "status": "DRAFT",
+  "route": "/empresas/conteudos",
+  "canonical_candidate": "https://jsempregos.com.br/empresas/conteudos",
+  "title": "Conteúdos para Empresas | Gestão de Pessoas, RH e Facilities | J&S Empregos",
+  "description": "Guias para empresas sobre recrutamento, equipes, contratação, RH e facilities. Conteúdo técnico e oportunidades de melhoria operacional.",
+  "h1": "Conteúdos e soluções para empresas",
+  "eyebrow": "J&S Empregos • Empresas e RH",
+  "hero": "Planeje equipes, contratações e operações com mais clareza.",
+  "lead": "Informação prática sobre contratação, recrutamento, gestão de pessoas e serviços de apoio. Explore nossas orientações e encontre o canal certo para conversar sobre sua operação.",
+  "features": [
+    {
+      "title": "Recrutamento e seleção",
+      "description": "Como estruturar requisitos, etapas e comunicação de processos seletivos.",
+      "target": "/blog/recrutamento-e-selecao-como-funciona"
+    },
+    {
+      "title": "Mão de obra temporária e efetiva",
+      "description": "Entenda diferenças de objetivos, planejamento e responsabilidades.",
+      "target": "/blog/mao-de-obra-temporaria-ou-efetiva"
+    },
+    {
+      "title": "Contratação com mais agilidade",
+      "description": "Orientações para definir escopo, critérios e prazos de contratação.",
+      "target": "/blog/como-reduzir-tempo-de-contratacao"
+    },
+    {
+      "title": "Facilities e serviços de apoio",
+      "description": "Aprofunde-se em rotinas, equipes e acompanhamento de qualidade.",
+      "target": "/blog/facilities-gestao-integrada-e-qualidade"
+    },
+    {
+      "title": "RH e desenvolvimento de equipes",
+      "description": "Acompanhe integração, processos e capacitação de profissionais.",
+      "target": "/blog/rh-gestao-de-pessoas-para-empresas"
+    },
+    {
+      "title": "Tendências do mercado",
+      "description": "Aprenda a interpretar indicadores e mudanças de competências com fontes.",
+      "target": "/blog/como-interpretar-tendencias-do-mercado-de-trabalho"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Para o RH",
+      "text": "Reunimos conteúdos sobre seleção, integração e desenvolvimento de profissionais para apoiar decisões melhor fundamentadas.",
+      "cta": "Explorar RH",
+      "to": "/blog"
+    },
+    {
+      "title": "Para gestores de operações",
+      "text": "Organização de postos, rotinas de facilities e acompanhamento de serviços exigem objetivos claros e comunicação com a equipe.",
+      "cta": "Conhecer serviços",
+      "to": "/servicos"
+    },
+    {
+      "title": "Para empresas com demandas de contratação",
+      "text": "Compartilhe função, localidade, turnos, quantidade estimada de postos e requisitos. Isso ajuda a equipe comercial a entender sua necessidade.",
+      "cta": "Solicitar profissionais",
+      "to": "/empresas/divulgar-vaga"
+    }
+  ],
+  "related_routes": [
+    "/sobre",
+    "/empresas",
+    "/servicos",
+    "/contato",
+    "/blog",
+    "/cursos"
+  ],
+  "schema": ["WebPage", "BreadcrumbList"],
+  "not_schema": ["JobPosting", "Course", "NewsArticle"],
+  "nav_requirements": [
+    "adicionar link contextual em /sobre para /empresas/conteudos",
+    "adicionar card/CTA em /empresas",
+    "evitar outra página Sobre duplicada",
+    "sitemap-pages somente após rota realmente implementada e indexável"
+  ],
+  "claims_policy": "Não inventar idade da empresa, quantidade de cidades, clientes ou certificações."
+}

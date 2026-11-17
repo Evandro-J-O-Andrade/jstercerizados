@@ -1,0 +1,280 @@
+{
+  "versao": "3.0",
+  "origem": "revisao da branch main do github J&S 15-11-2026",
+  "observacao": "As 6 URLs de blog abaixo existem como cards ESTATICOS na main. /blog/:slug aponta para mesma listagem na main. Worktree do Kilo pode ter mudado: reconciliar antes de editar.",
+  "blog_atuais_na_main": [
+    {
+      "slug": "como-fazer-um-curriculo-que-se-destaque",
+      "titulo": "Como fazer um currículo que se destaca dos demais",
+      "categoria": "Carreira",
+      "tipo": "atuais-no-git",
+      "url": "/blog/como-fazer-um-curriculo-que-se-destaque",
+      "capa": "/images/blog/curriculo/capa.webp",
+      "card": "/images/blog/curriculo/card-sem-texto.webp",
+      "banner_com_titulo": null,
+      "galeria": [
+        "/images/blog/curriculo/galeria/foto-01.webp",
+        "/images/blog/curriculo/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/como-fazer-um-curriculo-que-se-destaque.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "como-se-preparar-para-entrevista",
+      "titulo": "Como se preparar para uma entrevista de emprego",
+      "categoria": "Entrevista",
+      "tipo": "atuais-no-git",
+      "url": "/blog/como-se-preparar-para-entrevista",
+      "capa": "/images/blog/entrevista/capa.webp",
+      "card": "/images/blog/entrevista/card-sem-texto.webp",
+      "banner_com_titulo": null,
+      "galeria": [
+        "/images/blog/entrevista/galeria/foto-01.webp",
+        "/images/blog/entrevista/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/como-se-preparar-para-entrevista.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "recrutamento-e-selecao-como-funciona",
+      "titulo": "Recrutamento e Seleção: como funciona na prática",
+      "categoria": "RH",
+      "tipo": "atuais-no-git",
+      "url": "/blog/recrutamento-e-selecao-como-funciona",
+      "capa": "/images/blog/recrutamento-selecao/capa.webp",
+      "card": "/images/blog/recrutamento-selecao/card-sem-texto.webp",
+      "banner_com_titulo": "/images/blog/recrutamento-selecao/banner-editorial.webp",
+      "galeria": [
+        "/images/blog/recrutamento-selecao/galeria/foto-01.webp",
+        "/images/blog/recrutamento-selecao/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/recrutamento-e-selecao-como-funciona.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "mao-de-obra-temporaria-ou-efetiva",
+      "titulo": "Mão de obra temporária ou efetiva: qual escolher?",
+      "categoria": "Empresas",
+      "tipo": "atuais-no-git",
+      "url": "/blog/mao-de-obra-temporaria-ou-efetiva",
+      "capa": "/images/blog/mao-de-obra-temporaria-efetiva/capa.webp",
+      "card": "/images/blog/mao-de-obra-temporaria-efetiva/card-sem-texto.webp",
+      "banner_com_titulo": "/images/blog/mao-de-obra-temporaria-efetiva/banner-editorial.webp",
+      "galeria": [
+        "/images/blog/mao-de-obra-temporaria-efetiva/galeria/foto-01.webp",
+        "/images/blog/mao-de-obra-temporaria-efetiva/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/mao-de-obra-temporaria-ou-efetiva.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "como-reduzir-tempo-de-contratacao",
+      "titulo": "Como empresas podem reduzir o tempo de contratação",
+      "categoria": "Empresas",
+      "tipo": "atuais-no-git",
+      "url": "/blog/como-reduzir-tempo-de-contratacao",
+      "capa": "/images/blog/contratacao-agil/capa.webp",
+      "card": "/images/blog/contratacao-agil/card-sem-texto.webp",
+      "banner_com_titulo": "/images/blog/contratacao-agil/banner-editorial.webp",
+      "galeria": [
+        "/images/blog/contratacao-agil/galeria/foto-01.webp",
+        "/images/blog/contratacao-agil/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/como-reduzir-tempo-de-contratacao.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "tendencias-de-rh-2026",
+      "titulo": "Tendências de RH que estão moldando 2026",
+      "categoria": "Tendências",
+      "tipo": "atuais-no-git",
+      "url": "/blog/tendencias-de-rh-2026",
+      "capa": "/images/blog/tendencias-rh/capa.webp",
+      "card": "/images/blog/tendencias-rh/card-sem-texto.webp",
+      "banner_com_titulo": "/images/blog/tendencias-rh/banner-editorial.webp",
+      "galeria": [
+        "/images/blog/tendencias-rh/galeria/foto-01.webp",
+        "/images/blog/tendencias-rh/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/tendencias-de-rh-2026.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    }
+  ],
+  "blog_adicionais_propostos": [
+    {
+      "slug": "como-conseguir-o-primeiro-emprego",
+      "titulo": "Como conseguir o primeiro emprego",
+      "categoria": "Carreira",
+      "tipo": "editoriais-adicionais",
+      "url": "/blog/como-conseguir-o-primeiro-emprego",
+      "capa": "/images/blog/primeiro-emprego/capa.webp",
+      "card": "/images/blog/primeiro-emprego/card-sem-texto.webp",
+      "banner_com_titulo": null,
+      "galeria": [
+        "/images/blog/primeiro-emprego/galeria/foto-01.webp",
+        "/images/blog/primeiro-emprego/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/como-conseguir-o-primeiro-emprego.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "erros-que-eliminam-candidatos-no-processo-seletivo",
+      "titulo": "Erros que eliminam candidatos no processo seletivo",
+      "categoria": "Carreira",
+      "tipo": "editoriais-adicionais",
+      "url": "/blog/erros-que-eliminam-candidatos-no-processo-seletivo",
+      "capa": "/images/blog/processo-seletivo/capa.webp",
+      "card": "/images/blog/processo-seletivo/card-sem-texto.webp",
+      "banner_com_titulo": null,
+      "galeria": [
+        "/images/blog/processo-seletivo/galeria/foto-01.webp",
+        "/images/blog/processo-seletivo/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/erros-que-eliminam-candidatos-no-processo-seletivo.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "como-usar-o-linkedin-para-encontrar-vagas",
+      "titulo": "Como usar o LinkedIn para encontrar vagas",
+      "categoria": "Carreira",
+      "tipo": "editoriais-adicionais",
+      "url": "/blog/como-usar-o-linkedin-para-encontrar-vagas",
+      "capa": "/images/blog/linkedin/capa.webp",
+      "card": "/images/blog/linkedin/card-sem-texto.webp",
+      "banner_com_titulo": null,
+      "galeria": [
+        "/images/blog/linkedin/galeria/foto-01.webp",
+        "/images/blog/linkedin/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/como-usar-o-linkedin-para-encontrar-vagas.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "rh-e-departamento-pessoal",
+      "titulo": "RH e Departamento Pessoal: entendendo as funções",
+      "categoria": "RH",
+      "tipo": "editoriais-adicionais",
+      "url": "/blog/rh-e-departamento-pessoal",
+      "capa": "/images/blog/rh-departamento-pessoal/capa.webp",
+      "card": "/images/blog/rh-departamento-pessoal/card-sem-texto.webp",
+      "banner_com_titulo": "/images/blog/rh-departamento-pessoal/banner-editorial.webp",
+      "galeria": [
+        "/images/blog/rh-departamento-pessoal/galeria/foto-01.webp",
+        "/images/blog/rh-departamento-pessoal/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/rh-e-departamento-pessoal.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "empresas-e-facilities",
+      "titulo": "Empresas e Facilities: como estruturar a operação",
+      "categoria": "Empresas",
+      "tipo": "editoriais-adicionais",
+      "url": "/blog/empresas-e-facilities",
+      "capa": "/images/blog/empresas-facilities/capa.webp",
+      "card": "/images/blog/empresas-facilities/card-sem-texto.webp",
+      "banner_com_titulo": "/images/blog/empresas-facilities/banner-editorial.webp",
+      "galeria": [
+        "/images/blog/empresas-facilities/galeria/foto-01.webp",
+        "/images/blog/empresas-facilities/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/empresas-e-facilities.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "cursos-e-qualificacao-para-crescer-na-carreira",
+      "titulo": "Cursos e qualificação para crescer na carreira",
+      "categoria": "Cursos",
+      "tipo": "editoriais-adicionais",
+      "url": "/blog/cursos-e-qualificacao-para-crescer-na-carreira",
+      "capa": "/images/blog/cursos/capa.webp",
+      "card": "/images/blog/cursos/card-sem-texto.webp",
+      "banner_com_titulo": null,
+      "galeria": [
+        "/images/blog/cursos/galeria/foto-01.webp",
+        "/images/blog/cursos/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/cursos-e-qualificacao-para-crescer-na-carreira.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    },
+    {
+      "slug": "mercado-de-trabalho-e-habilidades",
+      "titulo": "Mercado de trabalho: habilidades e oportunidades",
+      "categoria": "Tendências",
+      "tipo": "editoriais-adicionais",
+      "url": "/blog/mercado-de-trabalho-e-habilidades",
+      "capa": "/images/blog/mercado-de-trabalho/capa.webp",
+      "card": "/images/blog/mercado-de-trabalho/card-sem-texto.webp",
+      "banner_com_titulo": "/images/blog/mercado-de-trabalho/banner-editorial.webp",
+      "galeria": [
+        "/images/blog/mercado-de-trabalho/galeria/foto-01.webp",
+        "/images/blog/mercado-de-trabalho/galeria/foto-02.webp"
+      ],
+      "draft": "conteudos/mercado-de-trabalho-e-habilidades.md",
+      "status": "rascunho editorial local - publicar somente com aprovacao e persistencia no CMS"
+    }
+  ],
+  "cursos_conceitos": [
+    {
+      "tema": "portaria",
+      "titulo_conceito": "Portaria e Atendimento",
+      "status": "conceito editorial, NAO publicado, NAO ofertado",
+      "card": "/images/cursos/portaria/card.webp",
+      "capa": "/images/cursos/portaria/capa.webp",
+      "galeria": ["/images/cursos/portaria/galeria/foto-01.webp"],
+      "draft": "cursos-conceitos/portaria.md"
+    },
+    {
+      "tema": "controlador-de-acesso",
+      "titulo_conceito": "Controlador de Acesso",
+      "status": "conceito editorial, NAO publicado, NAO ofertado",
+      "card": "/images/cursos/controlador-de-acesso/card.webp",
+      "capa": "/images/cursos/controlador-de-acesso/capa.webp",
+      "galeria": ["/images/cursos/controlador-de-acesso/galeria/foto-01.webp"],
+      "draft": "cursos-conceitos/controlador-de-acesso.md"
+    },
+    {
+      "tema": "limpeza-conservacao",
+      "titulo_conceito": "Limpeza e Conservação",
+      "status": "conceito editorial, NAO publicado, NAO ofertado",
+      "card": "/images/cursos/limpeza-conservacao/card.webp",
+      "capa": "/images/cursos/limpeza-conservacao/capa.webp",
+      "galeria": ["/images/cursos/limpeza-conservacao/galeria/foto-01.webp"],
+      "draft": "cursos-conceitos/limpeza-conservacao.md"
+    },
+    {
+      "tema": "recepcao-atendimento",
+      "titulo_conceito": "Recepção e Atendimento",
+      "status": "conceito editorial, NAO publicado, NAO ofertado",
+      "card": "/images/cursos/recepcao-atendimento/card.webp",
+      "capa": "/images/cursos/recepcao-atendimento/capa.webp",
+      "galeria": ["/images/cursos/recepcao-atendimento/galeria/foto-01.webp"],
+      "draft": "cursos-conceitos/recepcao-atendimento.md"
+    },
+    {
+      "tema": "facilities-operacoes",
+      "titulo_conceito": "Rotinas de Facilities",
+      "status": "conceito editorial, NAO publicado, NAO ofertado",
+      "card": "/images/cursos/facilities-operacoes/card.webp",
+      "capa": "/images/cursos/facilities-operacoes/capa.webp",
+      "galeria": ["/images/cursos/facilities-operacoes/galeria/foto-01.webp"],
+      "draft": "cursos-conceitos/facilities-operacoes.md"
+    },
+    {
+      "tema": "informatica-basica",
+      "titulo_conceito": "Informática Básica",
+      "status": "conceito editorial, NAO publicado, NAO ofertado",
+      "card": "/images/cursos/informatica-basica/card.webp",
+      "capa": "/images/cursos/informatica-basica/capa.webp",
+      "galeria": ["/images/cursos/informatica-basica/galeria/foto-01.webp"],
+      "draft": "cursos-conceitos/informatica-basica.md"
+    }
+  ],
+  "politica": "Nenhum post ou curso deste ZIP esta publicado no banco automaticamente. Sitemap somente para registro aprovado/publicado realmente acessivel.",
+  "asset_contract": {
+    "cover_baked_text": "usar object-contain em aspect ratio identico ou altura auto; texto de capa nao pode ser cortado",
+    "card_sem_texto": "usar object-cover; titulo e subtitulo sempre HTML responsivo fora da imagem",
+    "gallery": "imagens internas sem titulo integrado; inserir entre H2/H3 com alt e legenda",
+    "format": "WEBP; fallback onde necessario"
+  }
+}

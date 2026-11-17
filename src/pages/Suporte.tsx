@@ -47,7 +47,7 @@ const SUPPORT_CARDS = [
     icon: MessageSquare,
     title: 'Comercial',
     description: 'Solicitar orçamento ou conhecer nossos serviços.',
-    response: 'Até 15 minutos',
+    response: 'Atendimento comercial',
     color: 'gold',
     message: WHATSAPP_MESSAGES.comercial,
   },
@@ -55,7 +55,7 @@ const SUPPORT_CARDS = [
     icon: Wrench,
     title: 'Suporte ao Cliente',
     description: 'Para quem já é cliente. Abra um atendimento.',
-    response: 'Até 15 minutos',
+    response: 'Canal de suporte',
     color: 'navy',
     message: WHATSAPP_MESSAGES.suporte,
   },
@@ -63,7 +63,7 @@ const SUPPORT_CARDS = [
     icon: Handshake,
     title: 'Parceiros',
     description: 'Empresas interessadas em parceria comercial.',
-    response: 'Até 24 horas',
+    response: 'Parcerias',
     color: 'gold',
     message: WHATSAPP_MESSAGES.partners,
   },
@@ -71,7 +71,7 @@ const SUPPORT_CARDS = [
     icon: Truck,
     title: 'Fornecedores',
     description: 'Cadastro e contato comercial para fornecedores.',
-    response: 'Até 24 horas',
+    response: 'Fornecedores',
     color: 'navy',
     message: WHATSAPP_MESSAGES.suppliers,
   },
@@ -79,7 +79,7 @@ const SUPPORT_CARDS = [
     icon: Users,
     title: 'Trabalhe Conosco',
     description: 'Envie seu currículo e conheça nossas oportunidades.',
-    response: 'Até 5 dias úteis',
+    response: 'Carreiras',
     color: 'gold',
     message: WHATSAPP_MESSAGES.careers,
   },
@@ -87,7 +87,7 @@ const SUPPORT_CARDS = [
     icon: BookOpen,
     title: 'Documentação',
     description: 'LGPD, políticas e termos de uso.',
-    response: 'Até 24 horas',
+    response: 'Informações',
     color: 'navy',
     message: WHATSAPP_MESSAGES.contact,
   },
@@ -122,20 +122,21 @@ const STEPS = [
   },
   {
     number: '02',
-    title: 'Nossa IA organiza',
-    description: 'Seu pedido é classificado e direcionado automaticamente.',
+    title: 'Envio da solicitação',
+    description:
+      'Sua mensagem é encaminhada pelo canal de atendimento configurado.',
     icon: Sparkles,
   },
   {
     number: '03',
-    title: 'Equipe recebe',
-    description: 'O departamento correto recebe sua solicitação.',
+    title: 'Análise da equipe',
+    description: 'O departamento responsável avalia sua solicitação.',
     icon: Shield,
   },
   {
     number: '04',
-    title: 'Contato imediato',
-    description: 'Entramos em contato em até 15 minutos.',
+    title: 'Retorno pelo contato informado',
+    description: 'A equipe retorna pelos canais disponíveis, conforme o caso.',
     icon: Phone,
   },
 ];
@@ -175,9 +176,9 @@ export default function Suporte() {
     if (isSubmitting) return;
 
     setIsSubmitting(true);
+    setError('');
     const now = new Date();
     const proto = `SUP-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
-    setProtocol(proto);
 
     const payload = {
       protocol: proto,
@@ -196,7 +197,15 @@ export default function Suporte() {
     };
 
     try {
-      await sendToN8n(payload);
+      const result = await sendToN8n(payload);
+      if (!result.ok) {
+        setError(
+          result.reason ||
+            'Não foi possível enviar sua solicitação no momento. Tente novamente ou use outro canal.',
+        );
+        return;
+      }
+      setProtocol(proto);
       setSubmitted(true);
     } catch (err) {
       setError(normalizeError(err).userMessage);
@@ -256,23 +265,23 @@ export default function Suporte() {
             {[
               {
                 icon: Globe,
-                value: 'Nacional',
-                label: 'Atendimento em múltiplas cidades',
+                value: 'Atendimento',
+                label: 'Canais oficiais da J&S Empregos',
               },
               {
                 icon: Clock,
-                value: '15 min',
-                label: 'Tempo médio de resposta',
+                value: 'Horário comercial',
+                label: 'Retorno conforme disponibilidade da equipe',
               },
               {
                 icon: Shield,
-                value: '24h',
-                label: 'Cobertura de atendimento',
+                value: 'Registro',
+                label: 'Solicitações com identificação do contato',
               },
               {
                 icon: Zap,
-                value: 'Especializado',
-                label: 'Atendimento humanizado',
+                value: 'Direcionamento',
+                label: 'Encaminhamento para a área responsável',
               },
             ].map((stat) => (
               <motion.div
@@ -339,8 +348,9 @@ export default function Suporte() {
                           </span>
                         </p>
                         <p className="text-muted-foreground mt-2 text-sm">
-                          Nossa equipe analisará sua solicitação e entrará em
-                          contato em até 24 horas úteis.
+                          Recebemos sua solicitação pelo canal de atendimento.
+                          Nossa equipe retornará pelo contato informado,
+                          conforme disponibilidade e prioridade do caso.
                         </p>
                         <a
                           href={getWhatsAppUrl(
