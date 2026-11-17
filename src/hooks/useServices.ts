@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { servicesRepository } from '@/repositories/services.repository';
-import { mockServices, mockGetServiceBySlug } from '@/services/mock/services';
 import { mapPublicServiceV1ToService } from '@/types/domain/service-mapper';
 import type { Service } from '@/types/common';
 
 /**
- * Public hook used by /servicos.
- * Returns the legacy `Service[]` shape consumed by the page — same UI, DB-backed.
- * Falls back to MOCK when DB returns nothing so the snapshot stays visible.
+ * Hook público usado por /servicos.
+ * Consulta exclusivamente o catálogo real em `public_services_v1`.
+ * Não utiliza dados fictícios em caso de erro ou ausência de registros.
  */
 export function usePublicServices() {
-  const [items, setItems] = useState<Service[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [source, setSource] = useState<'db' | 'mock' | 'none'>('none');
 
   const load = useCallback(async () => {
     try {
@@ -25,18 +23,10 @@ export function usePublicServices() {
         .map(mapPublicServiceV1ToService)
         .filter((s): s is Service => s !== null);
 
-      if (mapped.length > 0) {
-        setItems(mapped);
-        setSource('db');
-      } else {
-        console.info('[usePublicServices] DB vazio — fallback MOCK');
-        setItems([]);
-        setSource('mock');
-      }
+      setServices(mapped);
     } catch (err) {
-      console.warn('[usePublicServices] Erro DB — fallback MOCK', err);
-      setItems([]);
-      setSource('mock');
+      console.error('[usePublicServices] Falha ao carregar serviços', err);
+      setServices([]);
       setError(
         err instanceof Error ? err.message : 'Erro ao carregar serviços',
       );
@@ -46,67 +36,49 @@ export function usePublicServices() {
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   return useMemo(
     () => ({
-      services: items,
+      services,
       isLoading,
       error,
-      source,
+      isEmpty: !isLoading && !error && services.length === 0,
       refetch: load,
     }),
-    [items, isLoading, error, source, load],
+    [services, isLoading, error, load],
   );
 }
 
 /**
- * Public hook used by /servicos/:slug.
- * Returns the legacy `Service` shape, DB-backed with MOCK fallback.
+ * Hook público usado por /servicos/:slug.
+ * Consulta exclusivamente o catálogo real em `public_services_v1`.
+ * Slug inexistente resulta em não encontrado; falha de consulta resulta em erro real.
  */
 export function usePublicServiceBySlug(slug?: string) {
-  const [item, setItem] = useState<Service | null>(null);
+  const [service, setService] = useState<Service | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!slug) {
-      setItem(null);
+      setService(null);
+      setError(null);
       setIsLoading(false);
       return;
     }
+
     try {
       setIsLoading(true);
       setError(null);
 
       const row = await servicesRepository.findPublicServiceBySlug(slug);
       const mapped = row ? mapPublicServiceV1ToService(row) : null;
-
-      if (mapped) {
-        setItem(mapped);
-        return;
-      }
-
-      const mockMatch = mockGetServiceBySlug(slug) ?? null;
-      if (mockMatch && mockMatch.category !== 'candidato') {
-        console.info(
-          '[usePublicServiceBySlug] DB sem match — usando fallback MOCK',
-        );
-        setItem(mockMatch);
-      } else {
-        setItem(null);
-      }
+      setService(mapped);
     } catch (err) {
-      console.warn(
-        '[usePublicServiceBySlug] Erro DB — usando fallback MOCK',
-        err,
-      );
-      const mockMatch =
-        mockServices.find(
-          (s) => s.slug === slug && s.category !== 'candidato',
-        ) ?? null;
-      setItem(mockMatch);
+      console.error('[usePublicServiceBySlug] Falha ao carregar serviço', err);
+      setService(null);
       setError(err instanceof Error ? err.message : 'Erro ao carregar serviço');
     } finally {
       setIsLoading(false);
@@ -114,17 +86,17 @@ export function usePublicServiceBySlug(slug?: string) {
   }, [slug]);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   return useMemo(
     () => ({
-      service: item,
+      service,
       isLoading,
-      isNotFound: !isLoading && !error && item === null,
+      isNotFound: !isLoading && !error && service === null,
       error,
       refetch: load,
     }),
-    [item, isLoading, error, load],
+    [service, isLoading, error, load],
   );
 }

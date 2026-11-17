@@ -20,6 +20,7 @@ import { Section } from '@/components/sections/Section';
 import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { ServiceRequestForm } from '@/components/forms/ServiceRequestForm';
+import { ErrorState } from '@/components/fallback/ErrorState';
 import { NotFoundState } from '@/components/fallback/NotFoundState';
 import { usePublicServiceBySlug } from '@/hooks/useServices';
 import { COMPANY, WHATSAPP_MESSAGES, getWhatsAppUrl } from '@/config';
@@ -87,10 +88,27 @@ const DEFAULT_PROCESS_STEPS = [
 export default function ServicoDetalhe() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { service, isNotFound } = usePublicServiceBySlug(slug);
+  const { service, isLoading, isNotFound, error, refetch } =
+    usePublicServiceBySlug(slug);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  if (isNotFound) {
+  if (isLoading) {
+    return <PageLoader />;
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-[60dvh] items-center justify-center">
+        <ErrorState
+          onRetry={() => void refetch()}
+          onBack={() => navigate('/servicos')}
+          backLabel="Voltar aos Serviços"
+        />
+      </div>
+    );
+  }
+
+  if (isNotFound || !service) {
     return (
       <div className="flex min-h-[60dvh] items-center justify-center">
         <NotFoundState
@@ -101,10 +119,6 @@ export default function ServicoDetalhe() {
         />
       </div>
     );
-  }
-
-  if (!service) {
-    return <PageLoader />;
   }
 
   const heroImage = resolveServiceCover(service.image, {
@@ -124,7 +138,9 @@ export default function ServicoDetalhe() {
     'Solicite uma proposta gratuita e descubra como podemos elevar o padrão dos seus serviços.';
 
   const metaDescription =
-    service.shortDescription || service.description || `${service.title} - ${COMPANY.name}`;
+    service.shortDescription ||
+    service.description ||
+    `${service.title} - ${COMPANY.name}`;
   const metaTitle = `${service.title} — ${COMPANY.name}`;
 
   return (

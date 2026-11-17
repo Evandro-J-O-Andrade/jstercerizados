@@ -5,23 +5,16 @@ import { ServiceCard } from '@/components/sections/ServiceCard';
 import { SEO } from '@/components/ui/SEO';
 import { SEO_PAGES } from '@/config/seoPages';
 import { Container } from '@/components/common/Container';
+import { EmptyState } from '@/components/fallback/EmptyState';
 import { ErrorState } from '@/components/fallback/ErrorState';
+import { PageLoader } from '@/components/ui/PageLoader';
 import { usePublicServices } from '@/hooks/useServices';
-import { mockServices } from '@/services/mock/services';
 
 export default function Servicos() {
-  const {
-    services: dbServices,
-    isLoading,
-    error,
-    source,
-    refetch,
-  } = usePublicServices();
+  const { services, isLoading, error, isEmpty, refetch } = usePublicServices();
 
-  const visibleServices = source === 'db' ? dbServices : mockServices;
-
-  const rhServices = visibleServices.filter((s) => s.category === 'rh');
-  const facilitiesServices = visibleServices.filter(
+  const rhServices = services.filter((s) => s.category === 'rh');
+  const facilitiesServices = services.filter(
     (s) => s.category === 'facilities' || s.category === 'terceirizacao',
   );
 
@@ -39,8 +32,15 @@ export default function Servicos() {
       />
       <Section className="pt-20 md:pt-28">
         <Container>
-          {error && !isLoading ? (
-            <ErrorState onRetry={refetch} />
+          {isLoading ? (
+            <PageLoader />
+          ) : error ? (
+            <ErrorState onRetry={() => void refetch()} />
+          ) : isEmpty ? (
+            <EmptyState
+              title="Nenhum serviço publicado"
+              description="No momento não há serviços disponíveis para exibição."
+            />
           ) : (
             <>
               <motion.div
@@ -66,82 +66,86 @@ export default function Servicos() {
               </motion.div>
 
               {/* Soluções em RH */}
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-100px' }}
-                variants={staggerReveal(0.15)}
-              >
-                <motion.h2
-                  variants={revealUp}
-                  className="text-foreground text-2xl font-bold"
-                >
-                  Soluções em RH
-                </motion.h2>
-                <motion.p
-                  variants={revealUp}
-                  className="text-muted-foreground mt-2 mb-6 max-w-2xl text-sm"
-                >
-                  Soluções em recrutamento, seleção e gestão de pessoas para
-                  encontrar o profissional certo para sua equipe.
-                </motion.p>
-
+              {rhServices.length > 0 && (
                 <motion.div
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={staggerReveal(0.1)}
-                  className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  viewport={{ once: true, margin: '-100px' }}
+                  variants={staggerReveal(0.15)}
                 >
-                  {rhServices.map((service, index) => (
-                    <ServiceCard
-                      key={service.id}
-                      service={service}
-                      index={index}
-                    />
-                  ))}
+                  <motion.h2
+                    variants={revealUp}
+                    className="text-foreground text-2xl font-bold"
+                  >
+                    Soluções em RH
+                  </motion.h2>
+                  <motion.p
+                    variants={revealUp}
+                    className="text-muted-foreground mt-2 mb-6 max-w-2xl text-sm"
+                  >
+                    Soluções em recrutamento, seleção e gestão de pessoas para
+                    encontrar o profissional certo para sua equipe.
+                  </motion.p>
+
+                  <motion.div
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true }}
+                    variants={staggerReveal(0.1)}
+                    className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  >
+                    {rhServices.map((service, index) => (
+                      <ServiceCard
+                        key={service.id}
+                        service={service}
+                        index={index}
+                      />
+                    ))}
+                  </motion.div>
                 </motion.div>
-              </motion.div>
+              )}
 
               {/* Soluções Operacionais (Facilities) */}
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-100px' }}
-                variants={staggerReveal(0.15)}
-                className="mt-16"
-              >
-                <motion.h2
-                  variants={revealUp}
-                  className="text-foreground text-2xl font-bold"
-                >
-                  Soluções Operacionais (Facilities)
-                </motion.h2>
-                <motion.p
-                  variants={revealUp}
-                  className="text-muted-foreground mt-2 mb-6 max-w-2xl text-sm"
-                >
-                  Como solução complementar, oferecemos terceirização de
-                  serviços operacionais: limpeza, segurança, portaria e
-                  zeladoria.
-                </motion.p>
-
+              {facilitiesServices.length > 0 && (
                 <motion.div
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={staggerReveal(0.1)}
-                  className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  viewport={{ once: true, margin: '-100px' }}
+                  variants={staggerReveal(0.15)}
+                  className="mt-16"
                 >
-                  {facilitiesServices.map((service, index) => (
-                    <ServiceCard
-                      key={service.id}
-                      service={service}
-                      index={index}
-                    />
-                  ))}
+                  <motion.h2
+                    variants={revealUp}
+                    className="text-foreground text-2xl font-bold"
+                  >
+                    Soluções Operacionais (Facilities)
+                  </motion.h2>
+                  <motion.p
+                    variants={revealUp}
+                    className="text-muted-foreground mt-2 mb-6 max-w-2xl text-sm"
+                  >
+                    Como solução complementar, oferecemos terceirização de
+                    serviços operacionais: limpeza, segurança, portaria e
+                    zeladoria.
+                  </motion.p>
+
+                  <motion.div
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true }}
+                    variants={staggerReveal(0.1)}
+                    className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  >
+                    {facilitiesServices.map((service, index) => (
+                      <ServiceCard
+                        key={service.id}
+                        service={service}
+                        index={index}
+                      />
+                    ))}
+                  </motion.div>
                 </motion.div>
-              </motion.div>
+              )}
             </>
           )}
         </Container>
