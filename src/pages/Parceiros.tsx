@@ -1,7 +1,6 @@
 ﻿import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, Send, Phone, Shield, Handshake } from 'lucide-react';
+import { Phone, Shield, Handshake } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,15 +12,9 @@ import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { PartnerSupplierCard } from '@/components/sections/PartnerSupplierCard';
 import { ErrorState } from '@/components/fallback/ErrorState';
-import { mockSubmitPartner } from '@/services/mock/parceiros';
+import { SubmissionUnavailableNotice } from '@/components/forms/SubmissionUnavailableNotice';
 import { usePublicPartnersAsPartnerVisuals } from '@/hooks/usePublicPartners';
-import { COMPANY, WHATSAPP_MESSAGES, getWhatsAppUrl } from '@/config';
-import {
-  sanitizeText,
-  sanitizeName,
-  sanitizeEmail,
-  sanitizePhone,
-} from '@/utils/sanitize';
+import { COMPANY } from '@/config';
 
 const partnerSchema = z.object({
   company: z.string().min(2, 'Nome da empresa é obrigatório'),
@@ -39,7 +32,7 @@ type PartnerFormData = z.infer<typeof partnerSchema>;
 
 export default function Parceiros() {
   const [submitted, setSubmitted] = useState(false);
-  const { partners, isLoading, error, source, refetch } =
+  const { partners, isLoading, error, refetch } =
     usePublicPartnersAsPartnerVisuals();
 
   const {
@@ -52,62 +45,24 @@ export default function Parceiros() {
   });
 
   const onSubmit = async (data: PartnerFormData): Promise<void> => {
-    mockSubmitPartner({
-      company: sanitizeText(data.company),
-      cnpj: sanitizeText(data.cnpj),
-      responsible: sanitizeName(data.responsible),
-      phone: sanitizePhone(data.phone),
-      email: sanitizeEmail(data.email),
-      area: sanitizeText(data.area),
-      city: sanitizeText(data.city),
-      state: sanitizeText(data.state).toUpperCase(),
-      documentation: sanitizeText(data.documentation),
-      status: 'pending',
-    });
+    // Sem tabela/RPC pública para parcerias: a versão anterior gravava em
+    // `localStorage` (mockSubmitPartner) e prometia contato "em até 48 horas" —
+    // duas afirmações sem lastro. O estado agora é explícito e os canais reais
+    // (WhatsApp/e-mail) ficam à disposição do visitante.
+    void data;
     setSubmitted(true);
     reset();
   };
 
   if (submitted) {
     return (
-      <div className="flex min-h-[70dvh] items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-md text-center"
-        >
-          <div className="bg-success/10 mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full">
-            <CheckCircle2 className="text-success h-10 w-10" />
-          </div>
-          <h2 className="text-foreground mb-4 text-2xl font-bold">
-            Cadastro Enviado!
-          </h2>
-          <p className="text-muted-foreground mb-8">
-            Nossa equipe de Comercial B2B entrará em contato em até 48 horas
-            para dar continuidade ao processo de parceria.
-          </p>
-          <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <a
-              href={getWhatsAppUrl(
-                COMPANY.whatsapp,
-                WHATSAPP_MESSAGES.partners,
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button variant="secondary" size="lg">
-                <Send className="mr-2 h-5 w-5" />
-                Continuar no WhatsApp
-              </Button>
-            </a>
-            <Link to="/">
-              <Button variant="outline" size="lg">
-                Voltar ao Início
-              </Button>
-            </Link>
-          </div>
-        </motion.div>
+      <div className="flex min-h-[70dvh] items-center justify-center px-4">
+        <div className="w-full max-w-2xl">
+          <SubmissionUnavailableNotice
+            contexto="Sua solicitação de parceria"
+            onRetry={() => setSubmitted(false)}
+          />
+        </div>
       </div>
     );
   }
@@ -128,7 +83,7 @@ export default function Parceiros() {
         ]}
         type="Organization"
       />
-      {/* Vitrine de parceiros (DB-first + MOCK fallback) */}
+      {/* Vitrine de parceiros (DB-first, sem catálogo de demonstração) */}
       <Section className="pt-20 md:pt-28">
         <Container>
           <motion.div
@@ -166,8 +121,23 @@ export default function Parceiros() {
                   Carregando parceiros...
                 </div>
               ) : partners.length === 0 ? (
-                <div className="text-muted-foreground mt-10 text-center text-sm">
-                  Nenhum parceiro público disponível no momento.
+                <div className="mt-12 text-center">
+                  <div className="card-base card-border-refined mx-auto max-w-2xl rounded-3xl p-10">
+                    <Handshake className="text-primary mx-auto h-12 w-12" />
+                    <h3 className="text-foreground mt-4 text-xl font-bold">
+                      Nossa rede de parceiros está em formação
+                    </h3>
+                    <p className="text-muted-foreground mx-auto mt-3 max-w-xl text-sm leading-relaxed">
+                      A J&S EmpregosLTDA ainda não publica alianças estratégicas
+                      nesta vitrine. Empresas com parceria autorizada serão
+                      listadas aqui quando divulgadas pela operação.
+                    </p>
+                    <p className="text-muted-foreground mx-auto mt-3 max-w-xl text-xs leading-relaxed">
+                      Empresas listadas em /empresas não são automaticamente
+                      parceiras — cada parceria é um relacionamento específico,
+                      com autorização de divgação e status ativo.
+                    </p>
+                  </div>
                 </div>
               ) : (
                 <>
@@ -187,12 +157,6 @@ export default function Parceiros() {
                       />
                     ))}
                   </div>
-                  {source === 'mock' && (
-                    <p className="text-muted-foreground mt-6 text-center text-xs">
-                      Exibindo catálogo de demonstração. Os dados reais
-                      aparecerão automaticamente quando forem publicados.
-                    </p>
-                  )}
                 </>
               )}
             </>

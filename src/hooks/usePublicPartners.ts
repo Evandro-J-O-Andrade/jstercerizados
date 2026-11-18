@@ -1,58 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  companiesRepository,
-  type PublicCompanyByType,
-} from '@/repositories/companies.repository';
-import { PARTNERS_LOGOS } from '@/mock/partners';
+import { companiesRepository } from '@/repositories/companies.repository';
 import type { PartnerVisual } from '@/types/domain/partner-visual';
 import { mapPublicCompanyByTypeToPartnerVisual } from '@/types/domain/partner-visual';
 
 /**
- * Build a MOCK fallback for the partners vitrine, derived from PARTNERS_LOGOS.
- * Keeps the approved snapshot when the DB is empty / not yet seeded.
- */
-function buildPartnerMockFallback(): PublicCompanyByType[] {
-  return PARTNERS_LOGOS.map((p, index) => ({
-    company_id: `mock-partner-${index}-${p.name}`,
-    company_name: p.name,
-    legal_name: null,
-    trading_name: null,
-    logo_url: p.logo ?? null,
-    image_url: p.photo ?? null,
-    description: null,
-    website: p.link ?? null,
-    industry: null,
-    company_size: null,
-    company_status: 'active',
-    relationship_id: `mock-rel-partner-${index}`,
-    relationship_status: 'active',
-    relationship_type: 'partner',
-    relationship_type_name: 'Parceiro',
-    relationship_metadata: {
-      ...(p.photo ? { hero_image_url: p.photo } : {}),
-      ...(p.link ? { website: p.link } : {}),
-    },
-    relationship_started_at: null,
-    socials: null,
-  }));
-}
-
-/**
- * Public hook used by /parceiros vitrine.
- * DB-first via `public_companies_by_type` (relationship_type = 'partner'),
- * with MOCK fallback to PARTNERS_LOGOS so the snapshot stays visible while
- * the migration is being applied.
+ * Hook público da vitrine /parceiros.
+ *
+ * CONTRATO (P0/P1 — eliminação de mocks): DB-first puro por
+ * `public_companies_by_type` (relationship_type = 'partner'). Não há mais
+ * fallback para `PARTNERS_LOGOS`: quando não houver parceiros públicos
+ * autorizados no banco, o hook retorna lista vazia com `source = 'none'` e a
+ * página exibe estado institucional honesto.
+ *
+ * Uma empresa cadaada no banco NÃO é automaticamente parceira da J&S: apenas
+ * linhas da view com relationship_type = 'partner' e relationship_status ativo
+ * entram na vitrine.
  */
 export function usePublicPartnersAsPartnerVisuals() {
   const [items, setItems] = useState<PartnerVisual[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [source, setSource] = useState<'db' | 'mock' | 'none'>('none');
-
-  const fallback = useMemo(
-    () => buildPartnerMockFallback().map(mapPublicCompanyByTypeToPartnerVisual),
-    [],
-  );
+  const [source, setSource] = useState<'db' | 'none'>('none');
 
   const load = useCallback(async () => {
     try {
@@ -65,25 +33,19 @@ export function usePublicPartnersAsPartnerVisuals() {
         .filter((r) => r.relationship_type === 'partner')
         .map(mapPublicCompanyByTypeToPartnerVisual);
 
-      if (mapped.length > 0) {
-        setItems(mapped);
-        setSource('db');
-      } else {
-        console.info('[usePublicPartners] DB vazio — fallback MOCK');
-        setItems(fallback);
-        setSource('mock');
-      }
+      setItems(mapped);
+      setSource(mapped.length > 0 ? 'db' : 'none');
     } catch (err) {
-      console.warn('[usePublicPartners] Erro DB — fallback MOCK', err);
-      setItems(fallback);
-      setSource('mock');
+      console.error('[usePublicPartners] Falha ao carregar parceiros', err);
+      setItems([]);
+      setSource('none');
       setError(
         err instanceof Error ? err.message : 'Erro ao carregar parceiros',
       );
     } finally {
       setIsLoading(false);
     }
-  }, [fallback]);
+  }, []);
 
   useEffect(() => {
     load();
