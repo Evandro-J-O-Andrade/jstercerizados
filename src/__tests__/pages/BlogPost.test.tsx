@@ -70,9 +70,7 @@ describe('BlogPostPage — artigo local publicado', () => {
       );
     });
 
-    const jsonLd = document.querySelector(
-      'script[type="application/ld+json"]',
-    );
+    const jsonLd = document.querySelector('script[type="application/ld+json"]');
     expect(jsonLd?.textContent).toBeTruthy();
     const schema = JSON.parse(jsonLd?.textContent || '{}');
     const nodes = schema['@graph'] || [];
@@ -112,5 +110,28 @@ describe('BlogPostPage — slug inexistente', () => {
     expect(
       screen.queryByRole('heading', { level: 1, name: article.title }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('BlogPostPage — rascunho (não publicado, inacessível anonimamente)', () => {
+  it('não renderiza corpo de rascunho local; exibe não encontrado com noindex', async () => {
+    // Slug de rascunho preservado em fonte editorial, mas fora do catálogo público.
+    renderArticle('/blog/como-conseguir-o-primeiro-emprego');
+
+    await waitFor(() => {
+      expect(screen.getByText('Artigo não encontrado')).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      const robots = document.querySelector('meta[name="robots"]');
+      expect(robots?.getAttribute('content')).toBe('noindex, nofollow');
+    });
+
+    expect(
+      screen.queryByText(
+        /Sem experiência formal, o caminho passa por evidências concretas/i,
+      ),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Rascunho editorial/i)).not.toBeInTheDocument();
   });
 });
