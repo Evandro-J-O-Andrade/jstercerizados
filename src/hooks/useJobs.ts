@@ -99,6 +99,8 @@ export function mapJobListItemToVaga(job: JobListItem): Vaga {
     empresa: job.company_name,
     empresaLogo: job.company_logo_url,
     empresaLogoAutorizado: job.logo_autorizado,
+    empresaSite: metadataString(metadata, 'company_website'),
+    empresaWhatsapp: metadataString(metadata, 'company_whatsapp'),
     imagemUrl: job.imagem_url ?? undefined,
     cidade: job.city ?? undefined,
     estado: job.state ?? undefined,

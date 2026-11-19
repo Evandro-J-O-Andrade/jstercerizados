@@ -22,18 +22,20 @@ import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { Section } from '@/components/sections/Section';
 import { JobApplicationForm } from '@/components/forms/JobApplicationForm';
+import { JobCompanyReference } from '@/components/vagas/JobCompanyReference';
 import { NotFoundState } from '@/components/fallback/NotFoundState';
 import {
   usePublicJobBySlugAsVaga,
   usePublicJobsAsVagas,
 } from '@/hooks/useJobs';
 import { getSupabaseClient } from '@/lib/supabase';
-import { COMPANY } from '@/config';
+import { APP_CONFIG, COMPANY } from '@/config';
 import {
   inferVacancyCategory,
   resolveVacancyVisual,
 } from '@/components/vagas/vacancyVisual';
 import { BLOG_ARTICLES } from '@/content/blog-posts';
+import { buildJobWhatsAppShareUrl } from '@/utils/job-whatsapp';
 import '@/components/editorial/jse-editorial-portal.css';
 import '@/components/vagas/vacancy-portal.css';
 
@@ -277,11 +279,14 @@ export default function VagaDetalhe() {
     typeof window !== 'undefined'
       ? window.location.href
       : `https://jsempregos.com.br/vagas/${vaga.slug}`;
-  const shareText = `${vaga.titulo}${
-    vaga.cidade
-      ? ` — ${vaga.cidade}${vaga.estado ? `/${vaga.estado}` : ''}`
-      : ''
-  } | ${COMPANY.name}`;
+  const companyWhatsAppUrl = buildJobWhatsAppShareUrl({
+    phone: vaga.empresaWhatsapp,
+    title: vaga.titulo,
+    company: vaga.empresa,
+    city: vaga.cidade,
+    state: vaga.estado,
+    canonicalUrl: `${APP_CONFIG.url}/vagas/${encodeURIComponent(vaga.slug)}`,
+  });
 
   const copyLink = async () => {
     try {
@@ -416,6 +421,15 @@ export default function VagaDetalhe() {
               </div>
             </div>
           </header>
+
+          {vaga.empresa && (
+            <JobCompanyReference
+              companyName={vaga.empresa}
+              companyLogo={vaga.empresaLogo}
+              companyWebsite={vaga.empresaSite}
+              whatsappUrl={companyWhatsAppUrl}
+            />
+          )}
 
           <div className="jse-vp__detail-layout">
             <div className="jse-vp__prose">
@@ -554,16 +568,21 @@ export default function VagaDetalhe() {
                   Compartilhar
                 </h2>
                 <div className="jse-vp__share">
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(
-                      `${shareText} ${shareUrl}`,
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <MessageCircle aria-hidden="true" size={14} />
-                    WhatsApp
-                  </a>
+                  {companyWhatsAppUrl ? (
+                    <a
+                      href={companyWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle aria-hidden="true" size={14} />
+                      WhatsApp da empresa
+                    </a>
+                  ) : (
+                    <span aria-disabled="true">
+                      <MessageCircle aria-hidden="true" size={14} />
+                      WhatsApp indisponível
+                    </span>
+                  )}
                   <a
                     href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
                       shareUrl,
