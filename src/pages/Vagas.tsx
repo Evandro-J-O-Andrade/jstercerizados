@@ -1,41 +1,73 @@
-import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Search, Filter } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  CheckCircle2,
+  ClipboardList,
+  MapPin,
+  Search,
+  Sparkles,
+  Users,
+} from 'lucide-react';
 import { Section } from '@/components/sections/Section';
 import { SEO } from '@/components/ui/SEO';
 import { SEO_PAGES } from '@/config/seoPages';
 import { Container } from '@/components/common/Container';
 import { ErrorState } from '@/components/fallback/ErrorState';
-import { staggerReveal, revealUp } from '@/animations/scroll';
-import { staggerItem } from '@/animations/fade';
 import { usePublicJobsAsVagas } from '@/hooks/useJobs';
+import { VacancyCard } from '@/components/vagas/VacancyCard';
+import {
+  inferVacancyCategory,
+  type VacancyCategory,
+} from '@/components/vagas/vacancyVisual';
+import { VACANCY_PORTAL_BANNER } from '@/components/vagas/vacancyPhotos';
+import { BLOG_ARTICLES } from '@/content/blog-posts';
+import { COMPANY } from '@/config';
+import '@/components/editorial/jse-editorial-portal.css';
+import '@/components/vagas/vacancy-portal.css';
 import type { Vaga } from '@/types/common';
-
-const CONTRATO_LABELS: Record<string, string> = {
-  CLT: 'CLT',
-  ESTAGIO: 'Estágio',
-  TEMPORARIO: 'Temporário',
-  FREELA: 'Freela',
-  TERCEIRIZADO: 'Terceirizado',
-  CD: 'C/D',
-};
 
 interface VagasFilters {
   searchTerm: string;
   cidade: string;
-  estado: string;
-  area: string;
   tipoContrato: string;
   modalidade: string;
-  salarioMin: string;
-  dataDias: string;
+  categoria: VacancyCategory | '';
+}
+
+const CATEGORY_LABELS: Record<VacancyCategory, string> = {
+  administrativo: 'Administrativo e financeiro',
+  atendimento: 'Atendimento e comercial',
+  facilities: 'Limpeza, portaria e facilities',
+  industria: 'Indústria e produção',
+  logistica: 'Logística e estoque',
+  rh: 'Recursos humanos',
+  tecnologia: 'Tecnologia',
+  geral: 'Outras oportunidades',
+};
+
+const CONTRACT_LABELS: Record<string, string> = {
+  CLT: 'CLT',
+  ESTAGIO: 'Estágio',
+  TEMPORARIO: 'Temporário',
+  TERCEIRIZADO: 'Terceirizado',
+};
+
+const MODALITY_LABELS: Record<string, string> = {
+  PRESENCIAL: 'Presencial',
+  HIBRIDO: 'Híbrido',
+  REMOTO: 'Remoto',
+};
+
+function categoryOf(vaga: Vaga): VacancyCategory {
+  return inferVacancyCategory(vaga.titulo, vaga.area);
 }
 
 function filterVagas(list: Vaga[], filters: VagasFilters): Vaga[] {
   let result = list;
   const search = filters.searchTerm.trim().toLowerCase();
+
   if (search) {
     result = result.filter(
       (v) =>
@@ -45,18 +77,9 @@ function filterVagas(list: Vaga[], filters: VagasFilters): Vaga[] {
         v.area?.toLowerCase().includes(search),
     );
   }
-  if (filters.cidade) {
-    result = result.filter((v) =>
-      v.cidade?.toLowerCase().includes(filters.cidade.toLowerCase()),
-    );
-  }
-  if (filters.estado) {
-    result = result.filter((v) => v.estado === filters.estado);
-  }
-  if (filters.area) {
-    result = result.filter((v) =>
-      v.area?.toLowerCase().includes(filters.area.toLowerCase()),
-    );
+  if (filters.cidade.trim()) {
+    const cidade = filters.cidade.trim().toLowerCase();
+    result = result.filter((v) => v.cidade?.toLowerCase().includes(cidade));
   }
   if (filters.tipoContrato) {
     result = result.filter((v) => v.tipoContrato === filters.tipoContrato);
@@ -64,456 +87,379 @@ function filterVagas(list: Vaga[], filters: VagasFilters): Vaga[] {
   if (filters.modalidade) {
     result = result.filter((v) => v.modalidade === filters.modalidade);
   }
-  if (filters.salarioMin) {
-    const min = Number(filters.salarioMin);
-    if (!Number.isNaN(min)) {
-      result = result.filter(
-        (v) => typeof v.salarioMin === 'number' && v.salarioMin >= min,
-      );
-    }
-  }
-  if (filters.dataDias) {
-    const days = Number(filters.dataDias);
-    if (!Number.isNaN(days)) {
-      const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-      result = result.filter((v) => {
-        const ref = v.dataPublicacao ?? v.data_publicacao;
-        if (!ref) return false;
-        const t = new Date(ref).getTime();
-        return !Number.isNaN(t) && t >= cutoff;
-      });
-    }
+  if (filters.categoria) {
+    result = result.filter((v) => categoryOf(v) === filters.categoria);
   }
   return result;
 }
 
+const PROCESS_STEPS = [
+  'Candidate-se pela vaga ou envie seu currículo ao banco de talentos.',
+  'Nossa equipe confere o perfil e as informações de contato.',
+  'Você é convidado para a entrevista e recebe as orientações.',
+  'Aprovado o perfil, a J&S encaminha a candidatura à empresa contratante.',
+];
+
 export default function Vagas() {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [cidadeFilter, setCidadeFilter] = useState('');
-  const [estadoFilter, setEstadoFilter] = useState('');
-  const [areaFilter, setAreaFilter] = useState('');
-  const [tipoFilter, setTipoFilter] = useState('');
-  const [modalidadeFilter, setModalidadeFilter] = useState('');
-  const [salarioMin, setSalarioMin] = useState('');
-  const [dataDias, setDataDias] = useState('');
-  const [showMoreFilters, setShowMoreFilters] = useState(false);
-
   const { jobs: dbJobs, isLoading, error, refetch } = usePublicJobsAsVagas();
+  const [filters, setFilters] = useState<VagasFilters>({
+    searchTerm: '',
+    cidade: '',
+    tipoContrato: '',
+    modalidade: '',
+    categoria: '',
+  });
+  const resultsRef = useRef<HTMLDivElement>(null);
 
-  const hasAnyFilter = useMemo(
-    () =>
-      Boolean(
-        searchTerm ||
-        cidadeFilter ||
-        estadoFilter ||
-        areaFilter ||
-        tipoFilter ||
-        modalidadeFilter ||
-        salarioMin ||
-        dataDias,
-      ),
-    [
-      searchTerm,
-      cidadeFilter,
-      estadoFilter,
-      areaFilter,
-      tipoFilter,
-      modalidadeFilter,
-      salarioMin,
-      dataDias,
-    ],
+  const hasAnyFilter = Boolean(
+    filters.searchTerm ||
+    filters.cidade ||
+    filters.tipoContrato ||
+    filters.modalidade ||
+    filters.categoria,
   );
 
-  const vagas = useMemo(() => {
-    return filterVagas(dbJobs, {
-      searchTerm,
-      cidade: cidadeFilter,
-      estado: estadoFilter,
-      area: areaFilter,
-      tipoContrato: tipoFilter,
-      modalidade: modalidadeFilter,
-      salarioMin,
-      dataDias,
-    });
-  }, [
-    dbJobs,
-    searchTerm,
-    cidadeFilter,
-    estadoFilter,
-    areaFilter,
-    tipoFilter,
-    modalidadeFilter,
-    salarioMin,
-    dataDias,
-  ]);
+  const vagas = useMemo(() => filterVagas(dbJobs, filters), [dbJobs, filters]);
 
-  const clearFilters = () => {
-    setSearchTerm('');
-    setCidadeFilter('');
-    setEstadoFilter('');
-    setAreaFilter('');
-    setTipoFilter('');
-    setModalidadeFilter('');
-    setSalarioMin('');
-    setDataDias('');
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<VacancyCategory, number>();
+    for (const vaga of dbJobs) {
+      const key = categoryOf(vaga);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }, [dbJobs]);
+
+  const featured = useMemo(
+    () => (hasAnyFilter ? [] : dbJobs.slice(0, 3)),
+    [dbJobs, hasAnyFilter],
+  );
+
+  const recentArticles = useMemo(
+    () =>
+      BLOG_ARTICLES.filter((article) => article.status !== 'rascunho').slice(
+        0,
+        3,
+      ),
+    [],
+  );
+
+  const update = <K extends keyof VagasFilters>(
+    key: K,
+    value: VagasFilters[K],
+  ) => setFilters((prev) => ({ ...prev, [key]: value }));
+
+  const clearFilters = () =>
+    setFilters({
+      searchTerm: '',
+      cidade: '',
+      tipoContrato: '',
+      modalidade: '',
+      categoria: '',
+    });
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <div className="min-h-screen">
-      <SEO
-        title={SEO_PAGES['/vagas'].title}
-        description={SEO_PAGES['/vagas'].description}
-        keywords={SEO_PAGES['/vagas'].keywords}
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Vagas', href: '/vagas' },
-        ]}
-        type="WebPage"
-      />
-      <Section className="pt-20 md:pt-28">
+    <div className="jse-vp">
+      <Section className="pt-24 pb-0 md:pt-32">
         <Container>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={staggerReveal(0.15)}
-            className="mb-12 text-center"
-          >
-            <motion.h1
-              variants={revealUp}
-              className="text-foreground text-4xl font-extrabold tracking-tight sm:text-5xl"
-            >
-              Vagas Disponíveis
-            </motion.h1>
-            <motion.p
-              variants={revealUp}
-              className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg"
-            >
-              Encontre a oportunidade ideal para o seu perfil profissional.
-            </motion.p>
-          </motion.div>
+          <SEO
+            title={`${SEO_PAGES['/vagas'].title} — Seu talento encontra novas oportunidades`}
+            description={SEO_PAGES['/vagas'].description}
+            keywords={SEO_PAGES['/vagas'].keywords}
+            image={VACANCY_PORTAL_BANNER}
+            breadcrumbs={[
+              { label: 'Home', href: '/' },
+              { label: 'Vagas', href: '/vagas' },
+            ]}
+            type="WebPage"
+          />
 
-          {/* Search + Filters */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-6"
-          >
-            <div className="relative md:col-span-2">
-              <Search className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Busque por cargo, empresa..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="border-input bg-surface text-foreground focus:border-primary focus:ring-primary/20 w-full rounded-xl border px-4 py-3 pl-10 text-sm transition-colors outline-none focus:ring-2"
-              />
-            </div>
-            <div className="relative">
-              <MapPin className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Cidade"
-                value={cidadeFilter}
-                onChange={(e) => setCidadeFilter(e.target.value)}
-                className="border-input bg-surface text-foreground focus:border-primary focus:ring-primary/20 w-full rounded-xl border px-4 py-3 pl-10 text-sm transition-colors outline-none focus:ring-2"
-              />
-            </div>
-            <select
-              value={tipoFilter}
-              onChange={(e) => setTipoFilter(e.target.value)}
-              className="border-input bg-surface text-foreground focus:border-primary focus:ring-primary/20 w-full cursor-pointer rounded-xl border px-4 py-3 text-sm transition-colors outline-none focus:ring-2"
-            >
-              <option value="">Todos os contratos</option>
-              <option value="CLT">CLT</option>
-              <option value="ESTAGIO">Estágio</option>
-              <option value="TEMPORARIO">Temporário</option>
-              <option value="TERCEIRIZADO">Terceirizado</option>
-            </select>
-            <select
-              value={modalidadeFilter}
-              onChange={(e) => setModalidadeFilter(e.target.value)}
-              className="border-input bg-surface text-foreground focus:border-primary focus:ring-primary/20 w-full cursor-pointer rounded-xl border px-4 py-3 text-sm transition-colors outline-none focus:ring-2"
-            >
-              <option value="">Todas as modalidades</option>
-              <option value="PRESENCIAL">Presencial</option>
-              <option value="HIBRIDO">Híbrido</option>
-              <option value="REMOTO">Trabalho de Casa</option>
-            </select>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full"
-              onClick={() => setShowMoreFilters(!showMoreFilters)}
-            >
-              <Filter className="mr-2 h-4 w-4" />
-              {showMoreFilters ? 'Menos filtros' : 'Mais filtros'}
-            </Button>
-          </motion.div>
-
-          {/* Additional Filters */}
-          {showMoreFilters && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4"
-            >
-              <select
-                value={estadoFilter}
-                onChange={(e) => setEstadoFilter(e.target.value)}
-                className="border-input bg-surface text-foreground focus:border-primary focus:ring-primary/20 w-full cursor-pointer rounded-xl border px-4 py-3 text-sm transition-colors outline-none focus:ring-2"
-              >
-                <option value="">Todos os estados</option>
-                <option value="SP">SP</option>
-                <option value="RJ">RJ</option>
-                <option value="MG">MG</option>
-              </select>
-              <select
-                value={areaFilter}
-                onChange={(e) => setAreaFilter(e.target.value)}
-                className="border-input bg-surface text-foreground focus:border-primary focus:ring-primary/20 w-full cursor-pointer rounded-xl border px-4 py-3 text-sm transition-colors outline-none focus:ring-2"
-              >
-                <option value="">Todas as áreas</option>
-                <option value="producao">Produção</option>
-                <option value="logistica">Logística</option>
-                <option value="administrativo">Administrativo</option>
-                <option value="seguranca">Segurança</option>
-                <option value="limpeza">Limpeza</option>
-              </select>
-              <select
-                value={salarioMin}
-                onChange={(e) => setSalarioMin(e.target.value)}
-                className="border-input bg-surface text-foreground focus:border-primary focus:ring-primary/20 w-full cursor-pointer rounded-xl border px-4 py-3 text-sm transition-colors outline-none focus:ring-2"
-              >
-                <option value="">Salário mínimo</option>
-                <option value="1500">R$ 1.500+</option>
-                <option value="2000">R$ 2.000+</option>
-                <option value="3000">R$ 3.000+</option>
-                <option value="5000">R$ 5.000+</option>
-              </select>
-              <select
-                value={dataDias}
-                onChange={(e) => setDataDias(e.target.value)}
-                className="border-input bg-surface text-foreground focus:border-primary focus:ring-primary/20 w-full cursor-pointer rounded-xl border px-4 py-3 text-sm transition-colors outline-none focus:ring-2"
-              >
-                <option value="">Todas as datas</option>
-                <option value="7">Últimos 7 dias</option>
-                <option value="30">Últimos 30 dias</option>
-                <option value="90">Últimos 90 dias</option>
-              </select>
-            </motion.div>
-          )}
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="mb-6 flex items-center justify-between"
-          >
-            <p className="text-muted-foreground text-sm">
-              <span className="text-foreground font-medium">
-                {vagas.length}
-              </span>{' '}
-              vaga{vagas.length !== 1 ? 's' : ''} encontrada
-              {vagas.length !== 1 ? 's' : ''}
-            </p>
-            <div className="flex items-center gap-3">
-              <Link to="/trabalhe-conosco">
-                <Button variant="secondary" size="sm">
-                  Cadastrar Currículo
-                </Button>
-              </Link>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearFilters}
-                disabled={!hasAnyFilter}
-              >
-                Limpar filtros
-              </Button>
-            </div>
-          </motion.div>
-
-          {/* Estados de loading, erro e vazio */}
-          {isLoading ? (
-            <div className="3xl:grid-cols-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="gold-glow-wrapper group relative block h-full"
-                >
-                  <div className="gold-glow-card card-base flex h-full min-h-[340px] flex-col rounded-2xl p-6 motion-reduce:transition-none">
-                    <div className="mb-4 flex items-start justify-between">
-                      <div className="space-y-2">
-                        <div className="bg-muted h-5 w-40 rounded" />
-                        <div className="bg-muted h-4 w-24 rounded" />
-                      </div>
-                      <div className="bg-muted h-6 w-16 rounded-full" />
-                    </div>
-                    <div className="space-y-2">
-                      <div className="bg-muted h-4 w-full rounded" />
-                      <div className="bg-muted h-4 w-3/4 rounded" />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : error ? (
-            <ErrorState
-              title="Erro ao carregar vagas"
-              message={error}
-              onRetry={refetch}
+          <section className="jse-vp__hero" aria-labelledby="vagas-hero-title">
+            <img
+              className="jse-vp__hero-media"
+              src={VACANCY_PORTAL_BANNER}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
             />
-          ) : vagas.length === 0 ? (
-            <motion.div
-              variants={staggerItem('up')}
-              className="gold-glow-wrapper group relative block w-full"
-            >
-              <div className="gold-glow-card card-base rounded-2xl p-12 text-center motion-reduce:transition-none">
-                <p className="text-muted-foreground">
-                  Nenhuma vaga encontrada com os filtros aplicados.
-                </p>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerReveal(0.1)}
-              className="3xl:grid-cols-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-            >
-              {vagas.map((vaga) => (
-                <motion.div
-                  key={vaga.id}
-                  variants={staggerItem('up')}
-                  className="group/card relative h-full"
-                >
-                  <div className="gold-glow-wrapper group relative block h-full">
-                    <div className="gold-glow-card card-base card-hover flex h-full min-h-[340px] flex-col rounded-2xl p-6 motion-reduce:transition-none">
-                      {vaga.imagemUrl && (
-                        <div className="mb-4">
-                          <img
-                            src={vaga.imagemUrl}
-                            alt={vaga.titulo}
-                            className="h-32 w-full object-cover rounded-xl bg-muted"
-                          />
-                        </div>
-                      )}
-                      <div className="mb-4 flex items-start justify-between">
-                        <div>
-                          <h3 className="text-foreground group-hover/card:text-primary mb-1 text-xl font-bold transition-colors">
-                            {vaga.titulo}
-                          </h3>
-                          {vaga.empresa && (
-                            <p className="text-muted-foreground text-sm">
-                              {vaga.empresa}
-                            </p>
-                          )}
-                        </div>
-                        {vaga.tipoContrato && (
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                              vaga.tipoContrato === 'CLT'
-                                ? 'bg-success/10 text-success'
-                                : 'bg-primary/10 text-primary'
-                            }`}
-                          >
-                            {CONTRATO_LABELS[vaga.tipoContrato] ||
-                              vaga.tipoContrato}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mb-4 space-y-2">
-                        {vaga.cidade && vaga.estado && (
-                          <div className="flex items-center gap-2 text-sm">
-                            <MapPin className="text-muted-foreground h-4 w-4" />
-                            <span className="text-muted-foreground">
-                              {vaga.cidade}, {vaga.estado}
-                            </span>
-                          </div>
-                        )}
-                        {vaga.salarioMin && (
-                          <div className="flex items-center gap-2 text-sm">
-                            <span className="text-muted-foreground">R$</span>
-                            <span className="text-muted-foreground">
-                              {vaga.salarioMin.toLocaleString('pt-BR')}
-                              {' – '}
-                              {vaga.salarioMax
-                                ? vaga.salarioMax.toLocaleString('pt-BR')
-                                : 'a combinar'}
-                            </span>
-                          </div>
-                        )}
-                        {vaga.modalidade && (
-                          <span className="text-muted-foreground inline-block text-xs">
-                            {vaga.modalidade === 'PRESENCIAL'
-                              ? 'Presencial'
-                              : vaga.modalidade === 'HIBRIDO'
-                                ? 'Híbrido'
-                                : 'Remoto'}
-                          </span>
-                        )}
-                        {vaga.area && (
-                          <span className="text-muted-foreground/70 inline-block text-xs">
-                            {vaga.area}
-                          </span>
-                        )}
-                      </div>
-
-                      {vaga.descricao && (
-                        <p className="text-muted-foreground mb-4 line-clamp-3 text-sm leading-relaxed">
-                          {vaga.descricao}
-                        </p>
-                      )}
-
-                      <div className="mt-auto flex gap-2">
-                        <Link to={`/vagas/${vaga.slug}`} className="flex-1">
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            className="w-full"
-                          >
-                            Ver vaga
-                          </Button>
-                        </Link>
-                        <Link to={`/vagas/${vaga.slug}`} className="flex-1">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="w-full"
-                          >
-                            Candidatar-se
-                          </Button>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
-          )}
-
-          {vagas.length > 0 && vagas.length < 100 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3 }}
-              className="mt-12 text-center"
-            >
-              <p className="text-muted-foreground text-sm">
-                Mostrando {vagas.length} vaga
-                {vagas.length !== 1 ? 's' : ''} de {vagas.length} disponível
-                {vagas.length !== 1 ? 's' : ''}
+            <div className="jse-vp__hero-overlay" aria-hidden="true" />
+            <div className="jse-vp__hero-content">
+              <span className="jse-vp__eyebrow">
+                <Sparkles aria-hidden="true" size={14} />
+                Vagas abertas · {COMPANY.name}
+              </span>
+              <h1 id="vagas-hero-title">
+                Seu talento encontra novas oportunidades
+              </h1>
+              <p>
+                Oportunidades publicadas pela J&amp;S Empregos em indústria,
+                logística, facilities, atendimento e áreas administrativas.
+                Busque por cargo, cidade ou modalidade e candidate-se.
               </p>
-            </motion.div>
-          )}
+
+              <form
+                className="jse-vp__search"
+                role="search"
+                onSubmit={handleSubmit}
+                aria-label="Buscar vagas"
+              >
+                <label className="jse-vp__sr-only" htmlFor="vagas-busca">
+                  Cargo, palavra-chave ou empresa
+                </label>
+                <input
+                  id="vagas-busca"
+                  type="search"
+                  placeholder="Cargo, palavra-chave ou empresa"
+                  value={filters.searchTerm}
+                  onChange={(e) => update('searchTerm', e.target.value)}
+                />
+
+                <label className="jse-vp__sr-only" htmlFor="vagas-cidade">
+                  Cidade
+                </label>
+                <input
+                  id="vagas-cidade"
+                  type="text"
+                  placeholder="Cidade"
+                  value={filters.cidade}
+                  onChange={(e) => update('cidade', e.target.value)}
+                />
+
+                <label className="jse-vp__sr-only" htmlFor="vagas-contrato">
+                  Tipo de contrato
+                </label>
+                <select
+                  id="vagas-contrato"
+                  value={filters.tipoContrato}
+                  onChange={(e) => update('tipoContrato', e.target.value)}
+                >
+                  <option value="">Todos os contratos</option>
+                  {Object.entries(CONTRACT_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+
+                <label className="jse-vp__sr-only" htmlFor="vagas-modalidade">
+                  Modalidade
+                </label>
+                <select
+                  id="vagas-modalidade"
+                  value={filters.modalidade}
+                  onChange={(e) => update('modalidade', e.target.value)}
+                >
+                  <option value="">Todas as modalidades</option>
+                  {Object.entries(MODALITY_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+
+                <button type="submit">
+                  <Search aria-hidden="true" size={16} />
+                  Buscar vagas
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <div className="jse-vp__layout">
+            <div className="jse-vp__main">
+              {!isLoading && !error && featured.length > 0 && (
+                <section aria-labelledby="vagas-destaque">
+                  <div className="jse-vp__section-heading">
+                    <h2 id="vagas-destaque">
+                      <Sparkles aria-hidden="true" />
+                      Vagas em destaque
+                    </h2>
+                  </div>
+                  <div className="jse-vp__grid jse-vp__grid--featured">
+                    {featured.map((vaga) => (
+                      <VacancyCard key={`destaque-${vaga.id}`} vaga={vaga} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              <div
+                className="jse-vp__results-bar"
+                ref={resultsRef}
+                id="resultados"
+              >
+                <p aria-live="polite">
+                  {isLoading ? (
+                    'Carregando oportunidades…'
+                  ) : error ? (
+                    'Não foi possível carregar as vagas agora.'
+                  ) : (
+                    <>
+                      <strong>{vagas.length}</strong>{' '}
+                      {vagas.length === 1
+                        ? 'oportunidade encontrada'
+                        : 'oportunidades encontradas'}
+                    </>
+                  )}
+                </p>
+                {hasAnyFilter && (
+                  <button
+                    type="button"
+                    className="jse-vp__button jse-vp__button--outline"
+                    onClick={clearFilters}
+                  >
+                    Limpar filtros
+                  </button>
+                )}
+              </div>
+
+              {isLoading ? (
+                <div className="jse-vp__grid" aria-hidden="true">
+                  {Array.from({ length: 6 }).map((_, index) => (
+                    <div key={index} className="jse-vp__skeleton" />
+                  ))}
+                </div>
+              ) : error ? (
+                <ErrorState
+                  title="Erro ao carregar vagas"
+                  message={error}
+                  onRetry={refetch}
+                />
+              ) : vagas.length === 0 ? (
+                <div className="jse-vp__empty">
+                  <h2>Nenhuma vaga com esses filtros</h2>
+                  <p>
+                    Ajuste a busca ou envie seu currículo ao banco de talentos
+                    para ser considerado em novas oportunidades.
+                  </p>
+                  <Link
+                    className="jse-vp__button jse-vp__button--primary"
+                    to="/trabalhe-conosco"
+                  >
+                    <Users aria-hidden="true" size={15} />
+                    Cadastrar currículo
+                  </Link>
+                </div>
+              ) : (
+                <section aria-label="Lista de vagas publicadas">
+                  <div className="jse-vp__grid">
+                    {vagas.map((vaga) => (
+                      <VacancyCard key={vaga.id} vaga={vaga} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <aside
+              className="jse-vp__aside"
+              aria-label="Apoio à busca de vagas"
+            >
+              {categoryCounts.size > 0 && (
+                <section className="jse-vp__panel">
+                  <h2>
+                    <ClipboardList aria-hidden="true" />
+                    Áreas de atuação
+                  </h2>
+                  <button
+                    type="button"
+                    className="jse-vp__category"
+                    aria-pressed={filters.categoria === ''}
+                    onClick={() => update('categoria', '')}
+                  >
+                    Todas as áreas
+                    <span>{dbJobs.length}</span>
+                  </button>
+                  {[...categoryCounts.entries()]
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([category, count]) => (
+                      <button
+                        key={category}
+                        type="button"
+                        className="jse-vp__category"
+                        aria-pressed={filters.categoria === category}
+                        onClick={() => update('categoria', category)}
+                      >
+                        {CATEGORY_LABELS[category]}
+                        <span>{count}</span>
+                      </button>
+                    ))}
+                </section>
+              )}
+
+              <section className="jse-vp__panel">
+                <h2>
+                  <CheckCircle2 aria-hidden="true" />
+                  Como funciona
+                </h2>
+                <ol className="jse-vp__steps">
+                  {PROCESS_STEPS.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </section>
+
+              <section className="jse-vp__panel">
+                <h2>
+                  <Users aria-hidden="true" />
+                  Banco de talentos
+                </h2>
+                <p>
+                  Não encontrou a vaga certa agora? Cadastre seu perfil e
+                  currículo para participar de próximas seleções.
+                </p>
+                <Link
+                  className="jse-vp__button jse-vp__button--primary"
+                  to="/trabalhe-conosco"
+                >
+                  Cadastrar currículo
+                  <ArrowRight aria-hidden="true" size={14} />
+                </Link>
+              </section>
+
+              {recentArticles.length > 0 && (
+                <section className="jse-vp__panel">
+                  <h2>
+                    <BriefcaseBusiness aria-hidden="true" />
+                    Conteúdos de carreira
+                  </h2>
+                  {recentArticles.map((article) => (
+                    <Link
+                      key={article.slug}
+                      className="jse-vp__blog-link"
+                      to={`/blog/${article.slug}`}
+                    >
+                      <small>{article.category}</small>
+                      <strong>{article.title}</strong>
+                    </Link>
+                  ))}
+                </section>
+              )}
+
+              <section className="jse-vp__panel">
+                <h2>
+                  <MapPin aria-hidden="true" />
+                  Atendimento
+                </h2>
+                <p>
+                  Fale com a equipe da {COMPANY.name} para dúvidas sobre o
+                  processo seletivo.
+                </p>
+                <Link
+                  className="jse-vp__button jse-vp__button--outline"
+                  to="/contato"
+                >
+                  Entrar em contato
+                  <ArrowRight aria-hidden="true" size={14} />
+                </Link>
+              </section>
+            </aside>
+          </div>
         </Container>
       </Section>
     </div>
