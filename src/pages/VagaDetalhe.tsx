@@ -1,25 +1,41 @@
-﻿import { motion } from 'framer-motion';
-import { useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Section } from '@/components/sections/Section';
-import { SEO } from '@/components/ui/SEO';
-import { Card } from '@/components/ui/Card';
-import { Container } from '@/components/common/Container';
-import { JobApplicationForm } from '@/components/forms/JobApplicationForm';
-import { NotFoundState } from '@/components/fallback/NotFoundState';
-import { usePublicJobBySlugAsVaga } from '@/hooks/useJobs';
-import { getSupabaseClient } from '@/lib/supabase';
-import { COMPANY } from '@/config';
-import { SafeImage } from '@/components/ui/SafeImage';
+﻿import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  MapPin,
-  Clock,
-  DollarSign,
+  ArrowRight,
   Briefcase,
+  Building2,
   CalendarDays,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  DollarSign,
   Hourglass,
+  Linkedin,
+  MapPin,
+  MessageCircle,
+  Share2,
+  Sparkles,
 } from 'lucide-react';
+import { SEO } from '@/components/ui/SEO';
+import { Container } from '@/components/common/Container';
+import { Section } from '@/components/sections/Section';
+import { JobApplicationForm } from '@/components/forms/JobApplicationForm';
+import { NotFoundState } from '@/components/fallback/NotFoundState';
+import {
+  usePublicJobBySlugAsVaga,
+  usePublicJobsAsVagas,
+} from '@/hooks/useJobs';
+import { getSupabaseClient } from '@/lib/supabase';
+import { COMPANY } from '@/config';
+import {
+  inferVacancyCategory,
+  resolveVacancyVisual,
+} from '@/components/vagas/vacancyVisual';
+import { BLOG_ARTICLES } from '@/content/blog-posts';
+import '@/components/editorial/jse-editorial-portal.css';
+import '@/components/vagas/vacancy-portal.css';
 
 const CONTRATO_LABELS: Record<string, string> = {
   CLT: 'CLT',
@@ -60,11 +76,25 @@ function formatDate(iso: string | undefined): string | null {
   }
 }
 
+function formatCurrency(value: number): string {
+  return value.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  });
+}
+
 export default function VagaDetalhe() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { job: vaga, isLoading, isNotFound, error, refetch } =
-    usePublicJobBySlugAsVaga(slug);
+  const {
+    job: vaga,
+    isLoading,
+    isNotFound,
+    error,
+    refetch,
+  } = usePublicJobBySlugAsVaga(slug);
+  const { jobs: publicJobs } = usePublicJobsAsVagas({ limit: 12 });
+  const [copied, setCopied] = useState(false);
 
   // Redireciona slugs antigos para o novo endereço da vaga
   useEffect(() => {
@@ -97,10 +127,42 @@ export default function VagaDetalhe() {
     };
   }, [slug, isNotFound, isLoading, navigate]);
 
+  const relatedJobs = useMemo(() => {
+    if (!vaga) return [];
+    const category = inferVacancyCategory(vaga.titulo, vaga.area);
+    const candidates = publicJobs.filter((job) => job.id !== vaga.id);
+    const sameCategory = candidates.filter(
+      (job) => inferVacancyCategory(job.titulo, job.area) === category,
+    );
+    const sameCity = candidates.filter(
+      (job) =>
+        job.cidade &&
+        vaga.cidade &&
+        job.cidade.toLowerCase() === vaga.cidade.toLowerCase() &&
+        !sameCategory.includes(job),
+    );
+    return [...sameCategory, ...sameCity].slice(0, 3);
+  }, [publicJobs, vaga]);
+
+  const recentArticles = useMemo(
+    () =>
+      BLOG_ARTICLES.filter((article) => article.status !== 'rascunho').slice(
+        0,
+        2,
+      ),
+    [],
+  );
+
   if (isLoading) {
     return (
-      <div className="flex min-h-[70dvh] items-center justify-center">
-        <p className="text-muted-foreground">Carregando vaga...</p>
+      <div className="jse-vp">
+        <Section className="pt-24 pb-0 md:pt-32">
+          <Container>
+            <p className="text-muted-foreground" role="status">
+              Carregando vaga…
+            </p>
+          </Container>
+        </Section>
       </div>
     );
   }
@@ -111,39 +173,32 @@ export default function VagaDetalhe() {
     // oferecemos nova tentativa e preservamos a URL canônica para o visitante.
     if (error) {
       return (
-        <div className="min-h-screen">
+        <div className="jse-vp">
           <SEO
             title={`Vaga indisponível — ${COMPANY.name}`}
             description="Não foi possível carregar esta vaga agora."
             noindex
           />
-          <Section className="pt-20 md:pt-28">
+          <Section className="pt-24 pb-0 md:pt-32">
             <Container>
-              <div
-                role="alert"
-                className="mx-auto max-w-xl rounded-2xl border p-8 text-center"
-              >
-                <h1 className="text-foreground text-2xl font-bold">
-                  Não foi possível carregar a vaga
-                </h1>
-                <p className="text-muted-foreground mt-3 text-sm">
+              <div role="alert" className="jse-vp__empty mx-auto max-w-xl">
+                <h1>Não foi possível carregar a vaga</h1>
+                <p>
                   Houve uma falha ao consultar os dados desta oportunidade. Ela
                   pode continuar existindo — tente novamente em instantes.
                 </p>
-                <p className="text-muted-foreground mt-2 text-xs">
-                  Código técnico: {error}
-                </p>
-                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <p className="text-xs">Código técnico: {error}</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-3">
                   <button
                     type="button"
+                    className="jse-vp__button jse-vp__button--primary"
                     onClick={() => refetch()}
-                    className="bg-primary text-primary-foreground rounded-lg px-5 py-2 text-sm font-semibold"
                   >
                     Tentar novamente
                   </button>
                   <Link
+                    className="jse-vp__button jse-vp__button--outline"
                     to="/vagas"
-                    className="border-border rounded-lg border px-5 py-2 text-sm font-semibold"
                   >
                     Ver todas as vagas
                   </Link>
@@ -156,12 +211,12 @@ export default function VagaDetalhe() {
     }
 
     return (
-      <div className="min-h-screen">
-        <Section className="pt-20 md:pt-28">
+      <div className="jse-vp">
+        <Section className="pt-24 pb-0 md:pt-32">
           <Container>
             <NotFoundState
               title="Vaga não encontrada"
-              message="A vaga que você está procurando não existe ou foi preenchida."
+              message="A vaga que você está procurando não existe, foi preenchida ou encerrou o prazo de candidatura."
               backLabel="Ver todas as vagas"
               onBack={() => navigate('/vagas')}
             />
@@ -171,12 +226,6 @@ export default function VagaDetalhe() {
     );
   }
 
-  const formatCurrency = (value: number) =>
-    value.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    });
-
   const publishedAtLabel = formatDate(vaga.dataPublicacao);
   const expiresAtLabel = formatDate(vaga.expiresAt);
   const qtyVagas =
@@ -184,6 +233,12 @@ export default function VagaDetalhe() {
       ? `${vaga.vagas} vagas`
       : null;
   const nivelLabel = vaga.nivel ? NIVEL_LABELS[vaga.nivel] : null;
+  const contractLabel = vaga.tipoContrato
+    ? CONTRATO_LABELS[vaga.tipoContrato] || vaga.tipoContrato
+    : null;
+  const modalityLabel = vaga.modalidade
+    ? MODALIDADE_LABELS[vaga.modalidade] || vaga.modalidade
+    : null;
   const salaryDisplay =
     vaga.salarioMin != null
       ? `${formatCurrency(vaga.salarioMin)}${
@@ -195,6 +250,17 @@ export default function VagaDetalhe() {
         }`
       : (vaga.salarioTexto ?? null);
 
+  const visual = resolveVacancyVisual({
+    title: vaga.titulo,
+    slug: vaga.slug,
+    area: vaga.area,
+    jobImageUrl: vaga.imagemUrl,
+    companyLogoUrl: vaga.empresaLogo,
+    companyName: vaga.empresa,
+    confidential: !vaga.empresa,
+    companyLogoAuthorized: vaga.empresaLogoAutorizado,
+  });
+
   const employmentTypeMap: Record<string, string> = {
     CLT: 'FULL_TIME',
     ESTAGIO: 'INTERN',
@@ -204,13 +270,37 @@ export default function VagaDetalhe() {
     CD: 'CONTRACTOR',
   };
 
+  const description =
+    vaga.descricao || `Oportunidade de ${vaga.titulo} na ${COMPANY.name}.`;
+
+  const shareUrl =
+    typeof window !== 'undefined'
+      ? window.location.href
+      : `https://jsempregos.com.br/vagas/${vaga.slug}`;
+  const shareText = `${vaga.titulo}${
+    vaga.cidade
+      ? ` — ${vaga.cidade}${vaga.estado ? `/${vaga.estado}` : ''}`
+      : ''
+  } | ${COMPANY.name}`;
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const hasHeroPhoto =
+    Boolean(visual.imageUrl) && visual.kind !== 'company-logo';
+
   return (
-    <div className="min-h-screen">
+    <div className="jse-vp">
       <SEO
         title={`${vaga.titulo} — ${COMPANY.name}`}
-        description={
-          vaga.descricao || `Oportunidade de ${vaga.titulo} na ${COMPANY.name}.`
-        }
+        description={description}
         keywords={[
           vaga.titulo,
           vaga.area || '',
@@ -223,7 +313,7 @@ export default function VagaDetalhe() {
           'seleção',
         ].filter(Boolean)}
         type="Article"
-        image={vaga.imagemUrl || vaga.empresaLogo}
+        image={visual.imageUrl ?? undefined}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Vagas', href: '/vagas' },
@@ -231,13 +321,14 @@ export default function VagaDetalhe() {
         ]}
         jobPosting={{
           title: vaga.titulo,
-          description:
-            vaga.descricao ||
-            `Oportunidade de ${vaga.titulo} na ${COMPANY.name}.`,
+          description,
           datePosted: vaga.data_publicacao || vaga.dataPublicacao,
           validThrough: vaga.expiresAt ?? undefined,
           hiringOrgName: vaga.empresa || undefined,
-          hiringOrgLogo: vaga.empresaLogo || undefined,
+          hiringOrgLogo:
+            visual.kind === 'company-logo'
+              ? (visual.imageUrl ?? undefined)
+              : undefined,
           city: vaga.cidade,
           state: vaga.estado,
           employmentType: vaga.tipoContrato
@@ -254,218 +345,375 @@ export default function VagaDetalhe() {
               : undefined,
           requirements: vaga.requisitos,
           responsibilities: vaga.responsibilities,
+          image: visual.imageUrl ?? undefined,
           slug: vaga.slug,
         }}
       />
-      <Section className="pt-20 md:pt-32">
+
+      <Section className="pt-24 pb-0 md:pt-32">
         <Container>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+          <Link
+            to="/vagas"
+            className="text-muted-foreground hover:text-primary mb-4 inline-flex items-center gap-2 text-sm font-semibold transition-colors"
           >
-            <Link
-              to="/vagas"
-              className="text-muted-foreground hover:text-primary mb-6 flex items-center gap-2 text-sm font-medium transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Voltar para vagas
-            </Link>
+            <ArrowLeft aria-hidden="true" size={16} />
+            Voltar para vagas
+          </Link>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.1, duration: 0.6 }}
-              className="mb-8 flex items-start justify-between gap-4"
-            >
-              <div className="flex items-start gap-4">
-                {vaga.empresaLogo && (
-                  <Card
-                    variant="default"
-                    className="flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl p-0"
-                  >
-                    <SafeImage
-                      src={vaga.empresaLogo}
-                      alt={vaga.empresa ?? 'Logo da empresa'}
-                      className="h-full w-full object-contain"
-                    />
-                  </Card>
-                )}
-                <div>
-                  <h1 className="text-foreground text-4xl font-extrabold tracking-tight sm:text-5xl">
-                    {vaga.titulo}
-                  </h1>
-                  {vaga.empresa && (
-                    <p className="text-muted-foreground mt-2 text-lg">
-                      {vaga.empresa}
-                    </p>
-                  )}
-                  <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    {nivelLabel && <span>• {nivelLabel}</span>}
-                    {qtyVagas && <span>• {qtyVagas}</span>}
-                    {publishedAtLabel && (
-                      <span className="inline-flex items-center gap-1">
-                        • <CalendarDays className="h-3 w-3" /> Publicada em{' '}
-                        {publishedAtLabel}
-                      </span>
-                    )}
-                    {expiresAtLabel && (
-                      <span className="inline-flex items-center gap-1">
-                        • <Hourglass className="h-3 w-3" /> Expira em{' '}
-                        {expiresAtLabel}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              {vaga.tipoContrato && (
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${
-                    vaga.tipoContrato === 'CLT'
-                      ? 'bg-success/10 text-success'
-                      : 'bg-primary/10 text-primary'
-                  }`}
-                >
-                  {CONTRATO_LABELS[vaga.tipoContrato]}
-                </span>
-              )}
-            </motion.div>
-
-            {vaga.imagemUrl && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15, duration: 0.6 }}
-                className="mb-8"
-              >
-                <img
-                  src={vaga.imagemUrl}
-                  alt={vaga.titulo}
-                  className="w-full h-64 object-cover rounded-2xl bg-muted shadow-sm"
-                />
-              </motion.div>
+          <header className="jse-vp__detail-hero">
+            {hasHeroPhoto && (
+              <img
+                className="jse-vp__hero-media"
+                src={visual.imageUrl ?? ''}
+                alt={visual.altText}
+                decoding="async"
+                style={{
+                  objectFit: 'cover',
+                  objectPosition: visual.objectPosition ?? 'center 35%',
+                }}
+              />
             )}
+            {hasHeroPhoto && (
+              <div className="jse-vp__hero-overlay" aria-hidden="true" />
+            )}
+            <div className="jse-vp__detail-hero-content">
+              <nav className="jse-vp__crumbs" aria-label="Você está aqui">
+                <Link to="/">Home</Link>
+                <span aria-hidden="true">/</span>
+                <Link to="/vagas">Vagas</Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{vaga.titulo}</span>
+              </nav>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4"
-            >
-              {vaga.area && (
-                <div className="flex items-center gap-3">
-                  <Briefcase className="text-primary h-5 w-5" />
-                  <span className="text-sm">{vaga.area}</span>
-                </div>
-              )}
-              {vaga.cidade && vaga.estado && (
-                <div className="flex items-center gap-3">
-                  <MapPin className="text-primary h-5 w-5" />
-                  <span className="text-sm">
-                    {vaga.cidade}, {vaga.estado}
-                  </span>
-                </div>
-              )}
-              {vaga.workSchedule && (
-                <div className="flex items-center gap-3">
-                  <Clock className="text-primary h-5 w-5" />
-                  <span className="text-sm">{vaga.workSchedule}</span>
-                </div>
-              )}
-              {vaga.modalidade && (
-                <div className="flex items-center gap-3">
-                  <Briefcase className="text-primary h-5 w-5" />
-                  <span className="text-sm">
-                    {MODALIDADE_LABELS[vaga.modalidade]}
-                  </span>
-                </div>
-              )}
-              {salaryDisplay && (
-                <div className="flex items-center gap-3">
-                  <DollarSign className="text-primary h-5 w-5" />
-                  <span className="text-sm">{salaryDisplay}</span>
-                </div>
-              )}
-              {vaga.workload && (
-                <div className="flex items-center gap-3">
-                  <Clock className="text-primary h-5 w-5" />
-                  <span className="text-sm">{vaga.workload}</span>
-                </div>
-              )}
-            </motion.div>
+              <span className="jse-vp__eyebrow">
+                <Sparkles aria-hidden="true" size={14} />
+                {visual.companyLabel}
+              </span>
+              <h1>{vaga.titulo}</h1>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.6 }}
-            >
+              <div className="jse-vp__chips">
+                {(vaga.cidade || vaga.estado) && (
+                  <span className="jse-vp__chip">
+                    <MapPin aria-hidden="true" size={14} />
+                    {[vaga.cidade, vaga.estado].filter(Boolean).join(', ')}
+                  </span>
+                )}
+                {contractLabel && (
+                  <span className="jse-vp__chip jse-vp__chip--solid">
+                    {contractLabel}
+                  </span>
+                )}
+                {modalityLabel && (
+                  <span className="jse-vp__chip">{modalityLabel}</span>
+                )}
+                {nivelLabel && (
+                  <span className="jse-vp__chip">{nivelLabel}</span>
+                )}
+                {qtyVagas && <span className="jse-vp__chip">{qtyVagas}</span>}
+                {visual.illustrative && (
+                  <span className="jse-vp__chip">Imagem ilustrativa</span>
+                )}
+              </div>
+            </div>
+          </header>
+
+          <div className="jse-vp__detail-layout">
+            <div className="jse-vp__prose">
               {vaga.descricao && (
-                <div className="border-border mb-8 border-t pt-8">
-                  <h2 className="text-foreground mb-4 text-xl font-semibold">
-                    Sobre a vaga
-                  </h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {vaga.descricao}
-                  </p>
-                </div>
+                <section aria-labelledby="vaga-sobre">
+                  <h2 id="vaga-sobre">Sobre a vaga</h2>
+                  <p>{vaga.descricao}</p>
+                </section>
               )}
 
               {vaga.responsibilities && (
-                <div className="border-border mb-8 border-t pt-8">
-                  <h2 className="text-foreground mb-4 text-xl font-semibold">
-                    Responsabilidades e atribuições
-                  </h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {vaga.responsibilities}
-                  </p>
-                </div>
+                <section aria-labelledby="vaga-atribuicoes">
+                  <h2 id="vaga-atribuicoes">Responsabilidades e atribuições</h2>
+                  <p>{vaga.responsibilities}</p>
+                </section>
               )}
 
               {vaga.requisitos && (
-                <div className="border-border mb-8 border-t pt-8">
-                  <h2 className="text-foreground mb-4 text-xl font-semibold">
-                    Requisitos e qualificações
-                  </h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {vaga.requisitos}
-                  </p>
-                </div>
+                <section aria-labelledby="vaga-requisitos">
+                  <h2 id="vaga-requisitos">Requisitos e qualificações</h2>
+                  <p>{vaga.requisitos}</p>
+                </section>
               )}
 
               {vaga.beneficios && vaga.beneficios.length > 0 && (
-                <div className="border-border mb-8 border-t pt-8">
-                  <h2 className="text-foreground mb-4 text-xl font-semibold">
-                    Benefícios
-                  </h2>
-                  <div className="flex flex-wrap gap-2">
+                <section aria-labelledby="vaga-beneficios">
+                  <h2 id="vaga-beneficios">Benefícios</h2>
+                  <ul className="jse-vp__tags">
                     {vaga.beneficios.map((beneficio) => (
-                      <span
-                        key={beneficio}
-                        className="bg-primary/10 text-primary rounded-full px-4 py-2 text-sm font-medium"
-                      >
-                        {beneficio}
-                      </span>
+                      <li key={beneficio}>{beneficio}</li>
                     ))}
-                  </div>
-                </div>
+                  </ul>
+                </section>
               )}
-            </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.6 }}
+              <section aria-labelledby="vaga-faq">
+                <h2 id="vaga-faq">Perguntas frequentes</h2>
+                <details>
+                  <summary>Como faço para me candidatar?</summary>
+                  <p>
+                    Preencha o formulário desta página. A conversa é concluída
+                    no WhatsApp da {COMPANY.name}, onde você também pode anexar
+                    seu currículo.
+                  </p>
+                </details>
+                <details>
+                  <summary>Preciso pagar algo para participar?</summary>
+                  <p>
+                    Não. A {COMPANY.name} não cobra nenhum valor de candidatos
+                    em processos seletivos.
+                  </p>
+                </details>
+                {expiresAtLabel && (
+                  <details>
+                    <summary>Até quando posso me candidatar?</summary>
+                    <p>
+                      As candidaturas desta vaga estão previstas até{' '}
+                      {expiresAtLabel}. Se a vaga for encerrada antes, ela deixa
+                      de aparecer no portal.
+                    </p>
+                  </details>
+                )}
+                {!vaga.empresa && (
+                  <details>
+                    <summary>Quem é a empresa contratante?</summary>
+                    <p>
+                      Esta oportunidade é divulgada de forma confidencial. Os
+                      detalhes do contratante são apresentados pela equipe da{' '}
+                      {COMPANY.name} durante o processo seletivo.
+                    </p>
+                  </details>
+                )}
+              </section>
+            </div>
+
+            <aside className="jse-vp__apply" aria-label="Resumo e candidatura">
+              <div className="jse-vp__apply-card">
+                <h2>Resumo da oportunidade</h2>
+                <p>Confira as condições publicadas antes de se candidatar.</p>
+                <ul className="jse-vp__facts">
+                  {salaryDisplay && (
+                    <li>
+                      <DollarSign aria-hidden="true" />
+                      <span>{salaryDisplay}</span>
+                    </li>
+                  )}
+                  {vaga.workSchedule && (
+                    <li>
+                      <Clock aria-hidden="true" />
+                      <span>{vaga.workSchedule}</span>
+                    </li>
+                  )}
+                  {vaga.workload && (
+                    <li>
+                      <Clock aria-hidden="true" />
+                      <span>{vaga.workload}</span>
+                    </li>
+                  )}
+                  {vaga.area && (
+                    <li>
+                      <Briefcase aria-hidden="true" />
+                      <span>{vaga.area}</span>
+                    </li>
+                  )}
+                  {publishedAtLabel && (
+                    <li>
+                      <CalendarDays aria-hidden="true" />
+                      <span>Publicada em {publishedAtLabel}</span>
+                    </li>
+                  )}
+                  {expiresAtLabel && (
+                    <li>
+                      <Hourglass aria-hidden="true" />
+                      <span>Candidaturas até {expiresAtLabel}</span>
+                    </li>
+                  )}
+                  {vaga.empresa && (
+                    <li>
+                      <Building2 aria-hidden="true" />
+                      <span>{vaga.empresa}</span>
+                    </li>
+                  )}
+                </ul>
+                <a
+                  className="jse-vp__button jse-vp__button--primary mt-4 w-full"
+                  href="#candidatura"
+                >
+                  Ir para a candidatura
+                  <ArrowRight aria-hidden="true" size={15} />
+                </a>
+              </div>
+
+              <div className="jse-vp__apply-card">
+                <h2>
+                  <Share2 aria-hidden="true" size={18} />
+                  Compartilhar
+                </h2>
+                <div className="jse-vp__share">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `${shareText} ${shareUrl}`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle aria-hidden="true" size={14} />
+                    WhatsApp
+                  </a>
+                  <a
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+                      shareUrl,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Linkedin aria-hidden="true" size={14} />
+                    LinkedIn
+                  </a>
+                  <button type="button" onClick={copyLink}>
+                    {copied ? (
+                      <Check aria-hidden="true" size={14} />
+                    ) : (
+                      <Copy aria-hidden="true" size={14} />
+                    )}
+                    {copied ? 'Link copiado' : 'Copiar link'}
+                  </button>
+                </div>
+                <p className="mt-3 mb-0 text-xs">
+                  O compartilhamento usa a imagem pública da vaga quando
+                  existir.
+                </p>
+              </div>
+
+              <div className="jse-vp__apply-card">
+                <h2>
+                  <CheckCircle2 aria-hidden="true" size={18} />
+                  Antes de enviar
+                </h2>
+                <p className="mb-0">
+                  Tenha em mãos seu currículo atualizado. Não solicitamos
+                  documentos sensíveis nesta etapa.
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <section
+            id="candidatura"
+            className="jse-vp__application"
+            aria-labelledby="vaga-candidatura"
+          >
+            <div className="jse-vp__section-heading">
+              <h2 id="vaga-candidatura">
+                <Briefcase aria-hidden="true" />
+                Candidatura
+              </h2>
+            </div>
+            <p className="jse-vp__notice">
+              O formulário abaixo prepara sua mensagem de candidatura. O envio
+              dos dados e do currículo acontece na conversa de WhatsApp aberta
+              pela {COMPANY.name}. Você também pode cadastrar seu perfil no
+              banco de talentos para outras oportunidades.
+            </p>
+            <JobApplicationForm
+              job={{
+                id: vaga.id,
+                title: vaga.titulo,
+                city: vaga.cidade ?? '',
+                state: vaga.estado ?? '',
+              }}
+            />
+          </section>
+
+          {relatedJobs.length > 0 && (
+            <section
+              className="jse-vp__section"
+              aria-labelledby="vagas-relacionadas"
+              style={{ marginTop: 'clamp(28px, 3vw, 48px)' }}
             >
-              <JobApplicationForm
-                job={{
-                  id: vaga.id,
-                  title: vaga.titulo,
-                  city: vaga.cidade ?? '',
-                  state: vaga.estado ?? '',
-                }}
-              />
-            </motion.div>
-          </motion.div>
+              <div className="jse-vp__section-heading">
+                <h2 id="vagas-relacionadas">
+                  <Briefcase aria-hidden="true" />
+                  Outras oportunidades
+                </h2>
+                <Link to="/vagas">Ver todas</Link>
+              </div>
+              <div className="jse-vp__grid">
+                {relatedJobs.map((job) => (
+                  <article key={job.id} className="jse-vp__card">
+                    <div className="jse-vp__card-body">
+                      <h3>{job.titulo}</h3>
+                      <p className="jse-vp__card-company">
+                        {job.empresa || 'Divulgação pela J&S Empregos LTDA'}
+                      </p>
+                      <div className="jse-vp__card-meta">
+                        {(job.cidade || job.estado) && (
+                          <span>
+                            <MapPin aria-hidden="true" size={14} />
+                            {[job.cidade, job.estado]
+                              .filter(Boolean)
+                              .join(', ')}
+                          </span>
+                        )}
+                      </div>
+                      <div className="jse-vp__card-actions">
+                        <Link
+                          className="jse-vp__button jse-vp__button--outline"
+                          to={`/vagas/${job.slug}`}
+                        >
+                          Ver oportunidade
+                          <ArrowRight aria-hidden="true" size={14} />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {recentArticles.length > 0 && (
+            <section
+              className="jse-vp__section"
+              aria-labelledby="conteudos-carreira"
+              style={{ marginTop: 'clamp(28px, 3vw, 48px)' }}
+            >
+              <div className="jse-vp__section-heading">
+                <h2 id="conteudos-carreira">
+                  <Sparkles aria-hidden="true" />
+                  Conteúdos para se preparar
+                </h2>
+                <Link to="/blog">Ver o blog</Link>
+              </div>
+              <div className="jse-vp__grid">
+                {recentArticles.map((article) => (
+                  <Link
+                    key={article.slug}
+                    className="jse-vp__card"
+                    to={`/blog/${article.slug}`}
+                  >
+                    <div className="jse-vp__card-body">
+                      <p className="jse-vp__card-company">{article.category}</p>
+                      <h3>{article.title}</h3>
+                      <p className="jse-vp__card-excerpt">{article.excerpt}</p>
+                      <span className="jse-vp__card-salary">
+                        Ler matéria
+                        <ArrowRight
+                          aria-hidden="true"
+                          size={14}
+                          style={{ display: 'inline', marginLeft: 4 }}
+                        />
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </Container>
       </Section>
     </div>

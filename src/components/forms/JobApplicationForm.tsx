@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { SubmissionPreparedNotice } from '@/components/forms/SubmissionPreparedNotice';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
 import { COMPANY, getWhatsAppUrl } from '@/config';
-import { Mail, MapPin, Clock, CheckCircle2, Upload } from 'lucide-react';
+import { Mail, MapPin, Clock, MessageCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -41,7 +42,8 @@ export function JobApplicationForm({
   job: { id: string; title: string; city: string; state: string };
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
+  /** "Mensagem preparada" ≠ "candidatura enviada": o envio só existe no WhatsApp. */
+  const [prepared, setPrepared] = useState(false);
 
   const {
     register,
@@ -67,46 +69,34 @@ export function JobApplicationForm({
         message: data.message,
       });
 
-      const response = await fetch(getWhatsAppUrl(COMPANY.whatsapp, message), {
-        method: 'HEAD',
-        mode: 'no-cors',
-      });
-
-      if (!response.ok && response.type !== 'opaque') {
-        throw new Error('Erro ao abrir WhatsApp');
-      }
-
-      setSuccess(true);
+      // A candidatura é concluída no WhatsApp, não aqui. A versão anterior fazia
+      // um `fetch(..., { method: 'HEAD', mode: 'no-cors' })` cuja resposta é
+      // SEMPRE opaca (`type: 'opaque'`), de modo que a checagem de erro nunca
+      // disparava e a tela exibia "Candidatura enviada!" sem nada ter sido
+      // enviado. Abrir a conversa é uma ação real e verificável; confirmar
+      // recebimento, não.
+      window.open(
+        getWhatsAppUrl(COMPANY.whatsapp, message),
+        '_blank',
+        'noopener,noreferrer',
+      );
+      setPrepared(true);
       reset();
     } catch (err) {
-      console.error('Erro ao enviar candidatura:', err);
+      console.error('Erro ao preparar candidatura:', err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (success) {
+  if (prepared) {
+    // Estado honesto compartilhado: a candidatura só existe depois que o
+    // candidato envia a mensagem no WhatsApp.
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full"
-      >
-        <Card variant="default" className="rounded-2xl p-8 text-center">
-          <div className="bg-primary/10 text-primary mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full">
-            <CheckCircle2 className="h-8 w-8" />
-          </div>
-          <h3 className="text-foreground mb-2 text-2xl font-bold">
-            Candidatura enviada!
-          </h3>
-          <p className="text-muted-foreground mb-6">
-            Recebemos sua candidatura. Nossa equipe entrará em contato em breve.
-          </p>
-          <Button variant="secondary" onClick={() => setSuccess(false)}>
-            Nova candidatura
-          </Button>
-        </Card>
-      </motion.div>
+      <SubmissionPreparedNotice
+        contexto="sua candidatura"
+        onRetry={() => setPrepared(false)}
+      />
     );
   }
 
@@ -118,7 +108,8 @@ export function JobApplicationForm({
             Candidatar-se à vaga
           </h3>
           <p className="text-muted-foreground text-sm">
-            Preencha o formulário e nossa equipe entrará em contato.
+            Preencha os dados e continue no WhatsApp da {COMPANY.name} para
+            enviar sua mensagem e anexar o currículo.
           </p>
         </div>
 
@@ -189,6 +180,18 @@ export function JobApplicationForm({
           )}
         </div>
 
+        <p className="text-muted-foreground mt-4 text-xs leading-relaxed">
+          A candidatura é concluída no WhatsApp, onde você também pode anexar o
+          currículo. Para participar de outras seleções,{' '}
+          <Link
+            to="/trabalhe-conosco"
+            className="text-primary font-semibold underline"
+          >
+            cadastre seu currículo no banco de talentos
+          </Link>
+          .
+        </p>
+
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="submit"
@@ -197,8 +200,8 @@ export function JobApplicationForm({
             loading={isSubmitting}
             disabled={isSubmitting}
           >
-            <Upload className="mr-2 h-4 w-4" />
-            Enviar candidatura
+            <MessageCircle className="mr-2 h-4 w-4" />
+            Continuar no WhatsApp
           </Button>
 
           <div className="text-muted-foreground flex flex-col gap-1 text-xs">
