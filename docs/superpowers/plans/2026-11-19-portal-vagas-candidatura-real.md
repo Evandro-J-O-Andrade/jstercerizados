@@ -4,7 +4,7 @@
 
 **Goal:** Persistir candidaturas autenticadas no Supabase e consolidar o portal premium sem reconstruir o visual já implementado.
 
-**Architecture:** Um serviço pequeno resolve identidade/candidato, verifica duplicidade e usa o repository canônico de `applications`. O formulário público vira um controlador de estados autenticado; upload permanece fora do escopo até o contrato privado ser reconciliado.
+**Architecture:** Um serviço pequeno resolve identidade/candidato, verifica duplicidade e usa o repository canônico de `applications`. O formulário público separa candidatura autenticada persistida de apresentação visitante por WhatsApp; upload permanece fora do escopo até o contrato privado ser reconciliado.
 
 **Tech Stack:** React 19, TypeScript, React Hook Form, Zod, Supabase, Vitest/RTL.
 
@@ -44,7 +44,7 @@
 - [ ] Implementar resolução do candidato, verificação de duplicidade e insert tipado.
 - [ ] Executar testes e confirmar GREEN.
 
-### Task 2: Formulário autenticado e estados honestos
+### Task 2: Formulário híbrido e estados honestos
 
 **Files:**
 
@@ -54,7 +54,7 @@
 **Interfaces:**
 
 - Consumes: vaga real, `useAuth()` e `submitOwnJobApplication()`.
-- Produces: login/retorno, envio persistido, duplicidade, erro e protocolo.
+- Produces: login/retorno, envio persistido, duplicidade, erro e protocolo; para visitante, formulário completo que prepara WhatsApp sem persistência simulada.
 
 - [ ] Escrever testes falhando para visitante, sucesso persistido, duplicidade e falha.
 - [ ] Executar testes e confirmar RED.

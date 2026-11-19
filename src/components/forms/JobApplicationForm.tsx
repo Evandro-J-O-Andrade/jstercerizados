@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   FileCheck2,
   LogIn,
+  Upload,
   UserRound,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -91,7 +92,7 @@ export function JobApplicationForm({ job }: JobApplicationFormProps) {
           jobTitle={job.title}
           city={job.city}
           state={job.state}
-          tenantId={job.tenantId}
+          slug={job.slug}
         />
       </div>
     );
@@ -246,12 +247,21 @@ export function JobApplicationForm({ job }: JobApplicationFormProps) {
             <FileCheck2 className="mr-2 h-4 w-4" aria-hidden="true" />
             Enviar candidatura
           </Button>
-          <Link
-            to="/candidato/perfil"
-            className="text-primary inline-flex min-h-11 items-center font-semibold underline"
-          >
-            Revisar meu perfil
-          </Link>
+          <div className="flex flex-wrap gap-4">
+            <Link
+              to="/candidato/curriculo"
+              className="text-primary inline-flex min-h-11 items-center gap-2 font-semibold underline"
+            >
+              <Upload aria-hidden="true" className="h-4 w-4" />
+              Revisar currículo
+            </Link>
+            <Link
+              to="/candidato/perfil"
+              className="text-primary inline-flex min-h-11 items-center font-semibold underline"
+            >
+              Revisar meu perfil
+            </Link>
+          </div>
         </div>
       </Card>
     </form>

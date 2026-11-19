@@ -15,9 +15,9 @@ Consolidar o portal premium de vagas já existente e substituir o fluxo que apen
 
 ## Abordagens consideradas
 
-### 1. Manter WhatsApp como candidatura
+### 1. Manter WhatsApp como única candidatura
 
-Rejeitada. Não produz protocolo, não persiste `applications` e não permite acompanhamento no portal.
+Rejeitada como fluxo único. Não produz protocolo, não persiste `applications` e não permite acompanhamento no portal. Permanece como alternativa explícita e não persistente para visitantes sem conta.
 
 ### 2. Permitir candidatura anônima diretamente pelo navegador
 
@@ -30,13 +30,14 @@ Escolhida. O visitante entra ou cria a conta, retorna à vaga, o sistema resolve
 ## Fluxo escolhido
 
 1. A vaga pública é carregada por ID/slug real e precisa continuar publicável.
-2. Usuário não autenticado recebe CTA para entrar ou criar conta, preservando a URL de retorno.
+2. Usuário não autenticado recebe CTA para entrar ou criar conta e um formulário alternativo com dados mínimos para preparar uma conversa no WhatsApp de Seleção. Esse caminho não gera protocolo nem registro em `applications`.
 3. Usuário autenticado precisa ter pessoa, tenant explícito e cadastro de candidato pertencente à sessão.
 4. O sistema verifica candidatura existente para `candidate_id + job_id + tenant_id`.
 5. O registro é criado em `applications` com `person_id`, `source = site` e texto de apresentação opcional.
 6. O sucesso só aparece após o Supabase devolver o registro persistido.
 7. O protocolo usa o ID real da candidatura sem expor IDs em URLs públicas ou mensagens sociais.
-8. O WhatsApp empresarial/J&S permanece como compartilhamento ou contato opcional após o sucesso.
+8. O WhatsApp de Seleção J&S permanece como alternativa para visitantes. A mensagem inclui nome, e-mail, telefone, cidade/UF, preferência contratual, experiência, apresentação e URL canônica da vaga.
+9. O currículo do visitante é anexado manualmente dentro do WhatsApp; `wa.me` não transporta arquivos e a página não simula upload.
 
 ## Upload e consentimento
 
@@ -49,14 +50,14 @@ Não reconstruir `Vagas.tsx` ou `VagaDetalhe.tsx`. Preservar a direção editori
 ## Segurança e não objetivos
 
 - Não alterar Auth, RLS, migrations, Storage remoto ou DispatcherMaster.
-- Não criar candidatura anônima.
+- Não criar candidatura anônima no banco; o formulário visitante apenas prepara a conversa no WhatsApp.
 - Não criar bucket, tabela ou policy nesta fatia.
 - Não apresentar upload funcional ou sucesso simulado.
 - Não alterar o footer nem o nome J&S Empregos LTDA.
 
 ## Critérios de aceite
 
-- Visitante não autenticado é orientado a autenticar e retorna à vaga.
+- Visitante não autenticado pode autenticar ou preencher apresentação mínima e continuar no WhatsApp sem falso protocolo.
 - Candidato autenticado cria uma candidatura real uma única vez.
 - Duplicidade não gera segundo registro.
 - Falha de Supabase não apresenta sucesso.

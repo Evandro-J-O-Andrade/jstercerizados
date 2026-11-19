@@ -49,6 +49,12 @@ describe('JobApplicationForm', () => {
     expect(
       screen.queryByText(/candidatura registrada/i),
     ).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/nome completo/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: /enviar apresentação e anexar currículo no whatsapp/i,
+      }),
+    ).toBeInTheDocument();
   });
 
   it('só confirma depois que o serviço devolve a candidatura persistida', async () => {
@@ -68,6 +74,9 @@ describe('JobApplicationForm', () => {
     });
 
     renderForm();
+    expect(
+      screen.getByRole('link', { name: /revisar currículo/i }),
+    ).toHaveAttribute('href', '/candidato/curriculo');
     fireEvent.change(screen.getByLabelText(/apresentação ao recrutador/i), {
       target: { value: 'Tenho experiência na área.' },
     });
