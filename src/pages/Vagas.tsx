@@ -168,7 +168,7 @@ export default function Vagas() {
       <Section className="pt-24 pb-0 md:pt-32">
         <Container>
           <SEO
-            title={`${SEO_PAGES['/vagas'].title} — Seu talento encontra novas oportunidades`}
+            title={SEO_PAGES['/vagas'].title}
             description={SEO_PAGES['/vagas'].description}
             keywords={SEO_PAGES['/vagas'].keywords}
             image={VACANCY_PORTAL_BANNER}

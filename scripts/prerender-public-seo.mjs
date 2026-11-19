@@ -131,10 +131,21 @@ function trimDesc(s, max = 160) {
 }
 function absUrl(p) { return SITE_URL + (p === '/' ? '/' : p); }
 function isAbsUrl(v) { return /^https?:\/\//i.test(String(v || '')); }
+/**
+ * Assets reais possuem espaços no nome (ex.: "Abarca Moveis.jpg"). Um espaço
+ * cru em og:image/JSON-LD é URL inválida para crawlers e para o WhatsApp,
+ * então cada segmento é codificado sem duplicar escapes existentes.
+ */
+function encodeAssetPath(p) {
+  return String(p).split('/').map((seg) => {
+    try { return encodeURIComponent(decodeURIComponent(seg)); }
+    catch { return encodeURIComponent(seg); }
+  }).join('/');
+}
 function toPublicImageUrl(v) {
   if (!v) return absUrl('/images/brand/og-image.jpg');
   if (isAbsUrl(v)) return String(v);
-  return absUrl(String(v).startsWith('/') ? v : `/${v}`);
+  return absUrl(encodeAssetPath(String(v).startsWith('/') ? v : `/${v}`));
 }
 function validSlug(s) { return typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.trim()); }
 function jsonLd(obj) { return JSON.stringify(obj).replace(/</g, '\\u003c'); }
@@ -352,6 +363,24 @@ function pageSchema(entry) {
       if (j.contract_type) posting.employmentType = ({ clt: 'FULL_TIME', internship: 'INTERN', temporary: 'TEMPORARY', freelance: 'CONTRACTOR', contracted: 'CONTRACTOR' }[String(j.contract_type).toLowerCase()] || undefined);
       if (String(j.work_mode || '').toLowerCase() === 'remote') posting.jobLocationType = 'TELECOMMUTE';
       if (j.expires_at) posting.validThrough = j.expires_at;
+      // Remuneração e benefícios só entram quando existem no registro publicado.
+      if (j.salary_min != null) {
+        const unit = String(j.salary_type || '').toLowerCase() === 'hourly' ? 'HOUR' : 'MONTH';
+        posting.baseSalary = {
+          '@type': 'MonetaryAmount',
+          currency: 'BRL',
+          value: {
+            '@type': 'QuantitativeValue',
+            minValue: Number(j.salary_min),
+            ...(j.salary_max != null ? { maxValue: Number(j.salary_max) } : {}),
+            unitText: unit,
+          },
+        };
+      }
+      if (j.benefits) {
+        const list = String(j.benefits).split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+        if (list.length) posting.jobBenefits = list;
+      }
       graph.push(posting);
     }
   }
@@ -666,7 +695,7 @@ async function main() {
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const tenantId = await resolveTenantId(supabase);
 
-  const jobsRaw = await fetchAll(supabase, 'jobs', 'id,slug,title,description,responsibilities,requirements,benefits,city,state,contract_type,work_mode,seniority,published_at,updated_at,created_at,expires_at,status,company_id,metadata,companies(name,trading_name,logo_url)', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
+  const jobsRaw = await fetchAll(supabase, 'jobs', 'id,slug,title,description,responsibilities,requirements,benefits,salary_min,salary_max,salary_type,city,state,contract_type,work_mode,seniority,work_hours,published_at,updated_at,created_at,expires_at,status,company_id,metadata,companies(name,trading_name,logo_url)', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
   // Achatar o vínculo real de empregador (jobs.company_id -> companies) e a
   // mídia pública da vaga (metadata.imagem_url) usada no HTML e no JSON-LD.
   const jobs = jobsRaw.map((j) => {

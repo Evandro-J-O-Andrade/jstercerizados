@@ -81,11 +81,25 @@ interface SEOProps {
   };
 }
 
+/** Codifica cada segmento sem duplicar escapes já existentes (assets com espaço). */
+function encodeAssetPath(path: string): string {
+  return path
+    .split('/')
+    .map((segment) => {
+      try {
+        return encodeURIComponent(decodeURIComponent(segment));
+      } catch {
+        return encodeURIComponent(segment);
+      }
+    })
+    .join('/');
+}
+
 function toAbsoluteUrl(value: string): string {
   if (/^https?:\/\//i.test(value)) return value;
   const base = APP_CONFIG.url.replace(/\/$/, '');
   const path = value.startsWith('/') ? value : `/${value}`;
-  return `${base}${path}`;
+  return `${base}${encodeAssetPath(path)}`;
 }
 
 export function SEO({

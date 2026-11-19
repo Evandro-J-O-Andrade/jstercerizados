@@ -55,13 +55,14 @@ function formatSalary(vaga: Vaga): string | null {
     currency: 'BRL',
     maximumFractionDigits: 0,
   });
-  return vaga.salarioMax
-    ? `${value} – ${vaga.salarioMax.toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-        maximumFractionDigits: 0,
-      })}`
-    : value;
+  // Piso e teto iguais significam salário único, não faixa: "R$ 2.100 – R$ 2.100" é ruído.
+  if (vaga.salarioMax == null || vaga.salarioMax === vaga.salarioMin)
+    return value;
+  return `${value} – ${vaga.salarioMax.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    maximumFractionDigits: 0,
+  })}`;
 }
 
 export function VacancyCard({ vaga }: { vaga: Vaga }) {

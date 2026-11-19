@@ -137,6 +137,19 @@ describe('Portal /vagas', () => {
     );
   });
 
+  it('mostra salário único sem faixa duplicada quando piso e teto são iguais', () => {
+    renderPortal();
+
+    const card = [...document.querySelectorAll('.jse-vp__card')].find((el) =>
+      /Auxiliar de Laminação/.test(el.textContent ?? ''),
+    );
+    const text = (card?.textContent ?? '').replace(/\s+/g, ' ');
+
+    // `toLocaleString('pt-BR', { style: 'currency' })` usa espaço não separável.
+    expect(text).toMatch(/R\$ 2\.100/);
+    expect(text).not.toMatch(/R\$ 2\.100 [–-] R\$ 2\.100/);
+  });
+
   it('mostra estado vazio quando nenhum filtro encontra vaga', () => {
     renderPortal();
 

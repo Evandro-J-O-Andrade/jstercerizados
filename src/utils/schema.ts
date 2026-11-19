@@ -11,9 +11,23 @@ const BRAND_ALIASES = ['J&S Empregos', 'JS Empregos', 'JSEmpregos'];
 // Perfis sociais oficiais confirmados (não inventar). Vazio até confirmação explícita por fonte autorizada.
 const CONFIRMED_SAME_AS: string[] = [];
 
+/** Codifica cada segmento sem duplicar escapes já existentes (nomes com espaço). */
+function encodeAssetPath(path: string): string {
+  return path
+    .split('/')
+    .map((segment) => {
+      try {
+        return encodeURIComponent(decodeURIComponent(segment));
+      } catch {
+        return encodeURIComponent(segment);
+      }
+    })
+    .join('/');
+}
+
 function toAbsUrl(href: string): string {
   if (/^https?:\/\//i.test(href)) return href;
-  return `${SITE_URL}${href.startsWith('/') ? href : `/${href}`}`;
+  return `${SITE_URL}${encodeAssetPath(href.startsWith('/') ? href : `/${href}`)}`;
 }
 
 export function buildBreadcrumbSchema(
