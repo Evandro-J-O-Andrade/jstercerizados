@@ -1,0 +1,166 @@
+import type { ComponentType } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  BriefcaseBusiness,
+  Building2,
+  Factory,
+  Headset,
+  Laptop2,
+  MapPin,
+  PackageCheck,
+  ShieldCheck,
+  ArrowRight,
+  Send,
+} from 'lucide-react';
+import type { Vaga } from '@/types/common';
+import { resolveVacancyVisual, type VacancyCategory } from './vacancyVisual';
+import './vacancy-portal.css';
+
+const CATEGORY_ICONS: Record<
+  VacancyCategory,
+  ComponentType<{
+    className?: string;
+    'aria-hidden'?: boolean | 'true' | 'false';
+  }>
+> = {
+  administrativo: Building2,
+  atendimento: Headset,
+  facilities: ShieldCheck,
+  industria: Factory,
+  logistica: PackageCheck,
+  rh: BriefcaseBusiness,
+  tecnologia: Laptop2,
+  geral: BriefcaseBusiness,
+};
+
+const CONTRACT_LABELS: Record<string, string> = {
+  CLT: 'CLT',
+  ESTAGIO: 'Estágio',
+  TEMPORARIO: 'Temporário',
+  FREELA: 'Freelance',
+  TERCEIRIZADO: 'Terceirizado',
+  CD: 'C/D',
+};
+
+const MODALITY_LABELS: Record<string, string> = {
+  PRESENCIAL: 'Presencial',
+  HIBRIDO: 'Híbrido',
+  REMOTO: 'Remoto',
+};
+
+function formatSalary(vaga: Vaga): string | null {
+  if (vaga.salarioMin == null) return vaga.salarioTexto || null;
+  const value = vaga.salarioMin.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    maximumFractionDigits: 0,
+  });
+  return vaga.salarioMax
+    ? `${value} – ${vaga.salarioMax.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        maximumFractionDigits: 0,
+      })}`
+    : value;
+}
+
+export function VacancyCard({ vaga }: { vaga: Vaga }) {
+  const visual = resolveVacancyVisual({
+    title: vaga.titulo,
+    slug: vaga.slug,
+    area: vaga.area,
+    jobImageUrl: vaga.imagemUrl,
+    companyLogoUrl: vaga.empresaLogo,
+    companyName: vaga.empresa,
+    confidential: !vaga.empresa,
+    companyLogoAuthorized: vaga.empresaLogoAutorizado,
+  });
+  const CategoryIcon = CATEGORY_ICONS[visual.category];
+  const salary = formatSalary(vaga);
+  const contractLabel = vaga.tipoContrato
+    ? CONTRACT_LABELS[vaga.tipoContrato] || vaga.tipoContrato
+    : null;
+  const modalityLabel = vaga.modalidade
+    ? MODALITY_LABELS[vaga.modalidade] || vaga.modalidade
+    : null;
+
+  return (
+    <article className="jse-vp__card">
+      <div
+        className={`jse-vp__card-media ${
+          visual.kind === 'company-logo'
+            ? 'jse-vp__card-media--logo'
+            : visual.imageUrl
+              ? ''
+              : 'jse-vp__card-media--empty'
+        }`}
+      >
+        {visual.imageUrl ? (
+          <img
+            src={visual.imageUrl}
+            alt={visual.altText}
+            loading="lazy"
+            decoding="async"
+            style={{ objectPosition: visual.objectPosition ?? 'center 35%' }}
+          />
+        ) : (
+          <CategoryIcon aria-hidden="true" />
+        )}
+
+        {contractLabel && (
+          <span className="jse-vp__badge jse-vp__badge--on-media">
+            {contractLabel}
+          </span>
+        )}
+        {visual.illustrative && (
+          <span className="jse-vp__badge jse-vp__badge--illustrative">
+            Imagem ilustrativa
+          </span>
+        )}
+      </div>
+
+      <div className="jse-vp__card-body">
+        <h3>{vaga.titulo}</h3>
+        <p className="jse-vp__card-company">{visual.companyLabel}</p>
+
+        <div className="jse-vp__card-meta">
+          {(vaga.cidade || vaga.estado) && (
+            <span>
+              <MapPin aria-hidden="true" size={14} />
+              {[vaga.cidade, vaga.estado].filter(Boolean).join(', ')}
+            </span>
+          )}
+          {modalityLabel && (
+            <span>
+              <BriefcaseBusiness aria-hidden="true" size={14} />
+              {modalityLabel}
+            </span>
+          )}
+        </div>
+
+        {vaga.descricao && (
+          <p className="jse-vp__card-excerpt">{vaga.descricao}</p>
+        )}
+
+        {salary && <p className="jse-vp__card-salary">{salary}</p>}
+
+        <div className="jse-vp__card-actions">
+          <Link
+            className="jse-vp__button jse-vp__button--outline"
+            to={`/vagas/${vaga.slug}`}
+          >
+            Ver detalhes
+            <ArrowRight aria-hidden="true" size={14} />
+          </Link>
+          <Link
+            className="jse-vp__button jse-vp__button--primary"
+            to={`/vagas/${vaga.slug}#candidatura`}
+          >
+            <Send aria-hidden="true" size={14} />
+            Candidatar-se
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
