@@ -84,4 +84,29 @@ describe('mapJobListItemToVaga', () => {
     expect(vaga.empresaSite).toBe('https://www.abarcamoveis.com.br/');
     expect(vaga.empresaWhatsapp).toBe('551123505222');
   });
+
+  it('descarta o cartaz do anunciante e deixa a foto editorial assumir', () => {
+    const vaga = mapJobListItemToVaga(
+      makeJob({
+        imagem_url: 'https://cdn.example/cartaz-com-texto.jpeg',
+        metadata: {
+          source: 'banner_fornecido_pelo_proprietario',
+          imagem_url: 'https://cdn.example/cartaz-com-texto.jpeg',
+        },
+      }),
+    );
+
+    expect(vaga.imagemUrl).toBeUndefined();
+  });
+
+  it('mantém a imagem aprovada quando não é arte promocional', () => {
+    const vaga = mapJobListItemToVaga(
+      makeJob({
+        imagem_url: 'https://cdn.example/foto-editorial.webp',
+        metadata: { image_kind: 'photo' },
+      }),
+    );
+
+    expect(vaga.imagemUrl).toBe('https://cdn.example/foto-editorial.webp');
+  });
 });

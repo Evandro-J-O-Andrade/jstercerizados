@@ -5,7 +5,12 @@ import {
   BriefcaseBusiness,
   CheckCircle2,
   ClipboardList,
+  Facebook,
+  GraduationCap,
+  Instagram,
+  Linkedin,
   MapPin,
+  Megaphone,
   Search,
   Sparkles,
   Users,
@@ -23,7 +28,7 @@ import {
 } from '@/components/vagas/vacancyVisual';
 import { VACANCY_PORTAL_BANNER } from '@/components/vagas/vacancyPhotos';
 import { BLOG_ARTICLES } from '@/content/blog-posts';
-import { COMPANY } from '@/config';
+import { COMPANY, SOCIAL_LINKS } from '@/config';
 import '@/components/editorial/jse-editorial-portal.css';
 import '@/components/vagas/vacancy-portal.css';
 import type { Vaga } from '@/types/common';
@@ -39,9 +44,11 @@ interface VagasFilters {
 const CATEGORY_LABELS: Record<VacancyCategory, string> = {
   administrativo: 'Administrativo e financeiro',
   atendimento: 'Atendimento e comercial',
-  facilities: 'Limpeza, portaria e facilities',
+  facilities: 'Limpeza e conservação',
+  gestao: 'Gestão e liderança',
   industria: 'Indústria e produção',
   logistica: 'Logística e estoque',
+  portaria: 'Portaria e controle de acesso',
   rh: 'Recursos humanos',
   tecnologia: 'Tecnologia',
   geral: 'Outras oportunidades',
@@ -440,6 +447,76 @@ export default function Vagas() {
                   ))}
                 </section>
               )}
+
+              <section className="jse-vp__panel">
+                <h2>
+                  <Megaphone aria-hidden="true" />
+                  Divulgar uma vaga
+                </h2>
+                <p>
+                  É empresa e quer publicar uma oportunidade com a{' '}
+                  {COMPANY.name}? O anúncio passa por conferência antes de
+                  entrar no portal.
+                </p>
+                <Link
+                  className="jse-vp__button jse-vp__button--outline"
+                  to="/empresas/divulgar-vaga"
+                >
+                  Divulgar vaga
+                  <ArrowRight aria-hidden="true" size={14} />
+                </Link>
+              </section>
+
+              <section className="jse-vp__panel">
+                <h2>
+                  <GraduationCap aria-hidden="true" />
+                  Cursos e qualificação
+                </h2>
+                <p>
+                  Formações publicadas pela {COMPANY.name} para quem quer
+                  ampliar o currículo antes da próxima seleção.
+                </p>
+                <Link
+                  className="jse-vp__button jse-vp__button--outline"
+                  to="/cursos"
+                >
+                  Ver cursos
+                  <ArrowRight aria-hidden="true" size={14} />
+                </Link>
+              </section>
+
+              <section className="jse-vp__panel">
+                <h2>
+                  <Users aria-hidden="true" />
+                  Acompanhe a J&S
+                </h2>
+                <div className="jse-vp__share">
+                  <a
+                    href={SOCIAL_LINKS.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Instagram aria-hidden="true" size={14} />
+                    Instagram
+                  </a>
+                  <a
+                    href={SOCIAL_LINKS.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Facebook aria-hidden="true" size={14} />
+                    Facebook
+                  </a>
+                  <a
+                    href={SOCIAL_LINKS.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Linkedin aria-hidden="true" size={14} />
+                    LinkedIn
+                  </a>
+                </div>
+              </section>
 
               <section className="jse-vp__panel">
                 <h2>

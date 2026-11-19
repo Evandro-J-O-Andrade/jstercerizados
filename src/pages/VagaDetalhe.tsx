@@ -367,21 +367,28 @@ export default function VagaDetalhe() {
             Voltar para vagas
           </Link>
 
-          <header className="jse-vp__detail-hero">
+          <header
+            className={`jse-vp__detail-hero${
+              hasHeroPhoto ? 'jse-vp__detail-hero--split' : ''
+            }`}
+          >
             {hasHeroPhoto && (
-              <img
-                className="jse-vp__hero-media"
-                src={visual.imageUrl ?? ''}
-                alt={visual.altText}
-                decoding="async"
-                style={{
-                  objectFit: 'cover',
-                  objectPosition: visual.objectPosition ?? 'center 35%',
-                }}
-              />
-            )}
-            {hasHeroPhoto && (
-              <div className="jse-vp__hero-overlay" aria-hidden="true" />
+              <div className="jse-vp__detail-hero-media">
+                {/*
+                  Fotografia editorial em `contain`: o hero da laminação é
+                  quase quadrado (980×960) e não pode ser recortado como banner
+                  horizontal, sob pena de cortar rosto, capacete e mãos.
+                */}
+                <img
+                  className="jse-vp__detail-hero-photo"
+                  src={visual.imageUrl ?? ''}
+                  alt={visual.altText}
+                  decoding="async"
+                  style={{
+                    objectPosition: visual.objectPosition ?? 'center',
+                  }}
+                />
+              </div>
             )}
             <div className="jse-vp__detail-hero-content">
               <nav className="jse-vp__crumbs" aria-label="Você está aqui">

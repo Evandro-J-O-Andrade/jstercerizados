@@ -147,6 +147,29 @@ function toPublicImageUrl(v) {
   if (isAbsUrl(v)) return String(v);
   return absUrl(encodeAssetPath(String(v).startsWith('/') ? v : `/${v}`));
 }
+/**
+ * Arte promocional com texto (cartaz do anunciante) nunca é fotografia
+ * editorial: fica fora do og:image e do JSON-LD. Mesma regra do cliente em
+ * `src/utils/job-media.ts`.
+ */
+function isSourceArtMetadata(metadata) {
+  if (!metadata || typeof metadata !== 'object') return false;
+  if (metadata.image_contains_text === true) return true;
+  const kinds = new Set(['poster', 'ad_art', 'banner_art', 'cartaz']);
+  const origins = new Set(['banner_fornecido_pelo_proprietario', 'cartaz_anunciante']);
+  const kind = typeof metadata.image_kind === 'string' ? metadata.image_kind.toLowerCase() : '';
+  const origin = typeof metadata.source === 'string' ? metadata.source.toLowerCase() : '';
+  const purpose = typeof metadata.media_purpose === 'string' ? metadata.media_purpose.toLowerCase() : '';
+  return kinds.has(kind) || origins.has(origin) || kinds.has(purpose);
+}
+/**
+ * Banner social (1200×630 JPEG) derivado da fotografia editorial da vaga,
+ * usado quando o CMS não tem imagem aprovada e o logo não é a melhor escolha.
+ * Formatos raster compatíveis com WhatsApp/Facebook; nada de texto na arte.
+ */
+const JOB_SOCIAL_IMAGE = {
+  'auxiliar-de-laminacao-poa-2026-11': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
+};
 function validSlug(s) { return typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.trim()); }
 function jsonLd(obj) { return JSON.stringify(obj).replace(/</g, '\\u003c'); }
 function toDate(v) { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10); }
@@ -193,9 +216,12 @@ function buildJobEntry(job) {
   const name = safeText(job.title); const city = safeText(job.city); const loc = city ? `${city}${job.state ? '/' + safeText(job.state) : ''}` : '';
   const title = `${name}${city ? ` em ${city}` : ''} — Vaga de Emprego | ${BRAND}`;
   const desc = trimDesc(job.description || `Vaga de ${name}${loc ? ` em ${loc}` : ''}. Confira requisitos e candidate-se pela J&S Empregos.`);
-  // Imagem própria da vaga (CMS) → logo do contratante → marca. Nunca SVG
-  // quando houver imagem raster real disponível.
-  const image = toPublicImageUrl(job.imagem_url || job.company_logo_url || '/images/brand/og-image.jpg');
+  // Imagem própria da vaga (CMS) → banner social gerado da fotografia editorial
+  // → logo do contratante → marca. Arte promocional com texto (cartaz) já foi
+  // descartada no flatten dos metadados, nunca chega aqui.
+  const image = toPublicImageUrl(
+    job.imagem_url || JOB_SOCIAL_IMAGE[job.slug] || job.company_logo_url || '/images/brand/og-image.jpg',
+  );
   return { kind: 'job', path: `/vagas/${job.slug}`, name, title, description: desc, h1: name, intro: desc, image, source: job, lastmod: toDate(job.updated_at || job.published_at || job.created_at) };
 }
 function buildServiceEntry(svc) {
@@ -698,10 +724,12 @@ async function main() {
   const jobsRaw = await fetchAll(supabase, 'jobs', 'id,slug,title,description,responsibilities,requirements,benefits,salary_min,salary_max,salary_type,city,state,contract_type,work_mode,seniority,work_hours,published_at,updated_at,created_at,expires_at,status,company_id,metadata,companies(name,trading_name,logo_url)', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
   // Achatar o vínculo real de empregador (jobs.company_id -> companies) e a
   // mídia pública da vaga (metadata.imagem_url) usada no HTML e no JSON-LD.
+  // Arte promocional com texto (cartaz do anunciante) é descartada: og:image e
+  // JSON-LD nunca devem apontar para uma peça com título/salário impressos.
   const jobs = jobsRaw.map((j) => {
     const company = j.companies || null;
     const companyName = safeText(company?.name || company?.trading_name || j.company_name);
-    const imagemUrl = safeText(j.metadata?.imagem_url);
+    const imagemUrl = isSourceArtMetadata(j.metadata) ? '' : safeText(j.metadata?.imagem_url);
     return {
       ...j,
       ...(companyName ? { company_name: companyName } : {}),

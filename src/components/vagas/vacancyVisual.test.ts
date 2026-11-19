@@ -52,6 +52,23 @@ describe('resolveVacancyVisual', () => {
     });
   });
 
+  it('vaga reservada usa apenas fotografia de categoria, nunca mídia da vaga ou logo', () => {
+    const visual = resolveVacancyVisual({
+      title: 'Auxiliar de Limpeza',
+      confidential: true,
+      jobImageUrl: 'https://cdn.example/cartaz-da-empresa.jpeg',
+      companyLogoUrl: 'https://cdn.example/logo-empresa.webp',
+    });
+
+    expect(visual.kind).toBe('confidential');
+    expect(visual.imageUrl).toBe(
+      '/images/vagas/facilities-limpeza/card-facilities-limpeza.webp',
+    );
+    expect(visual.illustrative).toBe(true);
+    expect(visual.altText).not.toContain('Auxiliar de Limpeza');
+    expect(visual.imageUrl).not.toContain('cdn.example');
+  });
+
   it('usa fotografia de categoria apenas quando existe acervo real, marcada como ilustrativa', () => {
     expect(
       resolveVacancyVisual({ title: 'Auxiliar de limpeza' }),
@@ -63,17 +80,17 @@ describe('resolveVacancyVisual', () => {
     });
   });
 
-  it('aplica fotografia específica do slug sem marcá-la como ilustrativa', () => {
+  it('usa a fotografia do slug publicado, marcada como acervo ilustrativo', () => {
     expect(
       resolveVacancyVisual({
         title: 'Auxiliar de Laminação',
-        slug: 'auxiliar-de-laminacao',
+        slug: 'auxiliar-de-laminacao-poa-2026-11',
       }),
     ).toMatchObject({
       kind: 'category-photo',
       imageUrl:
         '/images/vagas/auxiliar-de-laminacao/hero-auxiliar-de-laminacao-industria.webp',
-      illustrative: false,
+      illustrative: true,
     });
   });
 

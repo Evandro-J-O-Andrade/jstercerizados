@@ -150,6 +150,50 @@ describe('Portal /vagas', () => {
     expect(text).not.toMatch(/R\$ 2\.100 [–-] R\$ 2\.100/);
   });
 
+  it('o hero do portal exibe o banner institucional do pacote visual', () => {
+    renderPortal();
+
+    const hero = document.querySelector('.jse-vp__hero-media');
+    expect(hero).not.toBeNull();
+    expect(hero?.getAttribute('src')).toBe(
+      '/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp',
+    );
+  });
+
+  it('cards usam a fotografia da área profissional do pacote', () => {
+    // Vaga com empregador identificado: a confidencialidade não se aplica, então
+    // o card exibe a fotografia editorial da categoria.
+    mockUsePublicJobsAsVagas.mockReturnValue({
+      jobs: [{ ...jobs[0], empresa: 'Abarca Móveis' }],
+      isLoading: false,
+      error: null,
+      source: 'db',
+      refetch: vi.fn(),
+    });
+
+    renderPortal();
+
+    const img = document.querySelector('.jse-vp__card img');
+    expect(img?.getAttribute('src')).toBe(
+      '/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp',
+    );
+    expect(img?.getAttribute('alt')).toBeTruthy();
+  });
+
+  it('sidebar aponta para divulgação de vaga, cursos e redes oficiais', () => {
+    renderPortal();
+
+    const aside = document.querySelector('.jse-vp__aside');
+    const hrefs = [...(aside?.querySelectorAll('a') ?? [])].map((a) =>
+      a.getAttribute('href'),
+    );
+
+    expect(hrefs).toContain('/empresas/divulgar-vaga');
+    expect(hrefs).toContain('/cursos');
+    expect(hrefs).toContain('https://www.instagram.com/jsempregos_/');
+    expect(hrefs).toContain('https://linkedin.com/company/jsempregos');
+  });
+
   it('mostra estado vazio quando nenhum filtro encontra vaga', () => {
     renderPortal();
 

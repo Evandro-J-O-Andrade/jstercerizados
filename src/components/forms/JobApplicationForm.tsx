@@ -16,6 +16,7 @@ import {
   submitOwnJobApplication,
   type SubmitOwnJobApplicationResult,
 } from '@/services/job-application.service';
+import { JobApplicationWhatsAppFallback } from './JobApplicationWhatsAppFallback';
 
 interface JobApplicationFormProps {
   job: {
@@ -53,37 +54,46 @@ export function JobApplicationForm({ job }: JobApplicationFormProps) {
 
   if (!isAuthenticated) {
     return (
-      <Card variant="default" className="rounded-2xl p-6 sm:p-8">
-        <div className="flex items-start gap-4">
-          <div className="bg-primary/10 text-primary rounded-xl p-3">
-            <LogIn aria-hidden="true" className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="text-foreground text-xl font-bold">
-              Entre para se candidatar
-            </h3>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              Sua conta protege seus dados, evita candidaturas duplicadas e
-              permite acompanhar o processo seletivo.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                to="/login"
-                state={{ from: { pathname: returnPath } }}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 items-center rounded-lg px-5 py-2.5 text-sm font-semibold"
-              >
-                Entrar para se candidatar
-              </Link>
-              <Link
-                to="/cadastro/candidato"
-                className="border-border text-foreground hover:bg-muted inline-flex min-h-11 items-center rounded-lg border px-5 py-2.5 text-sm font-semibold"
-              >
-                Criar conta de candidato
-              </Link>
+      <div className="space-y-4">
+        <Card variant="default" className="rounded-2xl p-6 sm:p-8">
+          <div className="flex items-start gap-4">
+            <div className="bg-primary/10 text-primary rounded-xl p-3">
+              <LogIn aria-hidden="true" className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-foreground text-xl font-bold">
+                Entre para se candidatar
+              </h3>
+              <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                Sua conta protege seus dados, evita candidaturas duplicadas e
+                permite acompanhar o processo seletivo.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link
+                  to="/login"
+                  state={{ from: { pathname: returnPath } }}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 items-center rounded-lg px-5 py-2.5 text-sm font-semibold"
+                >
+                  Entrar para se candidatar
+                </Link>
+                <Link
+                  to="/cadastro/candidato"
+                  className="border-border text-foreground hover:bg-muted inline-flex min-h-11 items-center rounded-lg border px-5 py-2.5 text-sm font-semibold"
+                >
+                  Criar conta de candidato
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+
+        <JobApplicationWhatsAppFallback
+          jobTitle={job.title}
+          city={job.city}
+          state={job.state}
+          tenantId={job.tenantId}
+        />
+      </div>
     );
   }
 

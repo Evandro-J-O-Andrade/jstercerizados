@@ -8,6 +8,7 @@ import type {
   Seniority,
 } from '@/modules/recrutamento/types';
 import type { Vaga } from '@/types/common';
+import { editorialJobImage } from '@/utils/job-media';
 
 function metadataString(
   metadata: Record<string, unknown>,
@@ -102,7 +103,10 @@ export function mapJobListItemToVaga(job: JobListItem): Vaga {
     empresaLogoAutorizado: job.logo_autorizado,
     empresaSite: metadataString(metadata, 'company_website'),
     empresaWhatsapp: metadataString(metadata, 'company_whatsapp'),
-    imagemUrl: job.imagem_url ?? undefined,
+    // Arte promocional com texto (cartaz do anunciante) não é fotografia:
+    // é descartada aqui para que card, hero, compartilhamento e JSON-LD usem
+    // a fotografia editorial aprovada da vaga/categoria.
+    imagemUrl: editorialJobImage(metadata, job.imagem_url),
     cidade: job.city ?? undefined,
     estado: job.state ?? undefined,
     tipo_contrato: job.contract_type
