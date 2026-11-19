@@ -524,7 +524,7 @@ export default function VagaDetalhe() {
                       <span>{vaga.workSchedule}</span>
                     </li>
                   )}
-                  {vaga.workload && (
+                  {vaga.workload && vaga.workload !== vaga.workSchedule && (
                     <li>
                       <Clock aria-hidden="true" />
                       <span>{vaga.workload}</span>
