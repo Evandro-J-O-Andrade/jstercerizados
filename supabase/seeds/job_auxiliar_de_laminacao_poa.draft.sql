@@ -81,7 +81,7 @@ SELECT
     'workSchedule', 'Segunda a sexta, das 07h às 17h',
     'origem', 'anuncio_fornecido',
     'anuncio_data', '2026-11-19',
-    'contato_email', 'selecao@jsempregos.com.br',
+    'contato_email', 'selecao@jsemprego.com.br',
     'contato_telefone', '11968380592',
     'validacao_pendente', jsonb_build_array(
       'jornada_intervalos',
