@@ -1,0 +1,739 @@
+{
+  "summary": {
+    "generatedAt": "2026-11-19T19:45:33.944Z",
+    "total": 20,
+    "cardOk": 12,
+    "heroOk": 12,
+    "specificImage": 0,
+    "categoryPhoto": 1,
+    "illustrativePhoto": 11,
+    "institutional": 8,
+    "confidentialJobs": 19,
+    "sourceArtDiscarded": ["auxiliar-de-laminacao-poa-2026-11"],
+    "mediaAssetsTableAvailable": false,
+    "pendingCard": [
+      "consultor-de-vendas-hibrido",
+      "assistente-administrativo-remoto",
+      "analista-de-sistemas-sr",
+      "desenvolvedor-react",
+      "auxiliar-de-expedicao",
+      "auxiliar-administrativo",
+      "assistente-de-compras",
+      "ajudante-geral"
+    ],
+    "pendingHero": [
+      "consultor-de-vendas-hibrido",
+      "assistente-administrativo-remoto",
+      "analista-de-sistemas-sr",
+      "desenvolvedor-react",
+      "auxiliar-de-expedicao",
+      "auxiliar-administrativo",
+      "assistente-de-compras",
+      "ajudante-geral"
+    ],
+    "pendingSpecific": [
+      "auxiliar-de-laminacao-poa-2026-11",
+      "auxiliar-de-producao-oportunidade-3",
+      "consultor-de-vendas-hibrido",
+      "assistente-administrativo-remoto",
+      "auxiliar-de-producao-oportunidade-2",
+      "analista-de-sistemas-sr",
+      "analista-de-rh",
+      "desenvolvedor-react",
+      "auxiliar-de-producao-oportunidade-1",
+      "auxiliar-de-expedicao",
+      "auxiliar-administrativo",
+      "lider-de-producao",
+      "assistente-de-compras",
+      "mecanico-industrial",
+      "eletricista-de-instalacao",
+      "auxiliar-de-marcenaria",
+      "auxiliar-de-limpeza",
+      "pintor-i",
+      "ajudante-geral",
+      "analista-rh-folha-de-pagamento"
+    ]
+  },
+  "rows": [
+    {
+      "id": "b51d6536-8534-48d1-a063-9ebd74e236ba",
+      "slug": "auxiliar-de-laminacao-poa-2026-11",
+      "title": "Auxiliar de Laminação",
+      "category": "industria",
+      "city": "Poá",
+      "state": "SP",
+      "company": "Abarca Móveis",
+      "disclosure": "identificada",
+      "cmsImage": null,
+      "sourceArtDiscarded": true,
+      "card": {
+        "kind": "category-photo",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/hero-auxiliar-de-laminacao-industria.webp",
+        "source": "category-photo",
+        "altText": "Profissionais de indústria com EPIs em área de laminação",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "category-photo",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/hero-auxiliar-de-laminacao-industria.webp",
+        "source": "category-photo",
+        "altText": "Profissionais de indústria com EPIs em área de laminação",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "723e7c49-52b3-430d-8dad-a47e5c035109",
+      "slug": "auxiliar-de-producao-oportunidade-3",
+      "title": "Auxiliar de Produção",
+      "category": "industria",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "2168fb81-d8d4-456d-b3fe-7e978f9800c6",
+      "slug": "consultor-de-vendas-hibrido",
+      "title": "Consultor de Vendas",
+      "category": "atendimento",
+      "city": "São Paulo",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Consultor de Vendas",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Consultor de Vendas",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "bunker": null,
+      "pending": {
+        "card": true,
+        "hero": true,
+        "specific": true
+      }
+    },
+    {
+      "id": "071a5fef-efd4-4b58-8218-e5e12bff8b28",
+      "slug": "assistente-administrativo-remoto",
+      "title": "Assistente Administrativo",
+      "category": "administrativo",
+      "city": "São Paulo",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Assistente Administrativo",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Assistente Administrativo",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "bunker": null,
+      "pending": {
+        "card": true,
+        "hero": true,
+        "specific": true
+      }
+    },
+    {
+      "id": "2ebf88f2-5bb2-497d-962c-5d0ab9e03d62",
+      "slug": "auxiliar-de-producao-oportunidade-2",
+      "title": "Auxiliar de Produção",
+      "category": "industria",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "29215952-6a6e-4e81-83c1-7d329d20e32a",
+      "slug": "analista-de-sistemas-sr",
+      "title": "Analista de Sistemas Sênior",
+      "category": "tecnologia",
+      "city": "São Paulo",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Analista de Sistemas Sênior",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Analista de Sistemas Sênior",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "bunker": null,
+      "pending": {
+        "card": true,
+        "hero": true,
+        "specific": true
+      }
+    },
+    {
+      "id": "52d0a6a5-2e06-4294-9976-88b024c202cd",
+      "slug": "analista-de-rh",
+      "title": "Analista de RH",
+      "category": "rh",
+      "city": "São Paulo",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de recursos humanos",
+        "objectPosition": "center 38%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de recursos humanos",
+        "objectPosition": "center 38%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "3bc57dde-5462-4f6e-81da-0adc052de3ac",
+      "slug": "desenvolvedor-react",
+      "title": "Desenvolvedor React",
+      "category": "tecnologia",
+      "city": "São Paulo",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Desenvolvedor React",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Desenvolvedor React",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "bunker": null,
+      "pending": {
+        "card": true,
+        "hero": true,
+        "specific": true
+      }
+    },
+    {
+      "id": "b5cc9e49-c9b4-4947-8b6f-21da275ac3d7",
+      "slug": "auxiliar-de-producao-oportunidade-1",
+      "title": "Auxiliar de Produção",
+      "category": "industria",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "c1390a9f-c2b3-47a9-86c0-7a02ffda8e58",
+      "slug": "auxiliar-de-expedicao",
+      "title": "Auxiliar de expedição",
+      "category": "logistica",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Auxiliar de expedição",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Auxiliar de expedição",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "bunker": null,
+      "pending": {
+        "card": true,
+        "hero": true,
+        "specific": true
+      }
+    },
+    {
+      "id": "25427a0d-6c22-4415-b925-873a1e4d6008",
+      "slug": "auxiliar-administrativo",
+      "title": "Auxiliar administrativo",
+      "category": "administrativo",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Auxiliar administrativo",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Auxiliar administrativo",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "bunker": null,
+      "pending": {
+        "card": true,
+        "hero": true,
+        "specific": true
+      }
+    },
+    {
+      "id": "bc4d4489-0354-4ef7-95e3-e18cbfdeedfa",
+      "slug": "lider-de-producao",
+      "title": "Líder de produção",
+      "category": "industria",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "6b8f7e8f-8d36-4a4f-b96d-4e515eb687f9",
+      "slug": "assistente-de-compras",
+      "title": "Assistente de compras",
+      "category": "administrativo",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Assistente de compras",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Assistente de compras",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "bunker": null,
+      "pending": {
+        "card": true,
+        "hero": true,
+        "specific": true
+      }
+    },
+    {
+      "id": "48645545-67e8-403d-abe3-db01fb2d2948",
+      "slug": "mecanico-industrial",
+      "title": "Mecânico industrial",
+      "category": "industria",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "cf5b575f-a629-45fc-87fa-4806ebdd5e7b",
+      "slug": "eletricista-de-instalacao",
+      "title": "Eletricista de instalação",
+      "category": "industria",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "65cd7212-6886-4b1c-ad43-f4663b4ae370",
+      "slug": "auxiliar-de-marcenaria",
+      "title": "Auxiliar de marcenaria",
+      "category": "industria",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "aa4d41c3-3aa5-4ae7-abb2-4be27b489d1a",
+      "slug": "auxiliar-de-limpeza",
+      "title": "Auxiliar de Limpeza",
+      "category": "facilities",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/facilities-limpeza/card-facilities-limpeza.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de limpeza e conservação",
+        "objectPosition": "center 40%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/facilities-limpeza/card-facilities-limpeza.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de limpeza e conservação",
+        "objectPosition": "center 40%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "ef2840ae-ddb4-4864-b053-8bf14d548a27",
+      "slug": "pintor-i",
+      "title": "Pintor I",
+      "category": "industria",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de indústria e produção",
+        "objectPosition": "center 32%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    },
+    {
+      "id": "8b4fc43c-962e-4c6d-b662-5d1c14ccac27",
+      "slug": "ajudante-geral",
+      "title": "Ajudante geral",
+      "category": "administrativo",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Ajudante geral",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": null,
+        "source": "institutional",
+        "altText": "Identidade neutra para a vaga de Ajudante geral",
+        "objectPosition": null,
+        "illustrative": false
+      },
+      "bunker": null,
+      "pending": {
+        "card": true,
+        "hero": true,
+        "specific": true
+      }
+    },
+    {
+      "id": "6a17f9ca-0c18-42a9-9194-e005bc175f51",
+      "slug": "analista-rh-folha-de-pagamento",
+      "title": "Analista de RH - Folha de Pagamento",
+      "category": "rh",
+      "city": "Arujá",
+      "state": "SP",
+      "company": null,
+      "disclosure": "confidencial",
+      "cmsImage": null,
+      "sourceArtDiscarded": false,
+      "card": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de recursos humanos",
+        "objectPosition": "center 38%",
+        "illustrative": true
+      },
+      "hero": {
+        "kind": "confidential",
+        "imageUrl": "/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+        "source": "illustrative-photo",
+        "altText": "Fotografia ilustrativa de recursos humanos",
+        "objectPosition": "center 38%",
+        "illustrative": true
+      },
+      "bunker": null,
+      "pending": {
+        "card": false,
+        "hero": false,
+        "specific": true
+      }
+    }
+  ]
+}
