@@ -44,6 +44,7 @@ function mapJobRow(row: Record<string, unknown>): Job {
     location_detail: row.location_detail as string | null,
     status: row.status as Job['status'],
     published_at: row.published_at as string | null,
+    expires_at: (row.expires_at as string | null) ?? null,
     closed_at: row.closed_at as string | null,
     filled_at: row.filled_at as string | null,
     views_count: row.views_count as number,
@@ -67,6 +68,9 @@ function mapJobListItemRow(row: Record<string, unknown>): JobListItem {
     ...job,
     company_name: companies?.name ?? companies?.trading_name ?? undefined,
     company_logo_url: companies?.logo_url ?? undefined,
+    // Autorização explícita de uso da marca. `undefined` mantém o comportamento
+    // atual (logo público); `false` revoga a exibição no portal.
+    logo_autorizado: metadata?.logo_autorizado === false ? false : undefined,
     imagem_url: metadata?.imagem_url as string | undefined,
   };
 }
@@ -181,20 +185,15 @@ export const jobsRepository = {
   /**
    * Get a single job by ID
    */
-  async getById(
-    id: string,
-    tenantId?: string,
-  ): Promise<RepositoryResult<Job>> {
+  async getById(id: string, tenantId?: string): Promise<RepositoryResult<Job>> {
     try {
       if (!isUuid(id)) return { data: null, error: null };
-      if (tenantId !== undefined && !isUuid(tenantId)) return { data: null, error: null };
+      if (tenantId !== undefined && !isUuid(tenantId))
+        return { data: null, error: null };
       const supabase = getSupabaseClient();
       if (!supabase) throw new Error('Supabase client not available');
 
-      let query = supabase
-        .from('jobs')
-        .select('*')
-        .eq('id', id);
+      let query = supabase.from('jobs').select('*').eq('id', id);
 
       if (tenantId?.trim()) {
         query = query.eq('tenant_id', tenantId);

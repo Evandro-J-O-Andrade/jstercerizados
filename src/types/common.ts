@@ -121,6 +121,7 @@ export interface Vaga {
   titulo: string;
   empresa?: string;
   empresaLogo?: string;
+  empresaLogoAutorizado?: boolean;
   imagemUrl?: string;
   cidade?: string;
   estado?: string;

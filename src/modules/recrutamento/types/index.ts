@@ -113,6 +113,7 @@ export interface Job {
   location_detail: string | null;
   status: JobStatus;
   published_at: string | null;
+  expires_at?: string | null;
   closed_at: string | null;
   filled_at: string | null;
   views_count: number;
@@ -130,6 +131,7 @@ export interface Job {
 export interface JobListItem extends Job {
   company_name?: string;
   company_logo_url?: string;
+  logo_autorizado?: boolean;
   imagem_url?: string;
   stage_name?: string;
   process_id?: string;
@@ -307,7 +309,13 @@ export interface TalentPoolMembership {
 
 export type TalentPoolPerson = Pick<
   Database['public']['Tables']['people']['Row'],
-  'id' | 'full_name' | 'email' | 'phone' | 'status' | 'created_at' | 'updated_at'
+  | 'id'
+  | 'full_name'
+  | 'email'
+  | 'phone'
+  | 'status'
+  | 'created_at'
+  | 'updated_at'
 >;
 
 /**
@@ -738,8 +746,9 @@ export interface CreateDemandInput {
   service_id?: string | null;
 }
 
-export interface UpdateDemandInput
-  extends Partial<Omit<CreateDemandInput, 'tenant_id'>> {
+export interface UpdateDemandInput extends Partial<
+  Omit<CreateDemandInput, 'tenant_id'>
+> {
   id: string;
 }
 

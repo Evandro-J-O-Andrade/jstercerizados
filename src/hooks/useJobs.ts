@@ -1,9 +1,57 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { jobsRepository } from '@/modules/recrutamento/repositories/jobs.repository';
-import type { JobListItem, JobStatus, ContractType, WorkMode, Seniority } from '@/modules/recrutamento/types';
+import type {
+  JobListItem,
+  JobStatus,
+  ContractType,
+  WorkMode,
+  Seniority,
+} from '@/modules/recrutamento/types';
 import type { Vaga } from '@/types/common';
 
-function mapJobListItemToVaga(job: JobListItem): Vaga {
+function metadataString(
+  metadata: Record<string, unknown>,
+  ...keys: string[]
+): string | undefined {
+  for (const key of keys) {
+    const value = metadata[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return undefined;
+}
+
+function metadataPositiveNumber(
+  metadata: Record<string, unknown>,
+  ...keys: string[]
+): number | undefined {
+  for (const key of keys) {
+    const value = metadata[key];
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      return value;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Vaga expirada não é oportunidade disponível.
+ *
+ * O `expires_at` real vive na coluna do banco; instalações antigas também
+ * gravam o prazo em `metadata.expires_at`. Datas inválidas não expiram nada.
+ */
+export function isPubliclyExpired(
+  job: Pick<JobListItem, 'expires_at' | 'metadata'>,
+  now: number = Date.now(),
+): boolean {
+  const raw =
+    job.expires_at ??
+    metadataString(job.metadata || {}, 'expires_at', 'expiresAt');
+  if (!raw) return false;
+  const time = new Date(raw).getTime();
+  return Number.isFinite(time) && time <= now;
+}
+
+export function mapJobListItemToVaga(job: JobListItem): Vaga {
   const contractTypeMap: Record<ContractType, Vaga['tipo_contrato']> = {
     clt: 'CLT',
     internship: 'ESTAGIO',
@@ -37,30 +85,52 @@ function mapJobListItemToVaga(job: JobListItem): Vaga {
     cancelled: 'ARQUIVADA',
   };
 
+  const metadata = job.metadata || {};
+  const workSchedule = metadataString(
+    metadata,
+    'workSchedule',
+    'work_schedule',
+  );
+
   return {
     id: job.id,
     slug: job.slug,
     titulo: job.title,
     empresa: job.company_name,
     empresaLogo: job.company_logo_url,
+    empresaLogoAutorizado: job.logo_autorizado,
     imagemUrl: job.imagem_url ?? undefined,
     cidade: job.city ?? undefined,
     estado: job.state ?? undefined,
-    tipo_contrato: job.contract_type ? contractTypeMap[job.contract_type] : undefined,
-    tipoContrato: job.contract_type ? contractTypeMap[job.contract_type] : undefined,
+    tipo_contrato: job.contract_type
+      ? contractTypeMap[job.contract_type]
+      : undefined,
+    tipoContrato: job.contract_type
+      ? contractTypeMap[job.contract_type]
+      : undefined,
     nivel: job.seniority ? seniorityMap[job.seniority] : undefined,
     salario_min: job.salary_min ?? undefined,
     salarioMin: job.salary_min ?? undefined,
     salario_max: job.salary_max ?? undefined,
     salarioMax: job.salary_max ?? undefined,
-    salario_tipo: job.salary_type === 'range' ? 'mensal' : job.salary_type === 'monthly' ? 'mensal' : 'hora',
-    salarioTipo: job.salary_type === 'range' ? 'mensal' : job.salary_type === 'monthly' ? 'mensal' : 'hora',
+    salario_tipo:
+      job.salary_type === 'range'
+        ? 'mensal'
+        : job.salary_type === 'monthly'
+          ? 'mensal'
+          : 'hora',
+    salarioTipo:
+      job.salary_type === 'range'
+        ? 'mensal'
+        : job.salary_type === 'monthly'
+          ? 'mensal'
+          : 'hora',
     salarioTexto:
       job.salary_min && job.salary_max
         ? `${job.salary_min.toLocaleString('pt-BR')} – ${job.salary_max.toLocaleString('pt-BR')}`
         : job.salary_min
-        ? `${job.salary_min.toLocaleString('pt-BR')}/mês`
-        : 'A combinar',
+          ? `${job.salary_min.toLocaleString('pt-BR')}/mês`
+          : 'A combinar',
     modalidade: job.work_mode ? workModeMap[job.work_mode] : undefined,
     beneficios: job.benefits
       ? job.benefits
@@ -71,15 +141,17 @@ function mapJobListItemToVaga(job: JobListItem): Vaga {
     requisitos: job.requirements ?? undefined,
     descricao: job.description ?? undefined,
     responsibilities: job.responsibilities ?? undefined,
-    area: undefined,
-    workload: job.work_hours ?? undefined,
-    work_schedule: undefined,
-    workSchedule: undefined,
-    vagas: undefined,
+    area: metadataString(metadata, 'area'),
+    workload:
+      metadataString(metadata, 'workload') ?? job.work_hours ?? undefined,
+    work_schedule: workSchedule,
+    workSchedule,
+    vagas: metadataPositiveNumber(metadata, 'vacancies', 'vagas'),
     status: job.status ? statusMap[job.status] : 'BORRAR',
     data_publicacao: job.published_at ?? job.created_at,
     dataPublicacao: job.published_at ?? job.created_at,
-    expiresAt: undefined,
+    expiresAt:
+      job.expires_at ?? metadataString(metadata, 'expires_at', 'expiresAt'),
     viewsCount: job.views_count,
     created_at: job.created_at,
     updated_at: job.updated_at,
@@ -111,7 +183,9 @@ export function useJobs(
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Erro ao carregar vagas');
+          setError(
+            err instanceof Error ? err.message : 'Erro ao carregar vagas',
+          );
         }
       })
       .finally(() => {
@@ -127,7 +201,12 @@ export function useJobs(
     jobs: items,
     isLoading,
     error,
-    refetch: () => jobsRepository.list({ tenant_id: tenantId ?? '', status: filters?.status, search: filters?.search }),
+    refetch: () =>
+      jobsRepository.list({
+        tenant_id: tenantId ?? '',
+        status: filters?.status,
+        search: filters?.search,
+      }),
   };
 }
 
@@ -135,6 +214,7 @@ export function usePublicJobs(filters?: {
   status?: JobStatus;
   search?: string;
 }) {
+  const search = filters?.search;
   const [items, setItems] = useState<JobListItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -145,13 +225,15 @@ export function usePublicJobs(filters?: {
     setError(null);
 
     jobsRepository
-      .getPublished('', filters)
+      .getPublished('', { search })
       .then((result) => {
         if (!cancelled && !result.error) setItems(result.data || []);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Erro ao carregar vagas');
+          setError(
+            err instanceof Error ? err.message : 'Erro ao carregar vagas',
+          );
         }
       })
       .finally(() => {
@@ -161,13 +243,13 @@ export function usePublicJobs(filters?: {
     return () => {
       cancelled = true;
     };
-  }, [filters?.status, filters?.search]);
+  }, [search]);
 
   return {
     jobs: items,
     isLoading,
     error,
-    refetch: () => jobsRepository.getPublished('', filters),
+    refetch: () => jobsRepository.getPublished('', { search }),
   };
 }
 
@@ -196,7 +278,9 @@ export function usePublicJob(slug?: string) {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Erro ao carregar vaga');
+          setError(
+            err instanceof Error ? err.message : 'Erro ao carregar vaga',
+          );
         }
       })
       .finally(() => {
@@ -213,7 +297,8 @@ export function usePublicJob(slug?: string) {
     isLoading,
     error,
     isNotFound: !isLoading && !error && item === null,
-    refetch: () => slug && jobsRepository.getBySlug('', slug, { publishedOnly: true }),
+    refetch: () =>
+      slug && jobsRepository.getBySlug('', slug, { publishedOnly: true }),
   };
 }
 
@@ -251,7 +336,7 @@ export function usePublicJobsAsVagas(opts?: {
         return;
       }
 
-      const rows = result.data || [];
+      const rows = (result.data || []).filter((job) => !isPubliclyExpired(job));
 
       if (rows.length > 0) {
         const mapped = rows.map(mapJobListItemToVaga);
@@ -322,7 +407,11 @@ export function usePublicJobBySlugAsVaga(slug?: string) {
         return;
       }
 
-      setItem(result.data ? mapJobListItemToVaga(result.data) : null);
+      setItem(
+        result.data && !isPubliclyExpired(result.data)
+          ? mapJobListItemToVaga(result.data)
+          : null,
+      );
     } catch (err) {
       setItem(null);
       setError(err instanceof Error ? err.message : 'Erro ao carregar vaga');
