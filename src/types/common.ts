@@ -117,6 +117,7 @@ export interface ServiceCta {
 /** @deprecated Use Job from src/types/domain instead. */
 export interface Vaga {
   id: string;
+  tenantId?: string;
   slug: string;
   titulo: string;
   empresa?: string;

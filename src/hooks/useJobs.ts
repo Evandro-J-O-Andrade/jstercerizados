@@ -94,6 +94,7 @@ export function mapJobListItemToVaga(job: JobListItem): Vaga {
 
   return {
     id: job.id,
+    tenantId: job.tenant_id,
     slug: job.slug,
     titulo: job.title,
     empresa: job.company_name,

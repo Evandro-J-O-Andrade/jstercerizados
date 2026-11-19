@@ -43,6 +43,15 @@ beforeEach(() => {
 
 vi.mock('@/lib/supabase', () => ({ getSupabaseClient: vi.fn(() => null) }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: vi.fn(() => ({
+    isAuthenticated: false,
+    isLoading: false,
+    person: null,
+    currentTenantId: null,
+  })),
+}));
+
 vi.mock('@/components/ui/SafeImage', () => ({
   SafeImage: ({ alt }: { alt: string }) => <img alt={alt} src="" />,
 }));
@@ -138,41 +147,19 @@ describe('ServiceRequestForm (solicitação de serviço)', () => {
 describe('JobApplicationForm (candidatura)', () => {
   const job = {
     id: 'vaga-1',
+    tenantId: 'tenant-1',
     title: 'Operador de Empresa',
     city: 'Santos',
     state: 'SP',
+    slug: 'operador-de-empresa',
   };
 
-  it('não confirma candidatura inexistente', async () => {
-    vi.spyOn(window, 'open').mockImplementation(vi.fn());
-
+  it('não confirma candidatura inexistente para visitante', () => {
     renderPage(<JobApplicationForm job={job} />);
 
-    fireEvent.change(screen.getByLabelText(/nome completo/i), {
-      target: { value: 'Ana Souza' },
-    });
-    fireEvent.change(screen.getByLabelText(/e-mail/i), {
-      target: { value: 'ana@example.com' },
-    });
-    fireEvent.change(screen.getByLabelText(/telefone/i), {
-      target: { value: '11999998888' },
-    });
-    fireEvent.change(screen.getByLabelText(/^cidade/i), {
-      target: { value: 'Santos' },
-    });
-    fireEvent.click(
-      screen.getByRole('checkbox', { name: /autorizo o tratamento/i }),
-    );
-    fireEvent.click(
-      screen.getByRole('button', { name: /continuar no whatsapp/i }),
-    );
-
-    await waitFor(() =>
-      expect(screen.getByText(/Mensagem preparada/i)).toBeTruthy(),
-    );
+    expect(screen.getByText(/Entre para se candidatar/i)).toBeTruthy();
     expect(screen.queryByText(/Candidatura enviada!/i)).toBeNull();
-    // O texto diferencia "abrir a conversa" de "enviar de fato".
-    expect(screen.getByText(/Envie a mensagem no aplicativo/i)).toBeTruthy();
+    expect(screen.queryByText(/Candidatura registrada/i)).toBeNull();
   });
 });
 

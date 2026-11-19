@@ -1,196 +1,229 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  CheckCircle2,
+  FileCheck2,
+  LogIn,
+  UserRound,
+} from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { SubmissionPreparedNotice } from '@/components/forms/SubmissionPreparedNotice';
-import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
-import { Select } from '@/components/ui/Select';
-import { COMPANY, getWhatsAppUrl } from '@/config';
-import { Mail, MapPin, Clock, MessageCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { buildJobApplicationMessage } from '@/utils/message-builder';
+import {
+  JobApplicationError,
+  submitOwnJobApplication,
+  type SubmitOwnJobApplicationResult,
+} from '@/services/job-application.service';
 
-const applicationSchema = z.object({
-  name: z.string().min(2, 'Nome é obrigatório'),
-  email: z.string().email('E-mail inválido'),
-  phone: z.string().min(10, 'Telefone deve ter pelo menos 10 caracteres'),
-  city: z.string().min(2, 'Cidade é obrigatória'),
-  contract: z.string().optional(),
-  experience: z.string().optional(),
-  message: z.string().optional(),
-  lgpd: z.boolean().refine((val) => val === true, {
-    message: 'Você precisa aceitar o consentimento LGPD',
-  }),
-});
+interface JobApplicationFormProps {
+  job: {
+    id: string;
+    tenantId?: string;
+    title: string;
+    city: string;
+    state: string;
+    slug?: string;
+  };
+}
+function protocolOf(applicationId: string): string {
+  return applicationId.slice(0, 8).toUpperCase();
+}
 
-type ApplicationFormData = z.infer<typeof applicationSchema>;
-
-const contractOptions = [
-  { value: 'clt', label: 'CLT' },
-  { value: 'internship', label: 'Estágio' },
-  { value: 'temporary', label: 'Temporário' },
-  { value: 'freelance', label: 'Freelance' },
-  { value: 'contracted', label: 'Contratado' },
-];
-
-export function JobApplicationForm({
-  job,
-}: {
-  job: { id: string; title: string; city: string; state: string };
-}) {
+export function JobApplicationForm({ job }: JobApplicationFormProps) {
+  const { isAuthenticated, isLoading, person, currentTenantId } = useAuth();
+  const [coverLetter, setCoverLetter] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  /** "Mensagem preparada" ≠ "candidatura enviada": o envio só existe no WhatsApp. */
-  const [prepared, setPrepared] = useState(false);
+  const [result, setResult] = useState<SubmitOwnJobApplicationResult | null>(
+    null,
+  );
+  const [error, setError] = useState<string | null>(null);
+  const returnPath = `/vagas/${job.slug ?? ''}`.replace(/\/$/, '');
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<ApplicationFormData>({
-    resolver: zodResolver(applicationSchema),
-  });
+  if (isLoading) {
+    return (
+      <Card variant="default" className="rounded-2xl p-6 sm:p-8">
+        <p role="status" className="text-muted-foreground text-sm">
+          Verificando sua sessão para a candidatura…
+        </p>
+      </Card>
+    );
+  }
 
-  const onSubmit = async (data: ApplicationFormData) => {
+  if (!isAuthenticated) {
+    return (
+      <Card variant="default" className="rounded-2xl p-6 sm:p-8">
+        <div className="flex items-start gap-4">
+          <div className="bg-primary/10 text-primary rounded-xl p-3">
+            <LogIn aria-hidden="true" className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-foreground text-xl font-bold">
+              Entre para se candidatar
+            </h3>
+            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+              Sua conta protege seus dados, evita candidaturas duplicadas e
+              permite acompanhar o processo seletivo.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                to="/login"
+                state={{ from: { pathname: returnPath } }}
+                className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 items-center rounded-lg px-5 py-2.5 text-sm font-semibold"
+              >
+                Entrar para se candidatar
+              </Link>
+              <Link
+                to="/cadastro/candidato"
+                className="border-border text-foreground hover:bg-muted inline-flex min-h-11 items-center rounded-lg border px-5 py-2.5 text-sm font-semibold"
+              >
+                Criar conta de candidato
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  if (
+    !person ||
+    !currentTenantId ||
+    !job.tenantId ||
+    currentTenantId !== job.tenantId
+  ) {
+    return (
+      <Card variant="default" className="rounded-2xl p-6 sm:p-8">
+        <div className="flex items-start gap-4">
+          <AlertCircle
+            aria-hidden="true"
+            className="text-warning mt-1 h-5 w-5 shrink-0"
+          />
+          <div>
+            <h3 className="text-foreground font-semibold">
+              Complete o contexto da sua conta
+            </h3>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Selecione a empresa vinculada ao seu cadastro e confirme seu
+              perfil antes de enviar a candidatura.
+            </p>
+            <Link
+              to="/selecionar-tenant"
+              state={{ from: { pathname: returnPath } }}
+              className="text-primary mt-4 inline-flex min-h-11 items-center font-semibold underline"
+            >
+              Selecionar empresa
+            </Link>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  const jobTenantId = job.tenantId;
+
+  if (result) {
+    const isExisting = result.status === 'existing';
+    return (
+      <Card variant="default" className="rounded-2xl p-6 sm:p-8">
+        <div role="status" className="flex items-start gap-4">
+          <CheckCircle2
+            aria-hidden="true"
+            className="text-success mt-1 h-6 w-6 shrink-0"
+          />
+          <div>
+            <h3 className="text-foreground text-xl font-bold">
+              {isExisting
+                ? 'Você já se candidatou a esta vaga'
+                : 'Candidatura registrada'}
+            </h3>
+            <p className="text-muted-foreground mt-2 text-sm">
+              {isExisting
+                ? 'Mantivemos a candidatura original para evitar registros duplicados.'
+                : 'A J&S Empregos LTDA recebeu sua candidatura no sistema.'}
+            </p>
+            <p className="text-foreground mt-4 text-sm font-semibold">
+              Protocolo: {protocolOf(result.applicationId)}
+            </p>
+            <Link
+              to="/candidato/candidaturas"
+              className="text-primary mt-4 inline-flex min-h-11 items-center gap-2 font-semibold underline"
+            >
+              <FileCheck2 aria-hidden="true" className="h-4 w-4" />
+              Acompanhar candidaturas
+            </Link>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setIsSubmitting(true);
-
+    setError(null);
     try {
-      const message = buildJobApplicationMessage({
-        jobTitle: job.title,
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        city: data.city,
-        contract: data.contract,
-        experience: data.experience,
-        message: data.message,
+      const submission = await submitOwnJobApplication({
+        jobId: job.id,
+        tenantId: jobTenantId,
+        personId: person.id,
+        coverLetter,
       });
-
-      // A candidatura é concluída no WhatsApp, não aqui. A versão anterior fazia
-      // um `fetch(..., { method: 'HEAD', mode: 'no-cors' })` cuja resposta é
-      // SEMPRE opaca (`type: 'opaque'`), de modo que a checagem de erro nunca
-      // disparava e a tela exibia "Candidatura enviada!" sem nada ter sido
-      // enviado. Abrir a conversa é uma ação real e verificável; confirmar
-      // recebimento, não.
-      window.open(
-        getWhatsAppUrl(COMPANY.whatsapp, message),
-        '_blank',
-        'noopener,noreferrer',
+      setResult(submission);
+    } catch (submissionError) {
+      setError(
+        submissionError instanceof JobApplicationError
+          ? submissionError.message
+          : 'Não foi possível registrar sua candidatura. Tente novamente.',
       );
-      setPrepared(true);
-      reset();
-    } catch (err) {
-      console.error('Erro ao preparar candidatura:', err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (prepared) {
-    // Estado honesto compartilhado: a candidatura só existe depois que o
-    // candidato envia a mensagem no WhatsApp.
-    return (
-      <SubmissionPreparedNotice
-        contexto="sua candidatura"
-        onRetry={() => setPrepared(false)}
-      />
-    );
-  }
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={onSubmit} noValidate>
       <Card variant="default" className="rounded-2xl p-6 sm:p-8">
-        <div className="mb-6">
-          <h3 className="text-foreground mb-2 text-xl font-bold">
-            Candidatar-se à vaga
-          </h3>
-          <p className="text-muted-foreground text-sm">
-            Preencha os dados e continue no WhatsApp da {COMPANY.name} para
-            enviar sua mensagem e anexar o currículo.
+        <div className="flex items-start gap-4">
+          <div className="bg-primary/10 text-primary rounded-xl p-3">
+            <UserRound aria-hidden="true" className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-foreground text-xl font-bold">
+              Candidatar-se como {person.full_name}
+            </h3>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Usaremos os dados e o currículo já cadastrados no seu perfil. Você
+              poderá acompanhar o andamento na Área do Candidato.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <Textarea
+            id="job-cover-letter"
+            label="Apresentação ao recrutador (opcional)"
+            value={coverLetter}
+            onChange={(event) => setCoverLetter(event.target.value)}
+            rows={5}
+            maxLength={3000}
+            placeholder="Conte brevemente por que esta oportunidade combina com seu perfil."
+          />
+          <p className="text-muted-foreground mt-2 text-xs">
+            Nenhum arquivo novo será enviado nesta etapa. Atualize seu currículo
+            pela Área do Candidato antes de continuar, se necessário.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
-            label="Nome completo"
-            error={errors.name?.message}
-            {...register('name')}
-          />
-          <Input
-            label="E-mail"
-            type="email"
-            error={errors.email?.message}
-            {...register('email')}
-          />
-          <Input
-            label="Telefone/WhatsApp"
-            error={errors.phone?.message}
-            {...register('phone')}
-          />
-          <Input
-            label="Cidade"
-            error={errors.city?.message}
-            {...register('city')}
-          />
-          <Select
-            label="Tipo de contrato desejado"
-            error={errors.contract?.message}
-            {...register('contract')}
+        {error && (
+          <div
+            role="alert"
+            className="border-destructive/30 bg-destructive/10 text-destructive mt-5 rounded-xl border p-4 text-sm"
           >
-            {contractOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </Select>
-          <Input
-            label="Experiência profissional"
-            error={errors.experience?.message}
-            {...register('experience')}
-            placeholder="Ex.: 2 anos em atendimento"
-          />
-        </div>
-
-        <div className="mt-4">
-          <Textarea
-            label="Mensagem"
-            error={errors.message?.message}
-            {...register('message')}
-            rows={4}
-            placeholder="Conte um pouco sobre você..."
-          />
-        </div>
-
-        <div className="mt-4">
-          <label className="text-muted-foreground mb-1 flex items-center gap-2 text-sm font-medium">
-            <input
-              type="checkbox"
-              className="text-primary focus:ring-primary h-4 w-4 rounded"
-              {...register('lgpd')}
-            />
-            Autorizo o tratamento dos meus dados pessoais para esta candidatura.
-          </label>
-          {errors.lgpd && (
-            <p className="text-destructive mt-1 text-sm">
-              {errors.lgpd.message}
-            </p>
-          )}
-        </div>
-
-        <p className="text-muted-foreground mt-4 text-xs leading-relaxed">
-          A candidatura é concluída no WhatsApp, onde você também pode anexar o
-          currículo. Para participar de outras seleções,{' '}
-          <Link
-            to="/trabalhe-conosco"
-            className="text-primary font-semibold underline"
-          >
-            cadastre seu currículo no banco de talentos
-          </Link>
-          .
-        </p>
+            {error}
+          </div>
+        )}
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Button
@@ -200,24 +233,15 @@ export function JobApplicationForm({
             loading={isSubmitting}
             disabled={isSubmitting}
           >
-            <MessageCircle className="mr-2 h-4 w-4" />
-            Continuar no WhatsApp
+            <FileCheck2 className="mr-2 h-4 w-4" aria-hidden="true" />
+            Enviar candidatura
           </Button>
-
-          <div className="text-muted-foreground flex flex-col gap-1 text-xs">
-            <span className="flex items-center gap-2">
-              <Mail className="h-3.5 w-3.5" />
-              {COMPANY.email}
-            </span>
-            <span className="flex items-center gap-2">
-              <Clock className="h-3.5 w-3.5" />
-              Segunda a sexta: 08h às 18h
-            </span>
-            <span className="flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5" />
-              {COMPANY.address.city} - SP
-            </span>
-          </div>
+          <Link
+            to="/candidato/perfil"
+            className="text-primary inline-flex min-h-11 items-center font-semibold underline"
+          >
+            Revisar meu perfil
+          </Link>
         </div>
       </Card>
     </form>

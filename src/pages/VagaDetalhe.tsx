@@ -246,7 +246,9 @@ export default function VagaDetalhe() {
       ? `${formatCurrency(vaga.salarioMin)}${
           vaga.salarioTipo === 'hora' ? ' / hora' : ''
         }${
-          vaga.salarioTipo !== 'hora' && vaga.salarioMax
+          vaga.salarioTipo !== 'hora' &&
+          vaga.salarioMax != null &&
+          vaga.salarioMax !== vaga.salarioMin
             ? ' – ' + formatCurrency(vaga.salarioMax)
             : ''
         }`
@@ -633,17 +635,18 @@ export default function VagaDetalhe() {
               </h2>
             </div>
             <p className="jse-vp__notice">
-              O formulário abaixo prepara sua mensagem de candidatura. O envio
-              dos dados e do currículo acontece na conversa de WhatsApp aberta
-              pela {COMPANY.name}. Você também pode cadastrar seu perfil no
-              banco de talentos para outras oportunidades.
+              Entre com sua conta de candidato para registrar a candidatura no
+              sistema e acompanhar o processo seletivo. O currículo utilizado é
+              o que estiver salvo no seu perfil.
             </p>
             <JobApplicationForm
               job={{
                 id: vaga.id,
+                tenantId: vaga.tenantId,
                 title: vaga.titulo,
                 city: vaga.cidade ?? '',
                 state: vaga.estado ?? '',
+                slug: vaga.slug,
               }}
             />
           </section>
