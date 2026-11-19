@@ -57,7 +57,11 @@ describe('buildWebSiteSchema', () => {
     expect(schema.name).toBe(COMPANY.brand || 'J&S Empregos');
     expect(schema.url).toBe(`${SITE_URL}/`);
     expect(schema.inLanguage).toBe('pt-BR');
-    expect(schema.alternateName).toEqual(['J&S Empregos', 'JS Empregos', 'JSEmpregos']);
+    expect(schema.alternateName).toEqual([
+      'J&S Empregos',
+      'JS Empregos',
+      'JSEmpregos',
+    ]);
     expect(schema.publisher).toEqual({
       '@type': 'Organization',
       name: COMPANY.name,
@@ -77,9 +81,25 @@ describe('buildJobPostingSchema', () => {
   };
 
   it('returns null when required fields are missing (datePosted/title/description)', () => {
-    expect(buildJobPostingSchema({ title: 'A', description: 'D', slug: 'a' })).toBeNull();
-    expect(buildJobPostingSchema({ title: 'A', description: '', slug: 'a', datePosted: '2026-08-01' })).toBeNull();
-    expect(buildJobPostingSchema({ title: '', description: 'D', slug: 'a', datePosted: '2026-08-01' })).toBeNull();
+    expect(
+      buildJobPostingSchema({ title: 'A', description: 'D', slug: 'a' }),
+    ).toBeNull();
+    expect(
+      buildJobPostingSchema({
+        title: 'A',
+        description: '',
+        slug: 'a',
+        datePosted: '2026-08-01',
+      }),
+    ).toBeNull();
+    expect(
+      buildJobPostingSchema({
+        title: '',
+        description: 'D',
+        slug: 'a',
+        datePosted: '2026-08-01',
+      }),
+    ).toBeNull();
   });
 
   it('creates valid JobPosting schema with required fields and canonical URL', () => {
@@ -102,6 +122,18 @@ describe('buildJobPostingSchema', () => {
       '@type': 'Organization',
       name: 'Confidencial',
     });
+  });
+
+  it('emits the job image as an absolute URL', () => {
+    const schema = buildJobPostingSchema({
+      ...validParams,
+      image:
+        '/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp',
+    });
+
+    expect(schema!.image).toEqual([
+      `${SITE_URL}/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp`,
+    ]);
   });
 
   it('uses provided authorized employer and URL when informed', () => {
@@ -216,7 +248,11 @@ describe('getOrganizationSchema', () => {
     expect(schema.name).toBe(COMPANY.name);
     expect(schema.url).toBe(`${SITE_URL}/`);
     expect(String(schema.logo)).toContain(SITE_URL);
-    expect(schema.alternateName).toEqual(['J&S Empregos', 'JS Empregos', 'JSEmpregos']);
+    expect(schema.alternateName).toEqual([
+      'J&S Empregos',
+      'JS Empregos',
+      'JSEmpregos',
+    ]);
     expect(Array.isArray(schema.contactPoint)).toBe(true);
     expect(schema.contactPoint).toHaveLength(2);
   });

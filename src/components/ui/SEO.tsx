@@ -35,6 +35,15 @@ export interface ArticleSchemaInput {
   dateModified?: string;
   authorName?: string;
   slug?: string;
+  /**
+   * Tipo de `Article` emitido. Guias e artigos do blog usam `BlogPosting`
+   * (default); notícias e reportagens usam `NewsArticle`, que descreve
+   * acontecimento com data e editoria. A escolha segue a natureza real do
+   * conteúdo — não é decorativa.
+   */
+  schemaType?: 'BlogPosting' | 'NewsArticle';
+  /** Editoria seccional (ex.: "Notícias de Emprego"), usada por `NewsArticle`. */
+  articleSection?: string;
 }
 
 interface SEOProps {
@@ -67,6 +76,7 @@ interface SEOProps {
     benefits?: string[];
     requirements?: string;
     responsibilities?: string;
+    image?: string;
     slug: string;
   };
 }
@@ -99,7 +109,7 @@ export function SEO({
   const pageTitle = title ?? SEO_CONFIG.title;
   const pageDesc = description ?? SEO_CONFIG.description;
   const pageKeywords = keywords ?? SEO_CONFIG.keywords;
-  const pageImage = toAbsoluteUrl(image ?? '/images/brand/og-image.svg');
+  const pageImage = toAbsoluteUrl(image ?? '/images/brand/og-image.jpg');
   const ogType = type === 'Article' || jobPosting ? 'article' : (type === 'Service' ? 'website' : 'website');
 
   useEffect(() => {
@@ -205,13 +215,16 @@ export function SEO({
       image: pageImage,
     };
     const art: Record<string, unknown> = {
-      '@type': 'BlogPosting',
+      '@type': artSource.schemaType || 'BlogPosting',
       headline: artSource.headline || pageTitle,
       description: artSource.description || pageDesc,
       url,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
       publisher: { '@id': SITE_URL + '/#organization' },
     };
+    if (artSource.articleSection) {
+      art.articleSection = artSource.articleSection;
+    }
     if (artSource.image || pageImage) art.image = [artSource.image || pageImage];
     if (artSource.datePublished) art.datePublished = artSource.datePublished;
     if (artSource.dateModified || artSource.datePublished) {

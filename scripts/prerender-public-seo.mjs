@@ -132,7 +132,7 @@ function trimDesc(s, max = 160) {
 function absUrl(p) { return SITE_URL + (p === '/' ? '/' : p); }
 function isAbsUrl(v) { return /^https?:\/\//i.test(String(v || '')); }
 function toPublicImageUrl(v) {
-  if (!v) return absUrl('/images/brand/og-image.svg');
+  if (!v) return absUrl('/images/brand/og-image.jpg');
   if (isAbsUrl(v)) return String(v);
   return absUrl(String(v).startsWith('/') ? v : `/${v}`);
 }
@@ -176,27 +176,29 @@ async function fetchAll(supabase, table, select, build) {
 }
 
 function buildStaticEntries() {
-  return STATIC_PATHS.map(p => { const m = STATIC_META[p]; return { kind: 'static', path: p, name: m.h1, title: m.title, description: trimDesc(m.description), h1: m.h1, intro: m.intro, image: '/images/brand/og-image.svg', source: null }; });
+  return STATIC_PATHS.map(p => { const m = STATIC_META[p]; return { kind: 'static', path: p, name: m.h1, title: m.title, description: trimDesc(m.description), h1: m.h1, intro: m.intro, image: '/images/brand/og-image.jpg', source: null }; });
 }
 function buildJobEntry(job) {
   const name = safeText(job.title); const city = safeText(job.city); const loc = city ? `${city}${job.state ? '/' + safeText(job.state) : ''}` : '';
   const title = `${name}${city ? ` em ${city}` : ''} — Vaga de Emprego | ${BRAND}`;
   const desc = trimDesc(job.description || `Vaga de ${name}${loc ? ` em ${loc}` : ''}. Confira requisitos e candidate-se pela J&S Empregos.`);
-  const image = toPublicImageUrl(job.company_logo_url || '/images/brand/og-image.svg');
+  // Imagem própria da vaga (CMS) → logo do contratante → marca. Nunca SVG
+  // quando houver imagem raster real disponível.
+  const image = toPublicImageUrl(job.imagem_url || job.company_logo_url || '/images/brand/og-image.jpg');
   return { kind: 'job', path: `/vagas/${job.slug}`, name, title, description: desc, h1: name, intro: desc, image, source: job, lastmod: toDate(job.updated_at || job.published_at || job.created_at) };
 }
 function buildServiceEntry(svc) {
   const name = safeText(svc.name);
   const title = `${safeText(svc.seo_title) || name} | ${BRAND}`;
   const desc = trimDesc(svc.seo_description || svc.short_description || svc.description || `Conheça o serviço ${name} da J&S Empregos.`);
-  const image = toPublicImageUrl(svc.hero_image_url || svc.card_image_url || '/images/brand/og-image.svg');
+  const image = toPublicImageUrl(svc.hero_image_url || svc.card_image_url || '/images/brand/og-image.jpg');
   return { kind: 'service', path: `/servicos/${svc.slug}`, name, title, description: desc, h1: name, intro: trimDesc(svc.short_description || svc.description || desc, 220), image, source: svc, lastmod: toDate(svc.published_at) };
 }
 function buildBlogEntry(post) {
   const name = safeText(post.title);
   const title = `${safeText(post.seo_title) || name} | ${BRAND}`;
   const desc = trimDesc(post.seo_description || post.excerpt || post.meta_description || `Leia "${name}" no blog da J&S Empregos.`);
-  const image = toPublicImageUrl(post.cover_image_url || '/images/brand/og-image.svg');
+  const image = toPublicImageUrl(post.cover_image_url || '/images/brand/og-image.jpg');
   return { kind: 'blog', path: `/blog/${post.slug}`, name, title, description: desc, h1: name, intro: trimDesc(post.excerpt || post.meta_description || desc, 220), image, source: post, lastmod: toDate(post.updated_at || post.published_at || post.created_at) };
 }
 /**
@@ -218,7 +220,7 @@ function buildLocalBlogEntry(article) {
     // Capa editorial do kit quando o tema tem arte; sem arte, mantém a imagem
     // institucional genérica (nunca aponta para arquivo inexistente).
     image: toPublicImageUrl(
-      article.coverImage || article.cover_image || '/images/brand/og-image.svg',
+      article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
     ),
     // `localArticle` mantém os campos do JSON separados do formato do Supabase:
     // as datas já são 'YYYY-MM-DD' e não devem ser reinterpretadas por fuso.
@@ -340,10 +342,12 @@ function pageSchema(entry) {
     const desc = safeText(j.description || entry.description);
     if (entry.name && desc && posted) {
       const posting = { '@type': 'JobPosting', title: entry.name, description: desc, url, datePosted: posted };
+      if (entry.image) posting.image = [entry.image];
       // O empregador só é anunciado quando existe vínculo real (jobs.company_id → companies.name/trading_name).
       // Não inventar "Confidencial": dado fictício em structured data viola a regra de dados reais.
       const employerName = safeText(j.company_name);
       if (employerName) posting.hiringOrganization = { '@type': 'Organization', name: employerName };
+      if (employerName && j.company_logo_url) posting.hiringOrganization.logo = toPublicImageUrl(j.company_logo_url);
       if (j.city || j.state) posting.jobLocation = { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: safeText(j.city) || undefined, addressRegion: safeText(j.state) || undefined, addressCountry: 'BR' } };
       if (j.contract_type) posting.employmentType = ({ clt: 'FULL_TIME', internship: 'INTERN', temporary: 'TEMPORARY', freelance: 'CONTRACTOR', contracted: 'CONTRACTOR' }[String(j.contract_type).toLowerCase()] || undefined);
       if (String(j.work_mode || '').toLowerCase() === 'remote') posting.jobLocationType = 'TELECOMMUTE';
@@ -662,13 +666,19 @@ async function main() {
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const tenantId = await resolveTenantId(supabase);
 
-  const jobsRaw = await fetchAll(supabase, 'jobs', 'id,slug,title,description,responsibilities,requirements,benefits,city,state,contract_type,work_mode,seniority,published_at,updated_at,created_at,expires_at,status,company_id,companies(name,trading_name)', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
-  // Achatar o vínculo real de empregador (jobs.company_id -> companies) para
-  // company_name, usado no HTML e no JSON-LD apenas quando existir de fato.
+  const jobsRaw = await fetchAll(supabase, 'jobs', 'id,slug,title,description,responsibilities,requirements,benefits,city,state,contract_type,work_mode,seniority,published_at,updated_at,created_at,expires_at,status,company_id,metadata,companies(name,trading_name,logo_url)', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
+  // Achatar o vínculo real de empregador (jobs.company_id -> companies) e a
+  // mídia pública da vaga (metadata.imagem_url) usada no HTML e no JSON-LD.
   const jobs = jobsRaw.map((j) => {
     const company = j.companies || null;
     const companyName = safeText(company?.name || company?.trading_name || j.company_name);
-    return companyName ? { ...j, company_name: companyName } : j;
+    const imagemUrl = safeText(j.metadata?.imagem_url);
+    return {
+      ...j,
+      ...(companyName ? { company_name: companyName } : {}),
+      ...(company?.logo_url ? { company_logo_url: company.logo_url } : {}),
+      ...(imagemUrl ? { imagem_url: imagemUrl } : {}),
+    };
   });
 
   // `public_services_v1` não expõe updated_at (coluna inexistente na view);

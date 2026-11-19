@@ -88,6 +88,7 @@ export function buildJobPostingSchema(params: {
   benefits?: string[];
   requirements?: string;
   responsibilities?: string;
+  image?: string;
   slug: string;
 }): JobPostingSchema | null {
   const desc = (params.description || '').trim();
@@ -96,7 +97,10 @@ export function buildJobPostingSchema(params: {
 
   const orgName = (params.hiringOrgName || '').trim();
   // Empregador deve ser real/autorizado; se não houver dado confiável, sinaliza confidencial (evita inventar empresa)
-  const hiringName = orgName && orgName.toLowerCase() !== COMPANY.name.toLowerCase() ? orgName : 'Confidencial';
+  const hiringName =
+    orgName && orgName.toLowerCase() !== COMPANY.name.toLowerCase()
+      ? orgName
+      : 'Confidencial';
 
   const schema: JobPostingSchema = {
     '@context': 'https://schema.org',
@@ -107,8 +111,12 @@ export function buildJobPostingSchema(params: {
     hiringOrganization: {
       '@type': 'Organization',
       name: hiringName,
-      ...(hiringName === COMPANY.name || hiringName === 'J&S Empregos' ? { url: SITE_URL + '/' } : (params.hiringOrgUrl ? { url: params.hiringOrgUrl } : {})),
-      ...(params.hiringOrgLogo ? { logo: params.hiringOrgLogo } : {}),
+      ...(hiringName === COMPANY.name || hiringName === 'J&S Empregos'
+        ? { url: SITE_URL + '/' }
+        : params.hiringOrgUrl
+          ? { url: params.hiringOrgUrl }
+          : {}),
+      ...(params.hiringOrgLogo ? { logo: toAbsUrl(params.hiringOrgLogo) } : {}),
     },
     url: `${SITE_URL}/vagas/${params.slug}`,
   };
@@ -126,7 +134,8 @@ export function buildJobPostingSchema(params: {
       },
     };
   }
-  if (params.workLocationType === 'TELECOMMUTE') schema.jobLocationType = 'TELECOMMUTE';
+  if (params.workLocationType === 'TELECOMMUTE')
+    schema.jobLocationType = 'TELECOMMUTE';
   if (params.salaryMin != null) {
     schema.baseSalary = {
       '@type': 'MonetaryAmount',
@@ -136,9 +145,12 @@ export function buildJobPostingSchema(params: {
       unit: params.salaryUnit ?? 'MONTH',
     };
   }
-  if (params.benefits && params.benefits.length > 0) schema.jobBenefits = params.benefits;
+  if (params.benefits && params.benefits.length > 0)
+    schema.jobBenefits = params.benefits;
   if (params.requirements) schema.qualifications = params.requirements;
-  if (params.responsibilities) schema.responsibilities = params.responsibilities;
+  if (params.responsibilities)
+    schema.responsibilities = params.responsibilities;
+  if (params.image) schema.image = [toAbsUrl(params.image)];
 
   return schema;
 }
@@ -155,7 +167,8 @@ export function getOrganizationSchema(): Record<string, unknown> {
     foundingDate: '2011',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: `${COMPANY.address.street}, ${COMPANY.address.number} ${COMPANY.address.complement}`.trim(),
+      streetAddress:
+        `${COMPANY.address.street}, ${COMPANY.address.number} ${COMPANY.address.complement}`.trim(),
       addressLocality: COMPANY.address.city,
       addressRegion: COMPANY.address.state,
       ...(COMPANY.address.zip ? { postalCode: COMPANY.address.zip } : {}),

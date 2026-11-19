@@ -15,21 +15,23 @@ export interface JobPostingSchema {
     url?: string;
     logo?: string;
   };
-  jobLocation?: {
-    '@type': 'Place';
-    address: {
-      '@type': 'PostalAddress';
-      addressLocality?: string;
-      addressRegion?: string;
-      addressCountry: 'BR';
-    };
-  } | {
-    '@type': 'Place';
-    address: {
-      '@type': 'PostalAddress';
-      addressCountry: 'BR';
-    };
-  };
+  jobLocation?:
+    | {
+        '@type': 'Place';
+        address: {
+          '@type': 'PostalAddress';
+          addressLocality?: string;
+          addressRegion?: string;
+          addressCountry: 'BR';
+        };
+      }
+    | {
+        '@type': 'Place';
+        address: {
+          '@type': 'PostalAddress';
+          addressCountry: 'BR';
+        };
+      };
   employmentType?: string;
   baseSalary?: {
     '@type': 'MonetaryAmount';
@@ -44,6 +46,7 @@ export interface JobPostingSchema {
   jobBenefits?: string[];
   qualifications?: string;
   responsibilities?: string;
+  image?: string[];
   url: string;
   identifier?: { '@type': 'PropertyValue'; name: string; value: string };
 }
