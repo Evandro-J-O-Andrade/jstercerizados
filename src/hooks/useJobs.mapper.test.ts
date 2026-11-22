@@ -109,4 +109,31 @@ describe('mapJobListItemToVaga', () => {
 
     expect(vaga.imagemUrl).toBe('https://cdn.example/foto-editorial.webp');
   });
+
+  it('omite mídia que o CMS marcou explicitamente como não publicável', () => {
+    const vaga = mapJobListItemToVaga(
+      makeJob({
+        imagem_url: 'https://cdn.example/foto-em-revisao.webp',
+        metadata: { image_kind: 'photo', approved_for_publication: false },
+      }),
+    );
+
+    expect(vaga.imagemUrl).toBeUndefined();
+  });
+
+  it('propaga a finalidade editorial declarada pelo CMS', () => {
+    const vaga = mapJobListItemToVaga(
+      makeJob({
+        imagem_url: 'https://cdn.example/foto-card.webp',
+        metadata: {
+          image_kind: 'photo',
+          approved_for_publication: true,
+          media_purpose: ' CARD ',
+        },
+      }),
+    );
+
+    expect(vaga.imagemUrl).toBe('https://cdn.example/foto-card.webp');
+    expect(vaga.imagemFinalidade).toBe('card');
+  });
 });

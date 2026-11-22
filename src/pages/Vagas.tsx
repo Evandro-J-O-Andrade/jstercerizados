@@ -29,6 +29,7 @@ import {
 import { VACANCY_PORTAL_BANNER } from '@/components/vagas/vacancyPhotos';
 import { BLOG_ARTICLES } from '@/content/blog-posts';
 import { COMPANY, SOCIAL_LINKS } from '@/config';
+import { PUBLIC_PRIMARY_ACTIONS } from '@/config/publicNavigation';
 import '@/components/editorial/jse-editorial-portal.css';
 import '@/components/vagas/vacancy-portal.css';
 import type { Vaga } from '@/types/common';
@@ -116,7 +117,9 @@ export default function Vagas() {
     modalidade: '',
     categoria: '',
   });
+  const [sortOrder, setSortOrder] = useState<'recentes' | 'antigas'>('recentes');
   const resultsRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const hasAnyFilter = Boolean(
     filters.searchTerm ||
@@ -126,7 +129,15 @@ export default function Vagas() {
     filters.categoria,
   );
 
-  const vagas = useMemo(() => filterVagas(dbJobs, filters), [dbJobs, filters]);
+  const vagas = useMemo(() => {
+    const timestamp = (vaga: Vaga) => {
+      const value = Date.parse(vaga.dataPublicacao || vaga.data_publicacao || '');
+      return Number.isNaN(value) ? 0 : value;
+    };
+    return [...filterVagas(dbJobs, filters)].sort((a, b) =>
+      sortOrder === 'recentes' ? timestamp(b) - timestamp(a) : timestamp(a) - timestamp(b),
+    );
+  }, [dbJobs, filters, sortOrder]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<VacancyCategory, number>();
@@ -172,7 +183,7 @@ export default function Vagas() {
 
   return (
     <div className="jse-vp">
-      <Section className="pt-24 pb-0 md:pt-32">
+      <Section className="pt-3 pb-0 sm:pt-4 sm:pb-0 lg:pt-4 lg:pb-0">
         <Container>
           <SEO
             title={SEO_PAGES['/vagas'].title}
@@ -186,19 +197,25 @@ export default function Vagas() {
             type="WebPage"
           />
 
-          <section className="jse-vp__hero" aria-labelledby="vagas-hero-title">
-            <img
-              className="jse-vp__hero-media"
-              src={VACANCY_PORTAL_BANNER}
-              alt=""
-              aria-hidden="true"
-              decoding="async"
-            />
+          <section
+            className="jse-public-hero jse-vp__hero"
+            aria-labelledby="vagas-hero-title"
+          >
+            <div className="jse-vp__hero-media">
+              <img
+                src={VACANCY_PORTAL_BANNER}
+                alt="Profissionais trabalhando em ambiente industrial e administrativo"
+                width={1600}
+                height={900}
+                decoding="async"
+                fetchPriority="high"
+              />
+            </div>
             <div className="jse-vp__hero-overlay" aria-hidden="true" />
             <div className="jse-vp__hero-content">
               <span className="jse-vp__eyebrow">
                 <Sparkles aria-hidden="true" size={14} />
-                Vagas abertas · {COMPANY.name}
+                Oportunidades J&amp;S · {COMPANY.name}
               </span>
               <h1 id="vagas-hero-title">
                 Seu talento encontra novas oportunidades
@@ -209,73 +226,123 @@ export default function Vagas() {
                 Busque por cargo, cidade ou modalidade e candidate-se.
               </p>
 
-              <form
-                className="jse-vp__search"
-                role="search"
-                onSubmit={handleSubmit}
-                aria-label="Buscar vagas"
-              >
-                <label className="jse-vp__sr-only" htmlFor="vagas-busca">
-                  Cargo, palavra-chave ou empresa
-                </label>
-                <input
-                  id="vagas-busca"
-                  type="search"
-                  placeholder="Cargo, palavra-chave ou empresa"
-                  value={filters.searchTerm}
-                  onChange={(e) => update('searchTerm', e.target.value)}
-                />
-
-                <label className="jse-vp__sr-only" htmlFor="vagas-cidade">
-                  Cidade
-                </label>
-                <input
-                  id="vagas-cidade"
-                  type="text"
-                  placeholder="Cidade"
-                  value={filters.cidade}
-                  onChange={(e) => update('cidade', e.target.value)}
-                />
-
-                <label className="jse-vp__sr-only" htmlFor="vagas-contrato">
-                  Tipo de contrato
-                </label>
-                <select
-                  id="vagas-contrato"
-                  value={filters.tipoContrato}
-                  onChange={(e) => update('tipoContrato', e.target.value)}
+              <div className="jse-vp__hero-actions">
+                <button
+                  type="button"
+                  className="jse-vp__button jse-vp__button--primary"
+                  onClick={() => {
+                    const field = searchInputRef.current;
+                    field?.focus({ preventScroll: true });
+                    field?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'center',
+                    });
+                  }}
                 >
-                  <option value="">Todos os contratos</option>
-                  {Object.entries(CONTRACT_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-
-                <label className="jse-vp__sr-only" htmlFor="vagas-modalidade">
-                  Modalidade
-                </label>
-                <select
-                  id="vagas-modalidade"
-                  value={filters.modalidade}
-                  onChange={(e) => update('modalidade', e.target.value)}
-                >
-                  <option value="">Todas as modalidades</option>
-                  {Object.entries(MODALITY_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-
-                <button type="submit">
                   <Search aria-hidden="true" size={16} />
                   Buscar vagas
                 </button>
-              </form>
+                <Link
+                  className="jse-vp__button jse-vp__button--ghost"
+                  to={PUBLIC_PRIMARY_ACTIONS.cadastrarCurriculo}
+                >
+                  Cadastrar currículo
+                  <ArrowRight aria-hidden="true" size={16} />
+                </Link>
+              </div>
             </div>
           </section>
+
+          {/*
+           * A barra de busca fica em faixa própria abaixo da fotografia.
+           * Sobrepor os campos ao banner prejudica leitura e esconde a imagem.
+           */}
+          <div className="jse-vp__search-band">
+            <form
+              className="jse-vp__search"
+              role="search"
+              onSubmit={handleSubmit}
+              aria-label="Buscar vagas"
+            >
+              <label className="jse-vp__sr-only" htmlFor="vagas-busca">
+                Cargo, palavra-chave ou empresa
+              </label>
+              <input
+                id="vagas-busca"
+                ref={searchInputRef}
+                type="search"
+                placeholder="Cargo, palavra-chave ou empresa"
+                value={filters.searchTerm}
+                onChange={(e) => update('searchTerm', e.target.value)}
+              />
+
+              <label className="jse-vp__sr-only" htmlFor="vagas-cidade">
+                Cidade
+              </label>
+              <input
+                id="vagas-cidade"
+                type="text"
+                placeholder="Localização"
+                value={filters.cidade}
+                onChange={(e) => update('cidade', e.target.value)}
+              />
+
+              <label className="jse-vp__sr-only" htmlFor="vagas-categoria">
+                Área de atuação
+              </label>
+              <select
+                id="vagas-categoria"
+                value={filters.categoria}
+                onChange={(e) =>
+                  update('categoria', e.target.value as VacancyCategory | '')
+                }
+              >
+                <option value="">Todas as áreas</option>
+                {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+
+              <label className="jse-vp__sr-only" htmlFor="vagas-contrato">
+                Tipo de contrato
+              </label>
+              <select
+                id="vagas-contrato"
+                value={filters.tipoContrato}
+                onChange={(e) => update('tipoContrato', e.target.value)}
+              >
+                <option value="">Todos os contratos</option>
+                {Object.entries(CONTRACT_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+
+              <label className="jse-vp__sr-only" htmlFor="vagas-modalidade">
+                Modalidade
+              </label>
+              <select
+                id="vagas-modalidade"
+                value={filters.modalidade}
+                onChange={(e) => update('modalidade', e.target.value)}
+              >
+                <option value="">Todas as modalidades</option>
+                {Object.entries(MODALITY_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+
+              <button type="submit">
+                <Search aria-hidden="true" size={16} />
+                Filtrar
+              </button>
+            </form>
+          </div>
 
           <div className="jse-vp__layout">
             <div className="jse-vp__main">
@@ -295,6 +362,9 @@ export default function Vagas() {
                 </section>
               )}
 
+              <div className="jse-vp__section-heading jse-vp__all-heading">
+                <h2>Todas as vagas</h2>
+              </div>
               <div
                 className="jse-vp__results-bar"
                 ref={resultsRef}
@@ -314,6 +384,13 @@ export default function Vagas() {
                     </>
                   )}
                 </p>
+                <label>
+                  Ordenar por{' '}
+                  <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as 'recentes' | 'antigas')}>
+                    <option value="recentes">Mais recentes</option>
+                    <option value="antigas">Mais antigas</option>
+                  </select>
+                </label>
                 {hasAnyFilter && (
                   <button
                     type="button"
@@ -367,50 +444,6 @@ export default function Vagas() {
               className="jse-vp__aside"
               aria-label="Apoio à busca de vagas"
             >
-              {categoryCounts.size > 0 && (
-                <section className="jse-vp__panel">
-                  <h2>
-                    <ClipboardList aria-hidden="true" />
-                    Áreas de atuação
-                  </h2>
-                  <button
-                    type="button"
-                    className="jse-vp__category"
-                    aria-pressed={filters.categoria === ''}
-                    onClick={() => update('categoria', '')}
-                  >
-                    Todas as áreas
-                    <span>{dbJobs.length}</span>
-                  </button>
-                  {[...categoryCounts.entries()]
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([category, count]) => (
-                      <button
-                        key={category}
-                        type="button"
-                        className="jse-vp__category"
-                        aria-pressed={filters.categoria === category}
-                        onClick={() => update('categoria', category)}
-                      >
-                        {CATEGORY_LABELS[category]}
-                        <span>{count}</span>
-                      </button>
-                    ))}
-                </section>
-              )}
-
-              <section className="jse-vp__panel">
-                <h2>
-                  <CheckCircle2 aria-hidden="true" />
-                  Como funciona
-                </h2>
-                <ol className="jse-vp__steps">
-                  {PROCESS_STEPS.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-              </section>
-
               <section className="jse-vp__panel">
                 <h2>
                   <Users aria-hidden="true" />
@@ -425,6 +458,25 @@ export default function Vagas() {
                   to="/trabalhe-conosco"
                 >
                   Cadastrar currículo
+                  <ArrowRight aria-hidden="true" size={14} />
+                </Link>
+              </section>
+
+              <section className="jse-vp__panel">
+                <h2>
+                  <Megaphone aria-hidden="true" />
+                  Para empresas
+                </h2>
+                <p>
+                  É empresa e quer publicar uma oportunidade com a{' '}
+                  {COMPANY.name}? O anúncio passa por conferência antes de
+                  entrar no portal.
+                </p>
+                <Link
+                  className="jse-vp__button jse-vp__button--outline"
+                  to="/empresas/divulgar-vaga"
+                >
+                  Divulgar vaga
                   <ArrowRight aria-hidden="true" size={14} />
                 </Link>
               </section>
@@ -447,25 +499,6 @@ export default function Vagas() {
                   ))}
                 </section>
               )}
-
-              <section className="jse-vp__panel">
-                <h2>
-                  <Megaphone aria-hidden="true" />
-                  Divulgar uma vaga
-                </h2>
-                <p>
-                  É empresa e quer publicar uma oportunidade com a{' '}
-                  {COMPANY.name}? O anúncio passa por conferência antes de
-                  entrar no portal.
-                </p>
-                <Link
-                  className="jse-vp__button jse-vp__button--outline"
-                  to="/empresas/divulgar-vaga"
-                >
-                  Divulgar vaga
-                  <ArrowRight aria-hidden="true" size={14} />
-                </Link>
-              </section>
 
               <section className="jse-vp__panel">
                 <h2>
@@ -535,6 +568,50 @@ export default function Vagas() {
                   <ArrowRight aria-hidden="true" size={14} />
                 </Link>
               </section>
+              <section className="jse-vp__panel">
+                <h2>
+                  <CheckCircle2 aria-hidden="true" />
+                  Como funciona
+                </h2>
+                <ol className="jse-vp__steps">
+                  {PROCESS_STEPS.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </section>
+
+              {categoryCounts.size > 0 && (
+                <section className="jse-vp__panel">
+                  <h2>
+                    <ClipboardList aria-hidden="true" />
+                    Áreas de atuação
+                  </h2>
+                  <button
+                    type="button"
+                    className="jse-vp__category"
+                    aria-pressed={filters.categoria === ''}
+                    onClick={() => update('categoria', '')}
+                  >
+                    Todas as áreas
+                    <span>{dbJobs.length}</span>
+                  </button>
+                  {[...categoryCounts.entries()]
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([category, count]) => (
+                      <button
+                        key={category}
+                        type="button"
+                        className="jse-vp__category"
+                        aria-pressed={filters.categoria === category}
+                        onClick={() => update('categoria', category)}
+                      >
+                        {CATEGORY_LABELS[category]}
+                        <span>{count}</span>
+                      </button>
+                    ))}
+                </section>
+              )}
+
             </aside>
           </div>
         </Container>

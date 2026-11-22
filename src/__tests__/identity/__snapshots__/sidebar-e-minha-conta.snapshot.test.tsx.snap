@@ -571,62 +571,46 @@ exports[`Snapshots - Sidebar e MinhaConta > 3. Snapshot MinhaConta com dados rea
     data-testid="seo"
   />
   <div
-    class="space-y-6"
+    class="space-y-6 p-4 sm:p-6"
   >
-    <header>
-      <h1
-        class="text-foreground text-2xl font-bold sm:text-3xl"
-      >
-        Minha conta
-      </h1>
-      <p
-        class="text-muted-foreground mt-1"
-      >
-        Dados reais da sua sessão autenticada no Supabase.
-      </p>
-    </header>
-    <div
-      class="grid grid-cols-1 gap-6 lg:grid-cols-3"
+    <header
+      class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"
     >
       <div
-        class="card-base rounded-xl transition-all duration-300 p-6 lg:col-span-2"
+        class="space-y-2"
       >
-        <h2
-          class="text-foreground flex items-center gap-2 text-lg font-semibold"
+        <nav
+          aria-label="Breadcrumb"
+          class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
         >
-          <svg
+          <a
+            class="hover:text-foreground"
+            data-discover="true"
+            href="/dashboard"
+          >
+            Painel
+          </a>
+          <span
             aria-hidden="true"
-            class="lucide lucide-user h-5 w-5"
-            fill="none"
-            height="24"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            width="24"
-            xmlns="http://www.w3.org/2000/svg"
           >
-            <path
-              d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
-            />
-            <circle
-              cx="12"
-              cy="7"
-              r="4"
-            />
-          </svg>
-          Dados pessoais
-        </h2>
+            /
+          </span>
+          <span
+            aria-current="page"
+            class="text-foreground"
+          >
+            Conta
+          </span>
+        </nav>
         <div
-          class="mt-4 space-y-3"
+          class="flex items-center gap-3"
         >
-          <div
-            class="flex items-center gap-3 text-sm"
+          <span
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"
           >
             <svg
               aria-hidden="true"
-              class="lucide lucide-mail text-muted-foreground h-4 w-4"
+              class="lucide lucide-user-round h-6 w-6"
               fill="none"
               height="24"
               stroke="currentColor"
@@ -637,183 +621,501 @@ exports[`Snapshots - Sidebar e MinhaConta > 3. Snapshot MinhaConta com dados rea
               width="24"
               xmlns="http://www.w3.org/2000/svg"
             >
-              <path
-                d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"
-              />
-              <rect
-                height="16"
-                rx="2"
-                width="20"
-                x="2"
-                y="4"
-              />
-            </svg>
-            <span
-              class="text-foreground"
-            >
-              m@x.com
-            </span>
-          </div>
-          <div
-            class="flex items-center gap-3 text-sm"
-          >
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-user text-muted-foreground h-4 w-4"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
-              />
               <circle
                 cx="12"
-                cy="7"
-                r="4"
+                cy="8"
+                r="5"
               />
-            </svg>
-            <span
-              class="text-foreground"
-            >
-              Maria Souza
-            </span>
-          </div>
-          <div
-            class="flex items-center gap-3 text-sm"
-          >
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-shield text-muted-foreground h-4 w-4"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
               <path
-                d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                d="M20 21a8 8 0 0 0-16 0"
               />
             </svg>
-            <span
-              class="text-foreground"
+          </span>
+          <div>
+            <h1
+              class="text-2xl font-bold tracking-tight text-foreground"
             >
-              Status: 
-            </span>
-          </div>
-          <div
-            class="flex items-center gap-3 text-sm"
-          >
-            <span
-              class="text-muted-foreground text-sm"
+              Minha conta
+            </h1>
+            <p
+              class="text-sm text-muted-foreground"
             >
-              Criado em:
-            </span>
-            <span
-              class="text-foreground text-sm"
-            >
-              Invalid Date
-            </span>
+              Gerencie suas informações pessoais, visualize seu papel e contexto organizacional.
+            </p>
           </div>
         </div>
       </div>
-      <div
-        class="card-base rounded-xl transition-all duration-300 p-6 lg:col-span-1"
+      <button
+        class="inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 border-border bg-transparent text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background active:bg-muted h-9 px-3 text-sm"
       >
-        <h2
-          class="text-foreground flex items-center gap-2 text-lg font-semibold"
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-arrow-left mr-2 h-4 w-4"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
         >
-          <svg
-            aria-hidden="true"
-            class="lucide lucide-building2 lucide-building-2 h-5 w-5"
-            fill="none"
-            height="24"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            width="24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"
-            />
-            <path
-              d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"
-            />
-            <path
-              d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"
-            />
-            <path
-              d="M10 6h4"
-            />
-            <path
-              d="M10 10h4"
-            />
-            <path
-              d="M10 14h4"
-            />
-            <path
-              d="M10 18h4"
-            />
-          </svg>
-          Contexto organizacional
-        </h2>
+          <path
+            d="m12 19-7-7 7-7"
+          />
+          <path
+            d="M19 12H5"
+          />
+        </svg>
+         Voltar
+      </button>
+    </header>
+    <div
+      class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
+    >
+      <div
+        class="space-y-6"
+      >
         <div
-          class="mt-4 space-y-3"
+          class="card-base rounded-xl transition-all duration-300 p-5 sm:p-6"
         >
           <div
-            class="flex items-center gap-3 text-sm"
+            class="flex items-center gap-3 mb-4"
           >
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-shield text-muted-foreground h-4 w-4"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
+            <span
+              class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
             >
-              <path
-                d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
-              />
-            </svg>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-user h-5 w-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+                />
+                <circle
+                  cx="12"
+                  cy="7"
+                  r="4"
+                />
+              </svg>
+            </span>
             <div>
-              <p
-                class="text-foreground text-sm font-medium"
+              <h2
+                class="text-lg font-semibold text-foreground"
               >
-                Administrador do Tenant
-              </p>
+                Dados pessoais
+              </h2>
               <p
-                class="text-muted-foreground text-xs"
+                class="text-sm text-muted-foreground"
               >
-                Escopo:
-                 
-                Tenant
+                Informações do seu perfil de autenticação
               </p>
             </div>
           </div>
           <div
-            class="flex items-center gap-3 text-sm"
+            class="space-y-3"
+          >
+            <div
+              class="flex items-center gap-3 text-sm"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-mail text-muted-foreground h-4 w-4 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"
+                />
+                <rect
+                  height="16"
+                  rx="2"
+                  width="20"
+                  x="2"
+                  y="4"
+                />
+              </svg>
+              <span
+                class="text-foreground font-mono text-xs bg-muted px-2 py-1 rounded"
+              >
+                m@x.com
+              </span>
+            </div>
+            <div
+              class="flex items-center gap-3 text-sm"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-user text-muted-foreground h-4 w-4 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+                />
+                <circle
+                  cx="12"
+                  cy="7"
+                  r="4"
+                />
+              </svg>
+              <span
+                class="text-foreground"
+              >
+                Maria Souza
+              </span>
+            </div>
+            <div
+              class="flex items-center gap-3 text-sm"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shield text-muted-foreground h-4 w-4 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                />
+              </svg>
+              <span
+                class="text-foreground"
+              >
+                Status: 
+                <span
+                  class="font-medium capitalize"
+                >
+                  Conta ativa
+                </span>
+              </span>
+            </div>
+            <div
+              class="flex items-center gap-3 text-sm"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-id-card text-muted-foreground h-4 w-4 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M16 10h2"
+                />
+                <path
+                  d="M16 14h2"
+                />
+                <path
+                  d="M6.17 15a3 3 0 0 1 5.66 0"
+                />
+                <circle
+                  cx="9"
+                  cy="11"
+                  r="2"
+                />
+                <rect
+                  height="14"
+                  rx="2"
+                  width="20"
+                  x="2"
+                  y="5"
+                />
+              </svg>
+              <span
+                class="text-muted-foreground"
+              >
+                ID do usuário:
+              </span>
+              <span
+                class="text-foreground font-mono text-xs bg-muted px-2 py-1 rounded"
+              >
+                p1
+              </span>
+            </div>
+            <div
+              class="flex items-center gap-3 text-sm"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-settings text-muted-foreground h-4 w-4 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3"
+                />
+              </svg>
+              <span
+                class="text-muted-foreground"
+              >
+                Criado em:
+              </span>
+              <span
+                class="text-foreground"
+              >
+                Invalid Date
+              </span>
+            </div>
+          </div>
+        </div>
+        <div
+          class="card-base rounded-xl transition-all duration-300 p-5 sm:p-6"
+        >
+          <div
+            class="flex items-center gap-3 mb-4"
+          >
+            <span
+              class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-building2 lucide-building-2 h-5 w-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"
+                />
+                <path
+                  d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"
+                />
+                <path
+                  d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"
+                />
+                <path
+                  d="M10 6h4"
+                />
+                <path
+                  d="M10 10h4"
+                />
+                <path
+                  d="M10 14h4"
+                />
+                <path
+                  d="M10 18h4"
+                />
+              </svg>
+            </span>
+            <div>
+              <h2
+                class="text-lg font-semibold text-foreground"
+              >
+                Contexto organizacional
+              </h2>
+              <p
+                class="text-sm text-muted-foreground"
+              >
+                Seu papel e vínculos no tenant ativo
+              </p>
+            </div>
+          </div>
+          <div
+            class="space-y-4"
+          >
+            <div
+              class="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shield text-muted-foreground h-5 w-5 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                />
+              </svg>
+              <div>
+                <p
+                  class="text-foreground text-sm font-medium"
+                >
+                  Administrador do Tenant
+                </p>
+                <p
+                  class="text-muted-foreground text-xs"
+                >
+                  Escopo: 
+                  Tenant
+                </p>
+              </div>
+              <span
+                class="rounded px-2 py-1 text-xs font-medium border-yellow-100 bg-yellow-50 text-yellow-700"
+              >
+                Tenant
+              </span>
+            </div>
+            <div
+              class="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-building2 lucide-building-2 text-muted-foreground h-5 w-5 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"
+                />
+                <path
+                  d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"
+                />
+                <path
+                  d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"
+                />
+                <path
+                  d="M10 6h4"
+                />
+                <path
+                  d="M10 10h4"
+                />
+                <path
+                  d="M10 14h4"
+                />
+                <path
+                  d="M10 18h4"
+                />
+              </svg>
+              <div>
+                <p
+                  class="text-foreground text-sm font-medium font-mono text-xs bg-muted px-2 py-1 rounded"
+                >
+                  tenant-1
+                </p>
+                <p
+                  class="text-muted-foreground text-xs"
+                >
+                  Tenant atual: 
+                  J&S Empregos LTDA
+                </p>
+              </div>
+            </div>
+            <div
+              class="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-key text-muted-foreground h-5 w-5 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"
+                />
+                <path
+                  d="m21 2-9.6 9.6"
+                />
+                <circle
+                  cx="7.5"
+                  cy="15.5"
+                  r="5.5"
+                />
+              </svg>
+              <div>
+                <p
+                  class="text-foreground text-sm font-medium"
+                >
+                  0
+                   permissão(ões) efetiva(s)
+                </p>
+                <p
+                  class="text-muted-foreground text-xs"
+                >
+                  Baseado no papel e escopo atuais
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside
+        class="space-y-6"
+      >
+        <div
+          class="card-base rounded-xl transition-all duration-300 p-5 sm:p-6"
+        >
+          <div
+            class="flex items-center gap-2 mb-4"
           >
             <svg
               aria-hidden="true"
-              class="lucide lucide-building2 lucide-building-2 text-muted-foreground h-4 w-4"
+              class="lucide lucide-building2 lucide-building-2 h-5 w-5 text-primary"
               fill="none"
               height="24"
               stroke="currentColor"
@@ -846,26 +1148,49 @@ exports[`Snapshots - Sidebar e MinhaConta > 3. Snapshot MinhaConta com dados rea
                 d="M10 18h4"
               />
             </svg>
-            <div>
-              <p
-                class="text-foreground text-sm font-medium"
-              >
-                tenant-1
-              </p>
-              <p
-                class="text-muted-foreground text-xs"
-              >
-                Tenant atual: 
-                J&S Empregos LTDA
-              </p>
-            </div>
+            <h2
+              class="text-sm font-semibold text-foreground"
+            >
+              Vínculos de tenant
+            </h2>
           </div>
           <div
-            class="flex items-center gap-3 text-sm"
+            class="space-y-2"
+          >
+            <div
+              class="border-border flex items-center justify-between rounded border p-3 hover:bg-muted/50 transition-colors"
+            >
+              <div>
+                <p
+                  class="text-foreground text-sm font-medium"
+                >
+                  Tenant 
+                  tenant-1
+                </p>
+                <p
+                  class="text-muted-foreground text-xs"
+                >
+                  Papel: 
+                  r1
+                </p>
+              </div>
+              <span
+                class="rounded px-2 py-1 text-xs font-medium border-green-100 bg-green-50 text-green-700"
+              >
+                Ativo
+              </span>
+            </div>
+          </div>
+        </div>
+        <div
+          class="card-base rounded-xl transition-all duration-300 p-5 sm:p-6 border-dashed"
+        >
+          <div
+            class="flex items-center gap-2 mb-2"
           >
             <svg
               aria-hidden="true"
-              class="lucide lucide-key text-muted-foreground h-4 w-4"
+              class="lucide lucide-settings h-5 w-5 text-primary"
               fill="none"
               height="24"
               stroke="currentColor"
@@ -877,117 +1202,113 @@ exports[`Snapshots - Sidebar e MinhaConta > 3. Snapshot MinhaConta com dados rea
               xmlns="http://www.w3.org/2000/svg"
             >
               <path
-                d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"
-              />
-              <path
-                d="m21 2-9.6 9.6"
+                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
               />
               <circle
-                cx="7.5"
-                cy="15.5"
-                r="5.5"
+                cx="12"
+                cy="12"
+                r="3"
               />
             </svg>
-            <span
-              class="text-foreground text-sm"
+            <h2
+              class="text-sm font-semibold text-foreground"
             >
-              0
-               permissão(ões) efetiva(s)
-            </span>
+              Ações da conta
+            </h2>
           </div>
-        </div>
-      </div>
-    </div>
-    <div
-      class="card-base rounded-xl transition-all duration-300 p-6"
-    >
-      <h2
-        class="text-foreground flex items-center gap-2 text-lg font-semibold"
-      >
-        <svg
-          aria-hidden="true"
-          class="lucide lucide-shield h-5 w-5"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
-          />
-        </svg>
-        Vínculos de tenant
-      </h2>
-      <div
-        class="mt-4 space-y-2"
-      >
-        <div
-          class="border-border flex items-center justify-between rounded border p-3"
-        >
-          <div>
-            <p
-              class="text-foreground text-sm font-medium"
-            >
-              Tenant 
-              tenant-1
-            </p>
-            <p
-              class="text-muted-foreground text-xs"
-            >
-              Papel: 
-              r1
-            </p>
-            <p
-              class="text-muted-foreground text-xs"
-            >
-              Status: 
-              active
-            </p>
-          </div>
-          <span
-            class="rounded px-2 py-1 text-xs font-medium border-green-100 bg-green-50 text-green-700"
+          <p
+            class="mb-4 text-xs text-muted-foreground"
           >
-            Ativo
-          </span>
+            Gerencie suas preferências e segurança.
+          </p>
+          <div
+            class="space-y-2"
+          >
+            <button
+              class="inline-flex items-center rounded-lg font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 border-border bg-transparent text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background active:bg-muted h-11 px-5 text-base w-full justify-start gap-2"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-settings h-4 w-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3"
+                />
+              </svg>
+              Configurações
+            </button>
+            <button
+              class="inline-flex items-center rounded-lg font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 border-border bg-transparent text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background active:bg-muted h-11 px-5 text-base w-full justify-start gap-2"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-user-round h-4 w-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="12"
+                  cy="8"
+                  r="5"
+                />
+                <path
+                  d="M20 21a8 8 0 0 0-16 0"
+                />
+              </svg>
+              Meu perfil
+            </button>
+            <button
+              class="inline-flex items-center rounded-lg font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive shadow-sm focus-visible:ring-offset-background active:bg-destructive h-11 px-5 text-base w-full justify-start gap-2"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-log-out h-4 w-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m16 17 5-5-5-5"
+                />
+                <path
+                  d="M21 12H9"
+                />
+                <path
+                  d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                />
+              </svg>
+              Sair da conta
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
-    <div
-      class="mt-4"
-    >
-      <button
-        class="rounded-lg font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive shadow-sm focus-visible:ring-offset-background active:bg-destructive h-11 px-5 text-base flex w-full items-center justify-center gap-2"
-      >
-        <svg
-          aria-hidden="true"
-          class="lucide lucide-log-out h-4 w-4"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="m16 17 5-5-5-5"
-          />
-          <path
-            d="M21 12H9"
-          />
-          <path
-            d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
-          />
-        </svg>
-        Sair da conta
-      </button>
+      </aside>
     </div>
   </div>
 </div>

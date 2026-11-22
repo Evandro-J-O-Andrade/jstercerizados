@@ -43,6 +43,7 @@ import { relatoriosCellContract } from '@/modules/relatorios';
 import { iaCellContract } from '@/modules/ia';
 import { configuracoesSaasCellContract } from '@/modules/configuracoes-saas';
 import { preferenciasCellContract } from '@/modules/preferencias';
+import { funcionariosCellContract } from '@/modules/funcionarios';
 
 /**
  * Todas as células implementadas com CellContract.
@@ -74,6 +75,7 @@ const cellContracts: CellContract[] = [
   iaCellContract,
   configuracoesSaasCellContract,
   preferenciasCellContract,
+  funcionariosCellContract,
 ];
 
 let cellsRegistered = false;

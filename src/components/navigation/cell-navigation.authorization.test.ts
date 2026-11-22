@@ -96,10 +96,10 @@ describe('Autorização de navegação (modelo canônico por célula)', () => {
     expect(catalog.map((cell) => cell.id)).toEqual(['crm', 'recrutamento']);
   });
 
-  it('catálogo ROOT expõe as 26 células registradas (inclui Core e Candidato)', () => {
+  it('catálogo ROOT expõe as 27 células registradas (inclui Core, Candidato e Funcionários)', () => {
     registerAllCells();
     const registered = cellRegistry.getEnabled();
-    expect(registered).toHaveLength(26);
+    expect(registered).toHaveLength(27);
 
     const catalog = getCellNavigation(
       registered.map((entry) => entry.cell),
@@ -108,7 +108,7 @@ describe('Autorização de navegação (modelo canônico por célula)', () => {
       true,
       false,
     );
-    expect(catalog).toHaveLength(26);
+    expect(catalog).toHaveLength(27);
 
     // Destinos administrativos canônicos (não o portal pessoal /candidato).
     expect(catalog.find((cell) => cell.id === 'core')?.homeRoute).toBe(
@@ -116,6 +116,10 @@ describe('Autorização de navegação (modelo canônico por célula)', () => {
     );
     expect(catalog.find((cell) => cell.id === 'candidato')?.homeRoute).toBe(
       '/dashboard/admin-master/candidatos',
+    );
+    // 27ª célula: autoatendimento do colaborador, isolada do RH administrativo.
+    expect(catalog.find((cell) => cell.id === 'funcionarios')?.homeRoute).toBe(
+      '/dashboard/funcionarios/painel',
     );
   });
 });

@@ -108,15 +108,15 @@ export default function TenantSelectionPage() {
           <div>
             <p className="text-muted-foreground text-sm">
               {person?.full_name
-                ? `OlÃ¡, ${person.full_name}.`
+                ? `Olá, ${person.full_name}.`
                 : 'Contexto de acesso'}
             </p>
             <h1 className="text-foreground mt-1 text-2xl font-bold">
-              Selecione uma organizaÃ§Ã£o
+              Selecione uma organização
             </h1>
             <p className="text-muted-foreground mt-2 text-sm leading-6">
-              A associaÃ§Ã£o serÃ¡ validada novamente antes de carregar funÃ§Ãµes e
-              permissÃµes. Nenhuma organizaÃ§Ã£o Ã© escolhida automaticamente.
+              A associação será validada novamente antes de carregar funções e
+              permissões. Nenhuma organização é escolhida automaticamente.
             </p>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function TenantSelectionPage() {
         {availableTenants.length > 0 ? (
           <fieldset className="space-y-3">
             <legend className="text-foreground mb-3 text-sm font-semibold">
-              OrganizaÃ§Ãµes disponÃ­veis
+              Organizações disponíveis
             </legend>
             {availableTenants.map((tenant) => {
               const isSelected = selectedTenantId === tenant.id;
@@ -189,12 +189,12 @@ export default function TenantSelectionPage() {
           </fieldset>
         ) : tenantMemberships.length > 0 ? (
           <p className="bg-destructive/10 text-destructive rounded-xl p-4 text-sm">
-            HÃ¡ associaÃ§Ãµes ativas, mas nenhum tenant correspondente foi
-            carregado. Atualize a sessÃ£o ou contate o administrador.
+            Há associações ativas, mas nenhum tenant correspondente foi
+            carregado. Atualize a sessão ou contate o administrador.
           </p>
         ) : (
           <p className="bg-muted/40 text-muted-foreground rounded-xl p-4 text-sm">
-            NÃ£o hÃ¡ uma associaÃ§Ã£o ativa disponÃ­vel para selecionar.
+            Não há uma associação ativa disponível para selecionar.
           </p>
         )}
 
@@ -208,7 +208,7 @@ export default function TenantSelectionPage() {
               disabled={isSubmitting}
             >
               <Globe2 className="mr-2 h-4 w-4" aria-hidden="true" />
-              Acessar administraÃ§Ã£o global sem tenant
+              Acessar administração global sem tenant
             </Button>
           </div>
         )}
@@ -220,7 +220,7 @@ export default function TenantSelectionPage() {
             className="mt-4 w-full"
             onClick={() => navigate('/dashboard/candidato', { replace: true })}
           >
-            Continuar para a Ã¡rea do candidato
+            Continuar para a área do candidato
           </Button>
         )}
       </section>

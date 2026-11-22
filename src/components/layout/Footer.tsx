@@ -1,3 +1,13 @@
+/**
+ * Rodapé do portal público.
+ *
+ * Identidade institucional preservada (logo, tagline, redes sociais, contatos,
+ * horário, Palavra do Dia, créditos). Os agrupamentos de links vêm do catálogo
+ * único `src/config/publicNavigation.ts` — antes cada grupo era uma constante
+ * local, o que duplicava URLs com navbar e menu inferior.
+ *
+ * Links legais ficam na barra inferior, separados das colunas comerciais.
+ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -20,6 +30,10 @@ import { COMPANY, NEW_WAVE_URL, SOCIAL_LINKS } from '@/config';
 import { IMAGES } from '@/config/images';
 import { Button } from '@/components/ui/Button';
 import { PalavraDoDia } from '@/components/sections/PalavraDoDia';
+import {
+  PUBLIC_FOOTER_COLUMNS,
+  PUBLIC_LEGAL_LINKS,
+} from '@/config/publicNavigation';
 
 const TikTokIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -32,47 +46,6 @@ const TikTokIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
   </svg>
 );
-
-const footerLinks = {
-  empresa: [
-    { label: 'Sobre Nós', href: '/sobre' },
-    { label: 'Clientes', href: '/clientes' },
-    { label: 'Parceiros', href: '/parceiros' },
-    { label: 'Fornecedores', href: '/fornecedores' },
-    { label: 'Blog', href: '/blog' },
-    { label: 'Política de Privacidade', href: '/privacidade' },
-    { label: 'Termos de Uso', href: '/termos' },
-  ],
-  servicos: [
-    { label: 'Todos os Serviços', href: '/servicos' },
-    { label: 'Assessoria em RH', href: '/servicos/assessoria-rh' },
-    { label: 'Recrutamento e Seleção', href: '/servicos/recrutamento-selecao' },
-    {
-      label: 'Mão de Obra Temporária',
-      href: '/servicos/mao-de-obra-temporaria',
-    },
-    { label: 'Mão de Obra Efetiva', href: '/servicos/mao-de-obra-efetiva' },
-    { label: 'Facilities', href: '/servicos/facilities' },
-    { label: 'Limpeza', href: '/servicos/facilities' },
-    { label: 'Jardinagem', href: '/servicos/jardinagem' },
-    { label: 'Terceirização', href: '/servicos/terceirizacao' },
-  ],
-  candidatos: [
-    { label: 'Vagas', href: '/vagas' },
-    { label: 'Cadastrar Currículo', href: '/trabalhe-conosco' },
-    { label: 'Processo Seletivo', href: '/processo-seletivo' },
-  ],
-  empresas: [
-    { label: 'Empresas', href: '/empresas' },
-    { label: 'Divulgar Vaga', href: '/empresas/divulgar-vaga' },
-  ],
-  contato: [
-    { label: 'Fale Conosco', href: '/contato' },
-    { label: 'Suporte', href: '/suporte' },
-    { label: 'FAQ', href: '/faq' },
-    { label: 'Entrar', href: '/login' },
-  ],
-};
 
 const socialLinks = [
   {
@@ -150,17 +123,15 @@ const contactItems = [
   },
 ];
 
+type FooterLink = { label: string; href: string; icon?: React.ComponentType<{ className?: string }> };
+
 function MobileAccordion({
   title,
   links,
   defaultOpen = false,
 }: {
   title: string;
-  links: Array<{
-    label: string;
-    href: string;
-    icon?: React.ComponentType<{ className?: string }>;
-  }>;
+  links: FooterLink[];
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -196,20 +167,16 @@ function MobileAccordion({
         className="overflow-hidden"
       >
         <div className="space-y-3 pb-4">
-          {links.map((link) => {
-            const Icon = link.icon;
-            return (
-              <Link
-                key={`${link.label}-${link.href}`}
-                to={link.href}
-                className="text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors duration-200"
-              >
-                {Icon && <Icon className="text-primary/70 h-4 w-4" />}
-                <span className="text-primary/50 h-1 w-1 rounded-full bg-current" />
-                {link.label}
-              </Link>
-            );
-          })}
+          {links.map((link) => (
+            <Link
+              key={`${link.label}-${link.href}`}
+              to={link.href}
+              className="text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors duration-200"
+            >
+              <span className="text-primary/50 h-1 w-1 rounded-full bg-current" />
+              {link.label}
+            </Link>
+          ))}
         </div>
       </motion.div>
     </div>
@@ -243,12 +210,12 @@ export function Footer({
                   />
                 </div>
                 <div>
-                  <h2 className="text-3xl font-extrabold tracking-tight">
+                  <p className="text-3xl font-extrabold tracking-tight">
                     <span className="text-primary drop-shadow-glow">
                       J&amp;S
                     </span>{' '}
                     <span className="text-foreground">Empregos</span>
-                  </h2>
+                  </p>
                   <p className="text-muted-foreground mt-1 text-xs">
                     {COMPANY.tagline}
                   </p>
@@ -260,9 +227,9 @@ export function Footer({
 
               {/* Social */}
               <div className="pt-2">
-                <h4 className="text-foreground mb-3 text-sm font-bold">
+                <h3 className="text-foreground mb-3 text-sm font-bold">
                   Siga a J&amp;S Empregos
-                </h4>
+                </h3>
                 <div className="flex flex-wrap gap-3">
                   {socialLinks.map((social) => {
                     const Icon = social.icon;
@@ -312,93 +279,16 @@ export function Footer({
               </div>
             </div>
 
-            {/* ─── Grupos desktop / accordions mobile ─ */}
+            {/* ─── Colunas (desktop) / accordions (mobile) ─ */}
             <div className="lg:col-span-9">
-              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
-                {/* Empresa */}
-                <div className="hidden lg:block">
-                  <h4 className="text-primary mb-5 text-xs font-bold tracking-wider uppercase">
-                    Empresa
-                  </h4>
-                  <div className="space-y-3">
-                    {footerLinks.empresa.map((link) => (
-                      <Link
-                        key={`${link.label}-${link.href}`}
-                        to={link.href}
-                        className="text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors duration-200"
-                      >
-                        <span className="text-primary/50 h-1 w-1 rounded-full bg-current" />
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Serviços */}
-                <div className="hidden lg:block">
-                  <h4 className="text-primary mb-5 text-xs font-bold tracking-wider uppercase">
-                    Serviços
-                  </h4>
-                  <div className="space-y-3">
-                    {footerLinks.servicos.map((link) => (
-                      <Link
-                        key={`${link.label}-${link.href}`}
-                        to={link.href}
-                        className="text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors duration-200"
-                      >
-                        <span className="text-primary/50 h-1 w-1 rounded-full bg-current" />
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Candidatos */}
-                <div className="hidden lg:block">
-                  <h4 className="text-primary mb-5 text-xs font-bold tracking-wider uppercase">
-                    Para Candidatos
-                  </h4>
-                  <div className="space-y-3">
-                    {footerLinks.candidatos.map((link) => (
-                      <Link
-                        key={`${link.label}-${link.href}`}
-                        to={link.href}
-                        className="text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors duration-200"
-                      >
-                        <span className="text-primary/50 h-1 w-1 rounded-full bg-current" />
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Empresas */}
-                <div className="hidden lg:block">
-                  <h4 className="text-primary mb-5 text-xs font-bold tracking-wider uppercase">
-                    Para Empresas
-                  </h4>
-                  <div className="space-y-3">
-                    {footerLinks.empresas.map((link) => (
-                      <Link
-                        key={`${link.label}-${link.href}`}
-                        to={link.href}
-                        className="text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors duration-200"
-                      >
-                        <span className="text-primary/50 h-1 w-1 rounded-full bg-current" />
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Atendimento */}
-                <div className="hidden lg:block">
-                  <h4 className="text-primary mb-5 text-xs font-bold tracking-wider uppercase">
-                    Contato
-                  </h4>
-                  <div className="space-y-3">
-                    {footerLinks.contato.map((link) => {
-                      return (
+              <div className="hidden grid-cols-1 gap-8 sm:grid-cols-2 lg:grid lg:grid-cols-5">
+                {PUBLIC_FOOTER_COLUMNS.map((column) => (
+                  <div key={column.title}>
+                    <h3 className="text-primary mb-5 text-xs font-bold tracking-wider uppercase">
+                      {column.title}
+                    </h3>
+                    <div className="space-y-3">
+                      {column.items.map((link) => (
                         <Link
                           key={`${link.label}-${link.href}`}
                           to={link.href}
@@ -407,36 +297,31 @@ export function Footer({
                           <span className="text-primary/50 h-1 w-1 rounded-full bg-current" />
                           {link.label}
                         </Link>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
-            </div>
 
-            {/* ─── Mobile accordions ─ */}
-            <div className="lg:hidden">
-              <MobileAccordion
-                title="Empresa"
-                links={footerLinks.empresa}
-                defaultOpen
-              />
-              <MobileAccordion title="Serviços" links={footerLinks.servicos} />
-              <MobileAccordion
-                title="Candidatos"
-                links={footerLinks.candidatos}
-              />
-              <MobileAccordion title="Empresas" links={footerLinks.empresas} />
-              <MobileAccordion title="Contato" links={footerLinks.contato} />
+              <div className="lg:hidden">
+                {PUBLIC_FOOTER_COLUMNS.map((column, index) => (
+                  <MobileAccordion
+                    key={column.title}
+                    title={column.title}
+                    links={column.items}
+                    defaultOpen={index === 0}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Fale Conosco */}
         <div className="mt-8 w-full">
-          <h4 className="text-primary mb-4 text-center text-xs font-bold tracking-wider uppercase">
+          <h3 className="text-primary mb-4 text-center text-xs font-bold tracking-wider uppercase">
             Fale Conosco
-          </h4>
+          </h3>
           <div className="border-border/50 bg-primary/5 rounded-xl border p-8">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {contactItems.map((item) => (
@@ -473,9 +358,9 @@ export function Footer({
             <div className="border-border/50 bg-primary/5 mt-4 rounded-xl border p-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-2">
-                  <h5 className="text-foreground mb-2 text-sm font-bold tracking-wider uppercase">
+                  <h4 className="text-foreground mb-2 text-sm font-bold tracking-wider uppercase">
                     Horário de Atendimento
-                  </h5>
+                  </h4>
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm">
                       <Clock className="text-primary h-4 w-4" />
@@ -540,14 +425,25 @@ export function Footer({
               reservados.
             </span>
           </div>
-          <a
-            href={NEW_WAVE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-foreground hover:text-primary text-xs font-medium transition-colors"
-          >
-            Desenvolvido por New Wave Sistemas Digital Solutions
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            {PUBLIC_LEGAL_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className="text-muted-foreground hover:text-primary text-xs font-medium transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <a
+              href={NEW_WAVE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-foreground hover:text-primary text-xs font-medium transition-colors"
+            >
+              Desenvolvido por New Wave Sistemas Digital Solutions
+            </a>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,0 +1,38 @@
+{
+  "slug": "facilities-gestao-integrada-e-qualidade",
+  "title": "Facilities e terceirização: como estruturar uma operação de apoio eficiente",
+  "category": "Facilities",
+  "description": "Entenda como organizar escopos, equipes, rotinas e acompanhamento de serviços de apoio operacional.",
+  "intro": "Facilities reúne diferentes atividades de apoio aos ambientes de trabalho. Uma operação organizada depende de escopo claro, comunicação e acompanhamento contínuo, e não apenas da presença de profissionais no local.",
+  "sections": [
+    [
+      "Descreva o serviço com precisão",
+      "Separe necessidades de limpeza, recepção, portaria, zeladoria e outras funções. Defina horários, áreas atendidas, frequência das atividades e requisitos específicos."
+    ],
+    [
+      "Estabeleça protocolos operacionais",
+      "Documente rotinas, formas de acionamento, registros de ocorrências e responsáveis por decisões. Procedimentos claros ajudam a diminuir retrabalho e ruídos de comunicação."
+    ],
+    [
+      "Treinamento faz parte da entrega",
+      "Oriente equipes para atendimento, postura profissional, uso de equipamentos e segurança aplicável. Conteúdos de capacitação devem respeitar limites legais e técnicos da atividade."
+    ],
+    [
+      "Acompanhe a qualidade com indicadores adequados",
+      "Avalie atendimento de solicitações, conformidade do serviço, pontualidade e resolução de ocorrências. Não use indicadores isolados sem considerar condições da operação."
+    ],
+    [
+      "Aproxime o contratante e a operação",
+      "Reuniões periódicas, registros padronizados e canais definidos ajudam a revisar o escopo e identificar melhorias antes que os problemas se acumulem."
+    ]
+  ],
+  "cta": {
+    "label": "Ver serviços da J&S",
+    "href": "/servicos"
+  },
+  "status": "DRAFT",
+  "type": "BlogPosting",
+  "canonical_candidate": "https://jsempregos.com.br/blog/facilities-gestao-integrada-e-qualidade",
+  "banner_reference": "referencias-visuais-recortadas/card-blog-facilities-terceirizacao.webp",
+  "requires_editorial_approval": true
+}

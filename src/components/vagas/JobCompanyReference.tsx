@@ -18,10 +18,10 @@ export function JobCompanyReference({
   return (
     <section
       aria-labelledby="job-company-title"
-      className="border-border bg-card mb-8 overflow-hidden rounded-2xl border shadow-sm"
+      className="border-border bg-card overflow-hidden rounded-2xl border shadow-sm"
     >
-      <div className="from-primary/10 via-card to-accent/10 grid gap-5 bg-gradient-to-br p-5 sm:grid-cols-[auto_1fr] sm:items-center sm:p-6">
-        <div className="border-border bg-background flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border p-2 shadow-sm">
+      <div className="from-primary/10 via-card to-accent/10 flex items-center gap-3 bg-gradient-to-br p-4">
+        <div className="border-border bg-background flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border p-2 shadow-sm">
           {companyLogo ? (
             <SafeImage
               src={companyLogo}
@@ -39,17 +39,14 @@ export function JobCompanyReference({
           </p>
           <h2
             id="job-company-title"
-            className="text-foreground mt-1 text-2xl font-bold"
+            className="text-foreground mt-1 text-base font-bold"
           >
             {companyName}
           </h2>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Cliente da J&S Empregos LTDA com cadastro empresarial verificado.
-          </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3 p-5 sm:p-6">
+      <div className="flex flex-wrap gap-2 px-4 pb-4">
         <Link
           to="/clientes"
           className="border-border text-foreground hover:bg-muted inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-semibold transition-colors"

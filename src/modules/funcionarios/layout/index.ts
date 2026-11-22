@@ -1,0 +1,1 @@
+export { FuncionariosLayout } from './FuncionariosLayout';

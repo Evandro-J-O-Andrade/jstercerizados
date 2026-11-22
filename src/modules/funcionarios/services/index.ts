@@ -1,0 +1,16 @@
+export {
+  agruparDocumentosPorSituacao,
+  buildAlertas,
+  buildCargos,
+  buildCompletude,
+  buildContratos,
+  buildDocumentos,
+  buildFuncionariosStats,
+  buildHistorico,
+  calcularTempoDeCasa,
+  diasEntre,
+  formatarData,
+  hojeReferencia,
+  selecionarCargoAtual,
+  selecionarContratoAtivo,
+} from './funcionarios-stats.service';

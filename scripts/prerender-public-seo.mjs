@@ -3,12 +3,23 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildJobMeta } from '../src/seo/job-seo.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const JOB_SLUG_ALIASES = JSON.parse(
+  fs.readFileSync(
+    path.join(ROOT, 'src', 'config', 'public-job-slug-aliases.json'),
+    'utf8',
+  ),
+);
+
+function canonicalJobSlug(slug) {
+  return JOB_SLUG_ALIASES[slug] || slug;
+}
 
 function loadSeoRegistry() {
   const p = path.join(ROOT, 'src', 'seo', 'public-seo-registry.json');
@@ -168,6 +179,8 @@ function isSourceArtMetadata(metadata) {
  * Formatos raster compatíveis com WhatsApp/Facebook; nada de texto na arte.
  */
 const JOB_SOCIAL_IMAGE = {
+  'auxiliar-de-laminacao-poa': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
+  // Mantido durante a janela entre o deploy do 301 e a troca atômica do slug.
   'auxiliar-de-laminacao-poa-2026-11': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
 };
 function validSlug(s) { return typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.trim()); }
@@ -213,14 +226,13 @@ function buildStaticEntries() {
   return STATIC_PATHS.map(p => { const m = STATIC_META[p]; return { kind: 'static', path: p, name: m.h1, title: m.title, description: trimDesc(m.description), h1: m.h1, intro: m.intro, image: '/images/brand/og-image.jpg', source: null }; });
 }
 function buildJobEntry(job) {
-  const name = safeText(job.title); const city = safeText(job.city); const loc = city ? `${city}${job.state ? '/' + safeText(job.state) : ''}` : '';
-  const title = `${name}${city ? ` em ${city}` : ''} — Vaga de Emprego | ${BRAND}`;
-  const desc = trimDesc(job.description || `Vaga de ${name}${loc ? ` em ${loc}` : ''}. Confira requisitos e candidate-se pela J&S Empregos.`);
+  const name = safeText(job.title);
+  const { title, description: desc } = buildJobMeta({ title: name, city: safeText(job.city), state: safeText(job.state), brand: BRAND });
   // Imagem própria da vaga (CMS) → banner social gerado da fotografia editorial
-  // → logo do contratante → marca. Arte promocional com texto (cartaz) já foi
+  // → marca institucional. Arte promocional com texto (cartaz) já foi
   // descartada no flatten dos metadados, nunca chega aqui.
   const image = toPublicImageUrl(
-    job.imagem_url || JOB_SOCIAL_IMAGE[job.slug] || job.company_logo_url || '/images/brand/og-image.jpg',
+    job.imagem_url || JOB_SOCIAL_IMAGE[job.slug] || '/images/brand/og-image.jpg',
   );
   return { kind: 'job', path: `/vagas/${job.slug}`, name, title, description: desc, h1: name, intro: desc, image, source: job, lastmod: toDate(job.updated_at || job.published_at || job.created_at) };
 }
@@ -375,16 +387,14 @@ function pageSchema(entry) {
   }
   if (entry.kind === 'job') {
     const j = entry.source || {};
-    const posted = j.published_at || j.updated_at || j.created_at;
-    const desc = safeText(j.description || entry.description);
-    if (entry.name && desc && posted) {
+    const posted = j.published_at || j.created_at;
+    const desc = safeText(j.description);
+    if (entry.name && desc && posted && (safeText(j.city) || safeText(j.state))) {
       const posting = { '@type': 'JobPosting', title: entry.name, description: desc, url, datePosted: posted };
       if (entry.image) posting.image = [entry.image];
-      // O empregador só é anunciado quando existe vínculo real (jobs.company_id → companies.name/trading_name).
-      // Não inventar "Confidencial": dado fictício em structured data viola a regra de dados reais.
       const employerName = safeText(j.company_name);
-      if (employerName) posting.hiringOrganization = { '@type': 'Organization', name: employerName };
-      if (employerName && j.company_logo_url) posting.hiringOrganization.logo = toPublicImageUrl(j.company_logo_url);
+      const hiringName = employerName && employerName.toLowerCase() !== BRAND.toLowerCase() ? employerName : 'confidential';
+      posting.hiringOrganization = { '@type': 'Organization', name: hiringName };
       if (j.city || j.state) posting.jobLocation = { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: safeText(j.city) || undefined, addressRegion: safeText(j.state) || undefined, addressCountry: 'BR' } };
       if (j.contract_type) posting.employmentType = ({ clt: 'FULL_TIME', internship: 'INTERN', temporary: 'TEMPORARY', freelance: 'CONTRACTOR', contracted: 'CONTRACTOR' }[String(j.contract_type).toLowerCase()] || undefined);
       if (String(j.work_mode || '').toLowerCase() === 'remote') posting.jobLocationType = 'TELECOMMUTE';
@@ -751,7 +761,9 @@ async function main() {
   }
 
   const now = new Date();
-  const eligibleJobs = jobs.filter(j => validSlug(j.slug) && (!j.expires_at || new Date(j.expires_at) > now));
+  const eligibleJobs = jobs
+    .filter(j => validSlug(j.slug) && (!j.expires_at || new Date(j.expires_at) > now))
+    .map(j => ({ ...j, slug: canonicalJobSlug(j.slug) }));
   const eligibleServices = services.filter(s => validSlug(s.slug) && String(s.status || 'published') === 'published');
   // Artigos locais (repositório) têm precedência sobre a tabela para o mesmo slug:
   // são a fonte editorial versionada e revisada. Publicações do banco entram

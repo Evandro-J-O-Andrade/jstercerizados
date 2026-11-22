@@ -2,11 +2,9 @@ import {
   Suspense,
   lazy,
   useCallback,
-  useEffect,
-  useRef,
   useState,
 } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { useIntro } from '@/contexts/IntroContext';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
@@ -17,10 +15,7 @@ import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { ToastProvider } from '@/components/feedback';
 import { RouteLoadingFallback } from '@/components/ui/RouteLoadingFallback';
 import { CinematicShowcase } from '@/components/sections/CinematicShowcase';
-import {
-  shouldShowCinema,
-  shouldSkipIntroOnEntry,
-} from '@/components/sections/cinema-gate';
+import { InactivityShowcase } from '@/components/sections/InactivityShowcase';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AppShell } from '@/components/layout/AppShell';
 import { FloatingHelpWidgets } from '@/components/layout/FloatingHelpWidgets';
@@ -76,9 +71,14 @@ const Home = lazy(() => import('@/pages/Home'));
 const Sobre = lazy(() => import('@/pages/Sobre'));
 const PublicServicos = lazy(() => import('@/pages/Servicos'));
 const ServicoDetalhe = lazy(() => import('@/pages/ServicoDetalhe'));
+const Cursos = lazy(() => import('@/pages/Cursos'));
+const CursoDetalhe = lazy(() => import('@/pages/CursoDetalhe'));
+const Noticias = lazy(() => import('@/pages/Noticias'));
+const NoticiaDetalhe = lazy(() => import('@/pages/NoticiaDetalhe'));
 const Vagas = lazy(() => import('@/pages/Vagas'));
 const VagaDetalhe = lazy(() => import('@/pages/VagaDetalhe'));
 const Empresas = lazy(() => import('@/pages/Empresas'));
+const EmpresasConteudos = lazy(() => import('@/pages/EmpresasConteudos'));
 const DivulgarVaga = lazy(() => import('@/pages/DivulgarVaga'));
 const Candidatos = lazy(() => import('@/pages/Candidatos'));
 const Clientes = lazy(() => import('@/pages/Clientes'));
@@ -146,54 +146,65 @@ import { AvaProvider } from '@/modules/ava/context/AvaContext';
 
 function App() {
   const { introComplete, setIntroComplete } = useIntro();
-  const location = useLocation();
-  // O cinema é exclusivo da Home. Em /vagas/:slug, /servicos/:slug, /blog/:slug e
-  // demais rotas públicas o conteúdo solicitado aparece direto, sem exigir que o
-  // visitante assista à abertura (a rota já é o deep link indexado).
-  // Evita inert/aria-hidden no HTML inicial para que conteúdo pré-renderizado permaneça acessível sem JS.
-  const [interactive, setInteractive] = useState(false);
-
-  useEffect(() => {
-    setInteractive(true);
-  }, []);
-
-  // Entrada direta em rota que não é a Home: encerra a introdução sem exibi-la,
-  // para que a navegação interna até a Home também não comece com o cinema.
-  const skipIntroOnce = useRef(false);
-  useEffect(() => {
-    if (skipIntroOnce.current) return;
-    skipIntroOnce.current = true;
-    if (shouldSkipIntroOnEntry(location.pathname) && !introComplete) {
-      setIntroComplete(true);
-    }
-  }, [location.pathname, introComplete, setIntroComplete]);
+  // O cinema é a ENTRADA OFICIAL do site (decisão do proprietário, 2026-11-14):
+  // acontece uma vez por carregamento do documento — inclusive em deep links como
+  // /vagas/:slug, /servicos/:slug e /blog/:slug. Ao terminar (ou ao pular), o
+  // visitante continua na URL que pediu: o cinema nunca redireciona para "/".
+  //
+  // A decisão já foi tomada no IntroProvider, a partir da rota de ENTRADA do
+  // documento. Aqui o overlay depende apenas de `introComplete`: NUNCA do pathname
+  // corrente. Isso elimina o defeito "cinema → página → cinema", em que um
+  // redirect (ex.: /dashboard → /auth/welcome) desmontava o overlay antes do fim e
+  // a navegação seguinte o remontava do zero.
+  //
+  // `interactive` começa `true` de propósito: o React 18 monta o conteúdo em uma
+  // tarefa assíncrona posterior, então adiar a decisão para um `useEffect`
+  // (como era antes) fazia a aplicação pintar primeiro as rotas — e o Suspense
+  // lazy renderizava o RouteLoadingFallback — para só depois sobrepor o cinema.
+  // Sem JavaScript o React não executa, então o HTML pré-renderizado continua
+  // protegido pelo CSS crítico (`html.js-init`).
+  const [interactive] = useState(true);
 
   const handleIntroFinish = useCallback(() => {
     setIntroComplete(true);
   }, [setIntroComplete]);
 
-  const showCinema = shouldShowCinema({
-    pathname: location.pathname,
-    introComplete,
-    interactive,
-  });
-  const suppressUnderlying = interactive && showCinema;
+  // `introComplete` é o ciclo de vida do documento: true = sem cinema neste
+  // carregamento (concluído, pulado ou entrada por /auth/callback).
+  const showCinema = !introComplete;
+  // A reexibição por inatividade também isola o conteúdo de fundo.
+  const [inactivityActive, setInactivityActive] = useState(false);
+  const suppressUnderlying = (interactive && showCinema) || inactivityActive;
 
   return (
     <>
       <div aria-hidden={suppressUnderlying || undefined} inert={suppressUnderlying || undefined}>
-        <RoutesAndLayout />
+        <RoutesAndLayout suppressRouteLoading={suppressUnderlying} />
       </div>
+      {/* O cinema fica fora do container com inert: a página solicitada continua
+          montada por baixo e aparece no lugar exato em que o visitante entrou. */}
       <AnimatePresence mode="wait">
         {showCinema && (
           <CinematicShowcase key="intro" onFinish={handleIntroFinish} />
         )}
       </AnimatePresence>
+      {/* Reexibição por inatividade (3 min). Não reinicia a abertura de entrada:
+          monta um CinematicShowcase próprio e só arma depois que a abertura
+          terminou, garantindo uma única instância por vez. */}
+      <InactivityShowcase
+        enabled={introComplete}
+        onActiveChange={setInactivityActive}
+      />
     </>
   );
 }
 
-function RoutesAndLayout() {
+function RoutesAndLayout({
+  suppressRouteLoading = false,
+}: {
+  /** Durante a entrada cinematográfica, esconde o loading de rota lazy. */
+  suppressRouteLoading?: boolean;
+}) {
   return (
     <ErrorBoundary>
       <ToastProvider>
@@ -296,6 +307,29 @@ function RoutesAndLayout() {
                   moduleIds={['rh']}
                   moduleRouteBase="/dashboard/rh"
                   skipLayout
+                />
+              }
+            />
+            {/* Célula Funcionários (27ª) — autoatendimento do colaborador.
+                Montada como sub-árvore `funcionarios/*`, conforme a regra
+                canônica (toda célula com rotas em module-routes.ts).
+
+                As rotas legadas `funcionarios` (lista administrativa) e
+                `funcionarios/:id` (detalhe) permanecem acima e continuam
+                funcionando: são referenciadas por ModuleRegistry.ts e
+                DashboardRh.tsx. A home desta célula é a sub-rota estática
+                `painel`, que vence `:id` no ranking do React Router.
+
+                Gate: `MODULE_PERMISSION_MAP.funcionarios` = 'employees.read'.
+                Sem a permissão, 403 explícito (fail-closed). O isolamento por
+                titularidade é responsabilidade da RLS, não desta montagem. */}
+            <Route
+              path="funcionarios/*"
+              element={
+                <ModuleRouter
+                  moduleRegistries={moduleRouteRegistries}
+                  moduleIds={['funcionarios']}
+                  moduleRouteBase="/dashboard/funcionarios"
                 />
               }
             />
@@ -670,6 +704,28 @@ function RoutesAndLayout() {
               }
             />
             <Route
+              path="preferencias/*"
+              element={
+                <ModuleRouter
+                  moduleRegistries={moduleRouteRegistries}
+                  moduleIds={['preferencias']}
+                  moduleRouteBase="/dashboard/preferencias"
+                  skipLayout
+                />
+              }
+            />
+            <Route
+              path="configuracoes-saas/*"
+              element={
+                <ModuleRouter
+                  moduleRegistries={moduleRouteRegistries}
+                  moduleIds={['configuracoes-saas']}
+                  moduleRouteBase="/dashboard/configuracoes-saas"
+                  skipLayout
+                />
+              }
+            />
+            <Route
               path="pos/*"
               element={
                 <PosLayout>
@@ -880,7 +936,10 @@ function RoutesAndLayout() {
             path="*"
             element={
               <PublicLayout>
-                <Suspense fallback={<RouteLoadingFallback />}>
+                {/* Enquanto o cinema está no ar, o fallback de rota lazy fica
+                    desligado: a página de destino continua carregando por baixo,
+                    mas nenhum spinner compete com a entrada institucional. */}
+                <Suspense fallback={suppressRouteLoading ? null : <RouteLoadingFallback />}>
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/vagas" element={<Vagas />} />
@@ -889,6 +948,11 @@ function RoutesAndLayout() {
                     <Route
                       path="/empresas/divulgar-vaga"
                       element={<DivulgarVaga />}
+                    />
+                    {/* Conteúdos para Empresas: institucional distinta de /sobre e /empresas. */}
+                    <Route
+                      path="/empresas/conteudos"
+                      element={<EmpresasConteudos />}
                     />
                     <Route path="/candidatos" element={<Candidatos />} />
                     <Route path="/clientes" element={<Clientes />} />
@@ -899,6 +963,10 @@ function RoutesAndLayout() {
                       path="/servicos/:slug"
                       element={<ServicoDetalhe />}
                     />
+                    <Route path="/cursos" element={<Cursos />} />
+                    <Route path="/cursos/:slug" element={<CursoDetalhe />} />
+                    <Route path="/noticias" element={<Noticias />} />
+                    <Route path="/noticias/:slug" element={<NoticiaDetalhe />} />
                     <Route
                       path="/trabalhe-conosco"
                       element={<TrabalheConosco />}

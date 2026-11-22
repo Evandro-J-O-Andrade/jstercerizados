@@ -1,0 +1,2200 @@
+[
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\-terceirizacao-real.webp",
+    "name": "-terceirizacao-real.webp",
+    "ext": ".webp",
+    "size": 26266,
+    "hash": "140522b66c618e2cedb86d4548e59fcff121e82c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\access-control.svg",
+    "name": "access-control.svg",
+    "ext": ".svg",
+    "size": 1239,
+    "hash": "73d77b624337ea379314f85a3d53f9a432a4c122"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\assessoria-rh.png",
+    "name": "assessoria-rh.png",
+    "ext": ".png",
+    "size": 2058594,
+    "hash": "7d2632d0940248f8f08e86759a42199a6e63446b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\assessoria-rh2.png",
+    "name": "assessoria-rh2.png",
+    "ext": ".png",
+    "size": 115159,
+    "hash": "666d77035654e0969fcea835251127894959b0da"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\avaliacao-perfil.svg",
+    "name": "avaliacao-perfil.svg",
+    "ext": ".svg",
+    "size": 1113,
+    "hash": "d01b412734c97b7036e183282d8ac0d5fcef1fce"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\banco-talento-real.jfif",
+    "name": "banco-talento-real.jfif",
+    "ext": ".jfif",
+    "size": 11903,
+    "hash": "6b2a4191ea97e027de0c344caeb12abb279d3a50"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\banco-talento.jfif",
+    "name": "banco-talento.jfif",
+    "ext": ".jfif",
+    "size": 11903,
+    "hash": "6b2a4191ea97e027de0c344caeb12abb279d3a50"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\banco-talentos.svg",
+    "name": "banco-talentos.svg",
+    "ext": ".svg",
+    "size": 1369,
+    "hash": "d4f0c8d08253ae28bf124154b196fb2d757451d9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\cardzeladoria.png",
+    "name": "cardzeladoria.png",
+    "ext": ".png",
+    "size": 132101,
+    "hash": "68417d1fafa584d40101b93be85e9a03e7ee5aad"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\cleaning.svg",
+    "name": "cleaning.svg",
+    "ext": ".svg",
+    "size": 1054,
+    "hash": "a85c3fc8e21869bca1dce7acd1fd8e4fc4557cb1"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\controle-acesso.jfif",
+    "name": "controle-acesso.jfif",
+    "ext": ".jfif",
+    "size": 72210,
+    "hash": "0749fe559da92710af0721c645ea4bdbae5bb20f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\controle-acesso.svg",
+    "name": "controle-acesso.svg",
+    "ext": ".svg",
+    "size": 2106,
+    "hash": "b34241d7c78e6f9a7e4a4e4e6ee08a09e15ab781"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\facilities-alt.jfif",
+    "name": "facilities-alt.jfif",
+    "ext": ".jfif",
+    "size": 124061,
+    "hash": "a294252460b74659a6bbae3346f8a7f6014cc62e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\facilities-jardinagem.webp",
+    "name": "facilities-jardinagem.webp",
+    "ext": ".webp",
+    "size": 48462,
+    "hash": "5857f7490ef71f98c730fdd933a594df52a5aa61"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\facilities-real.webp",
+    "name": "facilities-real.webp",
+    "ext": ".webp",
+    "size": 48462,
+    "hash": "5857f7490ef71f98c730fdd933a594df52a5aa61"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\facilities.png",
+    "name": "facilities.png",
+    "ext": ".png",
+    "size": 115329,
+    "hash": "9e689557a95e712aed1c6ac542984eb5799a51b2"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\facilities.svg",
+    "name": "facilities.svg",
+    "ext": ".svg",
+    "size": 1922,
+    "hash": "505cef0f905614f6f0442ea36422dc55ce3a8cad"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\faxina.webp",
+    "name": "faxina.webp",
+    "ext": ".webp",
+    "size": 31360,
+    "hash": "84d936b480959c59d2f21b7c3cbf558991d5fcff"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\gallery-01.svg",
+    "name": "gallery-01.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "1e6113770cdc871013c20b4a02451f9e69919c91"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\gallery-02.svg",
+    "name": "gallery-02.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "d7066deb59d08eb8737b82115e6516f933b3fac7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\gallery-03.svg",
+    "name": "gallery-03.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "1be43c52bef4100a42b0fc686710a7721078af04"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\gallery-04.svg",
+    "name": "gallery-04.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "9fd00802c61b216b70c21dc8ed1c03bb9d729c7b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\hero.webp",
+    "name": "hero.webp",
+    "ext": ".webp",
+    "size": 495,
+    "hash": "bf7a2bee97ab650f897ed0c69bcbb3ebd03edb51"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\hunting.svg",
+    "name": "hunting.svg",
+    "ext": ".svg",
+    "size": 1094,
+    "hash": "8877740ce87465b0eb2e5033f7d5abf00ea76e1a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\jardinagem-real.webp",
+    "name": "jardinagem-real.webp",
+    "ext": ".webp",
+    "size": 37770,
+    "hash": "e435f4df6de81e3ffa5ebcc32b4aa5243e73d143"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\jardinagem.webp",
+    "name": "jardinagem.webp",
+    "ext": ".webp",
+    "size": 37770,
+    "hash": "e435f4df6de81e3ffa5ebcc32b4aa5243e73d143"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-de-fachada.webp",
+    "name": "limpeza-de-fachada.webp",
+    "ext": ".webp",
+    "size": 22124,
+    "hash": "e09ad70cdad17c176ef0e3f3cc75b49e8f465f52"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-de-manutencao.webp",
+    "name": "limpeza-de-manutencao.webp",
+    "ext": ".webp",
+    "size": 23328,
+    "hash": "cd2407f1c46d6f657c6dcf7cfabfe2f3d30b9cd9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-de-vidros.webp",
+    "name": "limpeza-de-vidros.webp",
+    "ext": ".webp",
+    "size": 29924,
+    "hash": "8137d1b16f01553bf94716c2047e4c2ad84895ca"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-escritorio.jfif",
+    "name": "limpeza-escritorio.jfif",
+    "ext": ".jfif",
+    "size": 57220,
+    "hash": "01584055b6f74180fbda94d854c7244017879886"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-higienizacao.webp",
+    "name": "limpeza-higienizacao.webp",
+    "ext": ".webp",
+    "size": 41714,
+    "hash": "70ffbc4b95fa739dfda76d473bcde5f4333a5d69"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-pesada.webp",
+    "name": "limpeza-pesada.webp",
+    "ext": ".webp",
+    "size": 21448,
+    "hash": "68a7e7913c9220590cc8b76a9327d8dff8dfe136"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-pos-mudanca.webp",
+    "name": "limpeza-pos-mudanca.webp",
+    "ext": ".webp",
+    "size": 17822,
+    "hash": "8bbec2cc4fc1b4cf77594509ad4afb4827a0970d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-pos-obra.webp",
+    "name": "limpeza-pos-obra.webp",
+    "ext": ".webp",
+    "size": 32524,
+    "hash": "03caae83703acb3260dbc5a7aab95847de2a9b7e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-pre-mudanca.webp",
+    "name": "limpeza-pre-mudanca.webp",
+    "ext": ".webp",
+    "size": 28398,
+    "hash": "42079d918475fddafd6fb6a2c5bb270323c4995b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza-real.webp",
+    "name": "limpeza-real.webp",
+    "ext": ".webp",
+    "size": 31360,
+    "hash": "84d936b480959c59d2f21b7c3cbf558991d5fcff"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\limpeza.svg",
+    "name": "limpeza.svg",
+    "ext": ".svg",
+    "size": 1949,
+    "hash": "54d38963e7dca95b8fd0cf3c532fcfae3ad7cf8b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\maintenance.svg",
+    "name": "maintenance.svg",
+    "ext": ".svg",
+    "size": 1096,
+    "hash": "45eaddea605000006c2354a3c68d06988116d2e1"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\mao-de-obra-real.webp",
+    "name": "mao-de-obra-real.webp",
+    "ext": ".webp",
+    "size": 29490,
+    "hash": "bcdb6b2f023557a769918d51b2dce946d188021f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\mao-de-obra.webp",
+    "name": "mao-de-obra.webp",
+    "ext": ".webp",
+    "size": 29490,
+    "hash": "bcdb6b2f023557a769918d51b2dce946d188021f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\monitoramento.svg",
+    "name": "monitoramento.svg",
+    "ext": ".svg",
+    "size": 1830,
+    "hash": "b14471433fc54b584ce60c89d4bcefb706ec0c07"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\portaria.svg",
+    "name": "portaria.svg",
+    "ext": ".svg",
+    "size": 2024,
+    "hash": "7a9eee2d5be12ba042ae2ce2e6952718ccabc5e8"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\recepcao.svg",
+    "name": "recepcao.svg",
+    "ext": ".svg",
+    "size": 1851,
+    "hash": "a4e7cc5e5d3b514b10c1b5d0d50a59ec6cbcd29d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\reception.svg",
+    "name": "reception.svg",
+    "ext": ".svg",
+    "size": 1196,
+    "hash": "ff0c97b4051ec02728ee786bd71438bc0d0413e4"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\recrutamento-alt.jfif",
+    "name": "recrutamento-alt.jfif",
+    "ext": ".jfif",
+    "size": 56394,
+    "hash": "c7e19e611550fea82044b89973abdb0d2f186fd7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\recrutamento.svg",
+    "name": "recrutamento.svg",
+    "ext": ".svg",
+    "size": 1050,
+    "hash": "83188d32b9692158c606f9aec51ad9b1f3ed8ca9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\security.svg",
+    "name": "security.svg",
+    "ext": ".svg",
+    "size": 1318,
+    "hash": "5e5333ef78df986cf9a1f2d3ad299d64d1804b8b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\seguranca-patrimonial.svg",
+    "name": "seguranca-patrimonial.svg",
+    "ext": ".svg",
+    "size": 2950,
+    "hash": "a32d4ef56f783b130d901bc43269e74fa2ba35fe"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\servicos-real.webp",
+    "name": "servicos-real.webp",
+    "ext": ".webp",
+    "size": 36334,
+    "hash": "250e22d5c7603e58543e3083378c72a26a204853"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\servicos.png",
+    "name": "servicos.png",
+    "ext": ".png",
+    "size": 128024,
+    "hash": "a163a4941f68d83d7efa7b14fc0eb57da5f5e733"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\solucao-rh.jfif",
+    "name": "solucao-rh.jfif",
+    "ext": ".jfif",
+    "size": 65561,
+    "hash": "33a5d09881478ebd2c5a3b299b9d05acae9880bc"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\terceirizacao-real.webp",
+    "name": "terceirizacao-real.webp",
+    "ext": ".webp",
+    "size": 26266,
+    "hash": "140522b66c618e2cedb86d4548e59fcff121e82c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\terceirizacao.webp",
+    "name": "terceirizacao.webp",
+    "ext": ".webp",
+    "size": 26266,
+    "hash": "140522b66c618e2cedb86d4548e59fcff121e82c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\trabalho-freelance.png",
+    "name": "trabalho-freelance.png",
+    "ext": ".png",
+    "size": 1517680,
+    "hash": "d27e35e3e8cb58a30fce537fb59dcb3f7f633b40"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\trabalho-terceirizado.png",
+    "name": "trabalho-terceirizado.png",
+    "ext": ".png",
+    "size": 1560790,
+    "hash": "9b0569fdc0e70a1b21c075df70d54ede1550b49e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\services\\zeladoria.svg",
+    "name": "zeladoria.svg",
+    "ext": ".svg",
+    "size": 1733,
+    "hash": "7a510ee370a0be0f769d5060e04032bfc5a810ed"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\access-control.svg",
+    "name": "access-control.svg",
+    "ext": ".svg",
+    "size": 1239,
+    "hash": "73d77b624337ea379314f85a3d53f9a432a4c122"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\assessoria-rh.jpg",
+    "name": "assessoria-rh.jpg",
+    "ext": ".jpg",
+    "size": 170646,
+    "hash": "41ae497eecdaa082789fc2fdb7f54374270fe117"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\assessoria-rh.png",
+    "name": "assessoria-rh.png",
+    "ext": ".png",
+    "size": 2058594,
+    "hash": "7d2632d0940248f8f08e86759a42199a6e63446b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\avaliacao-perfil\\avaliacao-perfil-01.jpg",
+    "name": "avaliacao-perfil-01.jpg",
+    "ext": ".jpg",
+    "size": 744859,
+    "hash": "9942140fc21a4e09034e7647c83503988193ba8d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\avaliacao-perfil\\avaliacao-perfil.jpg",
+    "name": "avaliacao-perfil.jpg",
+    "ext": ".jpg",
+    "size": 574948,
+    "hash": "32c287374bf4bed560a979f5cd24334a2e277b1d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\avaliacao-perfil\\avaliacao-perfil.svg",
+    "name": "avaliacao-perfil.svg",
+    "ext": ".svg",
+    "size": 1113,
+    "hash": "d01b412734c97b7036e183282d8ac0d5fcef1fce"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\avaliacao-perfil\\galeria\\avaliacao-perfil-01.jpg",
+    "name": "avaliacao-perfil-01.jpg",
+    "ext": ".jpg",
+    "size": 744859,
+    "hash": "9942140fc21a4e09034e7647c83503988193ba8d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\avaliacao-perfil\\galeria\\avaliacao-perfil.jpg",
+    "name": "avaliacao-perfil.jpg",
+    "ext": ".jpg",
+    "size": 574948,
+    "hash": "32c287374bf4bed560a979f5cd24334a2e277b1d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\avaliacao-perfil\\galeria\\avaliacao-perfil.svg",
+    "name": "avaliacao-perfil.svg",
+    "ext": ".svg",
+    "size": 1113,
+    "hash": "d01b412734c97b7036e183282d8ac0d5fcef1fce"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\avaliacao-perfil.svg",
+    "name": "avaliacao-perfil.svg",
+    "ext": ".svg",
+    "size": 1113,
+    "hash": "d01b412734c97b7036e183282d8ac0d5fcef1fce"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\banco-de-talentos -real.jpg",
+    "name": "banco-de-talentos -real.jpg",
+    "ext": ".jpg",
+    "size": 786105,
+    "hash": "0d81fd0ee390b8101591519eecd358c9e6c3e19c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\banco-de-talentos -real.png",
+    "name": "banco-de-talentos -real.png",
+    "ext": ".png",
+    "size": 1813487,
+    "hash": "b57712e46901e2f14bf4f1a7dabde170a433e628"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\banco-de-talentos -real.webp",
+    "name": "banco-de-talentos -real.webp",
+    "ext": ".webp",
+    "size": 361196,
+    "hash": "45a5e88d75d5ef1f98c3d1b742c0946bdf6e6ba0"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\banco-de-talentos.jpg",
+    "name": "banco-de-talentos.jpg",
+    "ext": ".jpg",
+    "size": 456389,
+    "hash": "f1f120853f39472905a9a2e463e2c202c31c1f2c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\banco-talento-real.jfif",
+    "name": "banco-talento-real.jfif",
+    "ext": ".jfif",
+    "size": 11903,
+    "hash": "6b2a4191ea97e027de0c344caeb12abb279d3a50"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\banco-talento.jfif",
+    "name": "banco-talento.jfif",
+    "ext": ".jfif",
+    "size": 11903,
+    "hash": "6b2a4191ea97e027de0c344caeb12abb279d3a50"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\banco-talentos.svg",
+    "name": "banco-talentos.svg",
+    "ext": ".svg",
+    "size": 1369,
+    "hash": "d4f0c8d08253ae28bf124154b196fb2d757451d9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-de-talentos -real-01.png",
+    "name": "banco-de-talentos -real-01.png",
+    "ext": ".png",
+    "size": 1813487,
+    "hash": "b57712e46901e2f14bf4f1a7dabde170a433e628"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-de-talentos -real-02.webp",
+    "name": "banco-de-talentos -real-02.webp",
+    "ext": ".webp",
+    "size": 361196,
+    "hash": "45a5e88d75d5ef1f98c3d1b742c0946bdf6e6ba0"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-de-talentos -real.jpg",
+    "name": "banco-de-talentos -real.jpg",
+    "ext": ".jpg",
+    "size": 786105,
+    "hash": "0d81fd0ee390b8101591519eecd358c9e6c3e19c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-de-talentos -real.png",
+    "name": "banco-de-talentos -real.png",
+    "ext": ".png",
+    "size": 1813487,
+    "hash": "b57712e46901e2f14bf4f1a7dabde170a433e628"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-de-talentos -real.webp",
+    "name": "banco-de-talentos -real.webp",
+    "ext": ".webp",
+    "size": 361196,
+    "hash": "45a5e88d75d5ef1f98c3d1b742c0946bdf6e6ba0"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-de-talentos-03.jpg",
+    "name": "banco-de-talentos-03.jpg",
+    "ext": ".jpg",
+    "size": 456389,
+    "hash": "f1f120853f39472905a9a2e463e2c202c31c1f2c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-de-talentos.jpg",
+    "name": "banco-de-talentos.jpg",
+    "ext": ".jpg",
+    "size": 456389,
+    "hash": "f1f120853f39472905a9a2e463e2c202c31c1f2c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-talento-real.jfif",
+    "name": "banco-talento-real.jfif",
+    "ext": ".jfif",
+    "size": 11903,
+    "hash": "6b2a4191ea97e027de0c344caeb12abb279d3a50"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-talento.jfif",
+    "name": "banco-talento.jfif",
+    "ext": ".jfif",
+    "size": 11903,
+    "hash": "6b2a4191ea97e027de0c344caeb12abb279d3a50"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-de-talentos\\galeria\\banco-talentos.svg",
+    "name": "banco-talentos.svg",
+    "ext": ".svg",
+    "size": 1369,
+    "hash": "d4f0c8d08253ae28bf124154b196fb2d757451d9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banco-talento.jfif",
+    "name": "banco-talento.jfif",
+    "ext": ".jfif",
+    "size": 11903,
+    "hash": "6b2a4191ea97e027de0c344caeb12abb279d3a50"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banner\\banneroficial.webp",
+    "name": "banneroficial.webp",
+    "ext": ".webp",
+    "size": 506430,
+    "hash": "9b85732e2d3a260a546ca4e88c410a6867a7374f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\banner\\galeria\\banneroficial.webp",
+    "name": "banneroficial.webp",
+    "ext": ".webp",
+    "size": 506430,
+    "hash": "9b85732e2d3a260a546ca4e88c410a6867a7374f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\base_Zeladoria_Manutencao.webp",
+    "name": "base_Zeladoria_Manutencao.webp",
+    "ext": ".webp",
+    "size": 329210,
+    "hash": "57e493d2486cb3187c2b5e3a66d06862a509ff8b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\cleaning.svg",
+    "name": "cleaning.svg",
+    "ext": ".svg",
+    "size": 1054,
+    "hash": "a85c3fc8e21869bca1dce7acd1fd8e4fc4557cb1"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso\\controle-acesso.jfif",
+    "name": "controle-acesso.jfif",
+    "ext": ".jfif",
+    "size": 72210,
+    "hash": "0749fe559da92710af0721c645ea4bdbae5bb20f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso\\controle-acesso.svg",
+    "name": "controle-acesso.svg",
+    "ext": ".svg",
+    "size": 2106,
+    "hash": "b34241d7c78e6f9a7e4a4e4e6ee08a09e15ab781"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso\\controle-de-acesso.jpg",
+    "name": "controle-de-acesso.jpg",
+    "ext": ".jpg",
+    "size": 3142212,
+    "hash": "fcd1c789023d89d4651a3f52a8e010cd4709313d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso\\controle-de-acesso1.jpg",
+    "name": "controle-de-acesso1.jpg",
+    "ext": ".jpg",
+    "size": 1201343,
+    "hash": "e92dc0112acd479800bc0dda63d161f7f20f4779"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso\\galeria\\controle-acesso.jfif",
+    "name": "controle-acesso.jfif",
+    "ext": ".jfif",
+    "size": 72210,
+    "hash": "0749fe559da92710af0721c645ea4bdbae5bb20f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso\\galeria\\controle-de-acesso.jpg",
+    "name": "controle-de-acesso.jpg",
+    "ext": ".jpg",
+    "size": 3142212,
+    "hash": "fcd1c789023d89d4651a3f52a8e010cd4709313d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso\\galeria\\controle-de-acesso1.jpg",
+    "name": "controle-de-acesso1.jpg",
+    "ext": ".jpg",
+    "size": 1201343,
+    "hash": "e92dc0112acd479800bc0dda63d161f7f20f4779"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso\\monitoramento.svg",
+    "name": "monitoramento.svg",
+    "ext": ".svg",
+    "size": 1830,
+    "hash": "b14471433fc54b584ce60c89d4bcefb706ec0c07"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso.jfif",
+    "name": "controle-acesso.jfif",
+    "ext": ".jfif",
+    "size": 72210,
+    "hash": "0749fe559da92710af0721c645ea4bdbae5bb20f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\controle-acesso.svg",
+    "name": "controle-acesso.svg",
+    "ext": ".svg",
+    "size": 2106,
+    "hash": "b34241d7c78e6f9a7e4a4e4e6ee08a09e15ab781"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\facilities-alt.jfif",
+    "name": "facilities-alt.jfif",
+    "ext": ".jfif",
+    "size": 124061,
+    "hash": "a294252460b74659a6bbae3346f8a7f6014cc62e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\facilities-jardinagem.webp",
+    "name": "facilities-jardinagem.webp",
+    "ext": ".webp",
+    "size": 48462,
+    "hash": "5857f7490ef71f98c730fdd933a594df52a5aa61"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\facilities-real-01.webp",
+    "name": "facilities-real-01.webp",
+    "ext": ".webp",
+    "size": 48462,
+    "hash": "5857f7490ef71f98c730fdd933a594df52a5aa61"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\facilities-real.webp",
+    "name": "facilities-real.webp",
+    "ext": ".webp",
+    "size": 383894,
+    "hash": "c99277a6565b8ef7432265ab3f95efeb0ec14f71"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\facilities.png",
+    "name": "facilities.png",
+    "ext": ".png",
+    "size": 115329,
+    "hash": "9e689557a95e712aed1c6ac542984eb5799a51b2"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\facilities.svg",
+    "name": "facilities.svg",
+    "ext": ".svg",
+    "size": 1922,
+    "hash": "505cef0f905614f6f0442ea36422dc55ce3a8cad"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\galeria\\facilities-alt.jfif",
+    "name": "facilities-alt.jfif",
+    "ext": ".jfif",
+    "size": 124061,
+    "hash": "a294252460b74659a6bbae3346f8a7f6014cc62e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\galeria\\facilities-jardinagem.webp",
+    "name": "facilities-jardinagem.webp",
+    "ext": ".webp",
+    "size": 48462,
+    "hash": "5857f7490ef71f98c730fdd933a594df52a5aa61"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\galeria\\facilities-real-01.webp",
+    "name": "facilities-real-01.webp",
+    "ext": ".webp",
+    "size": 48462,
+    "hash": "5857f7490ef71f98c730fdd933a594df52a5aa61"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\galeria\\facilities-real.webp",
+    "name": "facilities-real.webp",
+    "ext": ".webp",
+    "size": 383894,
+    "hash": "c99277a6565b8ef7432265ab3f95efeb0ec14f71"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\galeria\\facilities.png",
+    "name": "facilities.png",
+    "ext": ".png",
+    "size": 115329,
+    "hash": "9e689557a95e712aed1c6ac542984eb5799a51b2"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities\\galeria\\facilities.svg",
+    "name": "facilities.svg",
+    "ext": ".svg",
+    "size": 1922,
+    "hash": "505cef0f905614f6f0442ea36422dc55ce3a8cad"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities-real.webp",
+    "name": "facilities-real.webp",
+    "ext": ".webp",
+    "size": 48462,
+    "hash": "5857f7490ef71f98c730fdd933a594df52a5aa61"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\facilities.svg",
+    "name": "facilities.svg",
+    "ext": ".svg",
+    "size": 1922,
+    "hash": "505cef0f905614f6f0442ea36422dc55ce3a8cad"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\fallbacks\\servicos.png",
+    "name": "servicos.png",
+    "ext": ".png",
+    "size": 76555,
+    "hash": "e574e396b0e995d7f79b52cf34c9a4530f474a6a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\faxina-diarista\\faxina-01.webp",
+    "name": "faxina-01.webp",
+    "ext": ".webp",
+    "size": 31360,
+    "hash": "84d936b480959c59d2f21b7c3cbf558991d5fcff"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\faxina-diarista\\faxina.webp",
+    "name": "faxina.webp",
+    "ext": ".webp",
+    "size": 299754,
+    "hash": "bbb895cb1459834b86ff36c33f479fe20d736cd6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\faxina-diarista\\galeria\\faxina-01.webp",
+    "name": "faxina-01.webp",
+    "ext": ".webp",
+    "size": 31360,
+    "hash": "84d936b480959c59d2f21b7c3cbf558991d5fcff"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\faxina-diarista\\galeria\\faxina.webp",
+    "name": "faxina.webp",
+    "ext": ".webp",
+    "size": 299754,
+    "hash": "bbb895cb1459834b86ff36c33f479fe20d736cd6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\faxina.webp",
+    "name": "faxina.webp",
+    "ext": ".webp",
+    "size": 31360,
+    "hash": "84d936b480959c59d2f21b7c3cbf558991d5fcff"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\galeria\\gallery\\gallery-01.svg",
+    "name": "gallery-01.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "1e6113770cdc871013c20b4a02451f9e69919c91"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\galeria\\gallery\\gallery-02.svg",
+    "name": "gallery-02.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "d7066deb59d08eb8737b82115e6516f933b3fac7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\galeria\\gallery\\gallery-03.svg",
+    "name": "gallery-03.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "1be43c52bef4100a42b0fc686710a7721078af04"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\galeria\\gallery\\gallery-04.svg",
+    "name": "gallery-04.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "9fd00802c61b216b70c21dc8ed1c03bb9d729c7b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\galeria\\gallery\\mao-de-obra-temporaria.jpg",
+    "name": "mao-de-obra-temporaria.jpg",
+    "ext": ".jpg",
+    "size": 300010,
+    "hash": "6c003cc86efa4148433664f25cac019b84e6cb5a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\galeria\\mao-de-obra-temporaria.jpg",
+    "name": "mao-de-obra-temporaria.jpg",
+    "ext": ".jpg",
+    "size": 300010,
+    "hash": "6c003cc86efa4148433664f25cac019b84e6cb5a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\gallery\\gallery-01.svg",
+    "name": "gallery-01.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "1e6113770cdc871013c20b4a02451f9e69919c91"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\gallery\\gallery-02.svg",
+    "name": "gallery-02.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "d7066deb59d08eb8737b82115e6516f933b3fac7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\gallery\\gallery-03.svg",
+    "name": "gallery-03.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "1be43c52bef4100a42b0fc686710a7721078af04"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\gallery\\gallery-04.svg",
+    "name": "gallery-04.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "9fd00802c61b216b70c21dc8ed1c03bb9d729c7b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\gallery\\mao-de-obra-temporaria.jpg",
+    "name": "mao-de-obra-temporaria.jpg",
+    "ext": ".jpg",
+    "size": 300010,
+    "hash": "6c003cc86efa4148433664f25cac019b84e6cb5a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hero\\galeria\\hero.webp",
+    "name": "hero.webp",
+    "ext": ".webp",
+    "size": 495,
+    "hash": "bf7a2bee97ab650f897ed0c69bcbb3ebd03edb51"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hero\\hero.webp",
+    "name": "hero.webp",
+    "ext": ".webp",
+    "size": 495,
+    "hash": "bf7a2bee97ab650f897ed0c69bcbb3ebd03edb51"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\base_Analista_RH.webp",
+    "name": "base_Analista_RH.webp",
+    "ext": ".webp",
+    "size": 263878,
+    "hash": "42f33a182a6bc244403c64f4f2bc190d4c8c2223"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\executive-search-01.jpg",
+    "name": "executive-search-01.jpg",
+    "ext": ".jpg",
+    "size": 819613,
+    "hash": "14e31a4363acc6b08bf835571b9073f7a1fce3a7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\executive-search-03.webp",
+    "name": "executive-search-03.webp",
+    "ext": ".webp",
+    "size": 379850,
+    "hash": "c5a8e7b2934b41dfdfd080b2fbb27510f0f10e95"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\executive-search-2.jpg",
+    "name": "executive-search-2.jpg",
+    "ext": ".jpg",
+    "size": 819613,
+    "hash": "14e31a4363acc6b08bf835571b9073f7a1fce3a7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\executive-search.jpg",
+    "name": "executive-search.jpg",
+    "ext": ".jpg",
+    "size": 189134,
+    "hash": "2dc7a3fc0f8fbf270bd6486f105f022f88820ba4"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\executive-search.webp",
+    "name": "executive-search.webp",
+    "ext": ".webp",
+    "size": 463022,
+    "hash": "43747f4ebc69f37d2b5e65bed9ca9ffafb14263b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\galeria\\executive-search-01.jpg",
+    "name": "executive-search-01.jpg",
+    "ext": ".jpg",
+    "size": 819613,
+    "hash": "14e31a4363acc6b08bf835571b9073f7a1fce3a7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\galeria\\executive-search-2.jpg",
+    "name": "executive-search-2.jpg",
+    "ext": ".jpg",
+    "size": 819613,
+    "hash": "14e31a4363acc6b08bf835571b9073f7a1fce3a7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\galeria\\executive-search.jpg",
+    "name": "executive-search.jpg",
+    "ext": ".jpg",
+    "size": 189134,
+    "hash": "2dc7a3fc0f8fbf270bd6486f105f022f88820ba4"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\galeria\\executive-search.webp",
+    "name": "executive-search.webp",
+    "ext": ".webp",
+    "size": 379850,
+    "hash": "c5a8e7b2934b41dfdfd080b2fbb27510f0f10e95"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\galeria\\hunting.svg",
+    "name": "hunting.svg",
+    "ext": ".svg",
+    "size": 1094,
+    "hash": "8877740ce87465b0eb2e5033f7d5abf00ea76e1a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting\\hunting.svg",
+    "name": "hunting.svg",
+    "ext": ".svg",
+    "size": 1094,
+    "hash": "8877740ce87465b0eb2e5033f7d5abf00ea76e1a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\hunting.svg",
+    "name": "hunting.svg",
+    "ext": ".svg",
+    "size": 1094,
+    "hash": "8877740ce87465b0eb2e5033f7d5abf00ea76e1a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\galeria\\jardinagem-01.webp",
+    "name": "jardinagem-01.webp",
+    "ext": ".webp",
+    "size": 37770,
+    "hash": "e435f4df6de81e3ffa5ebcc32b4aa5243e73d143"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\galeria\\jardinagem-real-01.webp",
+    "name": "jardinagem-real-01.webp",
+    "ext": ".webp",
+    "size": 37770,
+    "hash": "e435f4df6de81e3ffa5ebcc32b4aa5243e73d143"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\galeria\\jardinagem-real.jpg",
+    "name": "jardinagem-real.jpg",
+    "ext": ".jpg",
+    "size": 279332,
+    "hash": "afe11f239e36da1a1866cc24adc907e486022b06"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\galeria\\jardinagem-real.webp",
+    "name": "jardinagem-real.webp",
+    "ext": ".webp",
+    "size": 577070,
+    "hash": "9492a4d10c2b9f2269d29dc20b95b081e8d66cb8"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\galeria\\jardinagem.webp",
+    "name": "jardinagem.webp",
+    "ext": ".webp",
+    "size": 577070,
+    "hash": "9492a4d10c2b9f2269d29dc20b95b081e8d66cb8"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\jardinagem-01.webp",
+    "name": "jardinagem-01.webp",
+    "ext": ".webp",
+    "size": 37770,
+    "hash": "e435f4df6de81e3ffa5ebcc32b4aa5243e73d143"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\jardinagem-real-01.webp",
+    "name": "jardinagem-real-01.webp",
+    "ext": ".webp",
+    "size": 37770,
+    "hash": "e435f4df6de81e3ffa5ebcc32b4aa5243e73d143"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\jardinagem-real-02.webp",
+    "name": "jardinagem-real-02.webp",
+    "ext": ".webp",
+    "size": 577070,
+    "hash": "9492a4d10c2b9f2269d29dc20b95b081e8d66cb8"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\jardinagem-real.jpg",
+    "name": "jardinagem-real.jpg",
+    "ext": ".jpg",
+    "size": 279332,
+    "hash": "afe11f239e36da1a1866cc24adc907e486022b06"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\jardinagem-real.webp",
+    "name": "jardinagem-real.webp",
+    "ext": ".webp",
+    "size": 603030,
+    "hash": "c95b6a00e4f114eb99173fc88caac94dc471819d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem\\jardinagem.webp",
+    "name": "jardinagem.webp",
+    "ext": ".webp",
+    "size": 577070,
+    "hash": "9492a4d10c2b9f2269d29dc20b95b081e8d66cb8"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\jardinagem-real.webp",
+    "name": "jardinagem-real.webp",
+    "ext": ".webp",
+    "size": 37770,
+    "hash": "e435f4df6de81e3ffa5ebcc32b4aa5243e73d143"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza\\galeria\\limpeza-completa.jpg",
+    "name": "limpeza-completa.jpg",
+    "ext": ".jpg",
+    "size": 723562,
+    "hash": "5f4e2b3677f76cdaa00c3c44bbfa73366b95d93a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza\\galeria\\limpeza.jpg",
+    "name": "limpeza.jpg",
+    "ext": ".jpg",
+    "size": 248621,
+    "hash": "14ce65b3820041d88e531ed20ea8e22fa7f06f6c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza\\limpeza-completa.jpg",
+    "name": "limpeza-completa.jpg",
+    "ext": ".jpg",
+    "size": 723562,
+    "hash": "5f4e2b3677f76cdaa00c3c44bbfa73366b95d93a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza\\limpeza.jpg",
+    "name": "limpeza.jpg",
+    "ext": ".jpg",
+    "size": 248621,
+    "hash": "14ce65b3820041d88e531ed20ea8e22fa7f06f6c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-fachada\\galeria\\limpeza-de-fachada-01.webp",
+    "name": "limpeza-de-fachada-01.webp",
+    "ext": ".webp",
+    "size": 22124,
+    "hash": "e09ad70cdad17c176ef0e3f3cc75b49e8f465f52"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-fachada\\galeria\\limpeza-de-fachada.png",
+    "name": "limpeza-de-fachada.png",
+    "ext": ".png",
+    "size": 5325350,
+    "hash": "9849c2e32e63b933743ebdef664775380373b2ab"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-fachada\\galeria\\limpeza-de-fachada.webp",
+    "name": "limpeza-de-fachada.webp",
+    "ext": ".webp",
+    "size": 522636,
+    "hash": "d379f90b769516f4525c027f977cbcd972d32728"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-fachada\\limpeza-de-fachada-01.webp",
+    "name": "limpeza-de-fachada-01.webp",
+    "ext": ".webp",
+    "size": 22124,
+    "hash": "e09ad70cdad17c176ef0e3f3cc75b49e8f465f52"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-fachada\\limpeza-de-fachada.png",
+    "name": "limpeza-de-fachada.png",
+    "ext": ".png",
+    "size": 5325350,
+    "hash": "9849c2e32e63b933743ebdef664775380373b2ab"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-fachada\\limpeza-de-fachada.webp",
+    "name": "limpeza-de-fachada.webp",
+    "ext": ".webp",
+    "size": 522636,
+    "hash": "d379f90b769516f4525c027f977cbcd972d32728"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-fachada.webp",
+    "name": "limpeza-de-fachada.webp",
+    "ext": ".webp",
+    "size": 22124,
+    "hash": "e09ad70cdad17c176ef0e3f3cc75b49e8f465f52"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-manutencao.webp",
+    "name": "limpeza-de-manutencao.webp",
+    "ext": ".webp",
+    "size": 23328,
+    "hash": "cd2407f1c46d6f657c6dcf7cfabfe2f3d30b9cd9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-vidros\\galeria\\limpeza-de-vidros.jpg",
+    "name": "limpeza-de-vidros.jpg",
+    "ext": ".jpg",
+    "size": 363655,
+    "hash": "39b65b06b3ce2200723596446293397743c11e33"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-vidros\\galeria\\limpeza-de-vidros.webp",
+    "name": "limpeza-de-vidros.webp",
+    "ext": ".webp",
+    "size": 29924,
+    "hash": "8137d1b16f01553bf94716c2047e4c2ad84895ca"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-vidros\\limpeza-de-vidros.jpg",
+    "name": "limpeza-de-vidros.jpg",
+    "ext": ".jpg",
+    "size": 363655,
+    "hash": "39b65b06b3ce2200723596446293397743c11e33"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-vidros\\limpeza-de-vidros.webp",
+    "name": "limpeza-de-vidros.webp",
+    "ext": ".webp",
+    "size": 29924,
+    "hash": "8137d1b16f01553bf94716c2047e4c2ad84895ca"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-de-vidros.webp",
+    "name": "limpeza-de-vidros.webp",
+    "ext": ".webp",
+    "size": 29924,
+    "hash": "8137d1b16f01553bf94716c2047e4c2ad84895ca"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-escritorio.jfif",
+    "name": "limpeza-escritorio.jfif",
+    "ext": ".jfif",
+    "size": 57220,
+    "hash": "01584055b6f74180fbda94d854c7244017879886"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-higienizacao.webp",
+    "name": "limpeza-higienizacao.webp",
+    "ext": ".webp",
+    "size": 41714,
+    "hash": "70ffbc4b95fa739dfda76d473bcde5f4333a5d69"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pesada\\galeria\\limpeza-pesada-01.webp",
+    "name": "limpeza-pesada-01.webp",
+    "ext": ".webp",
+    "size": 21448,
+    "hash": "68a7e7913c9220590cc8b76a9327d8dff8dfe136"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pesada\\galeria\\limpeza-pesada.jpg",
+    "name": "limpeza-pesada.jpg",
+    "ext": ".jpg",
+    "size": 723562,
+    "hash": "5f4e2b3677f76cdaa00c3c44bbfa73366b95d93a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pesada\\galeria\\limpeza-pesada.webp",
+    "name": "limpeza-pesada.webp",
+    "ext": ".webp",
+    "size": 460826,
+    "hash": "f9721ac86ac12d941357e47933f4f7ae05e4f4f7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pesada\\limpeza-pesada-01.webp",
+    "name": "limpeza-pesada-01.webp",
+    "ext": ".webp",
+    "size": 21448,
+    "hash": "68a7e7913c9220590cc8b76a9327d8dff8dfe136"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pesada\\limpeza-pesada.jpg",
+    "name": "limpeza-pesada.jpg",
+    "ext": ".jpg",
+    "size": 723562,
+    "hash": "5f4e2b3677f76cdaa00c3c44bbfa73366b95d93a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pesada\\limpeza-pesada.webp",
+    "name": "limpeza-pesada.webp",
+    "ext": ".webp",
+    "size": 460826,
+    "hash": "f9721ac86ac12d941357e47933f4f7ae05e4f4f7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pesada.webp",
+    "name": "limpeza-pesada.webp",
+    "ext": ".webp",
+    "size": 21448,
+    "hash": "68a7e7913c9220590cc8b76a9327d8dff8dfe136"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-mudanca\\galeria\\limpeza-pos-mudanca-01.webp",
+    "name": "limpeza-pos-mudanca-01.webp",
+    "ext": ".webp",
+    "size": 17822,
+    "hash": "8bbec2cc4fc1b4cf77594509ad4afb4827a0970d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-mudanca\\galeria\\limpeza-pos-mudanca.webp",
+    "name": "limpeza-pos-mudanca.webp",
+    "ext": ".webp",
+    "size": 438448,
+    "hash": "a437c2e3d457d0852983364e76cf430677bbeedc"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-mudanca\\limpeza-pos-mudanca-01.webp",
+    "name": "limpeza-pos-mudanca-01.webp",
+    "ext": ".webp",
+    "size": 17822,
+    "hash": "8bbec2cc4fc1b4cf77594509ad4afb4827a0970d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-mudanca\\limpeza-pos-mudanca.webp",
+    "name": "limpeza-pos-mudanca.webp",
+    "ext": ".webp",
+    "size": 438448,
+    "hash": "a437c2e3d457d0852983364e76cf430677bbeedc"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-mudanca.webp",
+    "name": "limpeza-pos-mudanca.webp",
+    "ext": ".webp",
+    "size": 17822,
+    "hash": "8bbec2cc4fc1b4cf77594509ad4afb4827a0970d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-obra\\galeria\\limpeza-pos-obra-01.webp",
+    "name": "limpeza-pos-obra-01.webp",
+    "ext": ".webp",
+    "size": 32524,
+    "hash": "03caae83703acb3260dbc5a7aab95847de2a9b7e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-obra\\galeria\\limpeza-pos-obra.webp",
+    "name": "limpeza-pos-obra.webp",
+    "ext": ".webp",
+    "size": 445658,
+    "hash": "cabb67c081afa5cd29b3193a8577a63ad4669ad1"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-obra\\limpeza-pos-obra-01.webp",
+    "name": "limpeza-pos-obra-01.webp",
+    "ext": ".webp",
+    "size": 32524,
+    "hash": "03caae83703acb3260dbc5a7aab95847de2a9b7e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-obra\\limpeza-pos-obra-banner.jpg",
+    "name": "limpeza-pos-obra-banner.jpg",
+    "ext": ".jpg",
+    "size": 167539,
+    "hash": "278dad156c527e1a603b61882406b1e48b37f2fd"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-obra\\limpeza-pos-obra-card.jpg",
+    "name": "limpeza-pos-obra-card.jpg",
+    "ext": ".jpg",
+    "size": 311182,
+    "hash": "5e219ce11e0b61cbf8849734a52c484a8b2339bc"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-obra\\limpeza-pos-obra.jpg",
+    "name": "limpeza-pos-obra.jpg",
+    "ext": ".jpg",
+    "size": 186224,
+    "hash": "ad1b8047cc10a00a977716f2ea29ee071a4141cd"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-obra\\limpeza-pos-obra.webp",
+    "name": "limpeza-pos-obra.webp",
+    "ext": ".webp",
+    "size": 445658,
+    "hash": "cabb67c081afa5cd29b3193a8577a63ad4669ad1"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pos-obra.webp",
+    "name": "limpeza-pos-obra.webp",
+    "ext": ".webp",
+    "size": 32524,
+    "hash": "03caae83703acb3260dbc5a7aab95847de2a9b7e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\galeria\\limpeza-pre-mudanca-01.jpg",
+    "name": "limpeza-pre-mudanca-01.jpg",
+    "ext": ".jpg",
+    "size": 1809241,
+    "hash": "c32e1f82cc764190afdaae5b1e09d08ae4654675"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\galeria\\limpeza-pre-mudanca-01.webp",
+    "name": "limpeza-pre-mudanca-01.webp",
+    "ext": ".webp",
+    "size": 383756,
+    "hash": "898722400105fc38d7f20c44156f02152099a5b5"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\galeria\\limpeza-pre-mudanca-02.jpg",
+    "name": "limpeza-pre-mudanca-02.jpg",
+    "ext": ".jpg",
+    "size": 629894,
+    "hash": "07807f69379fb835e6a5431973cd7b8e7d578888"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\galeria\\limpeza-pre-mudanca-02.webp",
+    "name": "limpeza-pre-mudanca-02.webp",
+    "ext": ".webp",
+    "size": 28398,
+    "hash": "42079d918475fddafd6fb6a2c5bb270323c4995b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\galeria\\limpeza-pre-mudanca-03.jpg",
+    "name": "limpeza-pre-mudanca-03.jpg",
+    "ext": ".jpg",
+    "size": 657202,
+    "hash": "51597fc024d59689428fd73e655a12294a9cac09"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\galeria\\limpeza-pre-mudanca.jpg",
+    "name": "limpeza-pre-mudanca.jpg",
+    "ext": ".jpg",
+    "size": 1699586,
+    "hash": "e8de0617020c9ee0273a88a2f3e8ae278f85dff7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\galeria\\limpeza-pre-mudanca.webp",
+    "name": "limpeza-pre-mudanca.webp",
+    "ext": ".webp",
+    "size": 358878,
+    "hash": "aebaca5e33c72f41b8588d8c59f94854bf4815b6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\limpeza-pre-mudanca-01.jpg",
+    "name": "limpeza-pre-mudanca-01.jpg",
+    "ext": ".jpg",
+    "size": 1809241,
+    "hash": "c32e1f82cc764190afdaae5b1e09d08ae4654675"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\limpeza-pre-mudanca-01.webp",
+    "name": "limpeza-pre-mudanca-01.webp",
+    "ext": ".webp",
+    "size": 383756,
+    "hash": "898722400105fc38d7f20c44156f02152099a5b5"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\limpeza-pre-mudanca-02.jpg",
+    "name": "limpeza-pre-mudanca-02.jpg",
+    "ext": ".jpg",
+    "size": 629894,
+    "hash": "07807f69379fb835e6a5431973cd7b8e7d578888"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\limpeza-pre-mudanca-02.webp",
+    "name": "limpeza-pre-mudanca-02.webp",
+    "ext": ".webp",
+    "size": 28398,
+    "hash": "42079d918475fddafd6fb6a2c5bb270323c4995b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\limpeza-pre-mudanca-03.jpg",
+    "name": "limpeza-pre-mudanca-03.jpg",
+    "ext": ".jpg",
+    "size": 657202,
+    "hash": "51597fc024d59689428fd73e655a12294a9cac09"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\limpeza-pre-mudanca.jpg",
+    "name": "limpeza-pre-mudanca.jpg",
+    "ext": ".jpg",
+    "size": 1699586,
+    "hash": "e8de0617020c9ee0273a88a2f3e8ae278f85dff7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca\\limpeza-pre-mudanca.webp",
+    "name": "limpeza-pre-mudanca.webp",
+    "ext": ".webp",
+    "size": 358878,
+    "hash": "aebaca5e33c72f41b8588d8c59f94854bf4815b6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-pre-mudanca.webp",
+    "name": "limpeza-pre-mudanca.webp",
+    "ext": ".webp",
+    "size": 28398,
+    "hash": "42079d918475fddafd6fb6a2c5bb270323c4995b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza-real.webp",
+    "name": "limpeza-real.webp",
+    "ext": ".webp",
+    "size": 31360,
+    "hash": "84d936b480959c59d2f21b7c3cbf558991d5fcff"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\limpeza.svg",
+    "name": "limpeza.svg",
+    "ext": ".svg",
+    "size": 1949,
+    "hash": "54d38963e7dca95b8fd0cf3c532fcfae3ad7cf8b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\galeria\\mao-de-obra-efetiva-01.jpg",
+    "name": "mao-de-obra-efetiva-01.jpg",
+    "ext": ".jpg",
+    "size": 737693,
+    "hash": "7c094dfdc9e416085c674b3eb2fb9c8b12dfbc49"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\galeria\\mao-de-obra-efetiva.jpeg",
+    "name": "mao-de-obra-efetiva.jpeg",
+    "ext": ".jpeg",
+    "size": 330272,
+    "hash": "22c017615b2b674b30080794ad89e5216eaa17b6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\galeria\\mao-de-obra-efetiva.jpg",
+    "name": "mao-de-obra-efetiva.jpg",
+    "ext": ".jpg",
+    "size": 335737,
+    "hash": "bc12bf064518ff9b140f3f5bd69b619fcf10d691"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\gallery\\gallery-01.svg",
+    "name": "gallery-01.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "1e6113770cdc871013c20b4a02451f9e69919c91"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\gallery\\gallery-02.svg",
+    "name": "gallery-02.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "d7066deb59d08eb8737b82115e6516f933b3fac7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\gallery\\gallery-03.svg",
+    "name": "gallery-03.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "1be43c52bef4100a42b0fc686710a7721078af04"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\gallery\\gallery-04.svg",
+    "name": "gallery-04.svg",
+    "ext": ".svg",
+    "size": 500,
+    "hash": "9fd00802c61b216b70c21dc8ed1c03bb9d729c7b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\gallery\\mao-de-obra-efetiva-01.jpg",
+    "name": "mao-de-obra-efetiva-01.jpg",
+    "ext": ".jpg",
+    "size": 737693,
+    "hash": "7c094dfdc9e416085c674b3eb2fb9c8b12dfbc49"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\gallery\\mao-de-obra-efetiva.jpeg",
+    "name": "mao-de-obra-efetiva.jpeg",
+    "ext": ".jpeg",
+    "size": 330272,
+    "hash": "22c017615b2b674b30080794ad89e5216eaa17b6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\gallery\\mao-de-obra-efetiva.jpg",
+    "name": "mao-de-obra-efetiva.jpg",
+    "ext": ".jpg",
+    "size": 335737,
+    "hash": "bc12bf064518ff9b140f3f5bd69b619fcf10d691"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\gallery\\mao-de-obra-temporaria.jpg",
+    "name": "mao-de-obra-temporaria.jpg",
+    "ext": ".jpg",
+    "size": 300010,
+    "hash": "6c003cc86efa4148433664f25cac019b84e6cb5a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\mao-de-obra-efetiva-01.jpg",
+    "name": "mao-de-obra-efetiva-01.jpg",
+    "ext": ".jpg",
+    "size": 737693,
+    "hash": "7c094dfdc9e416085c674b3eb2fb9c8b12dfbc49"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\mao-de-obra-efetiva.jpeg",
+    "name": "mao-de-obra-efetiva.jpeg",
+    "ext": ".jpeg",
+    "size": 330272,
+    "hash": "22c017615b2b674b30080794ad89e5216eaa17b6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-efetiva\\mao-de-obra-efetiva.jpg",
+    "name": "mao-de-obra-efetiva.jpg",
+    "ext": ".jpg",
+    "size": 335737,
+    "hash": "bc12bf064518ff9b140f3f5bd69b619fcf10d691"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-real.webp",
+    "name": "mao-de-obra-real.webp",
+    "ext": ".webp",
+    "size": 29490,
+    "hash": "bcdb6b2f023557a769918d51b2dce946d188021f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-temporaria\\galeria\\mao-de-obra-temporaria - card.jpg",
+    "name": "mao-de-obra-temporaria - card.jpg",
+    "ext": ".jpg",
+    "size": 272178,
+    "hash": "46d9a7b30b18ba124fe8763f470d263c90be75a0"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-temporaria\\galeria\\mao-de-obra-temporaria-16-9.jpg",
+    "name": "mao-de-obra-temporaria-16-9.jpg",
+    "ext": ".jpg",
+    "size": 722847,
+    "hash": "00334dae130623aeeea3b19cde1cb21c20035480"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-temporaria\\galeria\\mao-de-obra-temporaria.jpg",
+    "name": "mao-de-obra-temporaria.jpg",
+    "ext": ".jpg",
+    "size": 300010,
+    "hash": "6c003cc86efa4148433664f25cac019b84e6cb5a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-temporaria\\mao-de-obra-temporaria - Copia.jpg",
+    "name": "mao-de-obra-temporaria - Copia.jpg",
+    "ext": ".jpg",
+    "size": 272178,
+    "hash": "46d9a7b30b18ba124fe8763f470d263c90be75a0"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\mao-de-obra-temporaria\\mao-de-obra-temporaria.jpg",
+    "name": "mao-de-obra-temporaria.jpg",
+    "ext": ".jpg",
+    "size": 300010,
+    "hash": "6c003cc86efa4148433664f25cac019b84e6cb5a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\monitoramento.svg",
+    "name": "monitoramento.svg",
+    "ext": ".svg",
+    "size": 1830,
+    "hash": "b14471433fc54b584ce60c89d4bcefb706ec0c07"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\portaria.svg",
+    "name": "portaria.svg",
+    "ext": ".svg",
+    "size": 2024,
+    "hash": "7a9eee2d5be12ba042ae2ce2e6952718ccabc5e8"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao-01.webp",
+    "name": "recepcao-01.webp",
+    "ext": ".webp",
+    "size": 285906,
+    "hash": "2f9465c657cda46e1f793984531a0529f81a392a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao-02.webp",
+    "name": "recepcao-02.webp",
+    "ext": ".webp",
+    "size": 306342,
+    "hash": "26ea55c88b4fb1d2ba66255b8ca448a776fdc2a3"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao-03.webp",
+    "name": "recepcao-03.webp",
+    "ext": ".webp",
+    "size": 306342,
+    "hash": "26ea55c88b4fb1d2ba66255b8ca448a776fdc2a3"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao-04.jpg",
+    "name": "recepcao-04.jpg",
+    "ext": ".jpg",
+    "size": 163155,
+    "hash": "05af07d4d60302eb3ba4d54dbed0ccd2bcbe1f96"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao-e-portaria-01.jpg",
+    "name": "recepcao-e-portaria-01.jpg",
+    "ext": ".jpg",
+    "size": 1697854,
+    "hash": "d7fb66b8fd134330045111f1ce022b6f7e1d40a2"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao-e-portaria.jpg",
+    "name": "recepcao-e-portaria.jpg",
+    "ext": ".jpg",
+    "size": 170646,
+    "hash": "41ae497eecdaa082789fc2fdb7f54374270fe117"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao.jpg",
+    "name": "recepcao.jpg",
+    "ext": ".jpg",
+    "size": 3142212,
+    "hash": "fcd1c789023d89d4651a3f52a8e010cd4709313d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao.png",
+    "name": "recepcao.png",
+    "ext": ".png",
+    "size": 1978895,
+    "hash": "a1cc55a210e46aa619c6e4762d57570a93dbde2a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\recepcao.svg",
+    "name": "recepcao.svg",
+    "ext": ".svg",
+    "size": 1851,
+    "hash": "a4e7cc5e5d3b514b10c1b5d0d50a59ec6cbcd29d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\galeria\\reception.svg",
+    "name": "reception.svg",
+    "ext": ".svg",
+    "size": 1196,
+    "hash": "ff0c97b4051ec02728ee786bd71438bc0d0413e4"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\portaria.svg",
+    "name": "portaria.svg",
+    "ext": ".svg",
+    "size": 2024,
+    "hash": "7a9eee2d5be12ba042ae2ce2e6952718ccabc5e8"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao-01.webp",
+    "name": "recepcao-01.webp",
+    "ext": ".webp",
+    "size": 285906,
+    "hash": "2f9465c657cda46e1f793984531a0529f81a392a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao-02.webp",
+    "name": "recepcao-02.webp",
+    "ext": ".webp",
+    "size": 306342,
+    "hash": "26ea55c88b4fb1d2ba66255b8ca448a776fdc2a3"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao-03.webp",
+    "name": "recepcao-03.webp",
+    "ext": ".webp",
+    "size": 306342,
+    "hash": "26ea55c88b4fb1d2ba66255b8ca448a776fdc2a3"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao-04.jpg",
+    "name": "recepcao-04.jpg",
+    "ext": ".jpg",
+    "size": 163155,
+    "hash": "05af07d4d60302eb3ba4d54dbed0ccd2bcbe1f96"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao-e-portaria-01.jpg",
+    "name": "recepcao-e-portaria-01.jpg",
+    "ext": ".jpg",
+    "size": 1697854,
+    "hash": "d7fb66b8fd134330045111f1ce022b6f7e1d40a2"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao-e-portaria.jpg",
+    "name": "recepcao-e-portaria.jpg",
+    "ext": ".jpg",
+    "size": 183879,
+    "hash": "4809ce6f657e625a4d12cc496d5a7f344817b076"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao.jpg",
+    "name": "recepcao.jpg",
+    "ext": ".jpg",
+    "size": 3142212,
+    "hash": "fcd1c789023d89d4651a3f52a8e010cd4709313d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao.png",
+    "name": "recepcao.png",
+    "ext": ".png",
+    "size": 1978895,
+    "hash": "a1cc55a210e46aa619c6e4762d57570a93dbde2a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\recepcao.svg",
+    "name": "recepcao.svg",
+    "ext": ".svg",
+    "size": 1851,
+    "hash": "a4e7cc5e5d3b514b10c1b5d0d50a59ec6cbcd29d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria\\reception.svg",
+    "name": "reception.svg",
+    "ext": ".svg",
+    "size": 1196,
+    "hash": "ff0c97b4051ec02728ee786bd71438bc0d0413e4"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\portaria.svg",
+    "name": "portaria.svg",
+    "ext": ".svg",
+    "size": 2024,
+    "hash": "7a9eee2d5be12ba042ae2ce2e6952718ccabc5e8"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\galeria\\processo-de-rh-01.jpg",
+    "name": "processo-de-rh-01.jpg",
+    "ext": ".jpg",
+    "size": 882798,
+    "hash": "dde21df9005b78f63b29144c25ea379bad5c9003"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\galeria\\processo-de-rh.jpg",
+    "name": "processo-de-rh.jpg",
+    "ext": ".jpg",
+    "size": 1679495,
+    "hash": "d0280a65bacf88e7d11731d521b42377196d8673"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\galeria\\processo-rh-sem-texto-footer-centro-4k.png",
+    "name": "processo-rh-sem-texto-footer-centro-4k.png",
+    "ext": ".png",
+    "size": 8600793,
+    "hash": "7e672a6c37e1f40369d99e043ea52895776d923a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\galeria\\processo-rh-sem-texto-footer-centro-hd.jpg",
+    "name": "processo-rh-sem-texto-footer-centro-hd.jpg",
+    "ext": ".jpg",
+    "size": 608024,
+    "hash": "e6a7c0b6fb9bfd65c1578b79311ed201bf2fbf18"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\galeria\\processo-rh-sem-texto-footer-centro-hd.png",
+    "name": "processo-rh-sem-texto-footer-centro-hd.png",
+    "ext": ".png",
+    "size": 3062089,
+    "hash": "d5026cb56acdeb19e8b536b4cb51be21016d7638"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\galeria\\solucao-rh.jfif",
+    "name": "solucao-rh.jfif",
+    "ext": ".jfif",
+    "size": 65561,
+    "hash": "33a5d09881478ebd2c5a3b299b9d05acae9880bc"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\processo-de-rh-01.jpg",
+    "name": "processo-de-rh-01.jpg",
+    "ext": ".jpg",
+    "size": 882798,
+    "hash": "dde21df9005b78f63b29144c25ea379bad5c9003"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\processo-de-rh.jpg",
+    "name": "processo-de-rh.jpg",
+    "ext": ".jpg",
+    "size": 1679495,
+    "hash": "d0280a65bacf88e7d11731d521b42377196d8673"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\processo-rh-sem-texto-footer-centro-4k.png",
+    "name": "processo-rh-sem-texto-footer-centro-4k.png",
+    "ext": ".png",
+    "size": 8600793,
+    "hash": "7e672a6c37e1f40369d99e043ea52895776d923a"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\processo-rh-sem-texto-footer-centro-hd.jpg",
+    "name": "processo-rh-sem-texto-footer-centro-hd.jpg",
+    "ext": ".jpg",
+    "size": 608024,
+    "hash": "e6a7c0b6fb9bfd65c1578b79311ed201bf2fbf18"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\processo-rh-sem-texto-footer-centro-hd.png",
+    "name": "processo-rh-sem-texto-footer-centro-hd.png",
+    "ext": ".png",
+    "size": 3062089,
+    "hash": "d5026cb56acdeb19e8b536b4cb51be21016d7638"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\processo-de-rh\\solucao-rh.jfif",
+    "name": "solucao-rh.jfif",
+    "ext": ".jfif",
+    "size": 65561,
+    "hash": "33a5d09881478ebd2c5a3b299b9d05acae9880bc"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\recepcao.svg",
+    "name": "recepcao.svg",
+    "ext": ".svg",
+    "size": 1851,
+    "hash": "a4e7cc5e5d3b514b10c1b5d0d50a59ec6cbcd29d"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\recrutamento-alt.jfif",
+    "name": "recrutamento-alt.jfif",
+    "ext": ".jfif",
+    "size": 56394,
+    "hash": "c7e19e611550fea82044b89973abdb0d2f186fd7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\recrutamento-selecao\\galeria\\recrutamento-alt.jfif",
+    "name": "recrutamento-alt.jfif",
+    "ext": ".jfif",
+    "size": 56394,
+    "hash": "c7e19e611550fea82044b89973abdb0d2f186fd7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\recrutamento-selecao\\galeria\\recrutamento.svg",
+    "name": "recrutamento.svg",
+    "ext": ".svg",
+    "size": 1050,
+    "hash": "83188d32b9692158c606f9aec51ad9b1f3ed8ca9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\recrutamento-selecao\\recrutamento-alt.jfif",
+    "name": "recrutamento-alt.jfif",
+    "ext": ".jfif",
+    "size": 56394,
+    "hash": "c7e19e611550fea82044b89973abdb0d2f186fd7"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\recrutamento-selecao\\recrutamento.svg",
+    "name": "recrutamento.svg",
+    "ext": ".svg",
+    "size": 1050,
+    "hash": "83188d32b9692158c606f9aec51ad9b1f3ed8ca9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\recrutamento.svg",
+    "name": "recrutamento.svg",
+    "ext": ".svg",
+    "size": 1050,
+    "hash": "83188d32b9692158c606f9aec51ad9b1f3ed8ca9"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\security.svg",
+    "name": "security.svg",
+    "ext": ".svg",
+    "size": 1318,
+    "hash": "5e5333ef78df986cf9a1f2d3ad299d64d1804b8b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\seguranca-patrimonial.svg",
+    "name": "seguranca-patrimonial.svg",
+    "ext": ".svg",
+    "size": 2950,
+    "hash": "a32d4ef56f783b130d901bc43269e74fa2ba35fe"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\seguranca.jpg",
+    "name": "seguranca.jpg",
+    "ext": ".jpg",
+    "size": 36700,
+    "hash": "d583436316c2e6524eb521d92626827396916427"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\servicos-real.webp",
+    "name": "servicos-real.webp",
+    "ext": ".webp",
+    "size": 36334,
+    "hash": "250e22d5c7603e58543e3083378c72a26a204853"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\servicos.png",
+    "name": "servicos.png",
+    "ext": ".png",
+    "size": 128024,
+    "hash": "a163a4941f68d83d7efa7b14fc0eb57da5f5e733"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\solucao-rh.jfif",
+    "name": "solucao-rh.jfif",
+    "ext": ".jfif",
+    "size": 65561,
+    "hash": "33a5d09881478ebd2c5a3b299b9d05acae9880bc"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\galeria\\terceirizacao-01.webp",
+    "name": "terceirizacao-01.webp",
+    "ext": ".webp",
+    "size": 26266,
+    "hash": "140522b66c618e2cedb86d4548e59fcff121e82c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\galeria\\terceirizacao-real-01.webp",
+    "name": "terceirizacao-real-01.webp",
+    "ext": ".webp",
+    "size": 26266,
+    "hash": "140522b66c618e2cedb86d4548e59fcff121e82c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\galeria\\terceirizacao-real.webp",
+    "name": "terceirizacao-real.webp",
+    "ext": ".webp",
+    "size": 413344,
+    "hash": "ce83c6a4eb05d01b88f044b872f2d00094618896"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\galeria\\terceirizacao.jpg",
+    "name": "terceirizacao.jpg",
+    "ext": ".jpg",
+    "size": 940183,
+    "hash": "2d229c48e2ed25b6450b79dcdb17c23d9816048f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\terceirizacao-01.webp",
+    "name": "terceirizacao-01.webp",
+    "ext": ".webp",
+    "size": 26266,
+    "hash": "140522b66c618e2cedb86d4548e59fcff121e82c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\terceirizacao-real-01.webp",
+    "name": "terceirizacao-real-01.webp",
+    "ext": ".webp",
+    "size": 26266,
+    "hash": "140522b66c618e2cedb86d4548e59fcff121e82c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\terceirizacao-real-02.webp",
+    "name": "terceirizacao-real-02.webp",
+    "ext": ".webp",
+    "size": 413344,
+    "hash": "ce83c6a4eb05d01b88f044b872f2d00094618896"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\terceirizacao-real.webp",
+    "name": "terceirizacao-real.webp",
+    "ext": ".webp",
+    "size": 433534,
+    "hash": "9048d673fc7c021396238fecfcf85e42b02e5cef"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao\\terceirizacao.jpg",
+    "name": "terceirizacao.jpg",
+    "ext": ".jpg",
+    "size": 940183,
+    "hash": "2d229c48e2ed25b6450b79dcdb17c23d9816048f"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\terceirizacao-real.webp",
+    "name": "terceirizacao-real.webp",
+    "ext": ".webp",
+    "size": 26266,
+    "hash": "140522b66c618e2cedb86d4548e59fcff121e82c"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\trabalho-freelance.png",
+    "name": "trabalho-freelance.png",
+    "ext": ".png",
+    "size": 1517680,
+    "hash": "d27e35e3e8cb58a30fce537fb59dcb3f7f633b40"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\trabalho-terceirizado.png",
+    "name": "trabalho-terceirizado.png",
+    "ext": ".png",
+    "size": 1560790,
+    "hash": "9b0569fdc0e70a1b21c075df70d54ede1550b49e"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\base_Zeladoria_Manutencao.webp",
+    "name": "base_Zeladoria_Manutencao.webp",
+    "ext": ".webp",
+    "size": 329210,
+    "hash": "57e493d2486cb3187c2b5e3a66d06862a509ff8b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\base_Zeladoria_Manutencao.webp",
+    "name": "base_Zeladoria_Manutencao.webp",
+    "ext": ".webp",
+    "size": 329210,
+    "hash": "57e493d2486cb3187c2b5e3a66d06862a509ff8b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\Gemini_Generated_Image_77dwp777dwp777dw.jpg",
+    "name": "Gemini_Generated_Image_77dwp777dwp777dw.jpg",
+    "ext": ".jpg",
+    "size": 110092,
+    "hash": "9e38358967a589bba02f0b65869ef9a717700ed6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\maintenance.svg",
+    "name": "maintenance.svg",
+    "ext": ".svg",
+    "size": 1096,
+    "hash": "45eaddea605000006c2354a3c68d06988116d2e1"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\zeladoria-01.jpg",
+    "name": "zeladoria-01.jpg",
+    "ext": ".jpg",
+    "size": 1128620,
+    "hash": "3e6cd9b9a15d0fef041900506430634c0e232976"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\zeladoria-01.png",
+    "name": "zeladoria-01.png",
+    "ext": ".png",
+    "size": 938311,
+    "hash": "83b9b7cd2821e8787291d80950eff9b5ded44033"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\zeladoria-real-01.png",
+    "name": "zeladoria-real-01.png",
+    "ext": ".png",
+    "size": 938311,
+    "hash": "83b9b7cd2821e8787291d80950eff9b5ded44033"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\zeladoria-real-02.png",
+    "name": "zeladoria-real-02.png",
+    "ext": ".png",
+    "size": 2131136,
+    "hash": "2bb2e579979ce056d504e746f0bad6598e158c35"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\zeladoria-real.png",
+    "name": "zeladoria-real.png",
+    "ext": ".png",
+    "size": 1283335,
+    "hash": "606ba5a088b11169fc68075879af2d86214f272b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\zeladoria.jpg",
+    "name": "zeladoria.jpg",
+    "ext": ".jpg",
+    "size": 476986,
+    "hash": "734ebc98bd5e9a78ebf272b3a3be39d379f46cc2"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\galeria\\zeladoria.svg",
+    "name": "zeladoria.svg",
+    "ext": ".svg",
+    "size": 1733,
+    "hash": "7a510ee370a0be0f769d5060e04032bfc5a810ed"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\Gemini_Generated_Image_77dwp777dwp777dw.jpg",
+    "name": "Gemini_Generated_Image_77dwp777dwp777dw.jpg",
+    "ext": ".jpg",
+    "size": 110092,
+    "hash": "9e38358967a589bba02f0b65869ef9a717700ed6"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\maintenance.svg",
+    "name": "maintenance.svg",
+    "ext": ".svg",
+    "size": 1096,
+    "hash": "45eaddea605000006c2354a3c68d06988116d2e1"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\zeladoria-01.jpg",
+    "name": "zeladoria-01.jpg",
+    "ext": ".jpg",
+    "size": 1128620,
+    "hash": "3e6cd9b9a15d0fef041900506430634c0e232976"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\zeladoria-01.png",
+    "name": "zeladoria-01.png",
+    "ext": ".png",
+    "size": 938311,
+    "hash": "83b9b7cd2821e8787291d80950eff9b5ded44033"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\zeladoria-real-01.png",
+    "name": "zeladoria-real-01.png",
+    "ext": ".png",
+    "size": 938311,
+    "hash": "83b9b7cd2821e8787291d80950eff9b5ded44033"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\zeladoria-real-02.png",
+    "name": "zeladoria-real-02.png",
+    "ext": ".png",
+    "size": 2131136,
+    "hash": "2bb2e579979ce056d504e746f0bad6598e158c35"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\zeladoria-real.png",
+    "name": "zeladoria-real.png",
+    "ext": ".png",
+    "size": 1283335,
+    "hash": "606ba5a088b11169fc68075879af2d86214f272b"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\zeladoria.jpg",
+    "name": "zeladoria.jpg",
+    "ext": ".jpg",
+    "size": 476986,
+    "hash": "734ebc98bd5e9a78ebf272b3a3be39d379f46cc2"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria\\zeladoria.svg",
+    "name": "zeladoria.svg",
+    "ext": ".svg",
+    "size": 1733,
+    "hash": "7a510ee370a0be0f769d5060e04032bfc5a810ed"
+  },
+  {
+    "path": "C:\\NewWaveProjetos\\jrtercerisados\\public\\images\\servicos\\zeladoria.svg",
+    "name": "zeladoria.svg",
+    "ext": ".svg",
+    "size": 1733,
+    "hash": "7a510ee370a0be0f769d5060e04032bfc5a810ed"
+  }
+]

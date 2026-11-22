@@ -87,7 +87,7 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
     if (!isLoading && isAuthenticated && person) {
       // Sempre navegar para a tela de boas-vindas após o login.
       // O destino final é escolhido pelo usuário ao clicar em "Continuar".
-      // Preserva o destino original (rom) para que o usuário que recebeu um
+      // Preserva o destino original (rom) para que o usuário que recebeu um
       // link profundo retorne a ele depois das boas-vindas, em vez de cair na home.
       navigate('/auth/welcome', {
         replace: true,

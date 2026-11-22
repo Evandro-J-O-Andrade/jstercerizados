@@ -6,6 +6,7 @@ import {
   useEffect,
   useState,
   useCallback,
+  useMemo,
   useRef,
 } from 'react';
 import type { AvaContextValue, AvaModule, Tutorial } from '../types';
@@ -28,7 +29,6 @@ export function AvaProvider({ children }: { children: React.ReactNode }) {
   >(createEmptyTutorialsByModule);
   const [selectedModule, setSelectedModule] = useState<AvaModule | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filteredTutorials, setFilteredTutorials] = useState<Tutorial[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   /** Evita aplicar resposta assíncrona de um tenant anterior após troca. */
@@ -40,7 +40,6 @@ export function AvaProvider({ children }: { children: React.ReactNode }) {
       tenantRequestRef.current += 1;
       setAvailableModules([]);
       setTutorialsByModule(createEmptyTutorialsByModule());
-      setFilteredTutorials([]);
       setSelectedModule(null);
       setSearchQuery('');
       setError(null);
@@ -55,7 +54,6 @@ export function AvaProvider({ children }: { children: React.ReactNode }) {
     // Limpa dados do tenant anterior antes da nova carga.
     setAvailableModules([]);
     setTutorialsByModule(createEmptyTutorialsByModule());
-    setFilteredTutorials([]);
 
     try {
       const videoAssets =
@@ -108,11 +106,19 @@ export function AvaProvider({ children }: { children: React.ReactNode }) {
     void loadTutorials();
   }, [loadTutorials]);
 
-  useEffect(() => {
-    const allTutorials = Object.values(tutorialsByModule).flat();
-    const filtered = filterTutorials(allTutorials, selectedModule, searchQuery);
-    setFilteredTutorials(filtered);
-  }, [tutorialsByModule, selectedModule, searchQuery]);
+  // Estado derivado em memória: antes `filteredTutorials` era gravado em um
+  // effect, o que atrasava um render e produzia inconsistência visível
+  // (`availableModules` já dizia "sistema" enquanto o contador ainda mostrava 0).
+  // `useMemo` elimina o render extra e mantém o valor sempre sincronizado.
+  const filteredTutorials = useMemo(
+    () =>
+      filterTutorials(
+        Object.values(tutorialsByModule).flat(),
+        selectedModule,
+        searchQuery,
+      ),
+    [tutorialsByModule, selectedModule, searchQuery],
+  );
 
   const getTutorial = useCallback(
     (slug: string): Tutorial | null => {

@@ -41,7 +41,7 @@ export const COMPANY = {
 export const NEW_WAVE_URL = 'https://newwavesistemasdigital.netlify.app/';
 
 export const SOCIAL_LINKS = {
-  instagram: 'https://www.instagram.com/jstercerizados/',
+  instagram: 'https://www.instagram.com/jsempregos_/',
   facebook: 'https://facebook.com/jsempregos',
   tiktok: 'https://tiktok.com/@jsempregos',
   linkedin: 'https://linkedin.com/company/jsempregos',

@@ -1,0 +1,1 @@
+export { PreferenciasDashboardPage } from './PreferenciasDashboardPage';

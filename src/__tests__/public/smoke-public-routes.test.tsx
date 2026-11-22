@@ -286,10 +286,15 @@ describe('Public route smoke tests — no crashes', () => {
       expectBodyContains(/Vagas/);
     });
 
+    // Sem cliente Supabase a listagem não pode se passar por "lista vazia":
+    // a regra do projeto exige distinguir erro de consulta de resultado vazio.
     await waitFor(() => {
       expect(
-        screen.queryByText(/Nenhuma vaga encontrada/i),
+        screen.queryByText(/Erro ao carregar vagas/i),
       ).toBeInTheDocument();
     });
+    expect(
+      screen.queryByText(/Nenhuma vaga encontrada/i),
+    ).not.toBeInTheDocument();
   });
 });

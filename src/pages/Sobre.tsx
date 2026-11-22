@@ -620,7 +620,10 @@ export default function Sobre() {
 
         <Section className="pb-0">
           <Container>
-            <SectionReveal staggerDelay={0.2} className="mb-16 text-center">
+            <SectionReveal
+              staggerDelay={0.2}
+              className="jse-public-hero jse-public-hero-band mb-16 text-center"
+            >
               <motion.h1
                 variants={revealUp}
                 className="text-foreground text-4xl font-bold sm:text-5xl"
@@ -1351,6 +1354,21 @@ export default function Sobre() {
                   className="border-primary-foreground/30 text-primary-foreground inline-flex items-center justify-center rounded-xl border bg-transparent px-8 py-3 text-sm font-semibold transition-all duration-300"
                 >
                   Ver vagas
+                </MotionLink>
+                {/*
+                  Conteúdos para Empresas: link contextual exigido pelo pacote
+                  institucional. Aponta para a página própria, não para /sobre.
+                */}
+                <MotionLink
+                  to="/empresas/conteudos"
+                  whileHover={{
+                    scale: 1.05,
+                    boxShadow: '0 0 20px hsla(43, 74%, 40%, 0.3)',
+                  }}
+                  whileTap={{ scale: 0.98 }}
+                  className="border-primary-foreground/30 text-primary-foreground inline-flex items-center justify-center rounded-xl border bg-transparent px-8 py-3 text-sm font-semibold transition-all duration-300"
+                >
+                  Conteúdos para Empresas
                 </MotionLink>
               </motion.div>
             </SectionReveal>

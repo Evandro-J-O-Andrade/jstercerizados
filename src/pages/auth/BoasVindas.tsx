@@ -195,15 +195,25 @@ export default function AuthWelcome() {
         first_login_completed: true,
       });
 
+      // Só confirmar a conclusão quando a persistência exigida for bem-sucedida.
+      // Antes a falha era apenas logada e a navegação acontecia: no próximo F5 a
+      // Welcome era exigida de novo, sem que nada tivesse sido gravado.
       if (result.error) {
-        console.warn('[AUTH:WELCOME] falha ao registrar welcome_completed_at', {
-          error: result.error,
-        });
+        setError(
+          'Não foi possível registrar a conclusão do seu acesso. Tente novamente em instantes.',
+        );
+        setIsSubmitting(false);
+        return;
       }
     } catch (persistError) {
       console.warn('[AUTH:WELCOME] exceção ao registrar welcome_completed_at', {
         error: persistError,
       });
+      setError(
+        'Não foi possível registrar a conclusão do seu acesso. Verifique sua conexão e tente novamente.',
+      );
+      setIsSubmitting(false);
+      return;
     }
 
     try {

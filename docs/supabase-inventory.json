@@ -37,9 +37,9 @@
         "realtime": 1
       },
       "_aposentado": {
-        "84": "information_schema.triggers public â€” conta uma linha por EVENTO (INSERT/UPDATE/DELETE), nao por trigger",
-        "99": "information_schema.triggers todos schemas â€” mesma supercontagem",
-        "2140": "pg_trigger INTERNAL em public â€” policies de FK, nunca usar sem filtro"
+        "84": "information_schema.triggers public — conta uma linha por EVENTO (INSERT/UPDATE/DELETE), nao por trigger",
+        "99": "information_schema.triggers todos schemas — mesma supercontagem",
+        "2140": "pg_trigger INTERNAL em public — policies de FK, nunca usar sem filtro"
       },
       "_nota": "count(DISTINCT trigger_name) em information_schema public tambem da 66, validando por via independente"
     },
@@ -126,7 +126,7 @@
       "_aposentado": "147 nao reproduzido por nenhum criterio medido; pendente de identificar a origem"
     },
     "_defeitos_deste_arquivo": {
-      "roles": "array VAZIO â€” o banco tem 53 roles de aplicacao",
+      "roles": "array VAZIO — o banco tem 53 roles de aplicacao",
       "enums": "array VAZIO",
       "triggers": "79 entradas sem criterio declarado (e o total all-schemas, nao public)",
       "grants": "6328 sem criterio declarado",
@@ -10250,7 +10250,7 @@
     {
       "table_schema": "public",
       "table_name": "public_jobs_v1",
-      "view_definition": " SELECT j.id AS job_id,\n    j.title,\n    j.slug,\n    j.status,\n    j.description,\n    j.responsibilities,\n    j.requirements,\n    j.benefits,\n    COALESCE(j.contract_type, j.employment_type, 'clt'::text) AS contract_type,\n    j.work_mode,\n        CASE\n            WHEN ((j.city IS NOT NULL) AND (j.state IS NOT NULL)) THEN TRIM(BOTH ' '::text FROM ((j.city || ', '::text) || j.state))\n            WHEN (j.city IS NOT NULL) THEN j.city\n            WHEN (j.location IS NOT NULL) THEN j.location\n            ELSE NULL::text\n        END AS location,\n    j.location AS location_raw,\n    j.city,\n    j.state,\n        CASE\n            WHEN ((j.salary IS NOT NULL) AND (length(TRIM(BOTH FROM j.salary)) > 0)) THEN j.salary\n            WHEN ((j.salary_min IS NOT NULL) AND (j.salary_max IS NOT NULL)) THEN ((('R$ '::text || to_char(j.salary_min, 'FM999G999G990D00'::text)) || ' â€“ R$ '::text) || to_char(j.salary_max, 'FM999G999G990D00'::text))\n            WHEN (j.salary_min IS NOT NULL) THEN ('R$ '::text || to_char(j.salary_min, 'FM999G999G990D00'::text))\n            ELSE NULL::text\n        END AS salary_text,\n    j.salary_min,\n    j.salary_max,\n    j.salary_type,\n    c.id AS company_id,\n    c.name AS company_name,\n    COALESCE(( SELECT ma.file_url\n           FROM media_assets ma\n          WHERE ((ma.tenant_id = j.tenant_id) AND (ma.entity_type = 'company'::text) AND (ma.entity_id = c.id) AND ((ma.is_primary = true) OR (ma.alt_text ~~* '%logo%'::text)))\n          ORDER BY ma.is_primary DESC, ma.sort_order, ma.created_at\n         LIMIT 1), c.logo_url) AS company_logo_url,\n    j.seniority,\n    j.work_hours,\n    (j.metadata ->> 'area'::text) AS area,\n    (j.metadata ->> 'work_schedule'::text) AS work_schedule,\n    j.published_at,\n    j.expires_at,\n    j.metadata,\n    j.views_count,\n    j.applications_count,\n    j.tenant_id\n   FROM (jobs j\n     LEFT JOIN companies c ON ((c.id = j.company_id)))\n  WHERE (j.status = 'published'::text);"
+      "view_definition": " SELECT j.id AS job_id,\n    j.title,\n    j.slug,\n    j.status,\n    j.description,\n    j.responsibilities,\n    j.requirements,\n    j.benefits,\n    COALESCE(j.contract_type, j.employment_type, 'clt'::text) AS contract_type,\n    j.work_mode,\n        CASE\n            WHEN ((j.city IS NOT NULL) AND (j.state IS NOT NULL)) THEN TRIM(BOTH ' '::text FROM ((j.city || ', '::text) || j.state))\n            WHEN (j.city IS NOT NULL) THEN j.city\n            WHEN (j.location IS NOT NULL) THEN j.location\n            ELSE NULL::text\n        END AS location,\n    j.location AS location_raw,\n    j.city,\n    j.state,\n        CASE\n            WHEN ((j.salary IS NOT NULL) AND (length(TRIM(BOTH FROM j.salary)) > 0)) THEN j.salary\n            WHEN ((j.salary_min IS NOT NULL) AND (j.salary_max IS NOT NULL)) THEN ((('R$ '::text || to_char(j.salary_min, 'FM999G999G990D00'::text)) || ' – R$ '::text) || to_char(j.salary_max, 'FM999G999G990D00'::text))\n            WHEN (j.salary_min IS NOT NULL) THEN ('R$ '::text || to_char(j.salary_min, 'FM999G999G990D00'::text))\n            ELSE NULL::text\n        END AS salary_text,\n    j.salary_min,\n    j.salary_max,\n    j.salary_type,\n    c.id AS company_id,\n    c.name AS company_name,\n    COALESCE(( SELECT ma.file_url\n           FROM media_assets ma\n          WHERE ((ma.tenant_id = j.tenant_id) AND (ma.entity_type = 'company'::text) AND (ma.entity_id = c.id) AND ((ma.is_primary = true) OR (ma.alt_text ~~* '%logo%'::text)))\n          ORDER BY ma.is_primary DESC, ma.sort_order, ma.created_at\n         LIMIT 1), c.logo_url) AS company_logo_url,\n    j.seniority,\n    j.work_hours,\n    (j.metadata ->> 'area'::text) AS area,\n    (j.metadata ->> 'work_schedule'::text) AS work_schedule,\n    j.published_at,\n    j.expires_at,\n    j.metadata,\n    j.views_count,\n    j.applications_count,\n    j.tenant_id\n   FROM (jobs j\n     LEFT JOIN companies c ON ((c.id = j.company_id)))\n  WHERE (j.status = 'published'::text);"
     }
   ],
   "enums": [],

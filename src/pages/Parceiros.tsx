@@ -12,9 +12,14 @@ import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { PartnerSupplierCard } from '@/components/sections/PartnerSupplierCard';
 import { ErrorState } from '@/components/fallback/ErrorState';
-import { SubmissionUnavailableNotice } from '@/components/forms/SubmissionUnavailableNotice';
+import { SubmissionPreparedNotice } from '@/components/forms/SubmissionPreparedNotice';
 import { usePublicPartnersAsPartnerVisuals } from '@/hooks/usePublicPartners';
-import { COMPANY } from '@/config';
+import {
+  COMPANY,
+  WHATSAPP_MESSAGES,
+  getWhatsAppMessage,
+  getWhatsAppUrl,
+} from '@/config';
 
 const partnerSchema = z.object({
   company: z.string().min(2, 'Nome da empresa é obrigatório'),
@@ -45,11 +50,28 @@ export default function Parceiros() {
   });
 
   const onSubmit = async (data: PartnerFormData): Promise<void> => {
-    // Sem tabela/RPC pública para parcerias: a versão anterior gravava em
-    // `localStorage` (mockSubmitPartner) e prometia contato "em até 48 horas" —
-    // duas afirmações sem lastro. O estado agora é explícito e os canais reais
-    // (WhatsApp/e-mail) ficam à disposição do visitante.
-    void data;
+    // Não existe endpoint público autorizado para persistir uma parceria.
+    // O caminho operacional existente é uma conversa iniciada pelo visitante.
+    // A mensagem é preparada, mas a interface não afirma que houve cadastro
+    // nem recebimento antes do envio dentro do WhatsApp.
+    const details = getWhatsAppMessage({
+      Empresa: data.company,
+      CNPJ: data.cnpj,
+      Responsável: data.responsible,
+      Telefone: data.phone,
+      'E-mail': data.email,
+      'Área de atuação': data.area,
+      Localidade: `${data.city}/${data.state}`,
+      Documentação: data.documentation,
+    });
+    window.open(
+      getWhatsAppUrl(
+        COMPANY.whatsapp,
+        `${WHATSAPP_MESSAGES.partners}\n\n${details}`,
+      ),
+      '_blank',
+      'noopener,noreferrer',
+    );
     setSubmitted(true);
     reset();
   };
@@ -58,8 +80,8 @@ export default function Parceiros() {
     return (
       <div className="flex min-h-[70dvh] items-center justify-center px-4">
         <div className="w-full max-w-2xl">
-          <SubmissionUnavailableNotice
-            contexto="Sua solicitação de parceria"
+          <SubmissionPreparedNotice
+            contexto="sua solicitação de parceria"
             onRetry={() => setSubmitted(false)}
           />
         </div>
@@ -128,14 +150,14 @@ export default function Parceiros() {
                       Nossa rede de parceiros está em formação
                     </h3>
                     <p className="text-muted-foreground mx-auto mt-3 max-w-xl text-sm leading-relaxed">
-                      A J&S EmpregosLTDA ainda não publica alianças estratégicas
+                      A J&S Empregos LTDA ainda não publica alianças estratégicas
                       nesta vitrine. Empresas com parceria autorizada serão
                       listadas aqui quando divulgadas pela operação.
                     </p>
                     <p className="text-muted-foreground mx-auto mt-3 max-w-xl text-xs leading-relaxed">
                       Empresas listadas em /empresas não são automaticamente
                       parceiras — cada parceria é um relacionamento específico,
-                      com autorização de divgação e status ativo.
+                      com autorização de divulgação e status ativo.
                     </p>
                   </div>
                 </div>

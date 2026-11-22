@@ -45,12 +45,54 @@ function TenantContextRequiredState() {
   );
 }
 
+/**
+ * Estado explícito para falha de leitura do estado de primeiro acesso.
+ *
+ * Sem este estado, o erro de SELECT era tratado como "registro inexistente" e o
+ * usuário era mandado para `/auth/welcome`/` /auth/terms` — onde o aceite não
+ * tinha como ser persistido de forma confiável, reiniciando o ciclo a cada F5.
+ * Aqui a falha é dita como falha, com nova tentativa.
+ */
+function FirstLoginStateErrorState({ message }: { message: string }) {
+  return (
+    <main className="bg-background flex min-h-dvh items-center justify-center px-4 py-10">
+      <section
+        role="alert"
+        data-testid="first-login-state-error"
+        className="bg-card border-border w-full max-w-xl rounded-2xl border p-6 text-center shadow-sm sm:p-8"
+      >
+        <h1 className="text-foreground text-xl font-bold">
+          Não foi possível carregar seu acesso
+        </h1>
+        <p className="text-muted-foreground mt-3 text-sm leading-6">
+          Não conseguimos confirmar o estado do seu primeiro acesso. Sua sessão
+          continua ativa e nenhum dado foi alterado. Tente novamente.
+        </p>
+        {message && (
+          <p className="text-muted-foreground mt-2 text-xs break-words">
+            Detalhe: {message}
+          </p>
+        )}
+        <Button
+          variant="primary"
+          size="lg"
+          className="mt-6"
+          onClick={() => window.location.reload()}
+        >
+          Tentar novamente
+        </Button>
+      </section>
+    </main>
+  );
+}
+
 export function AuthRoute({ children }: AuthRouteProps) {
   const {
     isAuthenticated,
     isLoading,
     person,
     firstLoginState,
+    firstLoginStateError,
     legalAcceptances,
     recoveryMode,
     tenantMemberships,
@@ -76,6 +118,11 @@ export function AuthRoute({ children }: AuthRouteProps) {
 
   if (recoveryMode) {
     return <Navigate to="/redefinir-senha" replace />;
+  }
+
+  // Falha de leitura: não decidir nada sobre aceite/termos com dado ausente.
+  if (firstLoginStateError) {
+    return <FirstLoginStateErrorState message={firstLoginStateError} />;
   }
 
   if (firstLoginState?.must_change_password) {

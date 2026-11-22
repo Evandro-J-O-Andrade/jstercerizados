@@ -156,3 +156,5 @@ SEO_ORCHESTRATOR_P0.3.md
 
 # Orphaned src/candidato (duplicate of src/modules/candidato/)
 src/candidato/
+# Artefatos internos retirados de public/ (nunca devem entrar no build)
+_internal/

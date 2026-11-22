@@ -160,3 +160,75 @@ describe('BoasVindas - Route Protection', () => {
     expect(screen.getByTestId('page-loader')).toBeInTheDocument();
   });
 });
+
+describe('BoasVindas - persistência do aceite (P0 Welcome recorrente)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockNavigate.mockClear();
+    mocks.useAuth.mockReturnValue({ ...baseAuth });
+  });
+
+  it('navega quando a persistência é confirmada', async () => {
+    mocks.useAuth.mockReturnValue({
+      ...baseAuth,
+      updateFirstLoginState: vi.fn().mockResolvedValue({}),
+      resolvePostLoginDestination: vi.fn(() => '/dashboard/rh/colaboradores'),
+    });
+
+    renderWelcome();
+    const botao = await screen.findByRole('button', {
+      name: /Acessar minha área/i,
+    });
+    botao.click();
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/dashboard/rh/colaboradores', {
+        replace: true,
+      });
+    });
+  });
+
+  it('NÃO navega quando a gravação falha e mostra o erro real', async () => {
+    mocks.useAuth.mockReturnValue({
+      ...baseAuth,
+      updateFirstLoginState: vi
+        .fn()
+        .mockResolvedValue({ error: 'Falha de permissão no banco' }),
+    });
+
+    renderWelcome();
+    const botao = await screen.findByRole('button', {
+      name: /Acessar minha área/i,
+    });
+    botao.click();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Não foi possível registrar a conclusão/i),
+      ).toBeInTheDocument();
+    });
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('NÃO navega quando a gravação lança exceção', async () => {
+    mocks.useAuth.mockReturnValue({
+      ...baseAuth,
+      updateFirstLoginState: vi
+        .fn()
+        .mockRejectedValue(new Error('timeout da rede')),
+    });
+
+    renderWelcome();
+    const botao = await screen.findByRole('button', {
+      name: /Acessar minha área/i,
+    });
+    botao.click();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Não foi possível registrar a conclusão/i),
+      ).toBeInTheDocument();
+    });
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+});

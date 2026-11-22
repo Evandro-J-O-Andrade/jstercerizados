@@ -35,7 +35,7 @@ import { useToast } from '@/components/feedback/ToastContext';
  * Estados: carregamento (DashboardSkeleton), erro real (DashboardErrorState, nunca
  * confundido com lista vazia) e vazio por aba (EmptyState).
  */
-export default function FaturamentoDashboardPage() {
+function FaturamentoConteudo() {
   const { addToast } = useToast();
   const {
     activeTab,
@@ -84,8 +84,7 @@ export default function FaturamentoDashboardPage() {
   return (
     <Section id="faturamento">
       <Container>
-        <PermissionGuard permission="finance.billing.read">
-          <div className="space-y-6">
+        <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h1 className="text-foreground text-xl font-semibold">Faturamento</h1>
@@ -447,8 +446,25 @@ export default function FaturamentoDashboardPage() {
               )}
             </Card>
           </div>
-        </PermissionGuard>
       </Container>
     </Section>
+  );
+}
+
+/**
+ * FaturamentoDashboardPage — exporta o conteúdo protegido por RBAC.
+ *
+ * O guard fica FORA do componente que chama `useFaturamento()` de propósito:
+ * sem a permissão `finance.billing.read` o hook nunca executa, evitando
+ * consulta ao banco (e o estado de carregamento) para quem não pode ver os
+ * dados. Antes, o `PermissionGuard` estava dentro do JSX e o early-return de
+ * `loading` devolvia o esqueleto antes de o guard renderizar — ou seja, um
+ * usuário sem permissão via a tela de carregamento em vez do 403.
+ */
+export default function FaturamentoDashboardPage() {
+  return (
+    <PermissionGuard permission="finance.billing.read">
+      <FaturamentoConteudo />
+    </PermissionGuard>
   );
 }

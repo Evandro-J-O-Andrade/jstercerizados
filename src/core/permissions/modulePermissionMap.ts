@@ -4,6 +4,10 @@ const MODULE_PERMISSION_ENTRIES = {
   // 'candidates.self.read' existe no banco e é a permissão usada por
   // CANDIDATO_PERMISSIONS.dashboard/curriculo/perfil.
   candidato: 'candidates.self.read',
+  // Célula Funcionários (27ª): autoatendimento do colaborador.
+  // 'employees.read' existe no banco (migration 20260816000700_rbac). O
+  // isolamento por titularidade é responsabilidade da RLS, não desta permissão.
+  funcionarios: 'employees.read',
   analitico: 'domain_events.read',
   empresas: 'companies.read',
   candidatos: 'candidates.read',

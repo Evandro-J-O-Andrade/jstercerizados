@@ -1,6 +1,7 @@
-# Matriz visual por célula — 26 domínios
-
+# Matriz visual por célula — 27 domínios
 > **Proposta de design**. As rotas indicadas não foram aplicadas ao aplicativo; cada tela exige validação do contexto, authorization guard, repository, RPC/query e RLS.
+>
+> **27ª célula (`funcionarios`)** — decisão do proprietário em 2026-11-14: a experiência do colaborador é célula própria, independente do RH administrativo. O RH continua dono de admissão, contratos, documentos e movimentações. O nome do arquivo permanece `MATRIZ_26_CELULAS.md` para não quebrar referências; o conteúdo passa a descrever 27 células.
 
 | Célula | Dashboard (referência) | Recurso CRUD | Ação primária | KPIs visuais |
 |---|---|---|---|---|
@@ -30,6 +31,7 @@
 | 24. `relatorios` — Relatórios e BI | `/dashboard/relatorios` | `relatorios` | Novo relatório | Relatórios, Painéis, Exportações, Agendados, Fontes, Alertas |
 | 25. `ia` — Inteligência Artificial | `/dashboard/ia` | `agentes` | Novo agente | Agentes ativos, Conversas, Automações, Intervenções, Revisões, Alertas |
 | 26. `media` — Mídia e Documentos | `/dashboard/media` | `ativos` | Enviar arquivo | Arquivos, Imagens públicas, Documentos privados, Em uso, Pendentes, Versões |
+| 27. `funcionarios` — Funcionários (autoatendimento) | `/dashboard/funcionarios/painel` | `colaborador` | Meu painel | Meus dados, Documentos, Contratos, Jornada, Solicitações |
 
 ## Cinco telas propostas por recurso
 

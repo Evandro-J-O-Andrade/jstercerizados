@@ -44,6 +44,15 @@ describe('editorialJobImage', () => {
     ).toBe('https://cdn.example/foto.webp');
   });
 
+  it('descarta mídia com publicação negada no metadado', () => {
+    expect(
+      editorialJobImage(
+        { image_kind: 'photo', approved_for_publication: false },
+        'https://cdn.example/foto.webp',
+      ),
+    ).toBeUndefined();
+  });
+
   it('sem URL devolve undefined sem lançar erro', () => {
     expect(editorialJobImage({}, null)).toBeUndefined();
   });

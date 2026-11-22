@@ -1,4 +1,5 @@
 # Arquivos públicos/SEO existentes devem ser servidos diretamente; SPA fallback para rotas sem arquivo.
+/vagas/auxiliar-de-laminacao-poa-2026-11  /vagas/auxiliar-de-laminacao-poa  301
 /sitemap.xml              /sitemap.xml              200
 /sitemap-index.xml        /sitemap-index.xml        200
 /sitemap-pages.xml        /sitemap-pages.xml        200

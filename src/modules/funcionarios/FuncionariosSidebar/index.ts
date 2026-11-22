@@ -1,0 +1,1 @@
+export { FuncionariosSidebar } from './FuncionariosSidebar';

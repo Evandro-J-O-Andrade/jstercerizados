@@ -11,6 +11,7 @@
  * inferido por nome de arquivo ou heurística de pixels.
  */
 export type JobMetadata = Record<string, unknown>;
+export type EditorialJobImagePurpose = 'card' | 'hero' | 'sidebar' | 'insider';
 
 /** Tipos de arte de origem que não servem como fotografia editorial. */
 const SOURCE_ART_KINDS = new Set(['poster', 'ad_art', 'banner_art', 'cartaz']);
@@ -24,6 +25,24 @@ const SOURCE_ART_ORIGINS = new Set([
 function readString(metadata: JobMetadata, key: string): string | null {
   const value = metadata[key];
   return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+export function editorialJobImagePurpose(
+  metadata: JobMetadata | null | undefined,
+): EditorialJobImagePurpose | undefined {
+  const purpose = metadata && readString(metadata, 'media_purpose')?.toLowerCase();
+
+  switch (purpose) {
+    case 'banner':
+      return 'hero';
+    case 'card':
+    case 'hero':
+    case 'sidebar':
+    case 'insider':
+      return purpose;
+    default:
+      return undefined;
+  }
 }
 
 /**
@@ -55,7 +74,7 @@ export function editorialJobImage(
   metadata: JobMetadata | null | undefined,
   imageUrl: string | null | undefined,
 ): string | undefined {
-  if (!imageUrl) return undefined;
+  if (!imageUrl || metadata?.approved_for_publication === false) return undefined;
   if (isSourceArtImage(metadata)) return undefined;
   return imageUrl;
 }

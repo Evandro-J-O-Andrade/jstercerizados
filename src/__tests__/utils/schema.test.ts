@@ -78,6 +78,7 @@ describe('buildJobPostingSchema', () => {
     description: 'Vaga para analista de RH',
     slug: 'analista-rh',
     datePosted: '2026-08-01',
+    city: 'São Paulo',
   };
 
   it('returns null when required fields are missing (datePosted/title/description)', () => {
@@ -102,6 +103,11 @@ describe('buildJobPostingSchema', () => {
     ).toBeNull();
   });
 
+  it('omite JobPosting quando não há localidade real, inclusive em vaga remota sem abrangência informada', () => {
+    expect(buildJobPostingSchema({ ...validParams, city: undefined })).toBeNull();
+    expect(buildJobPostingSchema({ ...validParams, city: undefined, workLocationType: 'TELECOMMUTE' })).toBeNull();
+  });
+
   it('creates valid JobPosting schema with required fields and canonical URL', () => {
     const schema = buildJobPostingSchema(validParams);
 
@@ -120,7 +126,7 @@ describe('buildJobPostingSchema', () => {
     expect(schema).not.toBeNull();
     expect(schema!.hiringOrganization).toEqual({
       '@type': 'Organization',
-      name: 'Confidencial',
+      name: 'confidential',
     });
   });
 
@@ -153,12 +159,11 @@ describe('buildJobPostingSchema', () => {
     });
   });
 
-  it('omits salary/location/benefits/requirements when not provided', () => {
+  it('omits salary/benefits/requirements when not provided', () => {
     const schema = buildJobPostingSchema(validParams);
 
     expect(schema).not.toBeNull();
     expect(schema).not.toHaveProperty('baseSalary');
-    expect(schema).not.toHaveProperty('jobLocation');
     expect(schema).not.toHaveProperty('jobLocationType');
     expect(schema).not.toHaveProperty('jobBenefits');
     expect(schema).not.toHaveProperty('qualifications');
@@ -230,7 +235,6 @@ describe('buildJobPostingSchema', () => {
 
     expect(schema).not.toBeNull();
     expect(schema!.baseSalary).toBeUndefined();
-    expect(schema!.jobLocation).toBeUndefined();
     expect(schema!.validThrough).toBeUndefined();
   });
 });

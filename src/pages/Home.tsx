@@ -15,15 +15,12 @@ import {
   CheckCircle2,
   Heart,
   ArrowRight,
-  MapPin,
   Phone,
   Wrench,
   Handshake,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
-
-import { Card } from '@/components/ui/Card';
 
 import { Section } from '@/components/sections/Section';
 
@@ -38,6 +35,7 @@ import { staggerReveal, revealUp } from '@/animations/scroll';
 import { staggerItem } from '@/animations/fade';
 
 import { usePublicJobsAsVagas } from '@/hooks/useJobs';
+import { VacancyCard } from '@/components/vagas/VacancyCard';
 import { HERO_SLIDES } from '@/content/homeHero';
 
 import { SafeImage } from '@/components/ui/SafeImage';
@@ -653,88 +651,8 @@ export default function Home() {
             className="3xl:grid-cols-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4"
           >
             {destaques.map((vaga) => (
-              <motion.div
-                key={vaga.id}
-
-                variants={staggerItem('up')}
-
-                className="group/card"
-              >
-                <Card
-                  variant="gold-glow"
-
-                  hover
-
-                  padding="lg"
-
-                  className="flex h-full flex-col rounded-2xl"
-                >
-                  <div className="mb-4 flex items-start justify-between">
-                    <div>
-                      <h3 className="text-foreground group-hover/card:text-primary mb-1 text-xl font-bold transition-colors">
-                        {vaga.titulo}
-                      </h3>
-
-                      <p className="text-muted-foreground text-sm">
-                        {vaga.empresa || 'Empresa não divulgada'}
-                      </p>
-                    </div>
-
-                    <span className="bg-primary/10 text-primary rounded-full px-2.5 py-1 text-xs font-medium">
-                      {vaga.tipoContrato || 'Contrato a combinar'}
-                    </span>
-                  </div>
-
-                  <div className="bg-muted mb-4 overflow-hidden rounded-xl">
-                    {vaga.imagemUrl ? (
-                      <img
-                        src={vaga.imagemUrl}
-
-                        alt={vaga.titulo}
-
-                        className="h-32 w-full object-cover"
-                      />
-                    ) : vaga.empresaLogo ? (
-                      <img
-                        src={vaga.empresaLogo}
-
-                        alt={`Logo de ${vaga.empresa || 'empresa'}`}
-
-                        className="flex h-32 w-full items-center justify-center object-contain p-4"
-                      />
-                    ) : (
-                      <div className="flex h-32 w-full items-center justify-center">
-                        <Briefcase className="text-primary/40 h-10 w-10" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="text-muted-foreground mb-4 space-y-1 text-sm">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4" />
-
-                      <span>
-                        {vaga.cidade}, {vaga.estado}
-                      </span>
-                    </div>
-
-                    <span className="inline-block text-xs">
-                      {vaga.modalidade === 'PRESENCIAL'
-                        ? 'Presencial'
-                        : vaga.modalidade === 'HIBRIDO'
-                          ? 'Híbrido'
-                          : 'Remoto'}
-                    </span>
-                  </div>
-
-                  <div className="mt-auto flex gap-2">
-                    <Link to={`/vagas/${vaga.slug}`} className="flex-1">
-                      <Button variant="primary" size="sm" className="w-full">
-                        Ver vaga
-                      </Button>
-                    </Link>
-                  </div>
-                </Card>
+              <motion.div key={vaga.id} variants={staggerItem('up')}>
+                <VacancyCard vaga={vaga} />
               </motion.div>
             ))}
           </motion.div>

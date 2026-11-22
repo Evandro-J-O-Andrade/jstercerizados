@@ -1,93 +1,282 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * Homologação real da navbar pública.
+ * Regressão visual e funcional da navbar pública em dois modos.
  *
- * Requisito do proprietário: em 1366 px os sete grupos (Início, Vagas, Serviços,
- * Empresas, Cursos, Conteúdos, Contato) precisam estar VISÍVEIS como texto — não
- * apenas presentes no DOM, em `aria-label` ou `title`.
+ * Contrato vigente (medido em 2026-11-20, não arbitrário):
+ *   sem espaço -> até 1280 px: hamburger + drawer completo
+ *   desktop    -> 1366 px+: ícones + rótulos + CTAs completos
  *
- * Executar com o dev server no ar:
- *   E2E_BASE_URL=http://localhost:3000 npx playwright test e2e/navbar.spec.ts
+ * A troca é decidida pela largura ÚTIL da barra (container query), então um
+ * desktop de 1366 px recebe ícones + textos — antes ele caía em "somente
+ * ícones" e, ao forçar os rótulos em 1536 px, estourava a borda direita.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:3004';
-const GRUPOS = [
-  'Início',
-  'Vagas',
-  'Serviços',
-  'Empresas',
-  'Cursos',
-  'Conteúdos',
-  'Contato',
-];
-const LARGURAS_DESKTOP = [1024, 1280, 1366, 1440, 1920];
+const GRUPOS = ['Início', 'Vagas', 'Serviços', 'Empresas', 'Cursos', 'Conteúdos', 'Contato'];
+const LARGURAS_MOBILE = [390, 768, 1024];
+const LARGURAS_COMPLETAS = [1280, 1366, 1440, 1920];
 
-async function abrirSemCinema(
-  page: import('@playwright/test').Page,
-  rota = '/',
-) {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(`${BASE_URL}${rota}`, { waitUntil: 'networkidle' });
+async function abrirSemCinema(page: Page, largura: number, rota = '/faq') {
+  await page.setViewportSize({ width: largura, height: 800 });
+  await page.goto(`${BASE_URL}${rota}`, { waitUntil: 'domcontentloaded' });
   const pular = page.getByRole('button', { name: 'Pular' });
   if ((await pular.count()) > 0) {
     await pular.click().catch(() => {});
-    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(400);
   }
 }
 
-test.describe('Navbar pública — nomes visíveis no desktop', () => {
-  for (const largura of LARGURAS_DESKTOP) {
-    test(`mostra os sete nomes em ${largura}px`, async ({ page }) => {
-      await page.setViewportSize({ width: largura, height: 800 });
-      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
-      const pular = page.getByRole('button', { name: 'Pular' });
-      if ((await pular.count()) > 0) {
-        await pular.click().catch(() => {});
-        await page.waitForLoadState('networkidle');
-      }
+async function esperarNavbar(page: Page) {
+  const header = page.locator('header').first();
+  await expect(header).toBeVisible();
+  return header;
+}
 
-      const nav = page.getByRole('navigation', { name: 'Navegação principal' });
-      await expect(nav).toBeVisible();
-      for (const grupo of GRUPOS) {
-        await expect(
-          nav.getByRole('link', { name: grupo, exact: true }).first(),
-        ).toBeVisible();
-      }
+async function esperarSemCortes(page: Page) {
+  const resultado = await page.locator('header').first().evaluate((header) => {
+    const linha = header.firstElementChild as HTMLElement | null;
+    const visiveis = Array.from(header.querySelectorAll<HTMLElement>('a, button, nav')).filter(
+      (elemento) => {
+        const estilo = getComputedStyle(elemento);
+        const retangulo = elemento.getBoundingClientRect();
+        return (
+          estilo.display !== 'none' &&
+          estilo.visibility !== 'hidden' &&
+          retangulo.width > 0 &&
+          retangulo.height > 0
+        );
+      },
+    );
 
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(1);
+    return {
+      overflowDocumento: document.documentElement.scrollWidth - window.innerWidth,
+      overflowLinha: linha ? linha.scrollWidth - linha.clientWidth : 0,
+      cortados: visiveis
+        .map((elemento) => {
+          const retangulo = elemento.getBoundingClientRect();
+          return {
+            nome: elemento.getAttribute('aria-label') ?? elemento.textContent?.trim(),
+            esquerda: retangulo.left,
+            direita: retangulo.right,
+          };
+        })
+        .filter(({ esquerda, direita }) => esquerda < -0.5 || direita > window.innerWidth + 0.5),
+    };
+  });
+
+  expect(resultado.overflowDocumento).toBeLessThanOrEqual(1);
+  expect(resultado.overflowLinha).toBeLessThanOrEqual(1);
+  expect(resultado.cortados).toEqual([]);
+}
+
+/** A navegação nunca pode invadir a área das ações (tema + CTAs + hamburger). */
+async function esperarSemColisao(page: Page) {
+  const colide = await page.locator('header').first().evaluate((header) => {
+    const linha = header.firstElementChild as HTMLElement | null;
+    if (!linha) return true;
+    const nav = linha.querySelector('nav[aria-label="Navegação principal"]');
+    const acoes = linha.lastElementChild as HTMLElement | null;
+    if (!nav || !acoes) return false;
+    if (getComputedStyle(nav).display === 'none') return false;
+    return nav.getBoundingClientRect().right > acoes.getBoundingClientRect().left + 1;
+  });
+
+  expect(colide).toBe(false);
+}
+
+async function salvarEvidencia(page: Page, largura: number) {
+  const metricas = await page.locator('header').first().evaluate((header) => {
+    const linha = header.firstElementChild as HTMLElement;
+    const nav = header.querySelector<HTMLElement>('nav[aria-label="Navegação principal"]');
+    const burger = header.querySelector<HTMLElement>('.jse-nav-burger');
+    const rotulos = Array.from(header.querySelectorAll<HTMLElement>('.jse-nav-label'));
+    return {
+      viewport: window.innerWidth,
+      larguraUtil: linha.clientWidth,
+      overflowDocumento: document.documentElement.scrollWidth - window.innerWidth,
+      overflowLinha: linha.scrollWidth - linha.clientWidth,
+      navVisivel: nav ? getComputedStyle(nav).display !== 'none' : false,
+      burgerVisivel: burger ? getComputedStyle(burger).display !== 'none' : false,
+      rotulosVisiveis: rotulos.filter((item) => getComputedStyle(item).display !== 'none').length,
+    };
+  });
+
+  console.log(`NAVBAR_METRICS ${JSON.stringify(metricas)}`);
+  await page.screenshot({ path: `artifacts/navbar/navbar-${largura}.png`, fullPage: false });
+}
+
+async function esperarSuperficieOpaca(locator: Locator) {
+  const superficie = await locator.evaluate((elemento) => {
+    const cor = getComputedStyle(elemento).backgroundColor;
+    const alpha = cor.match(/^rgba?\([^,]+,[^,]+,[^,]+(?:,\s*([\d.]+))?\)$/)?.[1];
+    return { cor, alpha: alpha == null ? 1 : Number(alpha) };
+  });
+
+  expect(superficie.cor).not.toBe('transparent');
+  expect(superficie.alpha).toBe(1);
+}
+
+async function alphaDaSuperficie(locator: Locator) {
+  return locator.evaluate((elemento) => {
+    const cor = getComputedStyle(elemento).backgroundColor;
+    const alpha = cor.match(/^rgba?\([^,]+,[^,]+,[^,]+(?:,\s*([\d.]+))?\)$/)?.[1];
+    return alpha == null ? 1 : Number(alpha);
+  });
+}
+
+test.describe('Navbar pública — responsividade progressiva', () => {
+  for (const largura of LARGURAS_MOBILE) {
+    test(`usa drawer mobile sem cortes em ${largura}px`, async ({ page }) => {
+      await abrirSemCinema(page, largura);
+      const header = await esperarNavbar(page);
+
+      await expect(
+        header.getByRole('button', { name: 'Abrir menu', exact: true }),
+      ).toBeVisible();
+      await expect(header.getByRole('navigation', { name: 'Navegação principal' })).toBeHidden();
+      await esperarSemCortes(page);
+      await salvarEvidencia(page, largura);
     });
   }
 
-  test('exibe o rótulo "Cadastrar Currículo" em 1366px', async ({ page }) => {
-    await abrirSemCinema(page);
-    const cta = page
-      .getByRole('link', { name: 'Cadastrar Currículo', exact: true })
-      .first();
-    await expect(cta).toBeVisible();
-    await expect(
-      cta.locator('span', { hasText: 'Cadastrar Currículo' }),
-    ).toBeVisible();
+  for (const largura of LARGURAS_COMPLETAS) {
+    test(`usa ícones e textos sem cortes em ${largura}px`, async ({ page }) => {
+      await abrirSemCinema(page, largura);
+      const header = await esperarNavbar(page);
+      const nav = header.getByRole('navigation', { name: 'Navegação principal' });
+
+      await expect(nav).toBeVisible();
+      for (const grupo of GRUPOS) {
+        const link = nav.getByRole('link', { name: grupo, exact: true }).first();
+        await expect(link.locator('svg')).toBeVisible();
+        await expect(link.locator('span.jse-nav-label')).toBeVisible();
+      }
+
+      await expect(
+        header
+          .getByRole('link', { name: 'Cadastrar Currículo', exact: true })
+          .first()
+          .locator('.jse-nav-cta-label'),
+      ).toBeVisible();
+      await expect(
+        header.getByRole('link', { name: 'Entrar', exact: true }).locator('.jse-nav-cta-label'),
+      ).toBeVisible();
+      await esperarSemCortes(page);
+      await esperarSemColisao(page);
+      await salvarEvidencia(page, largura);
+    });
+  }
+
+  test('dropdown abre dentro da viewport e fecha com Escape', async ({ page }) => {
+    await abrirSemCinema(page, 1366);
+    const header = await esperarNavbar(page);
+    const nav = header.getByRole('navigation', { name: 'Navegação principal' });
+
+    await nav.getByRole('button', { name: 'Abrir opções de Empresas' }).click();
+    const painel = nav.locator('div.absolute').first();
+    await expect(painel).toBeVisible();
+
+    const caixa = await painel.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { esquerda: r.left, direita: r.right, topo: r.top };
+    });
+    expect(caixa.esquerda).toBeGreaterThanOrEqual(-0.5);
+    expect(caixa.direita).toBeLessThanOrEqual((await page.evaluate(() => window.innerWidth)) + 0.5);
+    expect(caixa.topo).toBeGreaterThan(0);
+
+    await page.keyboard.press('Escape');
+    await expect(painel).toBeHidden();
   });
 
-  test('mantém drawer e menu inferior no mobile, sem overflow', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
-    const pular = page.getByRole('button', { name: 'Pular' });
-    if ((await pular.count()) > 0) {
-      await pular.click().catch(() => {});
-      await page.waitForLoadState('networkidle');
+  test('preserva links e sublinks no drawer', async ({ page }) => {
+    await abrirSemCinema(page, 390);
+    await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+
+    const drawer = page.getByRole('navigation', { name: 'Navegação completa' });
+    await expect(drawer).toBeVisible();
+    await esperarSuperficieOpaca(page.locator('.jse-nav-drawer'));
+    await page.screenshot({ path: 'artifacts/navbar/navbar-390-drawer-open.png' });
+    for (const grupo of GRUPOS) {
+      await expect(drawer.getByRole('link', { name: grupo, exact: true }).first()).toBeVisible();
     }
+    await drawer.getByRole('button', { name: /Empresas/i }).click();
+    await expect(drawer.getByRole('link', { name: 'Divulgar Vaga' })).toBeVisible();
+  });
+
+  test('fecha o drawer com Escape e devolve o foco ao hamburger', async ({ page }) => {
+    await abrirSemCinema(page, 390);
+    const hamburger = page.getByRole('button', { name: 'Abrir menu', exact: true });
+    await hamburger.click();
+    await expect(page.getByRole('navigation', { name: 'Navegação completa' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('navigation', { name: 'Navegação completa' })).toBeHidden();
+    await expect(hamburger).toBeFocused();
+  });
+
+  test('preserva rótulos e geometria ao alternar o tema', async ({ page }) => {
+    await abrirSemCinema(page, 1366);
+    const html = page.locator('html');
+    const classeInicial = await html.getAttribute('class');
+
+    await page.getByRole('button', { name: 'Alternar tema' }).click();
+    await expect.poll(() => html.getAttribute('class')).not.toBe(classeInicial);
+
+    const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+    for (const grupo of GRUPOS) {
+      await expect(
+        nav.getByRole('link', { name: grupo, exact: true }).first().locator('.jse-nav-label'),
+      ).toBeVisible();
+    }
+    await esperarSemCortes(page);
+    await esperarSemColisao(page);
+  });
+
+  test('mantém header opaco nos dois temas', async ({ page }) => {
+    await abrirSemCinema(page, 1366, '/vagas');
+    const header = page.locator('header').first();
+
+    await esperarSuperficieOpaca(header);
+    await page.getByRole('button', { name: 'Alternar tema' }).click();
+    await esperarSuperficieOpaca(header);
+  });
+
+  test('aplica transparência leve após scroll somente no desktop', async ({ page }) => {
+    await abrirSemCinema(page, 1366);
+    const header = page.locator('header').first();
+    await esperarSuperficieOpaca(header);
+
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await expect.poll(() => header.getAttribute('class')).toContain('jse-public-navbar--scrolled');
+    const alphaDesktop = await alphaDaSuperficie(header);
+    expect(alphaDesktop).toBeGreaterThanOrEqual(0.9);
+    expect(alphaDesktop).toBeLessThan(1);
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await esperarSuperficieOpaca(header);
+  });
+
+  test('fecha drawer ao navegar', async ({ page }) => {
+    await abrirSemCinema(page, 390);
+    await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+    const drawer = page.getByRole('navigation', { name: 'Navegação completa' });
+    await expect(drawer).toBeVisible();
+
+    await drawer.getByRole('link', { name: 'Início', exact: true }).first().click();
+    await expect(drawer).toBeHidden();
+  });
+
+  test('fecha drawer ao ampliar para desktop', async ({ page }) => {
+    await abrirSemCinema(page, 1024);
+    const hamburger = page.getByRole('button', { name: 'Abrir menu', exact: true });
+    await hamburger.click();
+    await expect(page.getByRole('navigation', { name: 'Navegação completa' })).toBeVisible();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.getByRole('navigation', { name: 'Navegação completa' })).toBeHidden();
+    await expect(hamburger).toBeHidden();
     await expect(
-      page.getByRole('button', { name: 'Abrir menu', exact: true }),
+      page.getByRole('navigation', { name: 'Navegação principal' }),
     ).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(1);
   });
 });

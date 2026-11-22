@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "portaria-e-atendimento",
+    "title": "Portaria e Atendimento",
+    "summary": "Fundamentos de atendimento, registro de ocorrências, comunicação e rotinas de portaria.",
+    "program": [
+      "Fundamentos e terminologia da área.",
+      "Procedimentos e aplicação na rotina.",
+      "Comunicação, ética e acessibilidade.",
+      "Exercícios a especificar por instrutor habilitado."
+    ],
+    "coverImage": "/images/cursos/portaria/capa.webp",
+    "cardImage": "/images/cursos/portaria/card.webp",
+    "imageAlt": "Capa editorial do conceito de curso de portaria e atendimento"
+  },
+  {
+    "slug": "controlador-de-acesso",
+    "title": "Controlador de Acesso",
+    "summary": "Introdução ao controle de entrada e saída, identificação, comunicação e procedimentos de acesso.",
+    "program": [
+      "Fundamentos e terminologia da área.",
+      "Controle de entrada e saída e identificação.",
+      "Comunicação, ética e responsabilidade.",
+      "Exercícios a especificar por instrutor habilitado."
+    ],
+    "coverImage": "/images/cursos/controlador-de-acesso/capa.webp",
+    "cardImage": "/images/cursos/controlador-de-acesso/card.webp",
+    "imageAlt": "Capa editorial do conceito de curso de controlador de acesso"
+  },
+  {
+    "slug": "limpeza-e-conservacao",
+    "title": "Limpeza e Conservação",
+    "summary": "Organização de rotinas, uso seguro de materiais, conservação de ambientes e relacionamento com usuários.",
+    "program": [
+      "Fundamentos e terminologia da área.",
+      "Materiais, dosagens e uso seguro.",
+      "Rotinas de conservação e qualidade.",
+      "Comunicação e responsabilidade na operação."
+    ],
+    "coverImage": "/images/cursos/limpeza-conservacao/capa.webp",
+    "cardImage": "/images/cursos/limpeza-conservacao/card.webp",
+    "imageAlt": "Capa editorial do conceito de curso de limpeza e conservação"
+  },
+  {
+    "slug": "recepcao-e-atendimento",
+    "title": "Recepção e Atendimento",
+    "summary": "Postura profissional, acolhimento, atendimento presencial e telefônico, comunicação e encaminhamento responsável.",
+    "program": [
+      "Fundamentos e terminologia da área.",
+      "Atendimento presencial e telefônico.",
+      "Comunicação, ética e acessibilidade.",
+      "Encaminhamento e registro de demandas."
+    ],
+    "coverImage": "/images/cursos/recepcao-atendimento/capa.webp",
+    "cardImage": "/images/cursos/recepcao-atendimento/card.webp",
+    "imageAlt": "Capa editorial do conceito de curso de recepção e atendimento"
+  },
+  {
+    "slug": "rotinas-de-facilities",
+    "title": "Rotinas de Facilities",
+    "summary": "Rotinas de suporte, planejamento operacional, comunicação entre equipes, checklists e padrões de qualidade.",
+    "program": [
+      "Fundamentos e terminologia da área.",
+      "Planejamento operacional e escopo.",
+      "Checklists e padrões de qualidade.",
+      "Comunicação entre equipes e ocorrências."
+    ],
+    "coverImage": "/images/cursos/facilities-operacoes/capa.webp",
+    "cardImage": "/images/cursos/facilities-operacoes/card.webp",
+    "imageAlt": "Capa editorial do conceito de curso de rotinas de facilities"
+  },
+  {
+    "slug": "informatica-basica",
+    "title": "Informática Básica",
+    "summary": "Organização de arquivos, editor de textos, planilhas e boas práticas de comunicação e segurança digital.",
+    "program": [
+      "Fundamentos e terminologia da área.",
+      "Organização de arquivos e pastas.",
+      "Editor de textos e planilhas.",
+      "Comunicação e segurança digital."
+    ],
+    "coverImage": "/images/cursos/informatica-basica/capa.webp",
+    "cardImage": "/images/cursos/informatica-basica/card.webp",
+    "imageAlt": "Capa editorial do conceito de curso de informática básica"
+  }
+]

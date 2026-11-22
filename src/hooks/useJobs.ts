@@ -8,7 +8,11 @@ import type {
   Seniority,
 } from '@/modules/recrutamento/types';
 import type { Vaga } from '@/types/common';
-import { editorialJobImage } from '@/utils/job-media';
+import { editorialJobImage, editorialJobImagePurpose } from '@/utils/job-media';
+import {
+  canonicalizePublicJobSlug,
+  getLegacyPublicJobSlug,
+} from '@/utils/job-slug-alias';
 
 function metadataString(
   metadata: Record<string, unknown>,
@@ -103,10 +107,9 @@ export function mapJobListItemToVaga(job: JobListItem): Vaga {
     empresaLogoAutorizado: job.logo_autorizado,
     empresaSite: metadataString(metadata, 'company_website'),
     empresaWhatsapp: metadataString(metadata, 'company_whatsapp'),
-    // Arte promocional com texto (cartaz do anunciante) não é fotografia:
-    // é descartada aqui para que card, hero, compartilhamento e JSON-LD usem
-    // a fotografia editorial aprovada da vaga/categoria.
+    // O filtro editorial descarta cartazes e mídia com publicação negada.
     imagemUrl: editorialJobImage(metadata, job.imagem_url),
+    imagemFinalidade: editorialJobImagePurpose(metadata),
     cidade: job.city ?? undefined,
     estado: job.state ?? undefined,
     tipo_contrato: job.contract_type
@@ -402,9 +405,23 @@ export function usePublicJobBySlugAsVaga(slug?: string) {
       setIsLoading(true);
       setError(null);
 
-      const result = await jobsRepository.getBySlug('', slug, {
+      const canonicalSlug = canonicalizePublicJobSlug(slug);
+      let result = await jobsRepository.getBySlug('', canonicalSlug, {
         publishedOnly: true,
       });
+
+      // Janela de migração segura: depois que o canonical curto for
+      // publicado, o banco pode ainda conservar o slug anterior por alguns
+      // instantes. O fallback desaparece naturalmente quando o registro for
+      // atualizado e nunca troca tenant, permissão ou estado de publicação.
+      if (!result.error && !result.data) {
+        const legacySlug = getLegacyPublicJobSlug(canonicalSlug);
+        if (legacySlug) {
+          result = await jobsRepository.getBySlug('', legacySlug, {
+            publishedOnly: true,
+          });
+        }
+      }
 
       if (result.error) {
         // Mantém o item anterior visível? Não: sem dado confirmado, o correto é
@@ -414,11 +431,11 @@ export function usePublicJobBySlugAsVaga(slug?: string) {
         return;
       }
 
-      setItem(
+      const mapped =
         result.data && !isPubliclyExpired(result.data)
           ? mapJobListItemToVaga(result.data)
-          : null,
-      );
+          : null;
+      setItem(mapped ? { ...mapped, slug: canonicalSlug } : null);
     } catch (err) {
       setItem(null);
       setError(err instanceof Error ? err.message : 'Erro ao carregar vaga');

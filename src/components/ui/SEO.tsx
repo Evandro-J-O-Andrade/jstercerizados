@@ -150,7 +150,6 @@ export function SEO({
     };
 
     updateMeta('description', pageDesc);
-    updateMeta('keywords', pageKeywords.join(', '));
     updateMeta('robots', noindex ? 'noindex, nofollow' : 'index, follow');
     updateProperty('og:title', pageTitle);
     updateProperty('og:description', pageDesc);

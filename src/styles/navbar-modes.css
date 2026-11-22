@@ -1,0 +1,113 @@
+/*
+ * J&S Empregos — navbar pública: dois modos responsivos.
+ *
+ * O modo é decidido pela LARGURA ÚTIL da barra (container query), nunca por
+ * breakpoint de viewport arbitrário. O container é a própria faixa de layout
+ * (`.jse-navbar-row`), cujo content box já desconta o padding lateral; os
+ * elementos condicionados são todos descendentes dele.
+ *
+ * Limites medidos no build real (Playwright, 2026-11-20, /servicos):
+ *
+ *   marca = 212 px | navegação com rótulos = 747 px
+ *   CTAs com rótulos = 289 px | gaps = 32 px
+ *
+ *   completo  = 204 + 715 + 281 + 32 (2 gaps) = 1232 px
+ *
+ * Pontos de transição com folga para não colidir:
+ *
+ *   < 1230 px -> hamburger com drawer completo;
+ *   1230 px+  -> navegação e CTAs completos (ícones + textos).
+ *
+ * Nenhuma regra usa overflow-x como disfarce, nenhuma quebra a barra em duas
+ * linhas e a marca não é comprimida.
+ */
+
+.jse-navbar-row {
+  container-type: inline-size;
+}
+
+/* ---------------------------------------------------------------- mobile -- */
+
+.jse-navbar-row .jse-nav-primary {
+  display: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.jse-navbar-row .jse-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  white-space: nowrap;
+}
+
+.jse-navbar-row .jse-nav-label {
+  display: none;
+}
+
+.jse-navbar-row .jse-nav-cta {
+  display: none;
+}
+
+.jse-navbar-row .jse-nav-cta-label {
+  display: none;
+}
+
+.jse-navbar-row .jse-nav-burger {
+  display: inline-flex;
+}
+
+/* --------------------------------------------------- completo (com texto) -- */
+
+@container (min-width: 1230px) {
+  .jse-navbar-row .jse-nav-primary {
+    display: flex;
+    gap: 4px;
+  }
+
+  .jse-navbar-row .jse-nav-burger {
+    display: none;
+  }
+
+  .jse-navbar-row .jse-nav-item {
+    padding: 6px;
+  }
+
+  .jse-navbar-row .jse-nav-label {
+    display: inline;
+  }
+
+  .jse-navbar-row .jse-nav-cta {
+    display: inline-flex;
+  }
+
+  .jse-navbar-row .jse-nav-cta-label {
+    display: inline;
+  }
+}
+
+@container (min-width: 1700px) {
+  .jse-navbar-row .jse-nav-primary {
+    gap: 12px;
+  }
+
+  .jse-navbar-row .jse-nav-item {
+    padding: 6px 10px;
+  }
+}
+
+/*
+ * O drawer não é descendente do container (fica ao lado da faixa), por isso a
+ * guarda usa 1280 px de viewport, primeiro tamanho homologado em que a faixa
+ * horizontal completa cabe sem colisão.
+ * O fechamento por JS em Navbar.tsx garante o mesmo comportamento quando a
+ * janela é ampliada com o menu aberto.
+ */
+@media (min-width: 1280px) {
+  .jse-nav-drawer,
+  .jse-nav-backdrop {
+    display: none;
+  }
+}

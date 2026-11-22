@@ -124,7 +124,7 @@ describe('Portal /vagas', () => {
   it('cada card aponta para a mini landing e para a âncora de candidatura', () => {
     renderPortal();
 
-    const detalhes = screen.getAllByRole('link', { name: /Ver detalhes/i });
+    const detalhes = screen.getAllByRole('link', { name: /Ver oportunidade/i });
     const candidatura = screen.getAllByRole('link', {
       name: /Candidatar-se/i,
     });
@@ -153,7 +153,7 @@ describe('Portal /vagas', () => {
   it('o hero do portal exibe o banner institucional do pacote visual', () => {
     renderPortal();
 
-    const hero = document.querySelector('.jse-vp__hero-media');
+    const hero = document.querySelector('.jse-vp__hero-media img');
     expect(hero).not.toBeNull();
     expect(hero?.getAttribute('src')).toBe(
       '/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp',

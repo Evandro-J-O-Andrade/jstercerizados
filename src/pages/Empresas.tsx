@@ -43,63 +43,66 @@ export default function Empresas() {
       />
       <Section className="pt-20 md:pt-28">
         <Container>
-          {/* Hero */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center"
-          >
+          <div className="jse-public-hero jse-public-hero-band">
+            {/* Hero */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-primary/10 text-primary mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
+              transition={{ duration: 0.6 }}
+              className="text-center"
             >
-              <Building2 className="h-4 w-4" />
-              <span>Para Empresas</span>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="bg-primary/10 text-primary mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
+              >
+                <Building2 className="h-4 w-4" />
+                <span>Para Empresas</span>
+              </motion.div>
+
+              <h1 className="text-foreground text-4xl font-extrabold tracking-tight sm:text-5xl">
+                Encontre profissionais qualificados para sua equipe
+              </h1>
+              <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg">
+                Nossa assessoria em RH e soluções de terceirização conectam
+                empresas aos melhores profissionais do mercado.
+              </p>
             </motion.div>
 
-            <h1 className="text-foreground text-4xl font-extrabold tracking-tight sm:text-5xl">
-              Encontre profissionais qualificados para sua equipe
-            </h1>
-            <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg">
-              Nossa assessoria em RH e soluções de terceirização conectam
-              empresas aos melhores profissionais do mercado.
-            </p>
-          </motion.div>
-
-          {/* CTA principal */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="mt-8 flex justify-center gap-4"
-          >
-            <Link to="/empresas/divulgar-vaga">
-              <Button variant="primary" size="lg">
-                <Users className="mr-2 h-5 w-5" />
-                Divulgar Vaga
-              </Button>
-            </Link>
-            <motion.a
-              href={getWhatsAppUrl(
-                COMPANY.whatsapp,
-                WHATSAPP_MESSAGES.comercial,
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+            {/* CTA principal */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="jse-public-hero-actions mt-8 flex flex-wrap justify-center gap-4"
             >
-              <Button variant="outline" size="lg">
-                <Phone className="mr-2 h-5 w-5" />
-                Falar com um consultor
-              </Button>
-            </motion.a>
-          </motion.div>
+              <Link to="/empresas/divulgar-vaga">
+                <Button variant="primary" size="lg">
+                  <Users className="mr-2 h-5 w-5" />
+                  Divulgar Vaga
+                </Button>
+              </Link>
+              <motion.a
+                href={getWhatsAppUrl(
+                  COMPANY.whatsapp,
+                  WHATSAPP_MESSAGES.comercial,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Button variant="outline" size="lg">
+                  <Phone className="mr-2 h-5 w-5" />
+                  Falar com um consultor
+                </Button>
+              </motion.a>
+            </motion.div>
 
-          {/* Benefícios */}
+            {/* Benefícios */}
+          </div>
+
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -287,6 +290,12 @@ export default function Empresas() {
                       <Button variant="primary" size="lg">
                         <Users className="mr-2 h-5 w-5" />
                         Divulgar vaga
+                      </Button>
+                    </Link>
+                    {/* Conteúdos para Empresas: institucional, distinta de /sobre. */}
+                    <Link to="/empresas/conteudos">
+                      <Button variant="secondary" size="lg">
+                        Conteúdos para Empresas
                       </Button>
                     </Link>
                     <motion.a

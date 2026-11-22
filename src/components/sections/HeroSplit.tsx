@@ -91,7 +91,7 @@ export function HeroSplit({
   const slideCta = slide.cta ?? cta;
 
   return (
-    <section className="relative flex min-h-[760px] items-center overflow-hidden pt-8 lg:pt-12">
+    <section className="jse-public-hero jse-public-hero--cinematic relative flex min-h-[760px] items-center overflow-hidden pt-8 lg:pt-12">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_50%,hsla(215,35%,25%,0.3),transparent_70%)]" />
 
       <AnimatePresence mode="wait">
@@ -138,7 +138,7 @@ export function HeroSplit({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="bg-[var(--brand-js-maroon)]/10 border-[var(--brand-js-maroon)]/20 text-[var(--brand-js-maroon)] mb-6 inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium backdrop-blur"
+              className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-[var(--brand-js-maroon)]/20 bg-[var(--brand-js-maroon)]/10 px-4 py-2 text-sm font-medium text-[var(--brand-js-maroon)] backdrop-blur"
             >
               {slideEyebrow}
             </motion.div>
@@ -222,7 +222,7 @@ export function HeroSplit({
                     aria-pressed={isActive}
                   >
                     <motion.div
-                      className="bg-[var(--brand-js-maroon)] absolute inset-0.5 rounded-full"
+                      className="absolute inset-0.5 rounded-full bg-[var(--brand-js-maroon)]"
                       initial={{ scaleX: 0, transformOrigin: 'left' }}
                       animate={{
                         scaleX: isActive ? 1 : 0.1,

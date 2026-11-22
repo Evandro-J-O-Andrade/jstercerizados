@@ -1,0 +1,3128 @@
+{
+  "base": "http://localhost:5173",
+  "generatedAt": "2026-11-20T13:00:16.816Z",
+  "results": [
+    {
+      "page": "vagas",
+      "url": "/vagas",
+      "width": 1920,
+      "viewport": {
+        "width": 1920,
+        "height": 900
+      },
+      "scrollWidth": 1920,
+      "hasHorizontalOverflow": false,
+      "heroToken": "264px",
+      "hero": {
+        "x": 40,
+        "y": 234,
+        "width": 1840,
+        "height": 444.31,
+        "ratio": 4.14
+      },
+      "heroImage": {
+        "selector": "jse-vp__hero-media",
+        "currentSrc": "http://localhost:5173/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+        "natural": "1600x900",
+        "naturalRatio": 1.78,
+        "rendered": "1838x442.31",
+        "renderedRatio": 4.16,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 1.15,
+        "loaded": true,
+        "alt": "",
+        "loading": null
+      },
+      "detailHero": null,
+      "detailHeroImage": null,
+      "firstSectionTop": {
+        "x": 0,
+        "y": 114,
+        "width": 1920,
+        "height": 4517.25,
+        "ratio": 0.43
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 68,
+        "ratio": 28.24
+      },
+      "cardCount": 17,
+      "cardImages": [
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "486.66x186",
+          "renderedRatio": 2.62,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.22,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "486.66x186",
+          "renderedRatio": 2.62,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.63,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "486.66x186",
+          "renderedRatio": 2.62,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.22,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "486.66x186",
+          "renderedRatio": 2.62,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.63,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "486.66x186",
+          "renderedRatio": 2.62,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.61,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "486.67x186",
+          "renderedRatio": 2.62,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.61,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        }
+      ],
+      "galleryCount": 0,
+      "galleryImages": [],
+      "images": [
+        {
+          "src": "institucional/banner-vagas-profissionais-sem-texto.webp",
+          "natural": "1600x900",
+          "rendered": "1838x442",
+          "ratio": 1.78,
+          "renderedRatio": 4.16,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "487x186",
+          "ratio": 3,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "487x186",
+          "ratio": 1.5,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "487x186",
+          "ratio": 3,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "487x186",
+          "ratio": 1.5,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "487x186",
+          "ratio": 1,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "487x186",
+          "ratio": 1,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "487x186",
+          "ratio": 2.54,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "487x186",
+          "ratio": 1,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "487x186",
+          "ratio": 1,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "487x186",
+          "ratio": 2.54,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "facilities-limpeza/card-facilities-limpeza.webp",
+          "natural": "768x512",
+          "rendered": "487x186",
+          "ratio": 1.5,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "487x186",
+          "ratio": 1,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "487x186",
+          "ratio": 1,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "487x186",
+          "ratio": 2.54,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "487x186",
+          "ratio": 1,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "487x186",
+          "ratio": 1,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "487x186",
+          "ratio": 1.5,
+          "renderedRatio": 2.62,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "vagas",
+      "url": "/vagas",
+      "width": 1440,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "hasHorizontalOverflow": false,
+      "heroToken": "264px",
+      "hero": {
+        "x": 40,
+        "y": 228.8,
+        "width": 1360,
+        "height": 403.52,
+        "ratio": 3.37
+      },
+      "heroImage": {
+        "selector": "jse-vp__hero-media",
+        "currentSrc": "http://localhost:5173/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+        "natural": "1600x900",
+        "naturalRatio": 1.78,
+        "rendered": "1358x401.52",
+        "renderedRatio": 3.38,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.85,
+        "loaded": true,
+        "alt": "",
+        "loading": null
+      },
+      "detailHero": null,
+      "detailHeroImage": null,
+      "firstSectionTop": {
+        "x": 0,
+        "y": 108.8,
+        "width": 1440,
+        "height": 4707.69,
+        "ratio": 0.31
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 68,
+        "ratio": 21.18
+      },
+      "cardCount": 17,
+      "cardImages": [
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "329.25x186",
+          "renderedRatio": 1.77,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.15,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "329.25x186",
+          "renderedRatio": 1.77,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.43,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "329.25x186",
+          "renderedRatio": 1.77,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.15,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "329.25x186",
+          "renderedRatio": 1.77,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.43,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "329.25x186",
+          "renderedRatio": 1.77,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.41,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "329.27x186",
+          "renderedRatio": 1.77,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.41,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        }
+      ],
+      "galleryCount": 0,
+      "galleryImages": [],
+      "images": [
+        {
+          "src": "institucional/banner-vagas-profissionais-sem-texto.webp",
+          "natural": "1600x900",
+          "rendered": "1358x402",
+          "ratio": 1.78,
+          "renderedRatio": 3.38,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "329x186",
+          "ratio": 3,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "329x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "329x186",
+          "ratio": 3,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "329x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "329x186",
+          "ratio": 1,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "329x186",
+          "ratio": 1,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "329x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "329x186",
+          "ratio": 1,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "329x186",
+          "ratio": 1,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "329x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "facilities-limpeza/card-facilities-limpeza.webp",
+          "natural": "768x512",
+          "rendered": "329x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "329x186",
+          "ratio": 1,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "329x186",
+          "ratio": 1,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "329x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "329x186",
+          "ratio": 1,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "329x186",
+          "ratio": 1,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "329x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.77,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "vagas",
+      "url": "/vagas",
+      "width": 1366,
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "scrollWidth": 1366,
+      "hasHorizontalOverflow": false,
+      "heroToken": "264px",
+      "hero": {
+        "x": 40,
+        "y": 227.31,
+        "width": 1286,
+        "height": 392.98,
+        "ratio": 3.27
+      },
+      "heroImage": {
+        "selector": "jse-vp__hero-media",
+        "currentSrc": "http://localhost:5173/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+        "natural": "1600x900",
+        "naturalRatio": 1.78,
+        "rendered": "1284x390.98",
+        "renderedRatio": 3.28,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.8,
+        "loaded": true,
+        "alt": "",
+        "loading": null
+      },
+      "detailHero": null,
+      "detailHeroImage": null,
+      "firstSectionTop": {
+        "x": 0,
+        "y": 107.31,
+        "width": 1366,
+        "height": 4688.13,
+        "ratio": 0.29
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 68,
+        "ratio": 20.09
+      },
+      "cardCount": 17,
+      "cardImages": [
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "305.73x186",
+          "renderedRatio": 1.64,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.14,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "305.73x186",
+          "renderedRatio": 1.64,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.4,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "305.73x186",
+          "renderedRatio": 1.64,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.14,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "305.73x186",
+          "renderedRatio": 1.64,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.4,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "305.73x186",
+          "renderedRatio": 1.64,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.38,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "305.73x186",
+          "renderedRatio": 1.64,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.38,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        }
+      ],
+      "galleryCount": 0,
+      "galleryImages": [],
+      "images": [
+        {
+          "src": "institucional/banner-vagas-profissionais-sem-texto.webp",
+          "natural": "1600x900",
+          "rendered": "1284x391",
+          "ratio": 1.78,
+          "renderedRatio": 3.28,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "306x186",
+          "ratio": 3,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "306x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "306x186",
+          "ratio": 3,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "306x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "306x186",
+          "ratio": 1,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "306x186",
+          "ratio": 1,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "306x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "306x186",
+          "ratio": 1,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "306x186",
+          "ratio": 1,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "306x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "facilities-limpeza/card-facilities-limpeza.webp",
+          "natural": "768x512",
+          "rendered": "306x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "306x186",
+          "ratio": 1,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "306x186",
+          "ratio": 1,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "306x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "306x186",
+          "ratio": 1,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "306x186",
+          "ratio": 1,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "306x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.64,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "vagas",
+      "url": "/vagas",
+      "width": 1280,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "scrollWidth": 1280,
+      "hasHorizontalOverflow": false,
+      "heroToken": "264px",
+      "hero": {
+        "x": 40,
+        "y": 225.59,
+        "width": 1200,
+        "height": 380.77,
+        "ratio": 3.15
+      },
+      "heroImage": {
+        "selector": "jse-vp__hero-media",
+        "currentSrc": "http://localhost:5173/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+        "natural": "1600x900",
+        "naturalRatio": 1.78,
+        "rendered": "1198x378.77",
+        "renderedRatio": 3.16,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.75,
+        "loaded": true,
+        "alt": "",
+        "loading": null
+      },
+      "detailHero": null,
+      "detailHeroImage": null,
+      "firstSectionTop": {
+        "x": 0,
+        "y": 105.59,
+        "width": 1280,
+        "height": 4666.44,
+        "ratio": 0.27
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 68,
+        "ratio": 18.82
+      },
+      "cardCount": 17,
+      "cardImages": [
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "278.38x186",
+          "renderedRatio": 1.5,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.13,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "278.38x186",
+          "renderedRatio": 1.5,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.36,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "278.38x186",
+          "renderedRatio": 1.5,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.13,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "278.38x186",
+          "renderedRatio": 1.5,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.36,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "278.38x186",
+          "renderedRatio": 1.5,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.35,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "278.39x186",
+          "renderedRatio": 1.5,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.35,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        }
+      ],
+      "galleryCount": 0,
+      "galleryImages": [],
+      "images": [
+        {
+          "src": "institucional/banner-vagas-profissionais-sem-texto.webp",
+          "natural": "1600x900",
+          "rendered": "1198x379",
+          "ratio": 1.78,
+          "renderedRatio": 3.16,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "278x186",
+          "ratio": 3,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "278x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "278x186",
+          "ratio": 3,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "278x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "278x186",
+          "ratio": 1,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "278x186",
+          "ratio": 1,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "278x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "278x186",
+          "ratio": 1,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "278x186",
+          "ratio": 1,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "278x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "facilities-limpeza/card-facilities-limpeza.webp",
+          "natural": "768x512",
+          "rendered": "278x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "278x186",
+          "ratio": 1,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "278x186",
+          "ratio": 1,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "278x186",
+          "ratio": 2.54,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "278x186",
+          "ratio": 1,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "278x186",
+          "ratio": 1,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "278x186",
+          "ratio": 1.5,
+          "renderedRatio": 1.5,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "vagas",
+      "url": "/vagas",
+      "width": 1024,
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "scrollWidth": 1024,
+      "hasHorizontalOverflow": false,
+      "heroToken": "264px",
+      "hero": {
+        "x": 32,
+        "y": 220.47,
+        "width": 960,
+        "height": 414.41,
+        "ratio": 2.32
+      },
+      "heroImage": {
+        "selector": "jse-vp__hero-media",
+        "currentSrc": "http://localhost:5173/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+        "natural": "1600x900",
+        "naturalRatio": 1.78,
+        "rendered": "958x412.41",
+        "renderedRatio": 2.32,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.6,
+        "loaded": true,
+        "alt": "",
+        "loading": null
+      },
+      "detailHero": null,
+      "detailHeroImage": null,
+      "firstSectionTop": {
+        "x": 0,
+        "y": 100.47,
+        "width": 1024,
+        "height": 6233.2,
+        "ratio": 0.16
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 68,
+        "ratio": 15.06
+      },
+      "cardCount": 17,
+      "cardImages": [
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "311.63x153.59",
+          "renderedRatio": 2.03,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.14,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "311.63x153.59",
+          "renderedRatio": 2.03,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.41,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "311.63x153.59",
+          "renderedRatio": 2.03,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.14,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "311.63x153.59",
+          "renderedRatio": 2.03,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.41,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "311.63x153.59",
+          "renderedRatio": 2.03,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.39,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "311.63x153.59",
+          "renderedRatio": 2.03,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.39,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        }
+      ],
+      "galleryCount": 0,
+      "galleryImages": [],
+      "images": [
+        {
+          "src": "institucional/banner-vagas-profissionais-sem-texto.webp",
+          "natural": "1600x900",
+          "rendered": "958x412",
+          "ratio": 1.78,
+          "renderedRatio": 2.32,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "312x154",
+          "ratio": 3,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "312x154",
+          "ratio": 1.5,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "312x154",
+          "ratio": 3,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "312x154",
+          "ratio": 1.5,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "312x154",
+          "ratio": 1,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "312x154",
+          "ratio": 1,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "312x154",
+          "ratio": 2.54,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "312x154",
+          "ratio": 1,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "312x154",
+          "ratio": 1,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "312x154",
+          "ratio": 2.54,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "facilities-limpeza/card-facilities-limpeza.webp",
+          "natural": "0x0",
+          "rendered": "312x154",
+          "ratio": null,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "312x154",
+          "ratio": 1,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "312x154",
+          "ratio": 1,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "312x154",
+          "ratio": 2.54,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "312x154",
+          "ratio": 1,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "312x154",
+          "ratio": 1,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "312x154",
+          "ratio": 1.5,
+          "renderedRatio": 2.03,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "vagas",
+      "url": "/vagas",
+      "width": 768,
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "scrollWidth": 768,
+      "hasHorizontalOverflow": false,
+      "heroToken": "312px",
+      "hero": {
+        "x": 24,
+        "y": 210,
+        "width": 720,
+        "height": 392,
+        "ratio": 1.84
+      },
+      "heroImage": {
+        "selector": "jse-vp__hero-media",
+        "currentSrc": "http://localhost:5173/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+        "natural": "1600x900",
+        "naturalRatio": 1.78,
+        "rendered": "718x390",
+        "renderedRatio": 1.84,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.45,
+        "loaded": true,
+        "alt": "",
+        "loading": null
+      },
+      "detailHero": null,
+      "detailHeroImage": null,
+      "firstSectionTop": {
+        "x": 0,
+        "y": 82,
+        "width": 768,
+        "height": 7511.75,
+        "ratio": 0.1
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 68,
+        "ratio": 11.29
+      },
+      "cardCount": 17,
+      "cardImages": [
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "352x150",
+          "renderedRatio": 2.35,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.16,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "352x150",
+          "renderedRatio": 2.35,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.46,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "352x150",
+          "renderedRatio": 2.35,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.16,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "352x150",
+          "renderedRatio": 2.35,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.46,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "352x150",
+          "renderedRatio": 2.35,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.44,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "352x150",
+          "renderedRatio": 2.35,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.44,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        }
+      ],
+      "galleryCount": 0,
+      "galleryImages": [],
+      "images": [
+        {
+          "src": "institucional/banner-vagas-profissionais-sem-texto.webp",
+          "natural": "1600x900",
+          "rendered": "718x390",
+          "ratio": 1.78,
+          "renderedRatio": 1.84,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "352x150",
+          "ratio": 3,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "352x150",
+          "ratio": 1.5,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "352x150",
+          "ratio": 3,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "352x150",
+          "ratio": 1.5,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "352x150",
+          "ratio": 1,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "352x150",
+          "ratio": 1,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "352x150",
+          "ratio": 2.54,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "352x150",
+          "ratio": 1,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "352x150",
+          "ratio": 1,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "352x150",
+          "ratio": 2.54,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "facilities-limpeza/card-facilities-limpeza.webp",
+          "natural": "0x0",
+          "rendered": "352x150",
+          "ratio": null,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "352x150",
+          "ratio": 1,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "352x150",
+          "ratio": 1,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "1600x630",
+          "rendered": "352x150",
+          "ratio": 2.54,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "352x150",
+          "ratio": 1,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "352x150",
+          "ratio": 1,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "352x150",
+          "ratio": 1.5,
+          "renderedRatio": 2.35,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "vagas",
+      "url": "/vagas",
+      "width": 390,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "scrollWidth": 390,
+      "hasHorizontalOverflow": false,
+      "heroToken": "404px",
+      "hero": {
+        "x": 16,
+        "y": 178,
+        "width": 358,
+        "height": 568.36,
+        "ratio": 0.63
+      },
+      "heroImage": {
+        "selector": "jse-vp__hero-media",
+        "currentSrc": "http://localhost:5173/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+        "natural": "1600x900",
+        "naturalRatio": 1.78,
+        "rendered": "356x566.36",
+        "renderedRatio": 0.63,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.22,
+        "loaded": true,
+        "alt": "",
+        "loading": null
+      },
+      "detailHero": null,
+      "detailHeroImage": null,
+      "firstSectionTop": {
+        "x": 0,
+        "y": 82,
+        "width": 390,
+        "height": 13596.84,
+        "ratio": 0.03
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 64,
+        "ratio": 6.09
+      },
+      "cardCount": 17,
+      "cardImages": [
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "356x150",
+          "renderedRatio": 2.37,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.16,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "356x150",
+          "renderedRatio": 2.37,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.46,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "naturalRatio": 3,
+          "rendered": "356x150",
+          "renderedRatio": 2.37,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.16,
+          "loaded": true,
+          "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "naturalRatio": 1.5,
+          "rendered": "356x150",
+          "renderedRatio": 2.37,
+          "objectFit": "cover",
+          "objectPosition": "50% 38%",
+          "upscale": 0.46,
+          "loaded": true,
+          "alt": "Ilustração de uma entrevista de recrutamento",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "356x150",
+          "renderedRatio": 2.37,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.45,
+          "loaded": true,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        },
+        {
+          "selector": "jse-vp__card-media ",
+          "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "naturalRatio": 1,
+          "rendered": "356x150",
+          "renderedRatio": 2.37,
+          "objectFit": "cover",
+          "objectPosition": "50% 32%",
+          "upscale": 0.45,
+          "loaded": false,
+          "alt": "Ilustração de profissional industrial com capacete e equipamentos de proteção",
+          "loading": "lazy"
+        }
+      ],
+      "galleryCount": 0,
+      "galleryImages": [],
+      "images": [
+        {
+          "src": "institucional/banner-vagas-profissionais-sem-texto.webp",
+          "natural": "1600x900",
+          "rendered": "356x566",
+          "ratio": 1.78,
+          "renderedRatio": 0.63,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "356x150",
+          "ratio": 3,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "356x150",
+          "ratio": 1.5,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "356x150",
+          "ratio": 3,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "356x150",
+          "ratio": 1.5,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "356x150",
+          "ratio": 1,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "356x150",
+          "ratio": 1,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "0x0",
+          "rendered": "356x150",
+          "ratio": null,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "356x150",
+          "ratio": 1,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "356x150",
+          "ratio": 1,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "0x0",
+          "rendered": "356x150",
+          "ratio": null,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "facilities-limpeza/card-facilities-limpeza.webp",
+          "natural": "0x0",
+          "rendered": "356x150",
+          "ratio": null,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "356x150",
+          "ratio": 1,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "356x150",
+          "ratio": 1,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "administrativo/banner-administrativo.webp",
+          "natural": "0x0",
+          "rendered": "356x150",
+          "ratio": null,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "356x150",
+          "ratio": 1,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+          "natural": "800x800",
+          "rendered": "356x150",
+          "ratio": 1,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        },
+        {
+          "src": "recrutamento-selecao/card-recrutamento-selecao.webp",
+          "natural": "768x512",
+          "rendered": "356x150",
+          "ratio": 1.5,
+          "renderedRatio": 2.37,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "slug",
+      "url": "/vagas/auxiliar-de-laminacao-poa",
+      "width": 1920,
+      "viewport": {
+        "width": 1920,
+        "height": 900
+      },
+      "scrollWidth": 1920,
+      "hasHorizontalOverflow": false,
+      "heroToken": null,
+      "hero": null,
+      "heroImage": null,
+      "detailHero": {
+        "x": 40,
+        "y": 270,
+        "width": 1840,
+        "height": 420,
+        "ratio": 4.38
+      },
+      "detailHeroImage": {
+        "selector": "jse-vp__detail-hero-photo",
+        "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+        "natural": "2172x724",
+        "naturalRatio": 3,
+        "rendered": "1838x418",
+        "renderedRatio": 4.4,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.85,
+        "loaded": true,
+        "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+        "loading": null
+      },
+      "firstSectionTop": {
+        "x": 0,
+        "y": 114,
+        "width": 1920,
+        "height": 3890.45,
+        "ratio": 0.49
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 68,
+        "ratio": 28.24
+      },
+      "cardCount": 0,
+      "cardImages": [],
+      "galleryCount": 4,
+      "galleryImages": [
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "447.5x278.94",
+          "renderedRatio": 1.6,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.3,
+          "loaded": true,
+          "alt": "Operador com proteção auditiva aplicando laminado de madeira em máquina industrial",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "447.5x278.94",
+          "renderedRatio": 1.6,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.3,
+          "loaded": true,
+          "alt": "Profissional conduzindo lâmina de revestimento em equipamento de laminação",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "447.5x278.94",
+          "renderedRatio": 1.6,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.3,
+          "loaded": true,
+          "alt": "Trabalhador acompanhando processo de laminação em fábrica de móveis",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "naturalRatio": 1.78,
+          "rendered": "447.5x278.94",
+          "renderedRatio": 1.6,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.54,
+          "loaded": true,
+          "alt": "Operador conduzindo painel laminado entre cilindros metálicos",
+          "loading": "lazy"
+        }
+      ],
+      "images": [
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "1838x418",
+          "ratio": 3,
+          "renderedRatio": 4.4,
+          "objectFit": "cover"
+        },
+        {
+          "src": "clientes/Abarca%20Moveis.jpg",
+          "natural": "1408x768",
+          "rendered": "62x62",
+          "ratio": 1.83,
+          "renderedRatio": 1,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "rendered": "448x279",
+          "ratio": 1.78,
+          "renderedRatio": 1.6,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "rendered": "448x279",
+          "ratio": 1.78,
+          "renderedRatio": 1.6,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "rendered": "448x279",
+          "ratio": 1.78,
+          "renderedRatio": 1.6,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "rendered": "448x279",
+          "ratio": 1.78,
+          "renderedRatio": 1.6,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "slug",
+      "url": "/vagas/auxiliar-de-laminacao-poa",
+      "width": 1440,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "hasHorizontalOverflow": false,
+      "heroToken": null,
+      "hero": null,
+      "heroImage": null,
+      "detailHero": {
+        "x": 40,
+        "y": 264.8,
+        "width": 1360,
+        "height": 345.59,
+        "ratio": 3.94
+      },
+      "detailHeroImage": {
+        "selector": "jse-vp__detail-hero-photo",
+        "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+        "natural": "2172x724",
+        "naturalRatio": 3,
+        "rendered": "1358x343.59",
+        "renderedRatio": 3.95,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.63,
+        "loaded": true,
+        "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+        "loading": null
+      },
+      "firstSectionTop": {
+        "x": 0,
+        "y": 108.8,
+        "width": 1440,
+        "height": 3741,
+        "ratio": 0.38
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 68,
+        "ratio": 21.18
+      },
+      "cardCount": 0,
+      "cardImages": [],
+      "galleryCount": 4,
+      "galleryImages": [
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "327.5x203.94",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.22,
+          "loaded": true,
+          "alt": "Operador com proteção auditiva aplicando laminado de madeira em máquina industrial",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "327.5x203.94",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.22,
+          "loaded": true,
+          "alt": "Profissional conduzindo lâmina de revestimento em equipamento de laminação",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "327.5x203.94",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.22,
+          "loaded": true,
+          "alt": "Trabalhador acompanhando processo de laminação em fábrica de móveis",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "naturalRatio": 1.78,
+          "rendered": "327.5x203.94",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.39,
+          "loaded": true,
+          "alt": "Operador conduzindo painel laminado entre cilindros metálicos",
+          "loading": "lazy"
+        }
+      ],
+      "images": [
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "1358x344",
+          "ratio": 3,
+          "renderedRatio": 3.95,
+          "objectFit": "cover"
+        },
+        {
+          "src": "clientes/Abarca%20Moveis.jpg",
+          "natural": "1408x768",
+          "rendered": "62x62",
+          "ratio": 1.83,
+          "renderedRatio": 1,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "rendered": "328x204",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "rendered": "328x204",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "rendered": "328x204",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "rendered": "328x204",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "slug",
+      "url": "/vagas/auxiliar-de-laminacao-poa",
+      "width": 1366,
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "scrollWidth": 1366,
+      "hasHorizontalOverflow": false,
+      "heroToken": null,
+      "hero": null,
+      "heroImage": null,
+      "detailHero": {
+        "x": 40,
+        "y": 263.31,
+        "width": 1286,
+        "height": 327.83,
+        "ratio": 3.92
+      },
+      "detailHeroImage": {
+        "selector": "jse-vp__detail-hero-photo",
+        "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+        "natural": "2172x724",
+        "naturalRatio": 3,
+        "rendered": "1284x325.83",
+        "renderedRatio": 3.94,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.59,
+        "loaded": true,
+        "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+        "loading": null
+      },
+      "firstSectionTop": {
+        "x": 0,
+        "y": 107.31,
+        "width": 1366,
+        "height": 3717.48,
+        "ratio": 0.37
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 68,
+        "ratio": 20.09
+      },
+      "cardCount": 0,
+      "cardImages": [],
+      "galleryCount": 4,
+      "galleryImages": [
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "309.25x192.53",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.21,
+          "loaded": true,
+          "alt": "Operador com proteção auditiva aplicando laminado de madeira em máquina industrial",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "309.27x192.53",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.21,
+          "loaded": true,
+          "alt": "Profissional conduzindo lâmina de revestimento em equipamento de laminação",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "309.25x192.53",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.21,
+          "loaded": true,
+          "alt": "Trabalhador acompanhando processo de laminação em fábrica de móveis",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "naturalRatio": 1.78,
+          "rendered": "309.27x192.53",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.37,
+          "loaded": true,
+          "alt": "Operador conduzindo painel laminado entre cilindros metálicos",
+          "loading": "lazy"
+        }
+      ],
+      "images": [
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "1284x326",
+          "ratio": 3,
+          "renderedRatio": 3.94,
+          "objectFit": "cover"
+        },
+        {
+          "src": "clientes/Abarca%20Moveis.jpg",
+          "natural": "1408x768",
+          "rendered": "62x62",
+          "ratio": 1.83,
+          "renderedRatio": 1,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "rendered": "309x193",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "rendered": "309x193",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "rendered": "309x193",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "rendered": "309x193",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "slug",
+      "url": "/vagas/auxiliar-de-laminacao-poa",
+      "width": 1280,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "scrollWidth": 1280,
+      "hasHorizontalOverflow": false,
+      "heroToken": null,
+      "hero": null,
+      "heroImage": null,
+      "detailHero": {
+        "x": 40,
+        "y": 261.59,
+        "width": 1200,
+        "height": 307.19,
+        "ratio": 3.91
+      },
+      "detailHeroImage": {
+        "selector": "jse-vp__detail-hero-photo",
+        "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+        "natural": "2172x724",
+        "naturalRatio": 3,
+        "rendered": "1198x305.19",
+        "renderedRatio": 3.93,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.55,
+        "loaded": true,
+        "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+        "loading": null
+      },
+      "firstSectionTop": {
+        "x": 0,
+        "y": 105.59,
+        "width": 1280,
+        "height": 3694.95,
+        "ratio": 0.35
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 68,
+        "ratio": 18.82
+      },
+      "cardCount": 0,
+      "cardImages": [],
+      "galleryCount": 4,
+      "galleryImages": [
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "288.39x179.48",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.19,
+          "loaded": true,
+          "alt": "Operador com proteção auditiva aplicando laminado de madeira em máquina industrial",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "288.41x179.5",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.19,
+          "loaded": true,
+          "alt": "Profissional conduzindo lâmina de revestimento em equipamento de laminação",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "288.41x179.5",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.19,
+          "loaded": true,
+          "alt": "Trabalhador acompanhando processo de laminação em fábrica de móveis",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "naturalRatio": 1.78,
+          "rendered": "288.41x179.5",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.34,
+          "loaded": true,
+          "alt": "Operador conduzindo painel laminado entre cilindros metálicos",
+          "loading": "lazy"
+        }
+      ],
+      "images": [
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "1198x305",
+          "ratio": 3,
+          "renderedRatio": 3.93,
+          "objectFit": "cover"
+        },
+        {
+          "src": "clientes/Abarca%20Moveis.jpg",
+          "natural": "1408x768",
+          "rendered": "62x62",
+          "ratio": 1.83,
+          "renderedRatio": 1,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "rendered": "288x179",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "rendered": "288x180",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "rendered": "288x180",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "rendered": "288x180",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "slug",
+      "url": "/vagas/auxiliar-de-laminacao-poa",
+      "width": 1024,
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "scrollWidth": 1024,
+      "hasHorizontalOverflow": false,
+      "heroToken": null,
+      "hero": null,
+      "heroImage": null,
+      "detailHero": {
+        "x": 32,
+        "y": 256.47,
+        "width": 960,
+        "height": 300,
+        "ratio": 3.2
+      },
+      "detailHeroImage": {
+        "selector": "jse-vp__detail-hero-photo",
+        "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+        "natural": "2172x724",
+        "naturalRatio": 3,
+        "rendered": "958x298",
+        "renderedRatio": 3.21,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.44,
+        "loaded": true,
+        "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+        "loading": null
+      },
+      "firstSectionTop": {
+        "x": 0,
+        "y": 100.47,
+        "width": 1024,
+        "height": 3824.53,
+        "ratio": 0.27
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 68,
+        "ratio": 15.06
+      },
+      "cardCount": 0,
+      "cardImages": [],
+      "galleryCount": 4,
+      "galleryImages": [
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "230.31x143.19",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.15,
+          "loaded": true,
+          "alt": "Operador com proteção auditiva aplicando laminado de madeira em máquina industrial",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "230.33x143.2",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.15,
+          "loaded": true,
+          "alt": "Profissional conduzindo lâmina de revestimento em equipamento de laminação",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "230.33x143.2",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.15,
+          "loaded": true,
+          "alt": "Trabalhador acompanhando processo de laminação em fábrica de móveis",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "naturalRatio": 1.78,
+          "rendered": "230.33x143.2",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.28,
+          "loaded": true,
+          "alt": "Operador conduzindo painel laminado entre cilindros metálicos",
+          "loading": "lazy"
+        }
+      ],
+      "images": [
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "958x298",
+          "ratio": 3,
+          "renderedRatio": 3.21,
+          "objectFit": "cover"
+        },
+        {
+          "src": "clientes/Abarca%20Moveis.jpg",
+          "natural": "1408x768",
+          "rendered": "62x62",
+          "ratio": 1.83,
+          "renderedRatio": 1,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "rendered": "230x143",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "rendered": "230x143",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "rendered": "230x143",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "rendered": "230x143",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "slug",
+      "url": "/vagas/auxiliar-de-laminacao-poa",
+      "width": 768,
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "scrollWidth": 768,
+      "hasHorizontalOverflow": false,
+      "heroToken": null,
+      "hero": null,
+      "heroImage": null,
+      "detailHero": {
+        "x": 24,
+        "y": 246,
+        "width": 720,
+        "height": 488.08,
+        "ratio": 1.48
+      },
+      "detailHeroImage": {
+        "selector": "jse-vp__detail-hero-photo",
+        "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+        "natural": "2172x724",
+        "naturalRatio": 3,
+        "rendered": "718x300",
+        "renderedRatio": 2.39,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.33,
+        "loaded": true,
+        "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+        "loading": null
+      },
+      "firstSectionTop": {
+        "x": 0,
+        "y": 82,
+        "width": 768,
+        "height": 4564.53,
+        "ratio": 0.17
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 68,
+        "ratio": 11.29
+      },
+      "cardCount": 0,
+      "cardImages": [],
+      "galleryCount": 4,
+      "galleryImages": [
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "232.66x144.66",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.16,
+          "loaded": true,
+          "alt": "Operador com proteção auditiva aplicando laminado de madeira em máquina industrial",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "232.67x144.66",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.16,
+          "loaded": true,
+          "alt": "Profissional conduzindo lâmina de revestimento em equipamento de laminação",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "232.67x144.66",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.16,
+          "loaded": true,
+          "alt": "Trabalhador acompanhando processo de laminação em fábrica de móveis",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "naturalRatio": 1.78,
+          "rendered": "232.66x144.66",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.28,
+          "loaded": true,
+          "alt": "Operador conduzindo painel laminado entre cilindros metálicos",
+          "loading": "lazy"
+        }
+      ],
+      "images": [
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "718x300",
+          "ratio": 3,
+          "renderedRatio": 2.39,
+          "objectFit": "cover"
+        },
+        {
+          "src": "clientes/Abarca%20Moveis.jpg",
+          "natural": "1408x768",
+          "rendered": "62x62",
+          "ratio": 1.83,
+          "renderedRatio": 1,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "rendered": "233x145",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "rendered": "233x145",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "rendered": "233x145",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "rendered": "233x145",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "page": "slug",
+      "url": "/vagas/auxiliar-de-laminacao-poa",
+      "width": 390,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "scrollWidth": 390,
+      "hasHorizontalOverflow": false,
+      "heroToken": null,
+      "hero": null,
+      "heroImage": null,
+      "detailHero": {
+        "x": 16,
+        "y": 214,
+        "width": 358,
+        "height": 408.56,
+        "ratio": 0.88
+      },
+      "detailHeroImage": {
+        "selector": "jse-vp__detail-hero-photo",
+        "currentSrc": "http://localhost:5173/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+        "natural": "2172x724",
+        "naturalRatio": 3,
+        "rendered": "356x200.25",
+        "renderedRatio": 1.78,
+        "objectFit": "cover",
+        "objectPosition": "50% 50%",
+        "upscale": 0.16,
+        "loaded": true,
+        "alt": "Ilustração de ambiente industrial de laminação de madeira com operador em linha de produção",
+        "loading": null
+      },
+      "firstSectionTop": {
+        "x": 0,
+        "y": 82,
+        "width": 390,
+        "height": 5745.06,
+        "ratio": 0.07
+      },
+      "navbar": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 64,
+        "ratio": 6.09
+      },
+      "cardCount": 0,
+      "cardImages": [],
+      "galleryCount": 4,
+      "galleryImages": [
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "173x107.38",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.12,
+          "loaded": true,
+          "alt": "Operador com proteção auditiva aplicando laminado de madeira em máquina industrial",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "173x107.38",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.12,
+          "loaded": true,
+          "alt": "Profissional conduzindo lâmina de revestimento em equipamento de laminação",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "naturalRatio": 1.78,
+          "rendered": "173x107.38",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.12,
+          "loaded": true,
+          "alt": "Trabalhador acompanhando processo de laminação em fábrica de móveis",
+          "loading": "lazy"
+        },
+        {
+          "selector": "img",
+          "currentSrc": "http://localhost:5173/images/vagas/galerias/laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "naturalRatio": 1.78,
+          "rendered": "173x107.38",
+          "renderedRatio": 1.61,
+          "objectFit": "cover",
+          "objectPosition": "50% 50%",
+          "upscale": 0.21,
+          "loaded": true,
+          "alt": "Operador conduzindo painel laminado entre cilindros metálicos",
+          "loading": "lazy"
+        }
+      ],
+      "images": [
+        {
+          "src": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+          "natural": "2172x724",
+          "rendered": "356x200",
+          "ratio": 3,
+          "renderedRatio": 1.78,
+          "objectFit": "cover"
+        },
+        {
+          "src": "clientes/Abarca%20Moveis.jpg",
+          "natural": "1408x768",
+          "rendered": "62x62",
+          "ratio": 1.83,
+          "renderedRatio": 1,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-01-processo-operador.webp",
+          "natural": "1500x844",
+          "rendered": "173x107",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-02-alimentacao-da-laminadora.webp",
+          "natural": "1500x844",
+          "rendered": "173x107",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-03-linha-de-laminacao.webp",
+          "natural": "1500x844",
+          "rendered": "173x107",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        },
+        {
+          "src": "laminacao/insider-04-cena-1.webp",
+          "natural": "836x470",
+          "rendered": "173x107",
+          "ratio": 1.78,
+          "renderedRatio": 1.61,
+          "objectFit": "cover"
+        }
+      ],
+      "failedRequests": []
+    }
+  ]
+}

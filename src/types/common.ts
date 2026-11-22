@@ -1,3 +1,5 @@
+import type { EditorialJobImagePurpose } from '@/utils/job-media';
+
 export interface BaseEntity {
   id: string;
   createdAt: string;
@@ -126,6 +128,7 @@ export interface Vaga {
   empresaSite?: string;
   empresaWhatsapp?: string;
   imagemUrl?: string;
+  imagemFinalidade?: EditorialJobImagePurpose;
   cidade?: string;
   estado?: string;
   tipo_contrato?:

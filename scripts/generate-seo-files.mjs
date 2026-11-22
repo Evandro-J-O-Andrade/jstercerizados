@@ -7,6 +7,21 @@ const TENANT_SLUG = 'js-empregos';
 const OUT_DIR = path.join(process.cwd(), 'public');
 const MAX_URLS_PER_SITEMAP = 50000;
 const MAX_BYTES_PER_SITEMAP = 50 * 1024 * 1024;
+const JOB_SLUG_ALIASES = JSON.parse(
+  fs.readFileSync(
+    path.join(
+      process.cwd(),
+      'src',
+      'config',
+      'public-job-slug-aliases.json',
+    ),
+    'utf8',
+  ),
+);
+
+function canonicalJobSlug(slug) {
+  return JOB_SLUG_ALIASES[slug] || slug;
+}
 
 function loadSeoRegistry() {
   const p = path.join(process.cwd(), 'src', 'seo', 'public-seo-registry.json');
@@ -325,7 +340,7 @@ async function main() {
   }
 
   const staticItems = buildStaticPages();
-  const jobItems = jobs.map(j => ({ path: `/vagas/${j.slug}`, lastmod: toDate(j.updated_at || j.published_at || j.created_at) || fallbackDate }));
+  const jobItems = jobs.map(j => ({ path: `/vagas/${canonicalJobSlug(j.slug)}`, lastmod: toDate(j.updated_at || j.published_at || j.created_at) || fallbackDate }));
   // `public_services_v1` não expõe `updated_at`: a data de publicação é a única
   // data real disponível e é a usada como `lastmod`.
   const serviceItems = services.map(s => ({ path: `/servicos/${s.slug}`, lastmod: toDate(s.published_at) || null }));

@@ -35,6 +35,17 @@ interface AuthContextType {
   permissions: Permission[];
   roleAssignments: RoleAssignment[];
   firstLoginState: FirstLoginState | null;
+  /**
+   * Mensagem de erro da leitura de `first_login_state`.
+   *
+   * Existe para que uma falha de SELECT não seja interpretada como "Welcome
+   * pendente": sem essa distinção, o AuthRoute redirecionava o usuário para
+   * `/auth/welcome` a cada carregamento e o aceite nunca "pegava".
+   *
+   * Opcional de propósito: ausência de erro é o caso normal (e é o que os mocks
+   * de teste representam quando simplesmente não informam o campo).
+   */
+  firstLoginStateError?: string | null;
   legalAcceptances: LegalAcceptance[];
   isAdminMaster: boolean;
   isCandidate: boolean;
@@ -159,6 +170,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [roleAssignments, setRoleAssignments] = useState<RoleAssignment[]>([]);
   const [firstLoginState, setFirstLoginState] =
     useState<FirstLoginState | null>(null);
+  const [firstLoginStateError, setFirstLoginStateError] = useState<
+    string | null
+  >(null);
   const [legalAcceptances, setLegalAcceptances] = useState<LegalAcceptance[]>(
     [],
   );
@@ -429,11 +443,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           })),
         });
 
-        const { data: firstLoginData } = await supabase
+        const {
+          data: firstLoginData,
+          error: firstLoginError,
+        } = await supabase
           .from('first_login_state')
           .select('*')
           .eq('person_id', personData.id)
           .maybeSingle();
+
+        // Erro de leitura NÃO é "registro inexistente": tratar como ausente
+        // forçava novo aceite da Welcome a cada carregamento.
+        if (firstLoginError) {
+          console.error('[AUTH:FIRST_LOGIN] erro ao ler first_login_state', {
+            code: firstLoginError.code,
+            message: firstLoginError.message,
+            details: firstLoginError.details,
+            hint: firstLoginError.hint,
+          });
+        }
 
         console.log('[AUTH:FIRST_LOGIN] first_login_state loaded', {
           personId: personData.id,
@@ -445,13 +473,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 terms_version: firstLoginData.terms_version,
               }
             : null,
+          erro: firstLoginError?.message ?? null,
         });
 
-        const { data: legalAcceptancesData } = await supabase
-          .from('legal_acceptances')
-          .select('*')
-          .eq('person_id', personData.id)
-          .order('accepted_at', { ascending: false });
+        const { data: legalAcceptancesData, error: legalAcceptancesError } =
+          await supabase
+            .from('legal_acceptances')
+            .select('*')
+            .eq('person_id', personData.id)
+            .order('accepted_at', { ascending: false });
+
+        if (legalAcceptancesError) {
+          console.error(
+            '[AUTH:FIRST_LOGIN] erro ao ler legal_acceptances',
+            {
+              code: legalAcceptancesError.code,
+              message: legalAcceptancesError.message,
+            },
+          );
+        }
 
         // Check if this operation is still current before updating state
         if (
@@ -479,6 +519,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ...validTenantAssignments,
         ] as RoleAssignment[]);
         setFirstLoginState((firstLoginData as FirstLoginState) || null);
+        setFirstLoginStateError(
+          firstLoginError ? normalizeError(firstLoginError).userMessage : null,
+        );
         setLegalAcceptances((legalAcceptancesData || []) as LegalAcceptance[]);
         setIsAdminMaster(adminMaster);
         setIsCandidate(isCandidate);
@@ -518,6 +561,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setPermissions([]);
             setRoleAssignments([]);
             setFirstLoginState(null);
+            setFirstLoginStateError(null);
             setLegalAcceptances([]);
             setIsAdminMaster(false);
             setIsCandidate(false);
@@ -626,6 +670,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setPermissions([]);
               setRoleAssignments([]);
               setFirstLoginState(null);
+              setFirstLoginStateError(null);
               setLegalAcceptances([]);
               setIsAdminMaster(false);
               setIsCandidate(false);
@@ -666,6 +711,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setPermissions([]);
             setRoleAssignments([]);
             setFirstLoginState(null);
+            setFirstLoginStateError(null);
             setLegalAcceptances([]);
             setIsAdminMaster(false);
             setSession(null);
@@ -691,6 +737,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setPermissions([]);
           setRoleAssignments([]);
           setFirstLoginState(null);
+          setFirstLoginStateError(null);
           setLegalAcceptances([]);
           setIsAdminMaster(false);
           setIsCandidate(false);
@@ -868,6 +915,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setPermissions([]);
           setRoleAssignments([]);
           setFirstLoginState(null);
+          setFirstLoginStateError(null);
           setLegalAcceptances([]);
           setIsAdminMaster(false);
           setIsCandidate(false);
@@ -944,6 +992,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPermissions([]);
       setRoleAssignments([]);
       setFirstLoginState(null);
+      setFirstLoginStateError(null);
       setLegalAcceptances([]);
       setIsAdminMaster(false);
       setIsCandidate(false);
@@ -1208,9 +1257,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         updated_at: new Date().toISOString(),
       };
 
-      const { error: updateError } = await supabase
+      // `.select('person_id')` faz o PostgREST devolver as linhas efetivamente
+      // escritas. Sem isso, um UPSERT barrado pela RLS (policy de `first_login_state`
+      // com `with check` não satisfeito) retorna **0 linhas e nenhum erro**: o
+      // `AuthRoute` liberava o acesso e a Welcome voltava na navegação seguinte.
+      const { data: linhasGravadas, error: updateError } = await supabase
         .from('first_login_state')
-        .upsert(payload, { onConflict: 'person_id' });
+        .upsert(payload, { onConflict: 'person_id' })
+        .select('person_id');
 
       if (updateError) {
         console.error('[FIRST_LOGIN_STATE] erro', {
@@ -1222,11 +1276,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: normalizeError(updateError).userMessage };
       }
 
-      setFirstLoginState((prev) =>
-        prev
-          ? { ...prev, ...updates, updated_at: new Date().toISOString() }
-          : null,
-      );
+      // Confirmação de persistência: sem linha de volta, nada foi gravado.
+      if (!Array.isArray(linhasGravadas) || linhasGravadas.length === 0) {
+        console.error('[FIRST_LOGIN_STATE] upsert sem linhas gravadas', {
+          person_id: person.id,
+        });
+        return {
+          error:
+            'Não foi possível confirmar o registro do aceite. Verifique as permissões de acesso ou tente novamente.',
+        };
+      }
+
+      // `prev` pode ser `null` quando a leitura inicial falhou ou veio vazia.
+      // Antes o merge era `prev ? {...prev, ...updates} : null`, ou seja: o upsert
+      // funcionava, mas o estado local continuava nulo e o AuthRoute devolvia o
+      // usuário para `/auth/welcome` — a Welcome "voltava" depois do clique.
+      const agora = new Date().toISOString();
+      setFirstLoginState((prev) => ({
+        ...(prev ?? {}),
+        ...updates,
+        person_id: person.id,
+        updated_at: agora,
+      }) as FirstLoginState);
+      setFirstLoginStateError(null);
 
       return {};
     } catch (error) {
@@ -1554,6 +1626,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         permissions,
         roleAssignments,
         firstLoginState,
+        firstLoginStateError,
         legalAcceptances,
         isAdminMaster,
         isCandidate,

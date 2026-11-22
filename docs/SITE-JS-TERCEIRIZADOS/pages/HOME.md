@@ -3,7 +3,7 @@
 ## Hierarquia
 
 ```text
-Cinematic Showcase (cardheros, 6s)
+Cinematic Showcase (cardheros, 7s)
 Inactivity Showcase (reaparece após inatividade)
 Hero Dynamic (storytelling: RH → Facilities → Mão de obra → Terceirização)
 Assessoria em RH (carro-chefe — card destacado)
@@ -29,8 +29,21 @@ CTA Final (ver vagas / contratar)
 **Componente:** `CinematicShowcase` (implementado)
 
 - Única imagem: `cardheros`
-- `sessionStorage` para não repetir
+- Duração: 7 s (1,5 s entrada + 4 s exibição + 1,5 s saída)
+- Camada de apresentação: rotas, layout, auth, tenant e dados carregam por trás
+- Uma única exibição por carregamento do documento: não reinicia em redirect,
+  refresh de sessão, troca de tenant ou carregamento de módulo
+- Aparece sempre que o documento é carregado, em qualquer rota, exceto o callback
+  técnico `/auth/callback` (`/auth/welcome` e `/auth/terms` exibem cinema)
+- **Não** usa `sessionStorage` nem `localStorage` para bloquear a abertura (F5 volta
+  a exibir); a navegação interna da SPA não reinicia a apresentação
+- Reexibição após 3 min de inatividade real (`InactivityShowcase`), sem loop e nunca
+  com a aba oculta
 - Scroll lock, pular, reduced motion
+
+> Conflito resolvido: este documento descrevia 6 s e bloqueio por `sessionStorage`.
+> A especificação vinculante é `docs/00-VISAO-GERAL.md`, seção 7 (decisão mais
+> recente do proprietário, 2026-11-14: 7 s).
 
 ### 2. Hero Dynamic
 

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Phone, Mail, MapPin, Clock, CheckCircle2 } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { SubmissionPreparedNotice } from '@/components/forms/SubmissionPreparedNotice';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
@@ -55,7 +55,8 @@ const environmentOptions = [
 ];
 
 export function ServiceRequestForm({ serviceSlug }: { serviceSlug?: string }) {
-  const [success, setSuccess] = useState(false);
+  /** "Mensagem preparada" ≠ "solicitação enviada": nada é transmitido por aqui. */
+  const [prepared, setPrepared] = useState(false);
   const [serviceName, setServiceName] = useState('');
 
   const {
@@ -91,34 +92,25 @@ export function ServiceRequestForm({ serviceSlug }: { serviceSlug?: string }) {
       message: sanitizeTextarea(data.message || ''),
     });
 
-    window.open(getWhatsAppUrl(COMPANY.whatsapp, message), '_blank');
+    // Abrir a conversa é acionável e verdadeiro; "Recebemos sua solicitação"
+    // não era: nada era enviado antes desta abertura, e bloquear pop-up fazia o
+    // visitante acreditar em um atendimento que não existiu.
+    window.open(
+      getWhatsAppUrl(COMPANY.whatsapp, message),
+      '_blank',
+      'noopener,noreferrer',
+    );
 
-    setSuccess(true);
+    setPrepared(true);
     reset();
   };
 
-  if (success) {
+  if (prepared) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full"
-      >
-        <Card variant="default" className="rounded-2xl p-8 text-center">
-          <div className="bg-primary/10 text-primary mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full">
-            <CheckCircle2 className="h-8 w-8" />
-          </div>
-          <h3 className="text-foreground mb-2 text-2xl font-bold">
-            Solicitação enviada!
-          </h3>
-          <p className="text-muted-foreground mb-6">
-            Recebemos sua solicitação. Nossa equipe entrará em contato em breve.
-          </p>
-          <Button variant="secondary" onClick={() => setSuccess(false)}>
-            Nova solicitação
-          </Button>
-        </Card>
-      </motion.div>
+      <SubmissionPreparedNotice
+        contexto="sua solicitação de orçamento"
+        onRetry={() => setPrepared(false)}
+      />
     );
   }
 

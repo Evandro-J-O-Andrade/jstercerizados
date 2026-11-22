@@ -1,6 +1,10 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Alias permanente da vaga Auxiliar de Laminação. Deve vir antes do
+  # atalho para arquivos/diretórios e antes do 404 de detalhes públicos.
+  RewriteRule ^vagas/auxiliar-de-laminacao-poa-2026-11/?$ /vagas/auxiliar-de-laminacao-poa [R=301,L,NE]
+
   # Serve arquivos e diretórios existentes (sitemaps XML, robots, HTML prerenderizado, assets)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

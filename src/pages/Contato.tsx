@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { Send, MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,17 +11,11 @@ import { SafeImage } from '@/components/ui/SafeImage';
 import { Section } from '@/components/sections/Section';
 import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
-import { mockSubmitContact } from '@/services/mock/contatos';
+import { SubmissionPreparedNotice } from '@/components/forms/SubmissionPreparedNotice';
+import { COMPANY, CONTACTS, IMAGES, getWhatsAppUrl } from '@/config';
 import {
-  COMPANY,
-  CONTACTS,
-  WHATSAPP_MESSAGES,
-  getWhatsAppUrl,
-  IMAGES,
-} from '@/config';
-import {
-  sanitizeText,
   sanitizeName,
+  sanitizeText,
   sanitizeEmail,
   sanitizePhone,
   sanitizeTextarea,
@@ -40,7 +33,7 @@ const contactSchema = z.object({
 type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function Contato() {
-  const [submitted, setSubmitted] = useState(false);
+  const [prepared, setPrepared] = useState(false);
 
   const {
     register,
@@ -52,60 +45,46 @@ export default function Contato() {
   });
 
   const onSubmit = async (data: ContactFormData): Promise<void> => {
-    mockSubmitContact({
-      name: sanitizeName(data.name),
-      company: sanitizeText(data.company),
-      email: sanitizeEmail(data.email),
-      phone: sanitizePhone(data.phone),
-      subject: sanitizeText(data.subject),
-      message: sanitizeTextarea(data.message),
-      city: COMPANY.address.city,
-      state: COMPANY.address.state,
-    });
-    setSubmitted(true);
+    // Este formulário NÃO possui backend autorizado: não há RPC/Edge Function
+    // pública para mensagens de contato, e expor tabela interna via `anon`
+    // quebraria o isolamento. Antes da correção, o envio gravava em
+    // `localStorage` e a página dizia "Mensagem Enviada!" — confirmação falsa.
+    //
+    // Agora o botão cumpre o que promete ("Enviar e Abrir WhatsApp"): monta a
+    // mensagem com os dados já validados/sanitizados e abre a conversa. A tela
+    // seguinte diz "Mensagem preparada" — o envio só existe depois que o
+    // visitante aperta "enviar" no aplicativo.
+    const mensagem = [
+      `Olá! Vim pelo site da ${COMPANY.tradingName} e quero falar sobre ${sanitizeText(data.subject)}.`,
+      '',
+      `Nome: ${sanitizeName(data.name)}`,
+      `Empresa: ${sanitizeText(data.company)}`,
+      `E-mail: ${sanitizeEmail(data.email)}`,
+      `Telefone: ${sanitizePhone(data.phone)}`,
+      `Assunto: ${sanitizeText(data.subject)}`,
+      '',
+      sanitizeTextarea(data.message),
+    ].join('\n');
+
+    window.open(
+      getWhatsAppUrl(COMPANY.whatsapp, mensagem),
+      '_blank',
+      'noopener,noreferrer',
+    );
+
+    setPrepared(true);
     reset();
   };
 
-  if (submitted) {
+  if (prepared) {
     return (
-      <div className="flex min-h-[70dvh] items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-md text-center"
-        >
-          <div className="bg-success/10 mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full">
-            <Send className="text-success h-10 w-10" />
-          </div>
-          <h2 className="text-foreground mb-4 text-2xl font-bold">
-            Mensagem Enviada!
-          </h2>
-          <p className="text-muted-foreground mb-8">
-            Entraremos em contato em breve. Enquanto isso, você pode nos chamar
-            diretamente pelo WhatsApp.
-          </p>
-          <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <a
-              href={getWhatsAppUrl(
-                COMPANY.whatsapp,
-                WHATSAPP_MESSAGES.contactForm,
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button variant="secondary" size="lg">
-                <Phone className="mr-2 h-5 w-5" />
-                WhatsApp
-              </Button>
-            </a>
-            <Link to="/">
-              <Button variant="outline" size="lg">
-                Voltar ao Início
-              </Button>
-            </Link>
-          </div>
-        </motion.div>
+      <div className="flex min-h-[70dvh] items-center justify-center px-4">
+        <div className="w-full max-w-2xl">
+          <SubmissionPreparedNotice
+            contexto="sua mensagem de contato"
+            onRetry={() => setPrepared(false)}
+          />
+        </div>
       </div>
     );
   }
@@ -130,7 +109,7 @@ export default function Contato() {
       />
       <Section>
         <Container>
-          <div className="mb-12 text-center">
+          <div className="jse-public-hero jse-public-hero-band mb-12 text-center">
             <h1 className="text-foreground text-3xl font-bold sm:text-4xl">
               Contato
             </h1>

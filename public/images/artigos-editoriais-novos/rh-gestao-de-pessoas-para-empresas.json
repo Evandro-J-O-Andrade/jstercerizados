@@ -1,0 +1,38 @@
+{
+  "slug": "rh-gestao-de-pessoas-para-empresas",
+  "title": "RH e gestão de pessoas: como fortalecer equipes na prática",
+  "category": "RH e Gestão",
+  "description": "Práticas para empresas organizarem contratações, integração, acompanhamento e desenvolvimento de equipes.",
+  "intro": "Uma boa gestão de pessoas começa antes da contratação e continua no dia a dia da operação. Para empresas que dependem de equipes em campo, clareza de funções, treinamento e acompanhamento fazem diferença na organização do trabalho.",
+  "sections": [
+    [
+      "Planeje o que a equipe precisa entregar",
+      "Mapeie funções, turnos, atividades críticas e competências necessárias antes de publicar uma vaga. Diferencie requisitos obrigatórios de habilidades que podem ser desenvolvidas por treinamento."
+    ],
+    [
+      "Recrutamento com critérios claros",
+      "Construa uma descrição objetiva da função, explique as etapas de seleção e use critérios relacionados ao trabalho. Registre decisões para manter consistência e transparência no processo."
+    ],
+    [
+      "Integração orientada à rotina",
+      "O primeiro dia deve apresentar procedimentos, contatos de apoio, ferramentas e normas de segurança pertinentes à atividade. Um checklist de integração reduz dúvidas operacionais e facilita o acompanhamento inicial."
+    ],
+    [
+      "Indicadores para melhorar sem desumanizar",
+      "Acompanhe tempo de contratação, rotatividade, conclusão de treinamentos e ocorrências operacionais. Interprete números com contexto e converse com as equipes antes de decidir mudanças."
+    ],
+    [
+      "Próximo passo para a empresa",
+      "Reúna o responsável de RH e a liderança operacional para revisar funções, necessidades e prioridades. Se houver demanda por profissionais, use o canal de contratação da J&S para detalhar o escopo."
+    ]
+  ],
+  "cta": {
+    "label": "Solicitar apoio em recrutamento",
+    "href": "/empresas/divulgar-vaga"
+  },
+  "status": "DRAFT",
+  "type": "BlogPosting",
+  "canonical_candidate": "https://jsempregos.com.br/blog/rh-gestao-de-pessoas-para-empresas",
+  "banner_reference": "referencias-visuais-recortadas/card-blog-rh-gestao.webp",
+  "requires_editorial_approval": true
+}

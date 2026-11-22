@@ -12,7 +12,7 @@ import { mapPublicCompanyByTypeToPartnerVisual } from '@/types/domain/partner-vi
  * autorizados no banco, o hook retorna lista vazia com `source = 'none'` e a
  * página exibe estado institucional honesto.
  *
- * Uma empresa cadaada no banco NÃO é automaticamente parceira da J&S: apenas
+ * Uma empresa cadastrada no banco NÃO é automaticamente parceira da J&S: apenas
  * linhas da view com relationship_type = 'partner' e relationship_status ativo
  * entram na vitrine.
  */

@@ -107,14 +107,16 @@ export function buildJobPostingSchema(params: {
 }): JobPostingSchema | null {
   const desc = (params.description || '').trim();
   const posted = params.datePosted;
-  if (!params.title || !desc || !posted) return null; // requisitos mínimos: não emitir JobPosting inválido
+  // Sem localização real não é possível afirmar que o emprego é elegível:
+  // mesmo vagas remotas exigem abrangência geográfica autorizada pelo empregador.
+  if (!params.title?.trim() || !desc || !posted || (!params.city?.trim() && !params.state?.trim())) return null;
 
   const orgName = (params.hiringOrgName || '').trim();
   // Empregador deve ser real/autorizado; se não houver dado confiável, sinaliza confidencial (evita inventar empresa)
   const hiringName =
     orgName && orgName.toLowerCase() !== COMPANY.name.toLowerCase()
       ? orgName
-      : 'Confidencial';
+      : 'confidential';
 
   const schema: JobPostingSchema = {
     '@context': 'https://schema.org',

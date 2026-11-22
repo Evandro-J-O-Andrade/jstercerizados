@@ -1,0 +1,1 @@
+export { ConfiguracoesSaasDashboardPage } from './ConfiguracoesSaasDashboardPage';

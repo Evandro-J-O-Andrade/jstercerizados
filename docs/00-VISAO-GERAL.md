@@ -102,12 +102,23 @@ npm run typecheck
 ## 7. Abertura Cinematográfica (CinematicShowcase)
 
 - A imagem `cardheros.png` é a única imagem oficial da abertura.
-- Duração total: **15 segundos** (2.5s entrada + 10s espera + 2.5s saída).
+- Duração total: **7 segundos** (1,5s entrada + 4s exibição + 1,5s saída). Esta é a
+  decisão mais recente do proprietário e substitui a anterior de 15 segundos.
+- O cinema é uma **camada de apresentação**: cobre a viewport enquanto as rotas, o
+  layout, a autenticação, o tenant e os dados carregam por trás. A página nunca
+  aparece entre duas exibições.
+- A abertura é decidida no **ciclo de vida do documento**, não no ciclo das rotas:
+  uma única exibição por carregamento, sem reiniciar em redirect, refresh de sessão,
+  troca de tenant ou carregamento de módulo.
 - Abertura deve aparecer **sempre** que o usuário acessar o site ou ficar inativo por 3 minutos.
 - Não deve usar `sessionStorage` ou `localStorage` para bloquear a abertura.
+- Exceção técnica: apenas `/auth/callback`. `/auth/welcome` e `/auth/terms` exibem
+  o cinema normalmente.
 - Imagem deve usar `object-contain` para não cortar o conteúdo.
 - Textos: "J&S Empregos" (topo) e "Gestão em Recursos Humanos" (rodapé).
 - Abertura deve funcionar em dark e light mode (fundo preto sempre).
+- Se o banco demorar mais que a animação, a página revela seu loading/erro legítimo;
+  a duração do cinema nunca é usada como timeout de dados.
 
 ---
 

@@ -16,6 +16,9 @@ import { mediaRoutes } from '@/modules/media/routes';
 import { avaRoutes } from '@/modules/ava/routes';
 import { adminTenantRoutes } from '@/modules/admin-tenant/routes';
 import { integracoesRoutes } from '@/modules/integracoes/routes';
+import { funcionariosRoutes } from '@/modules/funcionarios/routes';
+import { configuracoesSaasRoutes } from '@/modules/configuracoes-saas/routes';
+import { preferenciasRoutes } from '@/modules/preferencias/routes';
 
 export const moduleRouteRegistries: Record<string, ModuleRoute[]> = {
   rh: rhRoutes,
@@ -35,4 +38,7 @@ export const moduleRouteRegistries: Record<string, ModuleRoute[]> = {
   ava: avaRoutes,
   'admin-tenant': adminTenantRoutes,
   integracoes: integracoesRoutes,
+  funcionarios: funcionariosRoutes,
+  'configuracoes-saas': configuracoesSaasRoutes,
+  preferencias: preferenciasRoutes,
 };

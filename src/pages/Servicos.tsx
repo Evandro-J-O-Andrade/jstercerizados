@@ -48,7 +48,7 @@ export default function Servicos() {
                 whileInView="visible"
                 viewport={{ once: true, margin: '-100px' }}
                 variants={staggerReveal(0.15)}
-                className="mb-12 text-center"
+                className="jse-public-hero-band mb-12 text-center"
               >
                 <motion.h1
                   variants={revealUp}

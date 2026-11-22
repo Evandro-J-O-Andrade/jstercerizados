@@ -65,10 +65,12 @@ export function useFaturamento(): UseFaturamentoReturn {
           billingRepository.findQuotes(currentTenantId),
           invoiceRepository.findAll(currentTenantId),
         ]);
-        setInvoices(i);
-        setSales(s);
-        setQuotes(q);
-        setBillingInvoices(bi);
+        // Normaliza: repositório pode devolver null/undefined em caminho de
+        // falha silenciosa. Sem isto, `kpis` quebra em `.reduce` de undefined.
+        setInvoices(Array.isArray(i) ? i : []);
+        setSales(Array.isArray(s) ? s : []);
+        setQuotes(Array.isArray(q) ? q : []);
+        setBillingInvoices(Array.isArray(bi) ? bi : []);
       } catch (err) {
         setError(
           err instanceof Error ? err.message : 'Erro ao carregar faturamento',

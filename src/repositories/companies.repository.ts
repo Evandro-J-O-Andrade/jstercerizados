@@ -119,8 +119,9 @@ export class CompaniesRepository extends SupabaseRepository {
    * Returns rows already joined with relationship metadata, ready to be mapped
    * to `ClientVisual` (or future `PartnerVisual`/`SupplierVisual`).
    *
-   * Public/anonymous access is allowed because the view runs with
-   * security_invoker=false; underlying tables keep their tenant-scoped RLS.
+   * O acesso efetivo depende dos grants e das policies das relações subjacentes.
+   * A view remota foi documentada com `security_invoker=true`; não presumir que
+   * a existência da view, isoladamente, autoriza divulgação de qualquer empresa.
    */
   async findPublicByRelationshipType(
     type: RelationshipType,

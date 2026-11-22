@@ -1,4 +1,12 @@
 @import 'tailwindcss';
+/*
+ * Tokens de identidade editorial J&S (bronze/cobre). Arquivo próprio para não
+ * reescrever os tokens semânticos abaixo (--primary, --background, --card...) e
+ * preservar dark/light dos dashboards existentes.
+ */
+@import './tokens-js-editorial.css';
+/* Contrato único de altura dos heros públicos (referência: /empresas). */
+@import './public-hero-contract.css';
 
 @theme {
   --color-social-whatsapp: #25d366;

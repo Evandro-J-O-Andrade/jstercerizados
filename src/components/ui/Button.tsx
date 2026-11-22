@@ -1,4 +1,4 @@
-import { type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/utils';
 import { Link } from 'react-router-dom';
 
@@ -83,8 +83,20 @@ export function Button({
   );
 
   if (to) {
+    /*
+     * `...props` PRECISA chegar ao Link: antes da correção, `aria-label`, `title`,
+     * `target` e `onClick` passados a um Button com `to` eram descartados, e o
+     * link acessível ficava sem nome — um CTA "Cadastrar Currículo" em modo
+     * compacto (só ícone) virava um ícone sem descrição para leitores de tela.
+     * `disabled`/`type` não existem em âncora e são descartados aqui.
+     */
+    const { type: _type, ...propsDoLink } = props;
     return (
-      <Link to={to} className={baseClasses}>
+      <Link
+        to={to}
+        className={baseClasses}
+        {...(propsDoLink as unknown as AnchorHTMLAttributes<HTMLAnchorElement>)}
+      >
         {content}
       </Link>
     );

@@ -3,6 +3,9 @@ export const ROUTES = {
   sobre: '/sobre',
   servicos: '/servicos',
   servicoDetalhe: (slug: string) => `/servicos/${slug}`,
+  /** Catálogo público de cursos e detalhe de uma formação. */
+  cursos: '/cursos',
+  cursoDetalhe: (slug: string) => `/cursos/${slug}`,
   clientes: '/clientes',
   parceiros: '/parceiros',
   fornecedores: '/fornecedores',

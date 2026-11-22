@@ -1,0 +1,117 @@
+{
+  "architecture": "Evoluir DashboardCard, DashboardMetricGrid, DashboardSection, AppShell, ava existing routes; não criar shell paralelo",
+  "role_dashboards": [
+    {
+      "role": "Admin Master",
+      "widgets": [
+        "Resumo de tenants autorizados",
+        "Saúde de integrações",
+        "Usuários/roles ativos",
+        "Falhas de sistema reais",
+        "Trilha de auditoria"
+      ],
+      "primary_cta": "Gerenciar tenants"
+    },
+    {
+      "role": "CMS/Jornal",
+      "widgets": [
+        "Rascunhos",
+        "Aguardando revisão",
+        "Agendados",
+        "Publicados",
+        "Desempenho real das matérias",
+        "Pautas da IA com fonte"
+      ],
+      "primary_cta": "Novo artigo",
+      "kanban": [
+        "DRAFT",
+        "IN_REVIEW",
+        "APPROVED",
+        "SCHEDULED",
+        "PUBLISHED",
+        "ARCHIVED"
+      ]
+    },
+    {
+      "role": "AVA – Cursos Profissionais",
+      "widgets": [
+        "Cursos públicos",
+        "Cursos em preparação",
+        "Matrículas",
+        "Alunos ativos",
+        "Conclusões",
+        "Aulas pendentes"
+      ],
+      "primary_cta": "Criar curso",
+      "warning": "separado dos tutoriais internos já existentes"
+    },
+    {
+      "role": "Recrutamento",
+      "widgets": [
+        "Vagas abertas",
+        "Candidaturas",
+        "Entrevistas",
+        "Contratações",
+        "SLA por etapa"
+      ],
+      "primary_cta": "Nova vaga"
+    },
+    {
+      "role": "Empresas/Facilities",
+      "widgets": [
+        "Solicitações",
+        "Clientes autorizados",
+        "Serviços em andamento",
+        "Contratos válidos",
+        "Atendimentos pendentes"
+      ],
+      "primary_cta": "Nova solicitação"
+    }
+  ],
+  "layout": {
+    "sidebar_expanded_px": 240,
+    "sidebar_collapsed_px": 72,
+    "header_px": 64,
+    "max_content_px": 1600,
+    "grid_gap_px": 24,
+    "card_radius_px": 16,
+    "table_row_px": 44,
+    "desktop_kpis": 4,
+    "tablet_kpis": 2,
+    "mobile_kpis": 1,
+    "desktop_main_split": "minmax(0, 1fr) 340px",
+    "mobile": "tabs+accordion; no nested horizontal body scroll"
+  },
+  "reusable_components": [
+    "PageHeader",
+    "DashboardMetricGrid",
+    "DashboardCard",
+    "DashboardSection",
+    "DataTable",
+    "FilterToolbar",
+    "StatusBadge",
+    "KanbanBoard",
+    "WorkflowCard",
+    "PageCTA",
+    "ChartPanel",
+    "EmptyState",
+    "ErrorState",
+    "Skeleton"
+  ],
+  "permissions": "View/API/RLS independent; never trust browser tenant id",
+  "states": [
+    "loading",
+    "empty",
+    "error",
+    "offline",
+    "unauthorized",
+    "stale"
+  ],
+  "no_fabrication": true,
+  "palette_file": "tokens-js-editorial.css",
+  "visual_refs": [
+    "https://ui.shadcn.com/blocks/dashboard",
+    "https://v0.app/templates/shadcn-dashboard-Pf7lw1nypu5",
+    "https://dribbble.com/shots/27090148-CRM-Dashboard-Sales-Pipeline-Page"
+  ]
+}

@@ -1,10 +1,19 @@
 import { Button } from '@/components/ui/Button';
-import { Plus, Eye, Loader2, AlertTriangle } from 'lucide-react';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { Plus, Eye, AlertTriangle } from 'lucide-react';
 
+/**
+ * L3 — loading de operação CRUD (contrato: loading-contract.ts).
+ *
+ * Usa o MESMO anel institucional dos níveis L1/L2, no tamanho compacto `sm`.
+ * Antes usava `Loader2` do lucide, um spinner genérico fora do contrato — o que
+ * quebra a regra do visual compartilhado e produz um segundo desenho de loading
+ * no mesmo produto.
+ */
 export function CrudLoadingState() {
   return (
     <div className="flex items-center justify-center py-12">
-      <Loader2 className="text-primary h-8 w-8 animate-spin" />
+      <LoadingSpinner size="sm" />
     </div>
   );
 }

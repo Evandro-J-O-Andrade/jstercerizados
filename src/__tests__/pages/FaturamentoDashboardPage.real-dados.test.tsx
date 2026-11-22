@@ -117,7 +117,10 @@ describe('FaturamentoDashboardPage - dados reais via repositório', () => {
       expect(screen.getByText('NF-0001')).toBeInTheDocument();
     });
     await waitFor(() => {
-      expect(screen.getByText('1.500,00')).toBeInTheDocument();
+      // `formatCurrency` produz "R$ 1.500,00" (com espaço não separável). O
+      // valor aparece em mais de um lugar (métrica, tabela e totais), por isso
+      // `getAllByText` em vez de `getByText`.
+      expect(screen.getAllByText(/1\.500,00/).length).toBeGreaterThan(0);
     });
     expect(mockBillingRepository.findInvoices).toHaveBeenCalledWith('tenant-1');
     expect(mockBillingRepository.findSales).toHaveBeenCalledWith('tenant-1');

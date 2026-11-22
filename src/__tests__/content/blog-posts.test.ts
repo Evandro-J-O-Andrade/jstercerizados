@@ -48,6 +48,17 @@ describe('catálogo editorial do blog', () => {
           expect((block.items || []).length).toBeGreaterThan(0);
         } else if (block.type === 'heading') {
           expect(String(block.text || '').trim().length).toBeGreaterThan(3);
+        } else if (block.type === 'image') {
+          // Imagem interna: precisa apontar para arte realmente existente em
+          // public/ (o build falharia silenciosamente com 404 de imagem).
+          expect(block.src.startsWith('/images/blog/')).toBe(true);
+          expect(String(block.alt || '').trim().length).toBeGreaterThan(5);
+        } else if (block.type === 'cta') {
+          // CTA contextual: só pode apontar para rota interna existente; URL
+          // externa aqui viraria link vazio para o visitante do guia.
+          expect(block.href.startsWith('/')).toBe(true);
+          expect(block.href.startsWith('//')).toBe(false);
+          expect(String(block.label || '').trim().length).toBeGreaterThan(3);
         } else {
           expect(block.type).toBe('paragraph');
           expect(String(block.text || '').trim().length).toBeGreaterThan(30);
@@ -88,11 +99,17 @@ describe('fonte compartilhada com o pipeline de SEO', () => {
     const raw = readFileSync(jsonPath, 'utf8').replace(/^\uFEFF/, '');
     const fromJson = JSON.parse(raw) as Array<{ slug: string; title: string }>;
 
+    // O JSON alimenta o sitemap e só contém conteúdo publicado. Rascunhos
+    // (`blog-posts-rascunhos.json`) são deliberadamente excluídos daqui.
+    const publicados = BLOG_ARTICLES.filter(
+      (article) => article.status !== 'rascunho',
+    );
+
     expect(fromJson.map((item) => item.slug)).toEqual(
-      BLOG_ARTICLES.map((article) => article.slug),
+      publicados.map((article) => article.slug),
     );
     expect(fromJson.map((item) => item.title)).toEqual(
-      BLOG_ARTICLES.map((article) => article.title),
+      publicados.map((article) => article.title),
     );
   });
 });

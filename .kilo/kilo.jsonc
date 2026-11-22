@@ -5,8 +5,37 @@
       "npm run build *": "allow",
       "npx *": "allow",
       "Select-Object *": "allow",
+      "git push*": "ask",
       "*": "allow",
       "npm run dev": "allow"
+    },
+    "edit": {
+      "src/components/sections/**": "ask",
+      "src/components/layout/**": "ask",
+      "src/components/ui/PageLoader.tsx": "ask",
+      "src/components/ui/LoadingSpinner.tsx": "ask",
+      "src/components/ui/RouteLoadingFallback.tsx": "ask",
+      "src/components/ui/loading-contract.ts": "ask",
+      "src/contexts/IntroContext.tsx": "ask",
+      "src/contexts/AuthContext.tsx": "ask",
+      "src/pages/Home.tsx": "ask",
+      "src/pages/Vagas.tsx": "ask",
+      "src/pages/VagaDetalhe.tsx": "ask",
+      "src/pages/Servicos.tsx": "ask",
+      "src/pages/ServicoDetalhe.tsx": "ask",
+      "src/pages/Blog.tsx": "ask",
+      "src/pages/BlogPost.tsx": "ask",
+      "src/pages/Empresas.tsx": "ask",
+      "src/pages/Clientes.tsx": "ask",
+      "src/pages/Parceiros.tsx": "ask",
+      "src/pages/Fornecedores.tsx": "ask",
+      "src/pages/Login.tsx": "ask",
+      "src/platform/router/**": "ask",
+      "src/seo/**": "ask",
+      "scripts/generate-seo-files.mjs": "ask",
+      "scripts/prerender-public-seo.mjs": "ask",
+      "scripts/seo-orchestrator.mjs": "ask",
+      "supabase/migrations/**": "ask"
     },
     "external_directory": {
       "C:\\NewWaveProjetos\\newbarbe\\.kilo\\*": "allow"
@@ -35,7 +64,11 @@
     "AUDITORIA = SOMENTE LEITURA: Produzir evidências, classificar itens (REAL/PARCIAL/MOCK/ESPECIFICADO/NÃO IMPLEMENTADO/ÓRFÃO/OBSOLETO/CONFLITANTE). NÃO implementar durante auditoria.",
     "FINANCEIRO: 3 dirs prontos (bancos, centros-custo, contas-pagar), categoria precisa 4 fixes. Não commit sem autorização.",
     "CHECK BOUL(ER) 24H: Restaurar cells/poc/ do baseline 5759a0b; extrair contratos do stash@{4} seletivamente; criar governance checkpoint branch.",
-    "LEITURA OBRIGATÓRIA: Antes de qualquer tarefa, ler AGENTS.md e .kilo/GOVERNANCE-RULES.md na worktree atual."
+    "LEITURA OBRIGATÓRIA: Antes de qualquer tarefa, ler AGENTS.md e .kilo/GOVERNANCE-RULES.md na worktree atual.",
+    "./.kilo/GOVERNANCE-RULES.md",
+    "./.kilo/agent/00-diretriz-permanente.md",
+    "./.kilo/rules/*.md",
+    "./docs/PROTECTION-RULES.md"
   , "C:/Users/Evandro Andrade/.config/kilo/rules/kilo-qol-background-subagents.md"],
   "disabled_providers": [],
   "provider": {
