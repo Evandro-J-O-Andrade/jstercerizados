@@ -1,0 +1,48 @@
+export const COMPANY = {
+  name: 'JR Agência de Empregos',
+  tradingName: 'JR Terceirizados',
+  cnpj: '00.000.000/0001-00',
+  phone: '(11) 96838-0592',
+  email: 'contato@jrtelempregos.com.br',
+  whatsapp: '5511968380592',
+  description:
+    'Agência de Empregos e Assessoria em Recursos Humanos. Conectamos empresas aos melhores profissionais através de recrutamento, seleção, banco de talentos e hunting. Facilidades e terceirização de serviços como solução complementar.',
+  address: {
+    street: 'Rodovia João Afonso de Souza Castellano',
+    number: '411',
+    complement: 'Sala n° 04',
+    neighborhood: 'Poá',
+    city: 'Poá',
+    state: 'SP',
+    country: 'Brasil',
+    zip: '',
+  },
+  businessAreas: [
+    'Recrutamento e Seleção',
+    'Banco de Talentos',
+    'Mão de Obra Temporária',
+    'Hunting de Executivos',
+    'Avaliação de Perfil',
+    'Terceirização de Serviços',
+    'Limpeza',
+    'Segurança',
+    'Portaria',
+    'Zeladoria',
+    'Facilities',
+  ],
+  yearsOfExperience: 15,
+  clientsServed: 200,
+  professionals: 500,
+  citiesCovered: 50,
+} as const;
+
+export const SOCIAL_LINKS = {
+  instagram: 'https://instagram.com/jrtelempregos',
+  facebook: 'https://facebook.com/jrtelempregos',
+  tiktok: 'https://tiktok.com/@jrtelempregos',
+  linkedin: 'https://linkedin.com/company/jrtelempregos',
+  youtube: 'https://youtube.com/@jrtelempregos',
+  twitter: 'https://twitter.com/jrtelempregos',
+  whatsapp: 'https://wa.me/5511968380592',
+  email: 'mailto:contato@jrtelempregos.com.br',
+} as const;

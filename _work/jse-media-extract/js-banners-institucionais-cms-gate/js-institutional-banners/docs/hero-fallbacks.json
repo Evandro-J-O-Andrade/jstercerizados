@@ -1,0 +1,91 @@
+{
+  "/vagas": {
+    "file": "vagas-oportunidades-profissionais.webp",
+    "eyebrow": "Oportunidades profissionais",
+    "title": "Encontre sua próxima oportunidade",
+    "description": "Explore as vagas publicadas e encontre oportunidades alinhadas ao seu perfil.",
+    "actions": [
+      {
+        "label": "Explorar vagas",
+        "href": "/vagas"
+      }
+    ]
+  },
+  "/servicos": {
+    "file": "servicos-equipes-operacionais.webp",
+    "eyebrow": "Soluções para empresas",
+    "title": "Serviços para a sua operação",
+    "description": "Conheça nossas soluções de recrutamento, mão de obra e facilities.",
+    "actions": [
+      {
+        "label": "Conhecer serviços",
+        "href": "/servicos"
+      }
+    ]
+  },
+  "/empresas": {
+    "file": "empresas-rh-solucoes.webp",
+    "eyebrow": "Para sua empresa",
+    "title": "Pessoas e soluções para negócios",
+    "description": "Conheça os serviços e as soluções comerciais da J&S.",
+    "actions": [
+      {
+        "label": "Conhecer serviços",
+        "href": "/servicos"
+      },
+      {
+        "label": "Divulgar vaga",
+        "href": "/empresas/divulgar-vaga",
+        "variant": "secondary"
+      }
+    ]
+  },
+  "/blog": {
+    "file": "blog-carreira-conteudo-profissional.webp",
+    "eyebrow": "Blog J&S",
+    "title": "Carreira, vagas e conhecimento",
+    "description": "Artigos e guias sobre carreira, recursos humanos e mercado de trabalho.",
+    "actions": [
+      {
+        "label": "Explorar conteúdos",
+        "href": "/blog"
+      }
+    ]
+  },
+  "/cursos": {
+    "file": "cursos-formacao-profissional.webp",
+    "eyebrow": "Qualificação profissional",
+    "title": "Aprenda e evolua na sua carreira",
+    "description": "Conheça cursos realmente disponíveis e conteúdos de desenvolvimento.",
+    "actions": [
+      {
+        "label": "Ver cursos",
+        "href": "/cursos"
+      }
+    ]
+  },
+  "/noticias": {
+    "file": "noticias-mercado-de-trabalho.webp",
+    "eyebrow": "Jornal J&S",
+    "title": "Notícias e mercado de trabalho",
+    "description": "Acompanhe informação verificada, análises e oportunidades.",
+    "actions": [
+      {
+        "label": "Ler notícias",
+        "href": "/noticias"
+      }
+    ]
+  },
+  "/empresas/conteudos": {
+    "file": "recrutamento-entrevista-profissional.webp",
+    "eyebrow": "Conteúdos empresariais",
+    "title": "Informação estratégica para gestores",
+    "description": "Guias de RH, recrutamento, serviços e gestão de pessoas.",
+    "actions": [
+      {
+        "label": "Explorar conteúdos",
+        "href": "/empresas/conteudos"
+      }
+    ]
+  }
+}

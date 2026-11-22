@@ -1,0 +1,595 @@
+Agora sim. Recuperei o contexto das conversas de hoje, consultei o histórico pessoal disponível e li os documentos anexados nesta conversa.
+
+Vou organizar tudo cronologicamente, porque não quero novamente misturar decisões suas, análises técnicas e propostas minhas.
+
+**O eixo principal de hoje foi a construção da arquitetura global do J&S Empregos, baseada no CHECK BOULER 24H, com células autônomas, navegação dinâmica, governança centralizada e banco orientado à aplicação.**
+
+Uma observação: consigo reconstruir os registros e decisões recuperados, mas não tenho acesso garantido à transcrição literal de cada mensagem de todas as conversas. Portanto, vou distinguir o que está registrado daquilo que foi uma conclusão técnica.
+
+# Documento de consolidação — J&S Empregos
+<row align="center" gap={2}>
+  <badge color="success">03/11/2026</badge>
+  <badge color="info">Consolidação histórica</badge>
+  <badge>Auditoria somente leitura</badge>
+</row>
+
+## 1. Início do trabalho — recuperar e entender o sistema existente
+
+Você estabeleceu que o trabalho não deveria começar criando uma arquitetura nova por suposição.
+
+As primeiras diretrizes foram:
+
+- Examinar a implementação existente.
+- Entender os layouts, sidebars e estruturas de navegação.
+- Analisar as branches disponíveis.
+- Comparar implementações anteriores.
+- Consultar os documentos Markdown existentes.
+- Identificar o que já está pronto, o que está incompleto e o que precisa ser consolidado.
+- Preservar as implementações úteis, sem duplicar funcionalidades.
+- Trabalhar por etapas (*stages*), com evidências.
+
+Você também definiu que eu deveria atuar como mentor técnico, ensinando passo a passo, consultando documentação oficial, discutindo as decisões e desenvolvendo o conhecimento junto com você.
+
+**J&S Empregos foi definido como prioridade.**
+
+A finalidade não era entregar mais uma auditoria. Era compreender o sistema para avançar na construção de uma arquitetura sólida e implementável.
+
+## 2. Primeira definição arquitetural — espinha dorsal global
+
+Você explicou que a aplicação precisa de uma estrutura central que coordene a plataforma.
+
+Essa estrutura é a espinha dorsal global, ou CORE.
+
+Ela não deve ser confundida com uma página administrativa, um dashboard ou um conjunto de módulos.
+
+Sua responsabilidade é coordenar os elementos fundamentais:
+
+- Identidade.
+- Autenticação.
+- Contexto.
+- Segurança.
+- Governança.
+- Autorizações.
+- Registro de atividades.
+- Descoberta das células.
+- Despacho e coordenação.
+
+A estrutura que foi recuperada do CHECK BOULER 24H é:
+
+<box border radius="lg" padding={3} gap={2}>
+  <box background="surface-secondary" padding={3} radius="md" align="center">
+    **GLOBAL / MASTER / CORE**
+    <text color="secondary" size="xs">Identidade · Segurança · Governança · Contexto</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" />
+  </box>
+  <box border padding={3} radius="md" align="center">
+    **Dispatcher Master**
+    <text color="secondary" size="xs">Valida contexto, destino e autorização; encaminha o despacho.</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" />
+  </box>
+  <box border padding={3} radius="md" align="center">
+    **Orquestradoras globais**
+    <text color="secondary" size="xs">Coordenam fluxos e dependências entre células.</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" />
+  </box>
+  <box border padding={3} radius="md" align="center">
+    **Dispatchers locais**
+    <text color="secondary" size="xs">Direcionam as operações dentro de cada célula.</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" />
+  </box>
+  <box border padding={3} radius="md" align="center">
+    **Executores**
+    <text color="secondary" size="xs">Serviços · repositórios · comandos · consultas · operações.</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" />
+  </box>
+  <grid columns={2} gap={2}>
+    {#each ["Célula Candidatos","Célula Recrutamento","Célula Empresas","Célula Mídia","Célula Serviços","Célula Financeiro"] as item}
+      <grid-item>
+        <box border radius="md" padding={2} align="center">
+          **{item}**
+          <text color="success" size="xs">Núcleo próprio</text>
+        </box>
+      </grid-item>
+    {/each}
+  </grid>
+</box>
+
+A hierarquia precisa permitir coordenação sem transformar a plataforma em um sistema monolítico.
+
+## 3. A regra das células autônomas
+
+Você foi muito enfático sobre esse ponto.
+
+Cada célula tem sua própria estrutura. Não é simplesmente uma página ou um módulo dentro de um painel global.
+
+Cada uma precisa ter:
+
+| Componente | Responsabilidade |
+|---|---|
+| Dashboard | Experiência operacional da célula |
+| Sidebar | Navegação interna da célula |
+| Rotas | Endereços e páginas próprias |
+| Dispatcher local | Direcionamento das operações |
+| Orquestradores locais | Coordenação dos processos internos |
+| Executores | Execução das operações |
+| Serviços | Regras e processos da célula |
+| Repositórios | Comunicação com os dados |
+| CRUD | Gestão das entidades |
+| Permissões | Autorização das funcionalidades |
+| Contratos | Comunicação com outras células |
+
+A regra é que uma célula não deve precisar conhecer toda a implementação interna das outras para funcionar.
+
+A falha de uma célula não deve derrubar as demais.
+
+A frase registrada no documento de recuperação do CHECK BOULER 24H resume essa ideia:
+
+> Cai a cabeça, mas o corpo permanece vivo.
+
+Isso exige isolamento de dependências, contratos explícitos, tratamento de falhas e autonomia operacional. Não basta separar pastas no código. <FileCite ref_id="turn935file0" />
+
+## 4. Active Directory como referência de governança
+
+Você também definiu a referência conceitual do Active Directory.
+
+A ideia é aproveitar os princípios de:
+
+- Hierarquia.
+- Domínios e escopos.
+- Grupos.
+- Políticas.
+- Herança.
+- Restrições.
+- Delegação controlada.
+- Governança de acesso.
+
+A hierarquia conceitual recuperada foi:
+
+```text id="v0yggn"
+Floresta
+  └── Domínio
+      └── OU
+          └── GPO
+              └── Grupos
+                  └── Dispatcher Master
+                      └── Orquestradores
+                          └── Executores
+                              └── Células
+```
+
+Uma regra essencial:
+
+**Um nível inferior pode restringir o que recebeu do nível superior, mas não pode ampliar os privilégios que o nível superior não concedeu.**
+
+Isso é uma referência arquitetural. Não significa substituir o Supabase pelo Active Directory.
+
+O Supabase permanece como fonte de verdade para identidade, vínculos, papéis, permissões, integridade e RLS.
+
+A cadeia de autorização recuperada foi:
+
+```text id="7lx07h"
+auth.users
+   ↓
+people
+   ↓
+tenant_memberships
+   ↓
+role_assignments
+   ↓
+roles
+   ↓
+role_permissions
+   ↓
+permissions
+```
+
+Outro requisito que você reforçou: trabalhar com `people`, `tenants` e UUIDs como entidades reais do domínio, sem tratar `auth.users` como se fosse a entidade de negócio.
+
+## 5. O sidebar — a definição correta
+
+Esse foi um dos pontos que você precisou corrigir novamente comigo.
+
+O sidebar não é o Dispatcher Master.
+
+O sidebar não é o CORE.
+
+O sidebar não é a autorização.
+
+E o sidebar não pode ser uma lista fixa de módulos.
+
+Você quer **dois níveis de navegação dinâmicos**.
+
+### Sidebar global
+
+Será construído dinamicamente a partir de:
+
+- Identidade autenticada.
+- Papel e escopo.
+- Permissões efetivas.
+- Tenant selecionado.
+- Contexto de operação.
+- Células registradas.
+- Disponibilidade e acesso às células.
+
+Ele apresenta as células que aquele usuário pode acessar.
+
+### Sidebar local
+
+Cada célula disponibiliza sua própria navegação dinâmica.
+
+Por exemplo:
+
+<box border radius="lg" padding={3} gap={2}>
+  **Exemplo de navegação**
+  <box background="surface-secondary" radius="md" padding={3} gap={2}>
+    **GLOBAL**
+    <text color="secondary" size="xs">Navegação da plataforma</text>
+    - Dashboard global
+    - Candidatos
+    - Recrutamento
+    - Empresas
+    - Mídia
+    - Serviços
+  </box>
+  <box border radius="md" padding={3} gap={2}>
+    **Ao entrar na célula Candidatos**
+    <text color="secondary" size="xs">Sidebar próprio da célula</text>
+    - Dashboard
+    - Cadastro
+    - Currículos
+    - Formação
+    - Experiências
+    - Candidaturas
+    - Favoritos
+    - Alertas
+    - Configurações
+  </box>
+</box>
+
+O segundo sidebar não é uma cópia do primeiro. Ele é fornecido pela própria célula.
+
+A navegação deve ser dinâmica, mas o código continua sendo responsável por registrar componentes, rotas e contratos. O banco fornece os dados, vínculos, permissões e configurações.
+
+**Menu não é autorização.** Ocultar uma opção não protege uma rota nem uma operação.
+
+## 6. Database-Driven UI/UX
+
+Outro tema importante de hoje foi a preparação do banco para trabalhar com a interface.
+
+Você não quer simplesmente criar tabelas e depois adaptar todas as páginas a uma estrutura inventada pelo banco.
+
+O caminho é o inverso:
+
+1. Entender as páginas existentes.
+2. Identificar os componentes e funcionalidades.
+3. Mapear os dados utilizados.
+4. Identificar as regras de negócio.
+5. Definir os contratos.
+6. Preparar o banco para fornecer os dados à interface.
+
+A interface deve preservar sua identidade, layout e lógica de negócio.
+
+A arquitetura precisa separar três responsabilidades:
+
+| Camada | Responsabilidade |
+|---|---|
+| Código | Componentes, rotas, regras executáveis e contratos |
+| Banco | Dados, configurações, relacionamentos e permissões |
+| Interface | Apresentação dinâmica conforme dados e contexto |
+
+O banco não deve poder inventar componentes React nem conceder privilégios por configuração visual.
+
+Esse foi um dos motivos pelos quais você pediu comparação das implementações e leitura das páginas antes de propor alterações.
+
+## 7. Estágio 01b — auditoria dos 14 arquivos
+
+O histórico recuperado registra uma exigência de leitura integral de 14 arquivos, com coleta de evidências.
+
+Os arquivos analisados foram:
+
+| Arquivo | Finalidade da análise |
+|---|---|
+| `AppShell` | Estrutura global |
+| `AdminShell` | Estrutura administrativa |
+| `AdminSidebar` | Navegação administrativa |
+| `CellRegistryContract` | Contrato das células |
+| `register-cells` | Registro das células |
+| `cell-to-module-definition` | Conversão para estrutura legada |
+| `AccountContext` | Identidade e contexto |
+| `platform/modules` | Registro de módulos |
+| `ModuleRouter` | Encaminhamento de módulos |
+| `DispatcherMaster` | Despacho global |
+| `ProtectedRoute` | Proteção de rotas |
+| `PermissionGuard` | Controle de permissões |
+| `AdminTenantSidebar` | Navegação do tenant |
+| `AdminTenantLayout` | Layout administrativo do tenant |
+
+As conclusões técnicas registradas foram:
+
+- `CellRegistry` é o catálogo canônico das células.
+- `ModuleRegistry` é uma ponte legada transitória.
+- `cell-to-module-definition` apresenta perda de informações, incluindo `scope` e `homeRoute`.
+- `DispatcherMaster` valida contexto e despacho, mas ainda não executa os comandos operacionais.
+- O sidebar administrativo tem itens fixos.
+- `AdminTenantSidebar` apresenta problemas de estrutura e comportamento.
+- `AdminTenantLayout` e `ModuleRouter` apresentam incompatibilidade de autorização.
+- `PermissionGuard` não resolve corretamente a precedência de identidade ROOT.
+
+Você também estabeleceu que a análise deveria produzir uma matriz de:
+
+**Menu → Rota → Permissão → Escopo.**
+
+E que Sidebar e DispatcherMaster deveriam ser tratados como componentes distintos.
+
+## 8. Auditoria de identidade ROOT e autorização
+
+O problema que apareceu no relatório apresentado por você foi um contrato incompatível entre banco e TypeScript.
+
+No banco:
+
+```text id="5o4ebk"
+roles.scope
+  ├── global
+  └── tenant
+```
+
+Na aplicação, `UserIdentity.resolveActiveRole()` utiliza `is_global`.
+
+Isso provoca uma classificação incorreta do escopo de determinados papéis globais.
+
+Os achados apresentados no seu relatório foram:
+
+| Verificação | Resultado |
+|---|---|
+| Atribuições globais `admin_master` ativas | 3 |
+| Atribuições expiradas | 0 |
+| `tenant_id` das atribuições ROOT | NULL |
+| Permissões vinculadas ao papel | 113 |
+| Pessoas ROOT sem `auth_user_id` | 1 de 3 |
+| Campo no banco | `scope` |
+| Campo esperado em parte do TypeScript | `is_global` |
+
+Também foram identificados:
+
+- `PermissionGuard` ignora `isAdminMaster`.
+- `ProtectedRoute` não possui precedência unificada para ROOT.
+- `AccountContext` monta módulos usando permissões reais, sem tratamento global coerente.
+- `AdminSidebar` é fixo e não utiliza adequadamente `availableModules`.
+- `DispatcherMaster` reconhece ROOT e encaminha para `/dashboard/global`, mas `authorizeActions()` ainda exige permissões.
+- A identidade ROOT está distribuída entre diferentes componentes.
+
+**Conclusão:** o ROOT precisa de uma resolução consistente de identidade, escopo e autorização. Não pode depender de exceções improvisadas em cada componente.
+
+Mas essa correção não substitui a arquitetura de células.
+
+## 9. Auditoria Supabase e RLS
+
+O trabalho de hoje também foi orientado pela exigência de evidência real.
+
+Os dados recuperados da auditoria anterior do banco indicam:
+
+| Indicador | Resultado |
+|---|---:|
+| Tabelas públicas | 229 |
+| Políticas RLS | 671 |
+| Funções | 238 |
+| Views | 5 |
+| Funções SECURITY DEFINER | 38 |
+| Tabelas com RLS habilitado | 229 |
+| Registros de migrations | 137 |
+
+Foram apontados também:
+
+- 242 chaves estrangeiras sem índice.
+- 363 ocorrências de initplan nas políticas RLS.
+- 418 índices não utilizados.
+- 46 conjuntos de políticas permissivas múltiplas.
+- 2 funções SECURITY DEFINER executáveis por anon.
+- 11 funções executáveis por authenticated.
+
+Esses números são achados de auditoria, não autorização para sair alterando o banco.
+
+A investigação também encontrou problemas de políticas de `companies` e `jobs`, exposição excessiva de dados públicos, permissões de armazenamento e ausência de auditoria em algumas operações.
+
+A regra estabelecida continua sendo:
+
+**Não corrigir RLS com permissões genéricas. Não executar migrations remotas nesta etapa. Não fazer alterações de banco sem revisão e autorização.**
+
+## 10. Infraestrutura da célula Mídia
+
+O documento anexado de hoje também registra uma definição importante que não pode ser perdida.
+
+Você consolidou a proposta de uma única infraestrutura central de mídia:
+
+<box border radius="lg" padding={3} gap={2}>
+  <row align="center" justify="between">
+    **Infraestrutura de mídia**
+    <badge color="success">Definição registrada</badge>
+  </row>
+  <title size="2xl">bunker</title>
+  <text color="secondary" size="xs">Bucket único do Supabase Storage</text>
+  <divider color="subtle"/>
+  **Catálogo central**
+  <title size="xl">media_assets</title>
+  <text color="secondary" size="xs">Uma célula responsável pela gestão de mídias da plataforma.</text>
+</box>
+
+A célula Mídia será responsável por:
+
+- Upload.
+- Biblioteca de arquivos.
+- Galerias.
+- Avatares.
+- Banners.
+- Imagens de serviços.
+- Identidade visual de empresas.
+- Imagens de vagas.
+- Arquivos institucionais.
+- Seleção e reutilização de mídias.
+
+As demais células utilizarão esse serviço por contratos.
+
+### Relacionamentos previstos
+
+```text id="t6dp4y"
+companies
+   └── media_assets
+
+jobs
+   └── media_assets
+
+people
+   └── media_assets
+
+services
+   └── media_assets
+
+partners
+   └── media_assets
+```
+
+A recomendação registrada foi que as vagas pudessem reutilizar a identidade visual da empresa, em vez de duplicar imagens.
+
+Também foi definida a separação entre:
+
+- Perfil institucional da empresa.
+- Publicação de vagas.
+- Página pública da oportunidade.
+- Mini página institucional da empresa.
+
+A confidencialidade da empresa precisa ser respeitada. Uma vaga pode ser publicada sem revelar publicamente o nome da contratante.
+
+O bucket único não significa acesso público irrestrito: documentos privados devem permanecer protegidos por políticas e URLs assinadas. <FileCite ref_id="turn935file2" />
+
+## 11. Organização do trabalho por stages
+
+Você deixou claro que não quer uma sequência de alterações sem controle.
+
+O trabalho precisa avançar por etapas, com:
+
+1. Objetivo definido.
+2. Escopo definido.
+3. Arquivos envolvidos identificados.
+4. Evidências.
+5. Critérios de aceite.
+6. Revisão.
+7. Aprovação antes de avançar.
+
+O estágio de investigação deve continuar separado da implementação.
+
+Também existe a orientação de que conteúdo antigo que não será mais utilizado seja preservado em `legacy`, com índice, em vez de simplesmente desaparecer.
+
+O material antigo deve ser comparado e aproveitado quando houver valor técnico, sem copiar arquivos às cegas.
+
+## 12. Estado do Git e implementação
+
+O status apresentado no seu relatório inicial foi:
+
+- Branch `fix/root-identity-authorization-foundation` criada a partir de `21f74d3`.
+- Investigação de identidade, guards, contexto e dispatcher realizada.
+- Mapeamento arquitetural executado.
+- Auditoria do Supabase em somente leitura.
+- Nenhuma alteração de código.
+- Nenhuma alteração no banco.
+
+Portanto, é importante não confundir a investigação com implementação concluída.
+
+Não há evidência apresentada nesta conversa de que as correções de identidade, os sidebars dinâmicos ou a arquitetura completa das células já tenham sido implementados.
+
+---
+
+# 13. Consolidação das decisões — o que não pode ser perdido
+
+Esta é a matriz que deve orientar a continuidade:
+
+| Elemento | Decisão arquitetural |
+|---|---|
+| CORE global | Espinha dorsal da plataforma |
+| Dispatcher Master | Valida contexto e despacha |
+| Orquestradoras globais | Coordenam fluxos entre células |
+| Dispatcher local | Direciona operações da célula |
+| Executores | Executam comandos e operações |
+| Células | Autônomas e isoladas |
+| Sidebar global | Dinâmico, conforme identidade e acesso |
+| Sidebar local | Dinâmico, conforme a própria célula |
+| CellRegistry | Catálogo canônico |
+| ModuleRegistry | Ponte legada transitória |
+| Supabase | Fonte oficial da verdade |
+| Active Directory | Referência de hierarquia e governança |
+| RLS | Barreira final de segurança no banco |
+| Database-Driven UI/UX | Banco fornece dados à interface |
+| Código | Controla componentes, rotas e execução |
+| Mídia | Uma célula, um bucket `bunker`, catálogo `media_assets` |
+| Auditoria | Evidências antes de mudanças |
+| Implementação | Por stages, com validação e aprovação |
+
+## 14. O que falta fazer
+
+Com base no que foi recuperado, a sequência técnica coerente é:
+
+<list connector="solid" marker="number" gap={2}>
+  <list-item>
+    **Fechar o inventário arquitetural**
+
+    Consolidar os 14 arquivos, os contratos, as branches e os documentos Markdown, incluindo as implementações úteis que ainda precisam ser comparadas.
+  </list-item>
+  <list-item>
+    **Fechar o contrato da espinha dorsal**
+
+    Definir identidade, escopo, contexto, CellRegistry, Dispatcher Master, orquestradoras e contratos de execução.
+  </list-item>
+  <list-item>
+    **Definir os dois níveis de navegação dinâmica**
+
+    Sidebar global baseado nas células acessíveis e sidebar local fornecido por cada célula.
+  </list-item>
+  <list-item>
+    **Corrigir o contrato ROOT e RBAC**
+
+    Resolver a incompatibilidade `scope`/`is_global` e a precedência de autorização sem criar bypasses.
+  </list-item>
+  <list-item>
+    **Definir o contrato de autonomia das células**
+
+    Cada célula precisa declarar seu próprio dashboard, navegação, rotas, serviços, executores, permissões e dependências.
+  </list-item>
+  <list-item>
+    **Consolidar Database-Driven UI/UX**
+
+    Mapear páginas, formulários, dados, relacionamentos e regras antes de propor alterações no banco.
+  </list-item>
+  <list-item>
+    **Consolidar infraestrutura Mídia**
+
+    Confirmar schema real, relacionamentos, políticas e pontos de integração antes de implementar.
+  </list-item>
+  <list-item>
+    **Validar cada estágio**
+
+    Testes, TypeScript, lint, build, revisão de segurança e evidências. Nenhuma alteração remota de banco sem autorização.
+  </list-item>
+</list>
+
+---
+
+## Minha conclusão sobre o que você está construindo
+
+Você não está construindo apenas um site de empregos com um painel administrativo.
+
+Você está construindo uma plataforma SaaS com uma espinha dorsal global de identidade, segurança, governança e despacho, que coordena células independentes. Cada célula possui sua própria arquitetura operacional, navegação dinâmica, regras e executores, enquanto o banco fornece a fonte de verdade para os dados e autorizações.
+
+A navegação global descobre e apresenta as células disponíveis. A navegação local apresenta a estrutura de trabalho de cada célula. O Dispatcher Master não é sidebar, não é router visual e não é executor.
+
+**E o princípio mais importante: autonomia na execução, centralização na governança e segurança em todas as camadas.**
+
+Este é o consolidado mais completo que consegui recuperar do histórico de hoje e dos documentos disponíveis. Não vou apresentar como concluído aquilo que ainda está apenas especificado ou auditado.

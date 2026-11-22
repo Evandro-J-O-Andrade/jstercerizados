@@ -1,0 +1,51 @@
+INTEGRAÇÃO SEGURA — J&S EMPREGOS
+
+1. Copie JSEEditorialPortal.tsx para src/components/editorial/JSEEditorialPortal.tsx.
+2. Copie jse-editorial-portal.css para a mesma pasta.
+3. Importe o componente dentro da rota /blog já existente ou da página de conteúdo aprovada.
+4. Mantenha PublicLayout, Navbar, Footer, SEO, Article/Course hooks e rotas existentes.
+5. Forneça props hero, topics, articles, courses e socials com dados REAIS dos hooks/CMS existentes.
+6. Só passe artigos com status PUBLISHED e cursos realmente publicados. Não transformar rascunhos/conceitos em publicações.
+7. Não renderize newsletter com callback fictício. Sem onNewsletterSubscribe, o componente mostra CTA para /contato.
+8. Usar os caminhos reais do acervo. Exemplos comprovados no pacote existente:
+   /images/blog/curriculo/card-sem-texto.webp
+   /images/blog/entrevista/card-sem-texto.webp
+   /images/blog/recrutamento-selecao/card-sem-texto.webp
+   /images/blog/tendencias-rh/card-sem-texto.webp
+   /images/cursos/banner-catalogo.webp
+   /images/cursos/portaria/card.webp
+   /images/cursos/recepcao-atendimento/card.webp
+9. Não substituir a paleta existente global: variáveis --jse-* são adicionais; modo dark/light é contextual.
+10. Backend e migrations não são alterados por esta UI. Cursos vazios exibem estado honesto.
+
+EXEMPLO DE USO:
+
+import JSEEditorialPortal, { type JSEArticle, type JSECourse, type JSETopic } from '@/components/editorial/JSEEditorialPortal';
+
+// Recuperar artigos e cursos com os hooks reais já existentes e mapear somente campos publicáveis.
+// NÃO usar dados de demonstração ou inventar array de cursos só para preencher o layout.
+
+<JSEEditorialPortal
+  hero={{
+    title: 'Carreira, vagas, cursos e conteúdo profissional',
+    description: 'Dicas e oportunidades para pessoas e empresas.',
+    media: { src: '/images/home/banners/banner-principal.webp', alt: 'Equipe profissional J&S Empregos' },
+    action: { label: 'Ver oportunidades', href: '/vagas' },
+  }}
+  journal={{
+    title: 'Jornal J&S Empregos',
+    description: 'Notícias e análises do mercado de trabalho.',
+    action: { label: 'Acessar Jornal', href: '/noticias' },
+  }}
+  topics={topicsFromExistingCatalog}
+  articles={publishedArticlesFromExistingSource}
+  courses={publishedCoursesFromExistingCMS}
+  socials={socialLinksFromExistingConfig}
+/>
+
+VALIDAÇÃO:
+- npm run typecheck (ou npx tsc --noEmit)
+- npm run lint (script real do projeto)
+- npm run build
+- Playwright 320/375/768/1024/1366/1920, dark/light
+- Não perder links e não quebrar layout público.

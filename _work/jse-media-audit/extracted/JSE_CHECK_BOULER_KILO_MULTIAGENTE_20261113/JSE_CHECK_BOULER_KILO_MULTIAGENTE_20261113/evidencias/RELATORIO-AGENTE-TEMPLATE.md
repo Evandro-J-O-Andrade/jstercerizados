@@ -1,0 +1,14 @@
+# RELATÓRIO DE EXECUÇÃO — AGENTE <N>
+- Data/hora e agente Kilo realmente reconhecido:
+- Delegação efetiva (ID/chamada/ferramenta; não somente arquivo):
+- Arquivos alterados/owner:
+- Baseline `git status` antes/depois:
+- Bug reproduzido com evidência:
+- Correção implementada e diff resumido:
+- Testes executados (comandos, exit code):
+- Browser/HTTP/DB evidence e captura sanitizada:
+- Segurança (padrão deny; RLS; cross-tenant):
+- Decisão GO/NO-GO:
+- Bloqueios e dependências:
+- Rollback local:
+- Confirmação **sem commit/push/deploy/migrations remotas**:

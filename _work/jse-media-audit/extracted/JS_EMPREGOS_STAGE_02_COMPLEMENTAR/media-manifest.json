@@ -1,0 +1,421 @@
+{
+  "stage": "02",
+  "publication_note": "Somente administrativo possui fotografia original de alta resolução; demais são prévias técnicas NÃO PUBLICÁVEIS.",
+  "assets": [
+    {
+      "path": "images/administrativo/card-administrativo.webp",
+      "category": "administrativo",
+      "purpose": "card",
+      "size_pixels": [
+        640,
+        480
+      ],
+      "source_pixels": [
+        1914,
+        822
+      ],
+      "source_type": "original",
+      "approved_for_publication": true,
+      "job_slugs": [
+        "assistente-administrativo-remoto",
+        "auxiliar-administrativo",
+        "assistente-de-compras"
+      ],
+      "alt_pt_BR": "Profissional de apoio administrativo trabalhando em notebook em escritório moderno",
+      "note": "Fotografia original gerada. Validar enquadramento e semântica por contexto."
+    },
+    {
+      "path": "images/administrativo/banner-administrativo.webp",
+      "category": "administrativo",
+      "purpose": "banner",
+      "size_pixels": [
+        1600,
+        630
+      ],
+      "source_pixels": [
+        1914,
+        822
+      ],
+      "source_type": "original",
+      "approved_for_publication": true,
+      "job_slugs": [
+        "assistente-administrativo-remoto",
+        "auxiliar-administrativo",
+        "assistente-de-compras"
+      ],
+      "alt_pt_BR": "Profissional de apoio administrativo trabalhando em notebook em escritório moderno",
+      "note": "Fotografia original gerada. Validar enquadramento e semântica por contexto."
+    },
+    {
+      "path": "images/administrativo/sidebar-administrativo.webp",
+      "category": "administrativo",
+      "purpose": "sidebar",
+      "size_pixels": [
+        520,
+        680
+      ],
+      "source_pixels": [
+        1914,
+        822
+      ],
+      "source_type": "original",
+      "approved_for_publication": true,
+      "job_slugs": [
+        "assistente-administrativo-remoto",
+        "auxiliar-administrativo",
+        "assistente-de-compras"
+      ],
+      "alt_pt_BR": "Profissional de apoio administrativo trabalhando em notebook em escritório moderno",
+      "note": "Fotografia original gerada. Validar enquadramento e semântica por contexto."
+    },
+    {
+      "path": "images/administrativo/insider-01-administrativo.webp",
+      "category": "administrativo",
+      "purpose": "insider-01",
+      "size_pixels": [
+        960,
+        640
+      ],
+      "source_pixels": [
+        1914,
+        822
+      ],
+      "source_type": "original",
+      "approved_for_publication": true,
+      "job_slugs": [
+        "assistente-administrativo-remoto",
+        "auxiliar-administrativo",
+        "assistente-de-compras"
+      ],
+      "alt_pt_BR": "Profissional de apoio administrativo trabalhando em notebook em escritório moderno",
+      "note": "Fotografia original gerada. Validar enquadramento e semântica por contexto."
+    },
+    {
+      "path": "images/administrativo/insider-02-administrativo.webp",
+      "category": "administrativo",
+      "purpose": "insider-02",
+      "size_pixels": [
+        960,
+        640
+      ],
+      "source_pixels": [
+        1914,
+        822
+      ],
+      "source_type": "original",
+      "approved_for_publication": true,
+      "job_slugs": [
+        "assistente-administrativo-remoto",
+        "auxiliar-administrativo",
+        "assistente-de-compras"
+      ],
+      "alt_pt_BR": "Profissional de apoio administrativo trabalhando em notebook em escritório moderno",
+      "note": "Fotografia original gerada. Validar enquadramento e semântica por contexto."
+    },
+    {
+      "path": "images/atendimento/card-atendimento.webp",
+      "category": "atendimento",
+      "purpose": "card",
+      "size_pixels": [
+        640,
+        480
+      ],
+      "source_pixels": [
+        154,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "consultor-de-vendas-hibrido"
+      ],
+      "alt_pt_BR": "Profissional de atendimento usando headset em ambiente corporativo",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/atendimento/banner-atendimento.webp",
+      "category": "atendimento",
+      "purpose": "banner",
+      "size_pixels": [
+        1600,
+        630
+      ],
+      "source_pixels": [
+        154,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "consultor-de-vendas-hibrido"
+      ],
+      "alt_pt_BR": "Profissional de atendimento usando headset em ambiente corporativo",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/atendimento/sidebar-atendimento.webp",
+      "category": "atendimento",
+      "purpose": "sidebar",
+      "size_pixels": [
+        520,
+        680
+      ],
+      "source_pixels": [
+        154,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "consultor-de-vendas-hibrido"
+      ],
+      "alt_pt_BR": "Profissional de atendimento usando headset em ambiente corporativo",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/atendimento/insider-01-atendimento.webp",
+      "category": "atendimento",
+      "purpose": "insider-01",
+      "size_pixels": [
+        960,
+        640
+      ],
+      "source_pixels": [
+        154,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "consultor-de-vendas-hibrido"
+      ],
+      "alt_pt_BR": "Profissional de atendimento usando headset em ambiente corporativo",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/atendimento/insider-02-atendimento.webp",
+      "category": "atendimento",
+      "purpose": "insider-02",
+      "size_pixels": [
+        960,
+        640
+      ],
+      "source_pixels": [
+        154,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "consultor-de-vendas-hibrido"
+      ],
+      "alt_pt_BR": "Profissional de atendimento usando headset em ambiente corporativo",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/tecnologia/card-tecnologia.webp",
+      "category": "tecnologia",
+      "purpose": "card",
+      "size_pixels": [
+        640,
+        480
+      ],
+      "source_pixels": [
+        155,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "analista-de-sistemas-sr",
+        "desenvolvedor-react"
+      ],
+      "alt_pt_BR": "Profissional de tecnologia próximo a equipamentos de infraestrutura de TI",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/tecnologia/banner-tecnologia.webp",
+      "category": "tecnologia",
+      "purpose": "banner",
+      "size_pixels": [
+        1600,
+        630
+      ],
+      "source_pixels": [
+        155,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "analista-de-sistemas-sr",
+        "desenvolvedor-react"
+      ],
+      "alt_pt_BR": "Profissional de tecnologia próximo a equipamentos de infraestrutura de TI",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/tecnologia/sidebar-tecnologia.webp",
+      "category": "tecnologia",
+      "purpose": "sidebar",
+      "size_pixels": [
+        520,
+        680
+      ],
+      "source_pixels": [
+        155,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "analista-de-sistemas-sr",
+        "desenvolvedor-react"
+      ],
+      "alt_pt_BR": "Profissional de tecnologia próximo a equipamentos de infraestrutura de TI",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/tecnologia/insider-01-tecnologia.webp",
+      "category": "tecnologia",
+      "purpose": "insider-01",
+      "size_pixels": [
+        960,
+        640
+      ],
+      "source_pixels": [
+        155,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "analista-de-sistemas-sr",
+        "desenvolvedor-react"
+      ],
+      "alt_pt_BR": "Profissional de tecnologia próximo a equipamentos de infraestrutura de TI",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/tecnologia/insider-02-tecnologia.webp",
+      "category": "tecnologia",
+      "purpose": "insider-02",
+      "size_pixels": [
+        960,
+        640
+      ],
+      "source_pixels": [
+        155,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "analista-de-sistemas-sr",
+        "desenvolvedor-react"
+      ],
+      "alt_pt_BR": "Profissional de tecnologia próximo a equipamentos de infraestrutura de TI",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/logistica/card-logistica.webp",
+      "category": "logistica",
+      "purpose": "card",
+      "size_pixels": [
+        640,
+        480
+      ],
+      "source_pixels": [
+        156,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "auxiliar-de-expedicao"
+      ],
+      "alt_pt_BR": "Profissional de logística utilizando equipamento de movimentação de mercadorias em armazém",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/logistica/banner-logistica.webp",
+      "category": "logistica",
+      "purpose": "banner",
+      "size_pixels": [
+        1600,
+        630
+      ],
+      "source_pixels": [
+        156,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "auxiliar-de-expedicao"
+      ],
+      "alt_pt_BR": "Profissional de logística utilizando equipamento de movimentação de mercadorias em armazém",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/logistica/sidebar-logistica.webp",
+      "category": "logistica",
+      "purpose": "sidebar",
+      "size_pixels": [
+        520,
+        680
+      ],
+      "source_pixels": [
+        156,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "auxiliar-de-expedicao"
+      ],
+      "alt_pt_BR": "Profissional de logística utilizando equipamento de movimentação de mercadorias em armazém",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/logistica/insider-01-logistica.webp",
+      "category": "logistica",
+      "purpose": "insider-01",
+      "size_pixels": [
+        960,
+        640
+      ],
+      "source_pixels": [
+        156,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "auxiliar-de-expedicao"
+      ],
+      "alt_pt_BR": "Profissional de logística utilizando equipamento de movimentação de mercadorias em armazém",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    },
+    {
+      "path": "images/logistica/insider-02-logistica.webp",
+      "category": "logistica",
+      "purpose": "insider-02",
+      "size_pixels": [
+        960,
+        640
+      ],
+      "source_pixels": [
+        156,
+        144
+      ],
+      "source_type": "recorte_de_montagem",
+      "approved_for_publication": false,
+      "job_slugs": [
+        "auxiliar-de-expedicao"
+      ],
+      "alt_pt_BR": "Profissional de logística utilizando equipamento de movimentação de mercadorias em armazém",
+      "note": "Prévia extraída de montagem: substituir por foto original de alta resolução antes de publicar."
+    }
+  ]
+}

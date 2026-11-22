@@ -1,0 +1,38 @@
+{
+  "slug": "empresas-planejamento-de-mao-de-obra",
+  "title": "Planejamento de mão de obra: organize demanda, escala e contratação",
+  "category": "Empresas e Negócios",
+  "description": "Como alinhar operações, RH e contratação de profissionais de acordo com a demanda real da empresa.",
+  "intro": "Equipes bem planejadas dependem de uma visão compartilhada entre gestão, recursos humanos e operação. Quando a demanda oscila, a empresa precisa entender o volume de trabalho antes de decidir como contratar.",
+  "sections": [
+    [
+      "Faça um diagnóstico da operação",
+      "Identifique períodos de maior movimento, rotinas essenciais, horários de cobertura, competências exigidas e tarefas que não podem ficar sem responsável."
+    ],
+    [
+      "Escolha o modelo por necessidade real",
+      "Contratação efetiva, trabalho temporário e terceirização atendem a objetivos distintos. A escolha precisa considerar atividade, duração, gestão contratual e enquadramento jurídico, com orientação especializada quando necessário."
+    ],
+    [
+      "Defina responsabilidades e critérios de qualidade",
+      "Documente quem solicita profissionais, quem acompanha a execução, quais registros são necessários e como os resultados serão avaliados."
+    ],
+    [
+      "Planeje contingências sem improvisos",
+      "Considere ausências, sazonalidade e mudanças de demanda. Estruture fluxos de substituição e comunicação compatíveis com contratos e legislação."
+    ],
+    [
+      "Conte com parceiros para esclarecer o escopo",
+      "Ao solicitar uma proposta, forneça localidade, turnos, número estimado de postos, atividades e requisitos. Isso torna o atendimento mais preciso."
+    ]
+  ],
+  "cta": {
+    "label": "Conhecer soluções para empresas",
+    "href": "/empresas"
+  },
+  "status": "DRAFT",
+  "type": "BlogPosting",
+  "canonical_candidate": "https://jsempregos.com.br/blog/empresas-planejamento-de-mao-de-obra",
+  "banner_reference": "referencias-visuais-recortadas/card-blog-empresas-negocios.webp",
+  "requires_editorial_approval": true
+}

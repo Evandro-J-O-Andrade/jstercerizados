@@ -1,0 +1,38 @@
+{
+  "slug": "direitos-trabalhistas-orientacoes-gerais",
+  "title": "Direitos trabalhistas: como consultar informações confiáveis",
+  "category": "Legislação e Direitos",
+  "description": "Orientações para interpretar dúvidas trabalhistas usando fontes oficiais e profissionais qualificados.",
+  "intro": "Informações trabalhistas exigem atenção ao tipo de contrato, à categoria profissional e às regras vigentes. Um conteúdo educativo pode ajudar a formular perguntas, mas não substitui orientação jurídica.",
+  "sections": [
+    [
+      "Identifique o vínculo e o contexto",
+      "Antes de comparar situações, verifique a natureza do vínculo, a atividade e os documentos aplicáveis. Regras específicas podem existir para determinadas categorias ou contratos."
+    ],
+    [
+      "Consulte legislação e canais oficiais",
+      "Prefira textos normativos atualizados, orientações governamentais e canais institucionais. Notícias e redes sociais podem omitir exceções ou usar normas desatualizadas."
+    ],
+    [
+      "Guarde documentos e registros",
+      "Contrato, contracheques, comunicações e comprovantes podem ser importantes para esclarecer dúvidas. Cuide da privacidade e não publique documentos pessoais em espaços abertos."
+    ],
+    [
+      "Diferencie orientação de aconselhamento jurídico",
+      "Perguntas sobre direitos concretos devem ser analisadas por profissionais habilitados ou canais de atendimento competentes, levando em conta as circunstâncias específicas."
+    ],
+    [
+      "Evite conteúdos com promessas simplistas",
+      "Desconfie de afirmações absolutas sem contexto ou fonte. Ao compartilhar informação, registre a data da consulta e o endereço oficial correspondente."
+    ]
+  ],
+  "cta": {
+    "label": "Conhecer orientações de carreira",
+    "href": "/blog"
+  },
+  "status": "DRAFT",
+  "type": "BlogPosting",
+  "canonical_candidate": "https://jsempregos.com.br/blog/direitos-trabalhistas-orientacoes-gerais",
+  "banner_reference": "referencias-visuais-recortadas/card-blog-legislacao-trabalhista.webp",
+  "requires_editorial_approval": true
+}

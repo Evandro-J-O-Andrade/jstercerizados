@@ -1,0 +1,106 @@
+[
+  {
+    "route": "/vagas",
+    "file": "/images/heroes-institucionais/vagas-oportunidades-profissionais.webp",
+    "alt_suggestion": "Profissional em ambiente corporativo, em cena ilustrativa de oportunidades de carreira",
+    "keywords": [
+      "vagas",
+      "emprego",
+      "carreira",
+      "oportunidades"
+    ],
+    "width": 1600,
+    "height": 388,
+    "source": "AI-generated illustrative image, not actual J&S staff/clients",
+    "sha256": "fe26ade7869a39216d00914a7ec7b127ef3d37d9b382116d09113e6d2d9e0faa"
+  },
+  {
+    "route": "/servicos",
+    "file": "/images/heroes-institucionais/servicos-equipes-operacionais.webp",
+    "alt_suggestion": "Equipe ilustrativa de serviços de portaria, limpeza e operações",
+    "keywords": [
+      "servicos",
+      "facilities",
+      "portaria",
+      "limpeza"
+    ],
+    "width": 1600,
+    "height": 388,
+    "source": "AI-generated illustrative image, not actual J&S staff/clients",
+    "sha256": "f32405b1dfa03425ba956a0b6eb1b7f0ea94d396d232e4d0fe0c170f75d74091"
+  },
+  {
+    "route": "/empresas",
+    "file": "/images/heroes-institucionais/empresas-rh-solucoes.webp",
+    "alt_suggestion": "Profissionais em reunião de negócios e gestão de pessoas",
+    "keywords": [
+      "empresas",
+      "rh",
+      "recrutamento",
+      "gestao"
+    ],
+    "width": 1600,
+    "height": 388,
+    "source": "AI-generated illustrative image, not actual J&S staff/clients",
+    "sha256": "56d98e8b87dcf8ad23a0a87508ad233eeed450ddd74adf5c35a7aa42617d6e44"
+  },
+  {
+    "route": "/empresas/conteudos",
+    "file": "/images/heroes-institucionais/recrutamento-entrevista-profissional.webp",
+    "alt_suggestion": "Entrevista profissional em ambiente corporativo",
+    "keywords": [
+      "recrutamento",
+      "gestao",
+      "entrevista",
+      "conteudos-empresas"
+    ],
+    "width": 1600,
+    "height": 388,
+    "source": "AI-generated illustrative image, not actual J&S staff/clients",
+    "sha256": "a1cf925068116cfed0a71750cae25dbcb73ddc73004ea12f7600dfb26b55879c"
+  },
+  {
+    "route": "/cursos",
+    "file": "/images/heroes-institucionais/cursos-formacao-profissional.webp",
+    "alt_suggestion": "Pessoa estudando e desenvolvendo competências profissionais",
+    "keywords": [
+      "cursos",
+      "qualificacao",
+      "formacao",
+      "carreira"
+    ],
+    "width": 1600,
+    "height": 388,
+    "source": "AI-generated illustrative image, not actual J&S staff/clients",
+    "sha256": "3389ce9fbb0085bfa9456f669676311c36306ea8c363e4d6e696c7d094890e5b"
+  },
+  {
+    "route": "/noticias",
+    "file": "/images/heroes-institucionais/noticias-mercado-de-trabalho.webp",
+    "alt_suggestion": "Profissional de jornalismo em ambiente de redação",
+    "keywords": [
+      "noticias",
+      "jornal",
+      "mercado-de-trabalho"
+    ],
+    "width": 1600,
+    "height": 388,
+    "source": "AI-generated illustrative image, not actual J&S staff/clients",
+    "sha256": "66743b8f2efe100ff78d2baddcd6d4f7816d7cc239f8b01829a9c3f5a216eb5c"
+  },
+  {
+    "route": "/blog",
+    "file": "/images/heroes-institucionais/blog-carreira-conteudo-profissional.webp",
+    "alt_suggestion": "Entrevista profissional em ambiente de escritório",
+    "keywords": [
+      "blog",
+      "carreira",
+      "entrevista",
+      "conteudos-profissionais"
+    ],
+    "width": 1600,
+    "height": 460,
+    "source": "AI-generated illustrative image, not actual J&S staff/clients",
+    "sha256": "bbca28c4fc2acdaca8be276c8bcf946a4ae2260dcbbeb6e07ced10b71c39e656"
+  }
+]

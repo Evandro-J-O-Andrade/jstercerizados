@@ -1,0 +1,5 @@
+PRIMEIRO: copie e cole o PROMPT_PARA_KILO.txt no Kilo.
+O Codex já implementou partes do portal; não reimplementar.
+Extraia este ZIP em TEMP, compare e integre os 7 WebPs nos componentes EXISTENTES.
+Comprovar com screenshot e img.currentSrc/naturalWidth.
+Commit LOCAL é permitido após revisão; sem push/deploy/migration remota.

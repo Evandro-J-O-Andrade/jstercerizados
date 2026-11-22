@@ -1,0 +1,207 @@
+{
+  "stage": 1,
+  "total_assets": 20,
+  "note": "São 20 arquivos WebP; 14 cenas originais e 6 variações/reenquadramentos, não 20 cenas independentes. Fotos ilustrativas, não registros reais de empresas.",
+  "assets": [
+    {
+      "index": 1,
+      "path": "auxiliar-de-laminacao/insider-01-aplicacao-laminado.webp",
+      "category": "auxiliar-de-laminacao",
+      "purpose": "insider",
+      "source": "imagem gerada",
+      "width": 1536,
+      "height": 1024,
+      "alt": "Imagem ilustrativa de auxiliar de laminacao"
+    },
+    {
+      "index": 2,
+      "path": "auxiliar-de-laminacao/insider-02-painel-mdf.webp",
+      "category": "auxiliar-de-laminacao",
+      "purpose": "insider",
+      "source": "imagem gerada",
+      "width": 1672,
+      "height": 941,
+      "alt": "Imagem ilustrativa de auxiliar de laminacao"
+    },
+    {
+      "index": 3,
+      "path": "auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+      "category": "auxiliar-de-laminacao",
+      "purpose": "card",
+      "source": "imagem gerada",
+      "width": 1365,
+      "height": 1024,
+      "alt": "Imagem ilustrativa de auxiliar de laminacao"
+    },
+    {
+      "index": 4,
+      "path": "auxiliar-de-laminacao/insider-03-laminadora.webp",
+      "category": "auxiliar-de-laminacao",
+      "purpose": "insider",
+      "source": "imagem gerada",
+      "width": 1536,
+      "height": 1024,
+      "alt": "Imagem ilustrativa de auxiliar de laminacao"
+    },
+    {
+      "index": 5,
+      "path": "auxiliar-de-laminacao/insider-04-operador.webp",
+      "category": "auxiliar-de-laminacao",
+      "purpose": "insider",
+      "source": "imagem gerada",
+      "width": 1535,
+      "height": 1024,
+      "alt": "Imagem ilustrativa de auxiliar de laminacao"
+    },
+    {
+      "index": 6,
+      "path": "auxiliar-de-laminacao/hero-auxiliar-de-laminacao.webp",
+      "category": "auxiliar-de-laminacao",
+      "purpose": "hero",
+      "source": "imagem gerada",
+      "width": 1672,
+      "height": 941,
+      "alt": "Imagem ilustrativa de auxiliar de laminacao"
+    },
+    {
+      "index": 7,
+      "path": "recrutamento-selecao/hero-recrutamento-selecao.webp",
+      "category": "recrutamento-selecao",
+      "purpose": "hero",
+      "source": "imagem gerada",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de recrutamento selecao"
+    },
+    {
+      "index": 8,
+      "path": "portaria-controle-acesso/hero-portaria-controle-acesso.webp",
+      "category": "portaria-controle-acesso",
+      "purpose": "hero",
+      "source": "imagem gerada",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de portaria controle acesso"
+    },
+    {
+      "index": 9,
+      "path": "auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp",
+      "category": "auxiliar-de-laminacao",
+      "purpose": "banner",
+      "source": "imagem gerada",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de auxiliar de laminacao"
+    },
+    {
+      "index": 10,
+      "path": "gestao-operacional/hero-gestao-operacional.webp",
+      "category": "gestao-operacional",
+      "purpose": "hero",
+      "source": "imagem gerada",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de gestao operacional"
+    },
+    {
+      "index": 11,
+      "path": "facilities-limpeza/hero-facilities-limpeza.webp",
+      "category": "facilities-limpeza",
+      "purpose": "hero",
+      "source": "imagem gerada",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de facilities limpeza"
+    },
+    {
+      "index": 12,
+      "path": "institucional/banner-vagas-profissionais.webp",
+      "category": "institucional",
+      "purpose": "banner",
+      "source": "imagem gerada",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de institucional"
+    },
+    {
+      "index": 13,
+      "path": "producao-industrial/hero-producao-industrial.webp",
+      "category": "producao-industrial",
+      "purpose": "hero",
+      "source": "imagem gerada",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de producao industrial"
+    },
+    {
+      "index": 14,
+      "path": "auxiliar-de-laminacao/insider-05-processo-laminacao.webp",
+      "category": "auxiliar-de-laminacao",
+      "purpose": "insider",
+      "source": "imagem gerada",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de auxiliar de laminacao"
+    },
+    {
+      "index": 15,
+      "path": "gestao-operacional/insider-01-equipe-operacional.webp",
+      "category": "gestao-operacional",
+      "purpose": "insider",
+      "source": "imagem gerada (variação reutilizada/reenquadrada)",
+      "width": 2172,
+      "height": 724,
+      "alt": "Imagem ilustrativa de gestao operacional"
+    },
+    {
+      "index": 16,
+      "path": "recrutamento-selecao/card-recrutamento-selecao.webp",
+      "category": "recrutamento-selecao",
+      "purpose": "card",
+      "source": "imagem gerada (variação reutilizada/reenquadrada)",
+      "width": 965,
+      "height": 724,
+      "alt": "Imagem ilustrativa de recrutamento selecao"
+    },
+    {
+      "index": 17,
+      "path": "portaria-controle-acesso/card-portaria-controle-acesso.webp",
+      "category": "portaria-controle-acesso",
+      "purpose": "card",
+      "source": "imagem gerada (variação reutilizada/reenquadrada)",
+      "width": 965,
+      "height": 724,
+      "alt": "Imagem ilustrativa de portaria controle acesso"
+    },
+    {
+      "index": 18,
+      "path": "facilities-limpeza/card-facilities-limpeza.webp",
+      "category": "facilities-limpeza",
+      "purpose": "card",
+      "source": "imagem gerada (variação reutilizada/reenquadrada)",
+      "width": 965,
+      "height": 724,
+      "alt": "Imagem ilustrativa de facilities limpeza"
+    },
+    {
+      "index": 19,
+      "path": "gestao-operacional/card-gestao-operacional.webp",
+      "category": "gestao-operacional",
+      "purpose": "card",
+      "source": "imagem gerada (variação reutilizada/reenquadrada)",
+      "width": 965,
+      "height": 724,
+      "alt": "Imagem ilustrativa de gestao operacional"
+    },
+    {
+      "index": 20,
+      "path": "producao-industrial/card-producao-industrial.webp",
+      "category": "producao-industrial",
+      "purpose": "card",
+      "source": "imagem gerada (variação reutilizada/reenquadrada)",
+      "width": 965,
+      "height": 724,
+      "alt": "Imagem ilustrativa de producao industrial"
+    }
+  ]
+}

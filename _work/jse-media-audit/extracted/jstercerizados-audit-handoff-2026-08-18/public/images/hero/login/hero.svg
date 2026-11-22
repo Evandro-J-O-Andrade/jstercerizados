@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="gl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050914" />
+      <stop offset="100%" stop-color="#0a0f23" />
+    </linearGradient>
+    <radialGradient id="gr" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="hsl(43,74%,40%)" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="hsl(43,74%,40%)" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#gl)" />
+  <rect width="1920" height="1080" fill="url(#gr)" />
+  <g opacity="0.08">
+    <circle cx="960" cy="540" r="220" fill="hsl(43,74%,40%)" />
+    <circle cx="500" cy="700" r="100" fill="hsl(43,74%,40%)" opacity="0.5" />
+    <circle cx="1500" cy="350" r="140" fill="hsl(43,74%,40%)" opacity="0.4" />
+  </g>
+  <g transform="translate(700 540)" text-anchor="middle">
+    <rect x="-350" y="-120" width="700" height="240" rx="32" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+    <text x="0" y="-20" fill="rgba(255,255,255,0.9)" font-family="system-ui" font-size="42" font-weight="600">Acesso da Equipe</text>
+    <text x="0" y="25" fill="hsl(43,74%,50%)" font-family="system-ui" font-size="24" font-weight="400">Painel Administrativo JR RH</text>
+  </g>
+</svg>

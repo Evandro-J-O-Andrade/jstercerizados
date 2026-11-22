@@ -1,0 +1,48 @@
+{
+  "version": "1.0.0",
+  "notes": "Fotografias ilustrativas, sem informações de vaga gravadas na imagem. Slugs de asset são categorias ilustrativas; somente a vaga de laminação foi fornecida. Não gerar jobs adicionais.",
+  "assets": [
+    {
+      "path": "/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+      "width": 1600,
+      "height": 900,
+      "altSuggested": "institucional/banner vagas profissionais sem texto"
+    },
+    {
+      "path": "/images/vagas/auxiliar-de-laminacao/hero-auxiliar-de-laminacao-industria.webp",
+      "width": 980,
+      "height": 960,
+      "altSuggested": "auxiliar de laminacao/hero auxiliar de laminacao industria"
+    },
+    {
+      "path": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+      "width": 800,
+      "height": 800,
+      "altSuggested": "auxiliar de laminacao/card auxiliar de laminacao"
+    },
+    {
+      "path": "/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+      "width": 768,
+      "height": 512,
+      "altSuggested": "recrutamento selecao/card recrutamento selecao"
+    },
+    {
+      "path": "/images/vagas/facilities-limpeza/card-facilities-limpeza.webp",
+      "width": 768,
+      "height": 512,
+      "altSuggested": "facilities limpeza/card facilities limpeza"
+    },
+    {
+      "path": "/images/vagas/gestao-operacional/card-gestao-operacional.webp",
+      "width": 768,
+      "height": 512,
+      "altSuggested": "gestao operacional/card gestao operacional"
+    },
+    {
+      "path": "/images/vagas/portaria-controle-acesso/card-portaria-controle-acesso.webp",
+      "width": 768,
+      "height": 512,
+      "altSuggested": "portaria controle acesso/card portaria controle acesso"
+    }
+  ]
+}

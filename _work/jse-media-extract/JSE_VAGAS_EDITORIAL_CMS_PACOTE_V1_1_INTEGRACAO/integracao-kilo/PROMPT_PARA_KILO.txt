@@ -1,0 +1,72 @@
+# KILO — EXECUTAR A INTEGRAÇÃO REAL DO ZIP J&S VAGAS NA MAIN (P0)
+
+## CONTEXTO E RESULTADO OBRIGATÓRIO
+O Codex JÁ construiu o portal premium `/vagas`, a mini landing `/vagas/:slug`, os cards, os fallbacks e parte do SEO. O pacote ZIP gerado anteriormente NÃO foi integrado/comprovado: o código pode existir, mas as sete imagens não aparecerem nas páginas. A SUA TAREFA É INTEGRAR AS FOTOGRAFIAS REAIS DO ZIP À IMPLEMENTAÇÃO EXISTENTE, aperfeiçoar o layout editorial do BODY e demonstrar no navegador o resultado. NÃO construir outro portal, não recriar VacancyCard/VagaDetalhe/serviços que já funcionam e não alterar Home cinematográfica, Navbar, Footer, Login, PublicLayout, CORE, Auth, RBAC, dashboards ou CMS.
+
+Trabalhar exclusivamente na worktree real `C:\NewWaveProjetos\jrtercerisados`, branch `main`. Existem muitos commits locais e alterações não consolidadas/possivelmente concorrentes; preservar tudo. `origin/main` pode estar atrás. Ler `AGENTS.md`, `.kilo/agent/00-diretriz-permanente.md` e os contratos relevantes ANTES de editar. COMMIT LOCAL TEMÁTICO permitido após revisão e testes; PROIBIDO git push, force push, deploy, migrations, SQL ou escrita remota no Supabase sem autorização. Sem git reset/clean/checkout destrutivo, sem git add -A ou staging de arquivos privados. Não apagar ZIPs/assets originais nem aceitar indiscriminadamente as deleções existentes.
+
+## 1. ABRIR O ZIP E CONFERIR CADA ARQUIVO (OBRIGATÓRIO)
+O ZIP fornecido ao usuário é `JSE_VAGAS_EDITORIAL_CMS_PACOTE_V1_1_INTEGRACAO.zip`. Localize o ZIP onde o usuário o salvou. Extraia-o SOMENTE para uma pasta temporária (fora do repo) e leia:
+- `integracao-kilo/PROMPT_PARA_KILO.txt` (este documento)
+- `integracao-kilo/LEIA_PRIMEIRO.txt`
+- `media-manifest.json`
+- `src/components/vagas-editorial/{VacancyEditorial.tsx,mediaRegistry.ts,types.ts,vacancy-editorial.css}`
+- `VAGA_AUXILIAR_LAMINACAO_PENDENTE_REVISAO.json` (HISTÓRICO, NÃO executar/sem seed)
+- todas as imagens em `public/images/vagas/**`.
+As duas imagens em `integracao-kilo/REFERENCIA_NAO_PUBLICAR_*` POSSUEM TEXTO e NÃO podem ser usadas em hero ou card; são somente referência visual. As fotografias WebP abaixo foram inspecionadas, não contêm títulos/salários impressos. O banner possui detalhe gráfico dourado, sem lettering.
+Registre na resposta os sete paths do ZIP e seus destinos efetivos no repositório; não diga que 'integrou' se apenas abriu/copiou arquivos.
+
+## 2. COPIAR SOMENTE OS SETE ASSETS WEBP (SEM SOBRESCREVER O TRABALHO EXISTENTE)
+Conferir checksum/nome/tamanho e conflito de cada arquivo na worktree. Copiar para equivalentes em `public/images/vagas/` quando ausentes, mantendo versionamento e sem renomeação aleatória:
+A) `institucional/banner-vagas-profissionais-sem-texto.webp` — hero de `/vagas`; 1600×900
+B) `auxiliar-de-laminacao/hero-auxiliar-de-laminacao-industria.webp` — mini landing da vaga; 980×960
+C) `auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp` — card da vaga; 800×800
+D) `recrutamento-selecao/card-recrutamento-selecao.webp` — categoria de recrutamento; 768×512
+E) `facilities-limpeza/card-facilities-limpeza.webp` — categoria facilities/limpeza; 768×512
+F) `gestao-operacional/card-gestao-operacional.webp` — categoria gestão; 768×512
+G) `portaria-controle-acesso/card-portaria-controle-acesso.webp` — categoria portaria; 768×512
+Não usar foto de função incompatível como se fosse a vaga real. Imagens ilustrativas não representam local de trabalho ou empregador específico.
+
+## 3. COMPARAR IMPLEMENTAÇÃO DO CODEX — NÃO DUPLICAR COMPONENTES OU REGISTRY
+Abrir/inspecionar o estado LOCAL ATUAL de:
+`src/pages/Vagas.tsx`, `src/pages/VagaDetalhe.tsx`, `src/components/vagas/VacancyCard.tsx`, `src/components/vagas/vacancyVisual.ts`, `src/config/mediaCatalog.ts`, `src/hooks/useJobs.ts`, `src/repositories/jobs.repository.ts`, arquivos do dashboard de Vagas e SEO/prerender aplicáveis. Verificar se já existe `src/components/vagas-editorial/` no repo e se está importado. O ZIP traz componentes/estilos DE REFERÊNCIA, não arquivos para sobrescrever cegamente.
+Atenção: relatórios recentes confirmam componentes `VacancyCard`/`vacancyVisual` já operantes, Abarca Móveis ligada à vaga de Auxiliar de Laminação e SEO/JobPosting corrigido; conservar isso. O `mediaRegistry.ts` da versão inicial foi apontado como não importado (código morto). RECONCILIAR: integrar mapa dos assets NO resolver canônico `vacancyVisual.ts` OU integrar o registry mediante reutilização, mas NUNCA deixar dois resolvers concorrentes. Documentar qual ficou canônico e remover dependência morta somente após identificar usos.
+
+## 4. IMAGENS VISÍVEIS DE VERDADE (ACEITE CENTRAL)
+A página `/vagas` deve exibir o banner do ZIP no topo da área de conteúdo (não como Home global), título e busca/filtros em React/HTML, área de vagas reais com cards e imagens, e sidebar contendo: Divulgar Vaga (`/empresas/divulgar-vaga`), Banco de Talentos, artigos publicados do Blog, cursos reais ou estado honesto, redes sociais oficiais e compartilhamento.
+Na vaga EXISTENTE de slug `auxiliar-de-laminacao-poa-2026-11` (Abarca Móveis, conforme relatórios atuais), usar as duas fotografias `auxiliar-de-laminacao/*.webp` como mídia ilustrativa de card e mini landing quando não houver imagem específica já aprovada pelo CMS. Não criar nova vaga e NÃO executar o JSON histórico como seed. Confirmar no banco/contrato atual qual imagem tem prioridade; se já houver mídia real explicitamente vinculada, não a sobrescrever sem decisão — nesse caso demonstrar pelo menos o fallback/categoria e explicar o motivo. Preservar logo/autorização/identidade Abarca conforme código e dados existentes.
+Nos cards de outras funções: usar as fotografias corretas de categoria SOMENTE quando mapeamento de área/função comprovado; não fazer `slug.includes` amplo e ambíguo. Hierarquia recomendada: mídia específica publicada/autorizada da vaga > fotografia aprovada da categoria > logo autorizado da empresa (se apropriado à composição) > fallback institucional neutro. Manter confidencialidade explícita e não mostrar nome/logo da empresa quando sigiloso.
+Hero de detalhe com foto limpa e texto HTML sobre superfície contrastada (ou coluna adjacente); corpo com descrição/requisitos/benefícios reais, cards relacionados, CTA Candidatar-se e fluxo de upload existente SEM falso sucesso. Nunca colocar texto em cima de imagem contendo texto. Não inventar salários/benefícios/status. Links reais e CMS preparados para mídia configurável por vaga/tenant.
+
+## 5. NÃO CORTAR AS FOTOS / DARK-LIGHT / RESPONSIVO
+Inspecionar enquadramento no navegador, não só CSS. O hero da laminação é 980×960: em banner horizontal com `object-fit:cover` pode cortar capacete e braços. Preferir composição dupla (foto `object-fit:contain` numa coluna + fundo/gradiente) ou `aspect-ratio` adequado para preservar pessoa inteira; nunca cortar rosto, capacete, mãos ou EPI. Banner institucional 1600×900 deve preservar trabalhadores à direita e deixar espaço legível para texto à esquerda. No mobile empilhar texto e fotografia em elementos separados para evitar corte; cards com altura controlada e foco por asset. Validar 390/768/1366/1920 em light/dark, zoom 100% e 200%, sem overflow, contraste WCAG AA, sem texto branco sobre fundo claro. Respeitar `prefers-reduced-motion` e `alt` contextual.
+
+## 6. SEO E MEDIA_ASSETS
+Usar nomes descritivos existentes, URL estável, dimensões e `alt` contextual de acordo com a foto de fato: exemplo laminação = 'Profissionais de indústria com EPIs em área de laminação'; banner puramente decorativo pode usar `alt=""` quando todo conteúdo já está no HTML. Registrar no código/catálogo a relação slug/área/asset/`alt`/foco; deixar caminho para o CMS/Bunker (`media_assets`, `alt_text`, `title`, `description`, `entity_type=job`, `entity_id`, `tenant_id`) substituir imagens sem editar o React.
+Não modificar objetos remotos. Preservar canonical, `JobPosting` e o `og:image` JPEG/PNG compatível já corrigido no código; não reintroduzir SVG/WebP de preview social não compatível. Garantir que sitemap/prerender e texto visível reflitam a MESMA vaga publicada e autorizada; não indexar rascunhos/expiradas/privados.
+
+## 7. CANDIDATURA/CMS — PRESERVAR, NÃO FINGIR FUNCIONALIDADE
+Manter os fluxos reais recentes do Codex (login, cadastro, WhatsApp quando permitido) e avisos honestos. Não retornar 'Candidatura enviada' sem INSERT comprovado; não criar bucket público para currículos, não liberar `anon` na RLS, não usar `service_role` no navegador. CRUD de vagas/recrutamento permanece no módulo atual. Não implementar outro CMS; integrar futura configuração de heros/cards ao esquema aprovado sem migrations remotas.
+
+## 8. TESTE AUTOMATIZADO + PROVA VISUAL (OBRIGATÓRIO)
+Criar/ajustar teste permanente para:
+- `/vagas`: hero usa EXATAMENTE `/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp`; arquivo existe, imagem carrega (`complete`, `naturalWidth>0`), aparece visível (computed, bounding box, opacity, sem overlay escondendo).
+- Card Auxiliar de Laminação: ao haver publicação/visibilidade legítima, URL correta e foto do ZIP `card-auxiliar-de-laminacao.webp` conforme política de precedência.
+- Detalhe laminação: imagem do ZIP `hero-auxiliar-de-laminacao-industria.webp` quando não existir imagem primária aprovada, e rosto/capacete não cortados em screenshots.
+- Mapeamento semântica/fallback sem imagem errada, confidencialidade, alt e CTAs.
+- 390/768/1366/1920 dark/light em `/vagas` e `/vagas/auxiliar-de-laminacao-poa-2026-11`; screenshot de hero + início dos cards e sessão do detalhe; abrir as capturas e revisar visualmente, não apenas salvar.
+- Arquivos retornam 200 e MIME correto; `img.naturalWidth>0`, URL/`currentSrc` e contraste real.
+Rodar TypeScript, ESLint dos arquivos alterados, Vitest direcionado, Playwright, `npm run build`, `npm run seo:validate`, `npm run seo:audit`. Se dados/servidor falharem, registrar bloqueio, não maquiar testes.
+
+## 9. GIT LOCAL E RELATÓRIO
+Depois de provas visuais e gates verdes, revisar segredo/artefatos/diff e CRIAR COMMIT LOCAL TEMÁTICO, com `git add` seletivo dos arquivos realmente corrigidos e das fotos. Não versionar `dist`, `.env*`, dumps, ZIPs de referência e 129 deleções pendentes sem triagem. NÃO PUSH, NÃO DEPLOY, NÃO MODIFICAR SUPABASE REMOTO.
+Resposta final curta, mas com EVIDÊNCIA:
+1) local do ZIP extraído;
+2) sete arquivos de imagem presentes com paths reais;
+3) quais componentes EXISTENTES foram alterados (sem código duplicado);
+4) screenshots revisadas com hero/card/mini landing e temas;
+5) resultados e logs dos testes;
+6) SHA do commit local (ou bloqueio objetivo);
+7) confirmação de que não houve push/deploy/SQL remoto.
+
+A ENTREGA NÃO É 'portal implementado' EM TEXTO: é o mesmo portal existente, agora exibindo de fato as fotografias do pacote sem corte nem textos impressos, com navegação, conteúdo e CMS intactos.

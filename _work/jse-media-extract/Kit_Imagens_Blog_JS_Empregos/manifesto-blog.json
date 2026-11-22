@@ -1,0 +1,78 @@
+{
+  "marca": "JS Empregos — referência enviada pelo usuário",
+  "observacao": "Artes editoriais; não constituem posts publicados no Supabase. Associe ao conteúdo real usando URL/MediaAsset.",
+  "itens": [
+    {
+      "tema": "curriculo",
+      "titulo": "Como fazer um currículo que se destaque",
+      "slug_proposto": "como-fazer-um-curriculo-que-se-destaque",
+      "cover": "/images/blog/curriculo/capa.webp",
+      "thumbnail": "/images/blog/curriculo/card.webp",
+      "gallery": [
+        "/images/blog/curriculo/galeria/alternativa-01.webp"
+      ],
+      "status": "arte editorial, publicacao no banco pendente",
+      "alt": "Imagem editorial JS Empregos: Como fazer um currículo que se destaque"
+    },
+    {
+      "tema": "entrevista",
+      "titulo": "Como se preparar para uma entrevista de emprego",
+      "slug_proposto": "como-se-preparar-para-uma-entrevista-de-emprego",
+      "cover": "/images/blog/entrevista/capa.webp",
+      "thumbnail": "/images/blog/entrevista/card.webp",
+      "gallery": [
+        "/images/blog/entrevista/galeria/alternativa-01.webp"
+      ],
+      "status": "arte editorial, publicacao no banco pendente",
+      "alt": "Imagem editorial JS Empregos: Como se preparar para uma entrevista de emprego"
+    },
+    {
+      "tema": "primeiro-emprego",
+      "titulo": "Como conseguir o primeiro emprego",
+      "slug_proposto": "como-conseguir-o-primeiro-emprego",
+      "cover": "/images/blog/primeiro-emprego/capa.webp",
+      "thumbnail": "/images/blog/primeiro-emprego/card.webp",
+      "gallery": [
+        "/images/blog/primeiro-emprego/galeria/alternativa-01.webp"
+      ],
+      "status": "arte editorial, publicacao no banco pendente",
+      "alt": "Imagem editorial JS Empregos: Como conseguir o primeiro emprego"
+    },
+    {
+      "tema": "processo-seletivo",
+      "titulo": "Erros que eliminam candidatos no processo seletivo",
+      "slug_proposto": "erros-que-eliminam-candidatos-no-processo-seletivo",
+      "cover": "/images/blog/processo-seletivo/capa.webp",
+      "thumbnail": "/images/blog/processo-seletivo/card.webp",
+      "gallery": [
+        "/images/blog/processo-seletivo/galeria/alternativa-01.webp"
+      ],
+      "status": "arte editorial, publicacao no banco pendente",
+      "alt": "Imagem editorial JS Empregos: Erros que eliminam candidatos no processo seletivo"
+    },
+    {
+      "tema": "linkedin",
+      "titulo": "Como usar o LinkedIn para encontrar vagas",
+      "slug_proposto": "como-usar-o-linkedin-para-encontrar-vagas",
+      "cover": "/images/blog/linkedin/capa.webp",
+      "thumbnail": "/images/blog/linkedin/card.webp",
+      "gallery": [
+        "/images/blog/linkedin/galeria/alternativa-01.webp"
+      ],
+      "status": "arte editorial, publicacao no banco pendente",
+      "alt": "Imagem editorial JS Empregos: Como usar o LinkedIn para encontrar vagas"
+    },
+    {
+      "tema": "cursos",
+      "titulo": "Cursos e qualificação para crescer na carreira",
+      "slug_proposto": "cursos-e-qualificacao-para-crescer-na-carreira",
+      "cover": "/images/blog/cursos/capa.webp",
+      "thumbnail": "/images/blog/cursos/card.webp",
+      "gallery": [
+        "/images/blog/cursos/galeria/alternativa-01.webp"
+      ],
+      "status": "arte editorial, publicacao no banco pendente",
+      "alt": "Imagem editorial JS Empregos: Cursos e qualificação para crescer na carreira"
+    }
+  ]
+}

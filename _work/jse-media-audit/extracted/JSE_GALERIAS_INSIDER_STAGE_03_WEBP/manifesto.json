@@ -1,0 +1,585 @@
+{
+  "version": "stage03-gallery-2026-11-20",
+  "total_imagens": 25,
+  "fotos_ineditas": "3 fotografias + 4 cenas extraidas de composicao nova",
+  "reaproveitadas": "demais arquivos do acervo anteriormente gerado; editados/normalizados",
+  "arquivos": [
+    {
+      "categoria": "laminacao",
+      "arquivo": "galerias/laminacao/insider-01-processo-operador.webp",
+      "alt_sugerido": "Operador com proteção auditiva aplicando laminado de madeira em máquina industrial",
+      "largura": 1500,
+      "altura": 844,
+      "bytes": 131236,
+      "sha256": "3507bd6206c629e3c2f0f6d6cfaf1ea8e11a82b44c4dc1ddf4910f1fb09633c8",
+      "origem": "nova-geracao",
+      "fonte": "a_realistic_high_resolution_photo_of_a_woodworking.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "laminacao",
+      "arquivo": "galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+      "alt_sugerido": "Profissional conduzindo lâmina de revestimento em equipamento de laminação",
+      "largura": 1500,
+      "altura": 844,
+      "bytes": 137252,
+      "sha256": "85e6eb22f8eddeafbe0aab1c16e4dc7bb7b5077d36cff7b7747fa9036c05ba87",
+      "origem": "nova-geracao",
+      "fonte": "a_wide_realistic_photo_of_a_woodworking_furniture.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "laminacao",
+      "arquivo": "galerias/laminacao/insider-03-linha-de-laminacao.webp",
+      "alt_sugerido": "Trabalhador acompanhando processo de laminação em fábrica de móveis",
+      "largura": 1500,
+      "altura": 844,
+      "bytes": 135162,
+      "sha256": "9b282bc706435e402f55f600f88d9553a2cceba4de1d9cbac2f206f2f6ccc914",
+      "origem": "nova-geracao",
+      "fonte": "a_wide_well_lit_industrial_factory_woodworking_pl.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "laminacao",
+      "arquivo": "galerias/laminacao/insider-04-cena-1.webp",
+      "alt_sugerido": "Operador conduzindo painel laminado entre cilindros metálicos",
+      "largura": 836,
+      "altura": 470,
+      "bytes": 49552,
+      "sha256": "79426a6cd223c7366e42e6a9a1d9b2a200e29e647e024437cf4b3ce8e6d0371b",
+      "origem": "nova-geracao-cena-recortada",
+      "fonte": "a_realistic_industrial_furniture_woodworking_facto.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "laminacao",
+      "arquivo": "galerias/laminacao/insider-05-cena-2.webp",
+      "alt_sugerido": "Máquinas e pilhas de painéis em linha de produção moveleira",
+      "largura": 836,
+      "altura": 470,
+      "bytes": 80516,
+      "sha256": "08f18da92a455207d7b4c4c9efc9db5e75e772b68d5fcbeee03ddb43b2d516ae",
+      "origem": "nova-geracao-cena-recortada",
+      "fonte": "a_realistic_industrial_furniture_woodworking_facto.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "laminacao",
+      "arquivo": "galerias/laminacao/insider-06-cena-3.webp",
+      "alt_sugerido": "Equipe de produção manipulando painéis de madeira",
+      "largura": 836,
+      "altura": 471,
+      "bytes": 59964,
+      "sha256": "b1a203b312cb16f74ca5c549ea119bb759c0eb4cbedb6724846a20c1b6a77aa0",
+      "origem": "nova-geracao-cena-recortada",
+      "fonte": "a_realistic_industrial_furniture_woodworking_facto.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "laminacao",
+      "arquivo": "galerias/laminacao/insider-07-cena-4.webp",
+      "alt_sugerido": "Montagem de móvel de madeira com ferramentas industriais",
+      "largura": 836,
+      "altura": 471,
+      "bytes": 49938,
+      "sha256": "e14d60277d3ce0160b2cfb9a642759e8d5dc98346c8a60691834d76a2cca090b",
+      "origem": "nova-geracao-cena-recortada",
+      "fonte": "a_realistic_industrial_furniture_woodworking_facto.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "producao-marcenaria",
+      "arquivo": "galerias/producao-marcenaria/insider-01-linha-de-producao.webp",
+      "alt_sugerido": "Colaborador e área de operação em fábrica industrial",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 44706,
+      "sha256": "46901896283d04c4b3253208b8f2ec40b0c46bb617c5ada08962581b50e4640e",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:producao-industrial/hero-producao-industrial.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "producao-marcenaria",
+      "arquivo": "galerias/producao-marcenaria/insider-02-operador-de-producao.webp",
+      "alt_sugerido": "Profissional de produção em ambiente industrial",
+      "largura": 965,
+      "altura": 724,
+      "bytes": 56390,
+      "sha256": "73163d05e95edfb6a0ca53b2fb945b679b38b89dd89b0994262df3da44dbd316",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:producao-industrial/card-producao-industrial.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "producao-marcenaria",
+      "arquivo": "galerias/producao-marcenaria/insider-03-operador-madeira.webp",
+      "alt_sugerido": "Trabalhador manipulando painel de madeira em linha de acabamento",
+      "largura": 1500,
+      "altura": 1000,
+      "bytes": 120020,
+      "sha256": "8bf3ffd9f78b4a6d1cec32fbb6cd026fa8c089635f5432a25e8b42866d1c0ef7",
+      "origem": "reaproveitamento-original",
+      "fonte": "a_high_quality_realistic_photo_of_a_woodworking_f.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "producao-marcenaria",
+      "arquivo": "galerias/producao-marcenaria/insider-04-painel-de-mdf.webp",
+      "alt_sugerido": "Operador de marcenaria preparando painel para acabamento",
+      "largura": 1500,
+      "altura": 1000,
+      "bytes": 136644,
+      "sha256": "deaca88a5216ea38daa401c4f89cb913e7b73ae7b4d0991d99dd46968f09807f",
+      "origem": "reaproveitamento-original",
+      "fonte": "a_high_quality_realistic_photo_of_a_woodworking_c.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "administrativo-rh",
+      "arquivo": "galerias/administrativo-rh/insider-01-escritorio-organizado.webp",
+      "alt_sugerido": "Profissional administrativa trabalhando em computador em escritório",
+      "largura": 1274,
+      "altura": 822,
+      "bytes": 61962,
+      "sha256": "ee0791545d053ff2d9920fcaa8577cba4744c99f665f4d798b612de4518aefb5",
+      "origem": "reaproveitamento-original",
+      "fonte": "a_professional_office_scene_a_modern_open_office.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "administrativo-rh",
+      "arquivo": "galerias/administrativo-rh/insider-02-selecao-de-candidatos.webp",
+      "alt_sugerido": "Entrevista profissional entre recrutadora e candidato em escritório",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 48898,
+      "sha256": "8bd413c71452294b2c5c77e7a6bbdff7624a2095cb66514ca121a66e2442de42",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:recrutamento-selecao/hero-recrutamento-selecao.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "administrativo-rh",
+      "arquivo": "galerias/administrativo-rh/insider-03-recrutadora.webp",
+      "alt_sugerido": "Profissional de recrutamento durante entrevista de emprego",
+      "largura": 965,
+      "altura": 724,
+      "bytes": 43266,
+      "sha256": "748553c43efb0681f0757d533a086e1660f63c8ed723135c1a07684e12a1f969",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:recrutamento-selecao/card-recrutamento-selecao.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "administrativo-rh",
+      "arquivo": "galerias/administrativo-rh/insider-04-equipe-corporativa.webp",
+      "alt_sugerido": "Equipe de profissionais de diferentes áreas reunida em escritório",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 51272,
+      "sha256": "0b9f22045d3736f02525412ab2943a5d8f0f7573c2abf41d14a3677ff463a48b",
+      "origem": "reaproveitamento-original",
+      "fonte": "a_wide_polished_professional_photo_in_a_modern_of.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "administrativo-rh",
+      "arquivo": "galerias/administrativo-rh/insider-05-atividade-administrativa.webp",
+      "alt_sugerido": "Profissional realizando tarefas administrativas em estação de trabalho",
+      "largura": 960,
+      "altura": 640,
+      "bytes": 37704,
+      "sha256": "d580429a14e226fcccfd22f6ecf8bfe27c4a4ecd24f3007573bd0c607c303d62",
+      "origem": "reaproveitamento-stage02-original",
+      "fonte": "z2:images/administrativo/insider-01-administrativo.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "limpeza-facilities",
+      "arquivo": "galerias/limpeza-facilities/insider-01-limpeza-de-superficie.webp",
+      "alt_sugerido": "Profissional higienizando superfície em instalação comercial",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 43932,
+      "sha256": "a8ddf2af689c411b9fb4e445bfb620e6f2abc96d40bb1aa7e49dfd34e98b0e62",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:facilities-limpeza/hero-facilities-limpeza.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "limpeza-facilities",
+      "arquivo": "galerias/limpeza-facilities/insider-02-equipamentos-de-higienizacao.webp",
+      "alt_sugerido": "Auxiliar de limpeza com equipamentos de proteção em ambiente corporativo",
+      "largura": 965,
+      "altura": 724,
+      "bytes": 72532,
+      "sha256": "205ae782f348f6ffabbc77e4b8ffc7ffcde5283a5e2b4da56f48253588eacd3f",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:facilities-limpeza/card-facilities-limpeza.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "limpeza-facilities",
+      "arquivo": "galerias/limpeza-facilities/insider-03-limpeza-corporativa.webp",
+      "alt_sugerido": "Trabalhadora limpando bancada em ambiente de escritório",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 46348,
+      "sha256": "1a531f8379ef58c20e02fb0247c1100376f455773d6001fcc12d985fbea45a0a",
+      "origem": "reaproveitamento-original",
+      "fonte": "a_wide_professional_realistic_photo_in_a_modern.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "portaria-seguranca",
+      "arquivo": "galerias/portaria-seguranca/insider-01-portaria-entrada.webp",
+      "alt_sugerido": "Controlador de acesso em entrada de prédio corporativo",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 30480,
+      "sha256": "f09c180555439c65ff0cab8ed6bc4b401a34486bda9d18e7150f4d853d94e5d8",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:portaria-controle-acesso/hero-portaria-controle-acesso.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "portaria-seguranca",
+      "arquivo": "galerias/portaria-seguranca/insider-02-controle-de-acesso.webp",
+      "alt_sugerido": "Profissional de portaria em posto de controle de entrada",
+      "largura": 965,
+      "altura": 724,
+      "bytes": 49828,
+      "sha256": "5c6536ed698ecb5e54a94e460de3492bbf0204b9db6e9d8ec4e2beb3a05de606",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:portaria-controle-acesso/card-portaria-controle-acesso.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "portaria-seguranca",
+      "arquivo": "galerias/portaria-seguranca/insider-03-vigilancia-na-portaria.webp",
+      "alt_sugerido": "Vigilante em uniforme próximo a catracas de acesso",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 32190,
+      "sha256": "46949665bb9f59db4a32d0b157268321c1a8ff0edc4c5f934618bcc403eb3fb8",
+      "origem": "reaproveitamento-original",
+      "fonte": "a_realistic_high_quality_photo_banner_a_wide_ho.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "operacional-logistica",
+      "arquivo": "galerias/operacional-logistica/insider-01-supervisao-de-estoque.webp",
+      "alt_sugerido": "Supervisor com tablet acompanhando operação em armazém",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 41778,
+      "sha256": "665fb85976d5d4a7123907941d471b20280348e9a9c7841e781847283749ad3e",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:gestao-operacional/hero-gestao-operacional.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "operacional-logistica",
+      "arquivo": "galerias/operacional-logistica/insider-02-equipe-operacional.webp",
+      "alt_sugerido": "Profissional de gestão operacional em ambiente de trabalho",
+      "largura": 965,
+      "altura": 724,
+      "bytes": 61052,
+      "sha256": "2c91351a7eba998725f95b309ef2612f542440689c018061f8a3b89d67511e29",
+      "origem": "reaproveitamento-stage01",
+      "fonte": "z1:gestao-operacional/card-gestao-operacional.webp",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    },
+    {
+      "categoria": "operacional-logistica",
+      "arquivo": "galerias/operacional-logistica/insider-03-gestao-de-armazem.webp",
+      "alt_sugerido": "Equipe de logística acompanhando tarefas em armazém",
+      "largura": 1122,
+      "altura": 724,
+      "bytes": 43470,
+      "sha256": "fea20ae1d5ac9afcd0900a0a9a049e2a596b4fc971595f67c6827afe80f88379",
+      "origem": "reaproveitamento-original",
+      "fonte": "a_wide_cinematic_high_resolution_photo_in_a_mode.png",
+      "aprovacao": "revisao_editorial",
+      "tipo": "insider"
+    }
+  ],
+  "vagas": [
+    {
+      "slug": "auxiliar-de-laminacao-poa-2026-11",
+      "categorias_candidatas": [
+        "laminacao",
+        "producao-marcenaria"
+      ],
+      "assets_sugeridos": [
+        "galerias/laminacao/insider-01-processo-operador.webp",
+        "galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+        "galerias/laminacao/insider-03-linha-de-laminacao.webp",
+        "galerias/laminacao/insider-04-cena-1.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "auxiliar-de-producao-oportunidade-1",
+      "categorias_candidatas": [
+        "producao-marcenaria",
+        "laminacao"
+      ],
+      "assets_sugeridos": [
+        "galerias/laminacao/insider-01-processo-operador.webp",
+        "galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+        "galerias/laminacao/insider-03-linha-de-laminacao.webp",
+        "galerias/laminacao/insider-04-cena-1.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "auxiliar-de-producao-oportunidade-2",
+      "categorias_candidatas": [
+        "producao-marcenaria",
+        "laminacao"
+      ],
+      "assets_sugeridos": [
+        "galerias/laminacao/insider-01-processo-operador.webp",
+        "galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+        "galerias/laminacao/insider-03-linha-de-laminacao.webp",
+        "galerias/laminacao/insider-04-cena-1.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "auxiliar-de-producao-oportunidade-3",
+      "categorias_candidatas": [
+        "producao-marcenaria",
+        "laminacao"
+      ],
+      "assets_sugeridos": [
+        "galerias/laminacao/insider-01-processo-operador.webp",
+        "galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+        "galerias/laminacao/insider-03-linha-de-laminacao.webp",
+        "galerias/laminacao/insider-04-cena-1.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "consultor-de-vendas-hibrido",
+      "categorias_candidatas": [
+        "administrativo-rh"
+      ],
+      "assets_sugeridos": [
+        "galerias/administrativo-rh/insider-01-escritorio-organizado.webp",
+        "galerias/administrativo-rh/insider-02-selecao-de-candidatos.webp",
+        "galerias/administrativo-rh/insider-03-recrutadora.webp",
+        "galerias/administrativo-rh/insider-04-equipe-corporativa.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "assistente-administrativo-remoto",
+      "categorias_candidatas": [
+        "administrativo-rh"
+      ],
+      "assets_sugeridos": [
+        "galerias/administrativo-rh/insider-01-escritorio-organizado.webp",
+        "galerias/administrativo-rh/insider-02-selecao-de-candidatos.webp",
+        "galerias/administrativo-rh/insider-03-recrutadora.webp",
+        "galerias/administrativo-rh/insider-04-equipe-corporativa.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "analista-de-sistemas-sr",
+      "categorias_candidatas": [],
+      "assets_sugeridos": [],
+      "status": "sem-imagem-compativel",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "analista-de-rh",
+      "categorias_candidatas": [
+        "administrativo-rh"
+      ],
+      "assets_sugeridos": [
+        "galerias/administrativo-rh/insider-01-escritorio-organizado.webp",
+        "galerias/administrativo-rh/insider-02-selecao-de-candidatos.webp",
+        "galerias/administrativo-rh/insider-03-recrutadora.webp",
+        "galerias/administrativo-rh/insider-04-equipe-corporativa.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "desenvolvedor-react",
+      "categorias_candidatas": [],
+      "assets_sugeridos": [],
+      "status": "sem-imagem-compativel",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "auxiliar-de-expedicao",
+      "categorias_candidatas": [
+        "operacional-logistica"
+      ],
+      "assets_sugeridos": [
+        "galerias/operacional-logistica/insider-01-supervisao-de-estoque.webp",
+        "galerias/operacional-logistica/insider-02-equipe-operacional.webp",
+        "galerias/operacional-logistica/insider-03-gestao-de-armazem.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "auxiliar-administrativo",
+      "categorias_candidatas": [
+        "administrativo-rh"
+      ],
+      "assets_sugeridos": [
+        "galerias/administrativo-rh/insider-01-escritorio-organizado.webp",
+        "galerias/administrativo-rh/insider-02-selecao-de-candidatos.webp",
+        "galerias/administrativo-rh/insider-03-recrutadora.webp",
+        "galerias/administrativo-rh/insider-04-equipe-corporativa.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "lider-de-producao",
+      "categorias_candidatas": [
+        "producao-marcenaria",
+        "operacional-logistica"
+      ],
+      "assets_sugeridos": [
+        "galerias/producao-marcenaria/insider-01-linha-de-producao.webp",
+        "galerias/producao-marcenaria/insider-02-operador-de-producao.webp",
+        "galerias/producao-marcenaria/insider-03-operador-madeira.webp",
+        "galerias/producao-marcenaria/insider-04-painel-de-mdf.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "assistente-de-compras",
+      "categorias_candidatas": [
+        "administrativo-rh"
+      ],
+      "assets_sugeridos": [
+        "galerias/administrativo-rh/insider-01-escritorio-organizado.webp",
+        "galerias/administrativo-rh/insider-02-selecao-de-candidatos.webp",
+        "galerias/administrativo-rh/insider-03-recrutadora.webp",
+        "galerias/administrativo-rh/insider-04-equipe-corporativa.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "mecanico-industrial",
+      "categorias_candidatas": [],
+      "assets_sugeridos": [],
+      "status": "sem-imagem-compativel",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "eletricista-de-instalacao",
+      "categorias_candidatas": [],
+      "assets_sugeridos": [],
+      "status": "sem-imagem-compativel",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "auxiliar-de-marcenaria",
+      "categorias_candidatas": [
+        "producao-marcenaria",
+        "laminacao"
+      ],
+      "assets_sugeridos": [
+        "galerias/laminacao/insider-01-processo-operador.webp",
+        "galerias/laminacao/insider-02-alimentacao-da-laminadora.webp",
+        "galerias/laminacao/insider-03-linha-de-laminacao.webp",
+        "galerias/laminacao/insider-04-cena-1.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "auxiliar-de-limpeza",
+      "categorias_candidatas": [
+        "limpeza-facilities"
+      ],
+      "assets_sugeridos": [
+        "galerias/limpeza-facilities/insider-01-limpeza-de-superficie.webp",
+        "galerias/limpeza-facilities/insider-02-equipamentos-de-higienizacao.webp",
+        "galerias/limpeza-facilities/insider-03-limpeza-corporativa.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "pintor-i",
+      "categorias_candidatas": [],
+      "assets_sugeridos": [],
+      "status": "sem-imagem-compativel",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "ajudante-geral",
+      "categorias_candidatas": [
+        "producao-marcenaria",
+        "operacional-logistica"
+      ],
+      "assets_sugeridos": [
+        "galerias/producao-marcenaria/insider-01-linha-de-producao.webp",
+        "galerias/producao-marcenaria/insider-02-operador-de-producao.webp",
+        "galerias/producao-marcenaria/insider-03-operador-madeira.webp",
+        "galerias/producao-marcenaria/insider-04-painel-de-mdf.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    },
+    {
+      "slug": "analista-rh-folha-de-pagamento",
+      "categorias_candidatas": [
+        "administrativo-rh"
+      ],
+      "assets_sugeridos": [
+        "galerias/administrativo-rh/insider-01-escritorio-organizado.webp",
+        "galerias/administrativo-rh/insider-02-selecao-de-candidatos.webp",
+        "galerias/administrativo-rh/insider-03-recrutadora.webp",
+        "galerias/administrativo-rh/insider-04-equipe-corporativa.webp"
+      ],
+      "status": "pendente-revisao",
+      "observacao": "imagens ilustrativas por categoria; nao sao fotos do empregador"
+    }
+  ]
+}

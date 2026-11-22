@@ -1,0 +1,20 @@
+# Rotinas de Facilities
+
+**Status: proposta de conteúdo, não curso disponível no banco.**
+
+Rotinas de suporte, planejamento operacional, comunicação entre equipes, checklists e padrões de qualidade.
+
+## O que o aluno poderá conhecer
+
+- Fundamentos e terminologia da área.
+- Procedimentos e exemplos de aplicação na rotina.
+- Comunicação, ética, acessibilidade e responsabilidade.
+- Exercícios e atividades a especificar por instrutor habilitado.
+
+![Imagem de apoio](/images/cursos/facilities-operacoes/capa.webp)
+
+## Antes de publicar e vender
+
+Verificar autoria, carga horária, aulas, avaliação, preço, instrutor, validade do acesso, regras do certificado, enquadramento legal e política de pagamento. Exibir apenas dados reais no catálogo.
+
+Não liberar aulas por estado do frontend; o backend deve comprovar matrícula/autorização e pagamentos quando aplicável.

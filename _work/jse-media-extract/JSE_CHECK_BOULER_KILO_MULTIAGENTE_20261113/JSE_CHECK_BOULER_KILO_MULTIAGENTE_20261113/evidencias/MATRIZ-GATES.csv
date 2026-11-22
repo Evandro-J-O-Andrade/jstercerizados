@@ -1,0 +1,8 @@
+gate,agent,component,route_or_operation,identity,tenant,permission,db_query_or_table,expected,actual,status,proof,blocking_issue
+G1,AG01-AG02,portal_candidato,/candidato,candidato,tenant_context,candidates.self.read,,AUTHORIZED,,PENDING,,
+G2,AG03,candidate_sidebar,/candidato/*,candidato,tenant_context,per_route,candidate_portal_modules,authorized_links,,PENDING,,
+G3,AG04,candidate_crud,/candidato/curriculo,candidato,tenant_context,candidates.self.update,candidates,persist_after_reload,,PENDING,,
+G4,AG05,companies_update,/dashboard/empresas,tenant_admin,tenant_context,companies.update,companies,authorized_update,,PENDING,,
+G5,AG06,media_private_document,/candidato/documentos,candidato,tenant_context,candidate_documents.create,candidate_documents,secure_upload,,PENDING,,
+G6,AG07,other_cells,/dashboard/*,roles,tenant_context,per_cell,CellRegistry,authorized_modules,,PENDING,,
+G7,AG08,qa_all,tests,multiple,multiple,multiple,Playwright,GO_NO_GO,,PENDING,,

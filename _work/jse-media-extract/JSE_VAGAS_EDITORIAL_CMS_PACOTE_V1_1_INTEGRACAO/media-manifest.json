@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "notes": "São 7 imagens ilustrativas sem lettering. Estas entradas não criam vagas e não sobrescrevem media_assets do CMS. Alt contextual depende do uso: usar alt=\"\" quando decorativa.",
+  "assets": [
+    {
+      "path": "/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp",
+      "width": 1600,
+      "height": 900,
+      "altSuggested": "Fotografia ilustrativa de profissionais de portaria, atendimento e indústria",
+      "purpose": "hero-decorativo",
+      "focalPointSuggested": "center 42%",
+      "fitStrategySuggested": "contain-no-mobile"
+    },
+    {
+      "path": "/images/vagas/auxiliar-de-laminacao/hero-auxiliar-de-laminacao-industria.webp",
+      "width": 980,
+      "height": 960,
+      "altSuggested": "Equipe de profissionais com equipamentos de proteção em ambiente industrial",
+      "purpose": "hero-vaga",
+      "focalPointSuggested": "center 35%",
+      "fitStrategySuggested": "contain"
+    },
+    {
+      "path": "/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp",
+      "width": 800,
+      "height": 800,
+      "altSuggested": "Profissional industrial com capacete de segurança acompanhado de equipe",
+      "purpose": "card-vaga",
+      "focalPointSuggested": "center 24%",
+      "fitStrategySuggested": "contain-or-cover-focal"
+    },
+    {
+      "path": "/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp",
+      "width": 768,
+      "height": 512,
+      "altSuggested": "Profissionais de recrutamento entrevistando uma candidata",
+      "purpose": "card-categoria",
+      "focalPointSuggested": "center 45%",
+      "fitStrategySuggested": "cover"
+    },
+    {
+      "path": "/images/vagas/facilities-limpeza/card-facilities-limpeza.webp",
+      "width": 768,
+      "height": 512,
+      "altSuggested": "Equipe de limpeza e conservação em ambiente profissional",
+      "purpose": "card-categoria",
+      "focalPointSuggested": "center 50%",
+      "fitStrategySuggested": "cover"
+    },
+    {
+      "path": "/images/vagas/gestao-operacional/card-gestao-operacional.webp",
+      "width": 768,
+      "height": 512,
+      "altSuggested": "Equipe de gestão operacional analisando indicadores em reunião",
+      "purpose": "card-categoria",
+      "focalPointSuggested": "center 45%",
+      "fitStrategySuggested": "cover"
+    },
+    {
+      "path": "/images/vagas/portaria-controle-acesso/card-portaria-controle-acesso.webp",
+      "width": 768,
+      "height": 512,
+      "altSuggested": "Profissional de portaria orientando colaboradores em acesso corporativo",
+      "purpose": "card-categoria",
+      "focalPointSuggested": "center 45%",
+      "fitStrategySuggested": "cover"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+PACOTE J&S VAGAS EDITORIAL + CMS V1 | 18/11/2026
+Conteúdo: componentes React TSX e CSS isolado, WebP fotográficos sem texto, mídia canônica, declaração separada da vaga Auxiliar de Laminação, e prompt completo para Kilo.
+Copie arquivos em staging temporário, leia, compare com o repositório antes de integrar. A worktree principal do usuário não está montada aqui: não é patch automático nem validação do banco atual.
+IMPORTANTE: somente Auxiliar de Laminação é uma vaga apresentada pelo usuário. Outras imagens são referências genéricas de profissões e NÃO representam vagas existentes.
+A arte de WhatsApp é evidência de descrição da vaga, NÃO imagem para card nem hero: não reutilize texto nela.
+NÃO executar commit/push/deploy/migration remota. NÃO mexer na Home cinematográfica, navbar, footer ou shell.
+PRÉ-REQUISITO: o Kilo deve adaptar tipo PublicVacancy ao mapper real de jobs e conectar formulário ao backend real de candidatura após revisão de segurança, com campos de origem validados.

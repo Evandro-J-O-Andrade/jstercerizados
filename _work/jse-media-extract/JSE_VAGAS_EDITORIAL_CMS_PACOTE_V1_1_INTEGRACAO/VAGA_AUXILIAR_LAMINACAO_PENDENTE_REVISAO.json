@@ -1,0 +1,19 @@
+{
+  "status": "PENDING_VERIFICATION_NOT_TO_PUBLISH",
+  "title": "Auxiliar de Laminação",
+  "suggestedSlug": "auxiliar-de-laminacao",
+  "locationClaimFromFlyer": "Poá/SP",
+  "salaryClaimFromFlyer": "R$ 2.100,00 + benefícios",
+  "scheduleClaimFromFlyer": "Segunda a sexta-feira, das 7h às 17h",
+  "benefitsClaimFromFlyer": [
+    "Vale-transporte",
+    "Cesta básica",
+    "Refeição no local"
+  ],
+  "contactClaimFromFlyer": {
+    "email": "selecao@jsempregos.com.br",
+    "phone": "(11) 96838-0592"
+  },
+  "evidence": "Cartaz fornecido pelo usuário em 18/11/2026; dados sujeitos à validação com responsável antes de cadastrar/publicar",
+  "action": "Validar vaga e existência no Supabase. Se não existir, criar via CRUD autorizado mantendo origem/auditoria, sem seed SQL, nunca apenas adicionando ao array de frontend."
+}
