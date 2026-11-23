@@ -217,7 +217,8 @@
   "skills": {
     "paths": [
       "C:\\NewWaveProjetos\\jrtercerisados",
-      "C:\\NewWaveProjetos\\jrtercerisados\\.claude"
+      "C:\\NewWaveProjetos\\jrtercerisados\\.claude",
+      "C:\\NewWaveProjetos\\jrtercerisados\\.agents"
     ]
   },
   "model": "kilo/kilo-auto/free",
