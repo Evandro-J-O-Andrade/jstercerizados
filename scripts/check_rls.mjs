@@ -1,5 +1,5 @@
 import { Client } from 'pg';
-const c = new Client({ connectionString: 'postgresql://postgres:' + encodeURIComponent('@An2907081831') + '@db.okxqfyoqbhcmflpurfrw.supabase.co:5432/postgres' });
+const c = new Client({ connectionString: process.env.DATABASE_URL });
 (async () => {
   await c.connect();
   for (const t of ['candidates','candidate_skills','candidate_experiences','candidate_education','candidate_courses','candidate_languages','candidate_documents','applications']) {

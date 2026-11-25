@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
@@ -24,7 +25,12 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMobileNav } from '@/contexts/MobileNavContext';
 import { IMAGES } from '@/config/images';
-import { COMPANY, SOCIAL_LINKS, WHATSAPP_MESSAGES, getWhatsAppUrl } from '@/config';
+import {
+  COMPANY,
+  SOCIAL_LINKS,
+  WHATSAPP_MESSAGES,
+  getWhatsAppUrl,
+} from '@/config';
 import {
   PUBLIC_PRIMARY_NAV,
   PUBLIC_DRAWER_SECTIONS,
@@ -40,7 +46,13 @@ const itemVariants = {
 };
 
 const TikTokIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" {...props}>
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    width="1em"
+    height="1em"
+    {...props}
+  >
     <path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
   </svg>
 );
@@ -77,9 +89,28 @@ export function Navbar() {
   useEffect(() => {
     if (isOpen) {
       previousFocusRef.current = document.activeElement as HTMLElement;
-      setTimeout(() => document.getElementById('mobile-drawer-close')?.focus(), 0);
+      document.body.style.overflow = 'hidden';
+      // Foco síncrono no botão de fechar antes de qualquer ocultação de
+      // ancestral, para evitar "Blocked aria-hidden because descendant
+      // retained focus".
+      const closeBtn = document.getElementById('mobile-drawer-close');
+      if (closeBtn) {
+        closeBtn.focus();
+      } else {
+        setTimeout(
+          () => document.getElementById('mobile-drawer-close')?.focus(),
+          0,
+        );
+      }
     } else {
-      previousFocusRef.current?.focus();
+      document.body.style.overflow = '';
+      // Só restaura o foco se o elemento ainda estiver visível e focável.
+      if (
+        previousFocusRef.current &&
+        previousFocusRef.current.offsetParent !== null
+      ) {
+        previousFocusRef.current.focus();
+      }
     }
   }, [isOpen]);
 
@@ -97,8 +128,10 @@ export function Navbar() {
     return () => query.removeEventListener('change', sync);
   }, [closeMenu]);
 
+  // Sincroniza transparência do header no scroll (somente desktop).
   useEffect(() => {
     const handleScroll = (): void => setScrolled(window.scrollY > 20);
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -157,278 +190,312 @@ export function Navbar() {
     exit: { opacity: 0, x: '100%', transition: { duration: 0.3 } },
   };
 
-  return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
-      className={cn(
-        'bg-background fixed top-0 right-0 left-0 z-50 isolate shadow-lg transition-shadow duration-300',
-        scrolled && 'shadow-xl',
+  // O drawer é renderizado via portal direto no document.body para
+  // separar seu contexto de composição do header (que recebe
+  // backdrop-blur no scroll). Assim o drawer permanece 100% sólido,
+  // independente do estado scrolled do cabeçalho.
+  const drawerContent = (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="jse-nav-backdrop overlay-backdrop fixed inset-0 z-[55]"
+            onClick={closeMenu}
+            aria-hidden="true"
+          />
+          <motion.div
+            key="mobile-drawer"
+            ref={(el) => {
+              drawerRef.current = el;
+              drawerFocusRef.current = el;
+            }}
+            onKeyDown={handleDrawerKeyDown}
+            variants={drawerVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="jse-nav-drawer overlay-panel border-border fixed top-0 right-0 z-[60] h-full w-[85%] max-w-md border-l shadow-xl"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+          >
+            <div className="flex items-center justify-between p-4">
+              <span className="text-foreground text-lg font-semibold">
+                Menu
+              </span>
+              <Button
+                id="mobile-drawer-close"
+                variant="ghost"
+                size="icon"
+                onClick={closeMenu}
+                aria-label="Fechar menu"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+
+            <nav
+              aria-label="Navegação completa"
+              className="flex flex-col gap-2 px-3 py-1"
+            >
+              <div className="space-y-1">
+                <p className="text-primary mb-2 text-xs font-bold tracking-wider uppercase">
+                  Navegação
+                </p>
+                {PUBLIC_PRIMARY_NAV.map(({ label, href, icon: Icon }) => (
+                  <motion.div key={`drawer-${label}`} variants={itemVariants}>
+                    <Link
+                      to={href}
+                      onClick={closeMenu}
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200',
+                        isActivePath(location.pathname, href)
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      {label}
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+
+              {PUBLIC_DRAWER_SECTIONS.map((section) => (
+                <MobileAccordion
+                  key={section.title}
+                  title={section.title}
+                  links={section.items}
+                  onClose={closeMenu}
+                />
+              ))}
+
+              <div className="space-y-1 pt-1">
+                <p className="text-primary mb-2 text-xs font-bold tracking-wider uppercase">
+                  Ações
+                </p>
+                <motion.div variants={itemVariants}>
+                  <Link
+                    to={PUBLIC_PRIMARY_ACTIONS.cadastrarCurriculo}
+                    onClick={closeMenu}
+                    className="bg-primary text-primary-foreground block rounded-lg px-3 py-2 text-center text-sm font-medium"
+                  >
+                    Cadastrar Currículo
+                  </Link>
+                </motion.div>
+                <motion.div variants={itemVariants}>
+                  <Link
+                    to={isAuthenticated ? '/dashboard' : '/login'}
+                    onClick={closeMenu}
+                    className="text-muted-foreground hover:bg-muted hover:text-foreground block rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                  >
+                    {isAuthenticated ? 'Meu Painel' : 'Entrar'}
+                  </Link>
+                </motion.div>
+              </div>
+            </nav>
+
+            <div className="border-border mt-3.5 border-t px-4 py-6">
+              <p className="text-muted-foreground mb-4 text-xs font-semibold tracking-wider uppercase">
+                Redes Sociais
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <motion.a
+                  href={getWhatsAppUrl(
+                    COMPANY.whatsapp,
+                    WHATSAPP_MESSAGES.whatsappButton,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{ scale: 1.1 }}
+                  className="bg-primary text-primary-foreground flex h-10 w-10 items-center justify-center rounded-full transition-colors"
+                  aria-label="WhatsApp"
+                >
+                  <Phone className="h-5 w-5" />
+                </motion.a>
+                <SocialLink href={SOCIAL_LINKS.instagram} label="Instagram">
+                  <Instagram className="h-5 w-5" />
+                </SocialLink>
+                <SocialLink href={SOCIAL_LINKS.facebook} label="Facebook">
+                  <Facebook className="h-5 w-5" />
+                </SocialLink>
+                <SocialLink href={SOCIAL_LINKS.linkedin} label="LinkedIn">
+                  <Linkedin className="h-5 w-5" />
+                </SocialLink>
+                <SocialLink href={SOCIAL_LINKS.youtube} label="YouTube">
+                  <Youtube className="h-5 w-5" />
+                </SocialLink>
+                <SocialLink href={SOCIAL_LINKS.tiktok} label="TikTok">
+                  <TikTokIcon className="h-5 w-5" />
+                </SocialLink>
+              </div>
+            </div>
+          </motion.div>
+        </>
       )}
-    >
-      {/*
-        Dois modos por largura ÚTIL da barra (container query em
-        `src/styles/navbar-modes.css`), não por breakpoint de viewport:
+    </AnimatePresence>
+  );
+
+  return (
+    <>
+      <motion.header
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
+        className={cn(
+          'jse-navbar-header fixed top-0 right-0 left-0 z-50 shadow-lg transition-shadow duration-300',
+          scrolled && 'jse-navbar-header--scrolled shadow-xl',
+        )}
+      >
+        {/*
+        Dois modos por largura de viewport (media queries em
+        `src/styles/navbar-modes.css`), não por container query:
           - < 1230px -> hamburger + drawer completo;
           - 1230px+  -> ícones + rótulos + CTAs com rótulos.
+        Quando a tela diminui, os itens agrupam até virar hamburger.
         O limite vem da soma medida (marca 204 + menu 715 + CTAs 281 + gaps),
         então a troca acontece antes de qualquer colisão.
       */}
-      <div className="jse-navbar-row flex items-center justify-between gap-2 px-4 py-3 sm:px-6 min-[1536px]:px-8 min-[1800px]:px-12">
-        {/*
+        <div className="jse-navbar-row flex items-center justify-between gap-2 px-4 py-3 min-[1536px]:px-8 min-[1800px]:px-12 sm:px-6">
+          {/*
           A marca não é H1: cada página pública tem o seu próprio H1. Manter o
           nome da empresa como H1 faria toda página do portal anunciar o mesmo
           título principal para leitores de tela e buscadores.
         */}
-        <Link to="/" className="flex shrink-0 items-center gap-2.5 pl-1 sm:gap-3 sm:pl-2">
-          <motion.img
-            src={resolvedTheme === 'dark' ? IMAGES.logo.dark : IMAGES.logo.light}
-            alt={COMPANY.name}
-            className="drop-shadow-glow h-10 w-auto shrink-0 sm:h-11 min-[1536px]:h-12 min-[1800px]:h-16"
-            whileHover={{ scale: 1.05 }}
-            loading="eager"
-          />
-          {/*
+          <Link
+            to="/"
+            className="jse-navbar-brand flex shrink-0 items-center gap-2.5 pl-1 sm:gap-3 sm:pl-2"
+          >
+            <motion.img
+              src={
+                resolvedTheme === 'dark' ? IMAGES.logo.dark : IMAGES.logo.light
+              }
+              alt={COMPANY.name}
+              className="drop-shadow-glow h-10 w-auto shrink-0 min-[1536px]:h-12 min-[1800px]:h-16 sm:h-11"
+              whileHover={{ scale: 1.05 }}
+              loading="eager"
+            />
+            {/*
             A marca é intocável: nome completo sempre visível, sem truncar e sem
             sumir em breakpoint nenhum. A navegação é que se adapta — em telas
             estreitas os grupos passam ao drawer completo, e a marca mantém
             `whitespace-nowrap` para nunca virar "J&S Empre...".
           */}
-          <span className="text-foreground text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-xl min-[1536px]:text-2xl min-[1800px]:text-3xl">
-            {COMPANY.brand}
-          </span>
-        </Link>
+            <span className="text-foreground text-lg font-extrabold tracking-tight whitespace-nowrap min-[1536px]:text-2xl min-[1800px]:text-3xl sm:text-xl">
+              {COMPANY.brand}
+            </span>
+          </Link>
 
-        <nav
-          ref={dropdownContainerRef}
-          aria-label="Navegação principal"
-          className="jse-nav-primary"
-        >
-          {PUBLIC_PRIMARY_NAV.map((item) =>
-            item.children ? (
-              <PrimaryDropdown
-                key={item.label}
-                item={item}
-                open={openDropdown === item.label}
-                onToggle={() =>
-                  setOpenDropdown((prev) => (prev === item.label ? null : item.label))
-                }
-                onClose={() => setOpenDropdown(null)}
-              />
-            ) : (
-              <PrimaryLink key={item.label} item={item} />
-            ),
-          )}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label="Alternar tema"
-            className="h-9 w-9"
+          <nav
+            ref={dropdownContainerRef}
+            aria-label="Navegação principal"
+            className="jse-nav-primary"
           >
-            {resolvedTheme === 'light' ? (
-              <Moon className="h-4 w-4" />
-            ) : (
-              <Sun className="h-4 w-4" />
-            )}
-          </Button>
+            {PUBLIC_PRIMARY_NAV.map((item) => {
+              return item.children ? (
+                <PrimaryDropdown
+                  key={item.label}
+                  item={item}
+                  open={openDropdown === item.label}
+                  onToggle={() =>
+                    setOpenDropdown((prev) =>
+                      prev === item.label ? null : item.label,
+                    )
+                  }
+                  onClose={() => setOpenDropdown(null)}
+                />
+              ) : (
+                <PrimaryLink key={item.label} item={item} />
+              );
+            })}
+          </nav>
 
-          {/*
-            Ação primária de cadastro. Ela aparece somente no desktop completo
+          <div className="jse-nav-ctas flex shrink-0 items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label="Alternar tema"
+              className="h-9 w-9"
+            >
+              {resolvedTheme === 'light' ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
+            </Button>
+
+            {/*
+            A ação primária de cadastro. Ela aparece somente no desktop completo
             (container >= 1230px); abaixo disso o drawer oficial oferece
             "Cadastrar Currículo". Não existe modo intermediário somente com ícones.
             A jornada "Quero uma vaga" do hero não substitui este acesso: são
             destinos diferentes (/trabalhe-conosco).
           */}
-          <Button
-            to={PUBLIC_PRIMARY_ACTIONS.cadastrarCurriculo}
-            variant="outline"
-            size="sm"
-            aria-label="Cadastrar Currículo"
-            title="Cadastrar Currículo"
-            className="jse-nav-cta h-9 gap-1.5 px-2 text-xs font-medium"
-          >
-            <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="jse-nav-cta-label">Cadastrar Currículo</span>
-          </Button>
+            <Button
+              to={PUBLIC_PRIMARY_ACTIONS.cadastrarCurriculo}
+              variant="outline"
+              size="sm"
+              aria-label="Cadastrar Currículo"
+              title="Cadastrar Currículo"
+              className="jse-nav-cta h-9 gap-1.5 px-2 text-xs font-medium"
+            >
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="jse-nav-cta-label">Cadastrar Currículo</span>
+            </Button>
 
-          {/*
+            {/*
             O acesso ("Entrar" / "Meu Painel") acompanha o modo desktop; no
             mobile ele vive no drawer, que já oferece os dois destinos.
           */}
-          {isAuthenticated ? (
-            <Link to="/dashboard" aria-label="Meu Painel" className="jse-nav-cta">
-              <Button
-                variant="primary"
-                size="sm"
-                className="h-9 gap-1.5 px-2 text-xs font-medium"
+            {isAuthenticated ? (
+              <Link
+                to="/dashboard"
+                aria-label="Meu Painel"
+                className="jse-nav-cta"
               >
-                <LayoutDashboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="jse-nav-cta-label">Meu Painel</span>
-              </Button>
-            </Link>
-          ) : (
-            <Link to="/login" aria-label="Entrar" className="jse-nav-cta">
-              <Button
-                variant="primary"
-                size="sm"
-                className="h-9 gap-1.5 px-2 text-xs font-medium"
-              >
-                <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="jse-nav-cta-label">Entrar</span>
-              </Button>
-            </Link>
-          )}
-
-          <button
-            type="button"
-            onClick={openMenu}
-            aria-expanded={isOpen}
-            aria-label="Abrir menu"
-            className="jse-nav-burger ml-1 shrink-0 items-center justify-center rounded-md p-2 transition-colors hover:bg-muted"
-          >
-            <Menu className="h-6 w-6" />
-          </button>
-        </div>
-      </div>
-
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="jse-nav-backdrop overlay-backdrop fixed inset-0 z-[55]"
-              onClick={closeMenu}
-            />
-            <motion.div
-              key="mobile-drawer"
-              ref={(el) => {
-                drawerRef.current = el;
-                drawerFocusRef.current = el;
-              }}
-              onKeyDown={handleDrawerKeyDown}
-              variants={drawerVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="jse-nav-drawer overlay-panel bg-background fixed top-0 right-0 z-[60] h-full w-[85%] max-w-md overflow-y-auto border-l border-border shadow-xl"
-              style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-            >
-              <div className="flex items-center justify-between p-4">
-                <span className="text-foreground text-lg font-semibold">Menu</span>
                 <Button
-                  id="mobile-drawer-close"
-                  variant="ghost"
-                  size="icon"
-                  onClick={closeMenu}
-                  aria-label="Fechar menu"
+                  variant="primary"
+                  size="sm"
+                  className="h-9 gap-1.5 px-2 text-xs font-medium"
                 >
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-
-              <nav aria-label="Navegação completa" className="flex flex-col gap-2 px-3 py-1">
-                <div className="space-y-1">
-                  <p className="text-primary mb-2 text-xs font-bold tracking-wider uppercase">
-                    Navegação
-                  </p>
-                  {PUBLIC_PRIMARY_NAV.map(({ label, href, icon: Icon }) => (
-                    <motion.div key={`drawer-${label}`} variants={itemVariants}>
-                      <Link
-                        to={href}
-                        onClick={closeMenu}
-                        className={cn(
-                          'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200',
-                          isActivePath(location.pathname, href)
-                            ? 'bg-primary/10 text-primary'
-                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                        )}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                        {label}
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-
-                {PUBLIC_DRAWER_SECTIONS.map((section) => (
-                  <MobileAccordion
-                    key={section.title}
-                    title={section.title}
-                    links={section.items}
-                    onClose={closeMenu}
+                  <LayoutDashboard
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
                   />
-                ))}
+                  <span className="jse-nav-cta-label">Meu Painel</span>
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/login" aria-label="Entrar" className="jse-nav-cta">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="h-9 gap-1.5 px-2 text-xs font-medium"
+                >
+                  <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="jse-nav-cta-label">Entrar</span>
+                </Button>
+              </Link>
+            )}
 
-                <div className="space-y-1 pt-1">
-                  <p className="text-primary mb-2 text-xs font-bold tracking-wider uppercase">
-                    Ações
-                  </p>
-                  <motion.div variants={itemVariants}>
-                    <Link
-                      to={PUBLIC_PRIMARY_ACTIONS.cadastrarCurriculo}
-                      onClick={closeMenu}
-                      className="bg-primary text-primary-foreground block rounded-lg px-3 py-2 text-center text-sm font-medium"
-                    >
-                      Cadastrar Currículo
-                    </Link>
-                  </motion.div>
-                  <motion.div variants={itemVariants}>
-                    <Link
-                      to={isAuthenticated ? '/dashboard' : '/login'}
-                      onClick={closeMenu}
-                      className="text-muted-foreground hover:bg-muted hover:text-foreground block rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-                    >
-                      {isAuthenticated ? 'Meu Painel' : 'Entrar'}
-                    </Link>
-                  </motion.div>
-                </div>
-              </nav>
+            <button
+              type="button"
+              onClick={openMenu}
+              aria-expanded={isOpen}
+              aria-label="Abrir menu"
+              className="jse-nav-burger hover:bg-muted ml-1 shrink-0 items-center justify-center rounded-md p-2 transition-colors"
+            >
+              <Menu className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      </motion.header>
 
-              <div className="border-border mt-3.5 border-t px-4 py-6">
-                <p className="text-muted-foreground mb-4 text-xs font-semibold tracking-wider uppercase">
-                  Redes Sociais
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <motion.a
-                    href={getWhatsAppUrl(COMPANY.whatsapp, WHATSAPP_MESSAGES.whatsappButton)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileHover={{ scale: 1.1 }}
-                    className="bg-primary text-primary-foreground flex h-10 w-10 items-center justify-center rounded-full transition-colors"
-                    aria-label="WhatsApp"
-                  >
-                    <Phone className="h-5 w-5" />
-                  </motion.a>
-                  <SocialLink href={SOCIAL_LINKS.instagram} label="Instagram">
-                    <Instagram className="h-5 w-5" />
-                  </SocialLink>
-                  <SocialLink href={SOCIAL_LINKS.facebook} label="Facebook">
-                    <Facebook className="h-5 w-5" />
-                  </SocialLink>
-                  <SocialLink href={SOCIAL_LINKS.linkedin} label="LinkedIn">
-                    <Linkedin className="h-5 w-5" />
-                  </SocialLink>
-                  <SocialLink href={SOCIAL_LINKS.youtube} label="YouTube">
-                    <Youtube className="h-5 w-5" />
-                  </SocialLink>
-                  <SocialLink href={SOCIAL_LINKS.tiktok} label="TikTok">
-                    <TikTokIcon className="h-5 w-5" />
-                  </SocialLink>
-                </div>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </motion.header>
+      {createPortal(drawerContent, document.body)}
+    </>
   );
 }
 
@@ -509,7 +576,12 @@ function PrimaryDropdown({
           active ? 'text-primary' : 'text-muted-foreground hover:text-primary',
         )}
       >
-        <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+        <ChevronDown
+          className={cn(
+            'h-3.5 w-3.5 transition-transform',
+            open && 'rotate-180',
+          )}
+        />
       </button>
       <AnimatePresence>
         {open && (
@@ -564,7 +636,10 @@ function MobileAccordion({
   );
 
   return (
-    <motion.div variants={itemVariants} className="border-border/50 rounded-xl border p-1">
+    <motion.div
+      variants={itemVariants}
+      className="border-border/50 rounded-xl border p-1"
+    >
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -582,7 +657,10 @@ function MobileAccordion({
             {title}
           </span>
         </span>
-        <motion.span animate={{ rotate: isOpen ? 90 : 0 }} transition={{ duration: 0.2 }}>
+        <motion.span
+          animate={{ rotate: isOpen ? 90 : 0 }}
+          transition={{ duration: 0.2 }}
+        >
           {isOpen ? (
             <X className="text-muted-foreground h-4 w-4" />
           ) : (

@@ -9,14 +9,12 @@ import {
   Search,
   Users,
   Building2,
-  FileText,
   Briefcase,
   Zap,
   CheckCircle2,
   Heart,
   ArrowRight,
   Phone,
-  Wrench,
   Handshake,
 } from 'lucide-react';
 
@@ -39,6 +37,8 @@ import { VacancyCard } from '@/components/vagas/VacancyCard';
 import { HERO_SLIDES } from '@/content/homeHero';
 
 import { SafeImage } from '@/components/ui/SafeImage';
+
+import { ServiceCard } from '@/components/sections/ServiceCard';
 
 import { useCompaniesByType } from '@/hooks/useCompanies';
 
@@ -242,7 +242,7 @@ const facilitiesSolutions = [
 
     href: '/servicos/facilities',
 
-    icon: FileText,
+    imageSlug: 'limpeza',
   },
 
   {
@@ -253,7 +253,7 @@ const facilitiesSolutions = [
 
     href: '/servicos/controle-acesso',
 
-    icon: Shield,
+    imageSlug: 'controle-de-acesso',
   },
 
   {
@@ -264,7 +264,7 @@ const facilitiesSolutions = [
 
     href: '/servicos/portaria',
 
-    icon: Users,
+    imageSlug: 'portaria',
   },
 
   {
@@ -275,7 +275,7 @@ const facilitiesSolutions = [
 
     href: '/servicos/zeladoria-manutencao',
 
-    icon: Wrench,
+    imageSlug: 'zeladoria',
   },
 
   {
@@ -286,7 +286,7 @@ const facilitiesSolutions = [
 
     href: '/servicos/jardinagem',
 
-    icon: Heart,
+    imageSlug: 'jardinagem',
   },
 ];
 
@@ -458,33 +458,24 @@ export default function Home() {
 
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {facilitiesSolutions.map((solution) => (
-              <motion.div
+            {facilitiesSolutions.map((solution, index) => (
+              <ServiceCard
                 key={solution.title}
-
-                variants={staggerItem('up')}
-
-                className="bg-card border-border hover:border-primary/30 rounded-2xl border p-6 text-center transition-all duration-300"
-              >
-                <div className="bg-primary/10 text-primary mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-                  <solution.icon className="h-6 w-6" />
-                </div>
-
-                <h3 className="text-foreground mb-2 text-lg font-semibold">
-                  {solution.title}
-                </h3>
-
-                <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-                  {solution.description}
-                </p>
-
-                <Link to={solution.href}>
-                  <Button variant="outline" size="sm" className="w-full">
-                    Saiba mais
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </motion.div>
+                service={
+                  {
+                    id: solution.href,
+                    title: solution.title,
+                    slug: solution.imageSlug,
+                    shortDescription: solution.description,
+                    description: solution.description,
+                    category: 'facilities',
+                    icon: 'shield',
+                    benefits: [],
+                  } as any
+                }
+                index={index}
+                variant="compact"
+              />
             ))}
           </motion.div>
 
@@ -679,7 +670,7 @@ export default function Home() {
 
               className="text-foreground text-3xl font-bold sm:text-4xl"
             >
-              Por que escolher a J&amp;S
+              Por que escolher a J&S
             </motion.h2>
 
             <motion.p

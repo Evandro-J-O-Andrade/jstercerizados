@@ -11,12 +11,7 @@ import { SERVICE_IMAGE_MAP } from './service-image-map';
  * 5. fallback global (IMAGE_FALLBACKS.global)
  */
 
-export const GALLERY_PLACEHOLDERS = [
-  '/images/servicos/gallery-01.svg',
-  '/images/servicos/gallery-02.svg',
-  '/images/servicos/gallery-03.svg',
-  '/images/servicos/gallery-04.svg',
-] as const;
+export const GALLERY_PLACEHOLDERS: string[] = [];
 
 function isLocalImagePath(p: unknown): p is string {
   if (typeof p !== 'string') return false;
@@ -132,4 +127,80 @@ export function resolveServiceGallery(
 
   // 3. Fallbacks existentes (placeholders) - identificados como placeholders
   return [...GALLERY_PLACEHOLDERS];
+}
+
+/**
+ * Resolve a imagem de banner panorâmico de um serviço.
+ * Prioridade: 1) imagem do serviço (se for caminho local), 2) mapeamento SERVICE_IMAGE_MAP,
+ * 3) fallback global. Nunca retorna SVG genérico como banner.
+ */
+export function resolveServiceBanner(
+  input: unknown,
+  opts?: {
+    slug?: string;
+    fallbackType?: keyof typeof IMAGE_FALLBACKS;
+  },
+): string {
+  // 1. URL/caminho válido vindo do serviço
+  if (isLocalImagePath(input)) {
+    return (input as string).trim();
+  }
+
+  // 2. Mapeamento local por slug
+  if (opts?.slug) {
+    const mapped = SERVICE_IMAGE_MAP[opts.slug];
+    if (mapped?.banner) {
+      return mapped.banner;
+    }
+  }
+
+  // 3. Fallback global
+  return IMAGE_FALLBACKS.global;
+}
+
+/**
+ * Resolve o object-position para a cover de um serviço.
+ * Retorna o valor do mapeamento ou um default sensível ('center 35%' para evitar corte de rostos).
+ */
+export function resolveServiceCoverObjectPosition(opts?: {
+  slug?: string;
+}): string {
+  if (opts?.slug) {
+    const mapped = SERVICE_IMAGE_MAP[opts.slug];
+    if (mapped?.coverObjectPosition) {
+      return mapped.coverObjectPosition;
+    }
+  }
+  return 'center 35%';
+}
+
+/**
+ * Resolve o object-position para o banner de um serviço.
+ */
+export function resolveServiceBannerObjectPosition(opts?: {
+  slug?: string;
+}): string {
+  if (opts?.slug) {
+    const mapped = SERVICE_IMAGE_MAP[opts.slug];
+    if (mapped?.bannerObjectPosition) {
+      return mapped.bannerObjectPosition;
+    }
+  }
+  return 'center 30%';
+}
+
+/**
+ * Resolve object-positions para a galeria de um serviço.
+ * Retorna um mapa de URL -> objectPosition.
+ */
+export function resolveServiceGalleryObjectPositions(opts?: {
+  slug?: string;
+}): Record<string, string> {
+  if (opts?.slug) {
+    const mapped = SERVICE_IMAGE_MAP[opts.slug];
+    if (mapped?.galleryObjectPositions) {
+      return mapped.galleryObjectPositions;
+    }
+  }
+  return {};
 }

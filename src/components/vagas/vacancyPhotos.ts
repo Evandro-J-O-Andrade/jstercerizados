@@ -83,10 +83,21 @@ export function resolveVacancyPhoto(
       photo.purposes.includes(purpose) &&
       photo.source !== excludedSource,
   );
-  const photo =
-    (slug && approved.find((entry) => entry.slugs?.includes(slug))) ||
-    (category && approved.find((entry) => entry.categoryFallback === category)) ||
-    null;
+
+  let photo: VacancyPhoto | null = null;
+  if (slug) {
+    const bySlug = approved.filter((entry) => entry.slugs?.includes(slug));
+    photo =
+      bySlug.find((entry) =>
+        entry.src.toLowerCase().includes(`/${slug}/`.toLowerCase()),
+      ) ??
+      bySlug[0] ??
+      null;
+  }
+  if (!photo && category) {
+    photo =
+      approved.find((entry) => entry.categoryFallback === category) ?? null;
+  }
 
   return { photo, illustrative: photo?.illustrative ?? false };
 }

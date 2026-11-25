@@ -8,6 +8,7 @@ import type {
   Seniority,
 } from '@/modules/recrutamento/types';
 import type { Vaga } from '@/types/common';
+
 import { editorialJobImage, editorialJobImagePurpose } from '@/utils/job-media';
 import {
   canonicalizePublicJobSlug,
@@ -337,8 +338,6 @@ export function usePublicJobsAsVagas(opts?: {
         limit: opts?.limit,
       });
 
-      // Erro de consulta não pode ser confundido com "não há vagas publicadas":
-      // a listagem pública ficaria mentindo por omissão.
       if (result.error) {
         setItems([]);
         setSource('none');
@@ -354,7 +353,7 @@ export function usePublicJobsAsVagas(opts?: {
         setSource('db');
       } else {
         setItems([]);
-        setSource('none');
+        setSource('db');
       }
     } catch (err) {
       setItems([]);
@@ -424,8 +423,9 @@ export function usePublicJobBySlugAsVaga(slug?: string) {
       }
 
       if (result.error) {
-        // Mantém o item anterior visível? Não: sem dado confirmado, o correto é
-        // não afirmar que a vaga existe nem que ela não existe.
+        // Falha de consulta (rede, RLS, PostgREST): não afirmar que a vaga
+        // existe nem que não existe. Oferecer nova tentativa e preservar a URL
+        // canônica para o visitante.
         setItem(null);
         setError(result.error.message || 'Erro ao carregar vaga');
         return;

@@ -20,6 +20,7 @@ export default defineConfig({
       '**/.kilo/**',
       '**/supabase/**',
       '**/audit/**',
+      '**/_work/**',
       '**/js-seo-dinamico/**',
       '**/jse-seo-robusto/**',
     ],

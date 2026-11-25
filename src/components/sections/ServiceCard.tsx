@@ -5,10 +5,15 @@ import { ArrowRight } from 'lucide-react';
 import type { Service } from '@/types/common';
 import { SERVICE_ICONS } from '@/constants/icons';
 import { SafeImage } from '@/components/ui/SafeImage';
+import {
+  resolveServiceCover,
+  resolveServiceCoverObjectPosition,
+} from '@/lib/images/image-resolver';
 
 interface ServiceCardProps {
   service: Service;
   index: number;
+  variant?: 'compact' | 'premium';
 }
 
 const CATEGORY_LABELS: Record<Service['category'], string> = {
@@ -18,13 +23,32 @@ const CATEGORY_LABELS: Record<Service['category'], string> = {
   candidato: 'Para Candidatos',
 };
 
-export function ServiceCard({ service, index }: ServiceCardProps) {
+const CATEGORY_COLORS: Record<Service['category'], string> = {
+  rh: 'bg-primary/10 text-primary border-primary/20',
+  facilities: 'bg-amber/10 text-amber-700 border-amber/20',
+  terceirizacao: 'bg-emerald/10 text-emerald-700 border-emerald/20',
+  candidato: 'bg-violet/10 text-violet-700 border-violet/20',
+};
+
+export function ServiceCard({
+  service,
+  index,
+  variant = 'premium',
+}: ServiceCardProps) {
   const Icon: ComponentType<{ className?: string }> =
     SERVICE_ICONS[service.icon] || SERVICE_ICONS.shield;
+  const categoryColor = CATEGORY_COLORS[service.category] || CATEGORY_LABELS.rh;
+
+  const coverSrc = resolveServiceCover(service.image, { slug: service.slug });
+  const objectPosition = resolveServiceCoverObjectPosition({
+    slug: service.slug,
+  });
+
+  const isCompact = variant === 'compact';
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: isCompact ? 20 : 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{
@@ -32,51 +56,74 @@ export function ServiceCard({ service, index }: ServiceCardProps) {
         ease: [0.25, 0.4, 0.25, 1],
         delay: index * 0.08,
       }}
-      whileHover={{ y: -6, scale: 1.01 }}
-      className="min-h-[320px]"
+      whileHover={isCompact ? { y: -4 } : { y: -6, scale: 1.01 }}
+      className={isCompact ? 'min-h-[260px]' : 'min-h-[320px]'}
     >
       <Link
         to={`/servicos/${service.slug}`}
-        className="group bg-card shadow-premium hover:shadow-glow border-border hover:border-primary/30 focus-visible:ring-primary relative flex h-full flex-col overflow-hidden rounded-3xl border transition-all duration-300 focus-visible:ring-2 focus-visible:outline-none"
+        className={`group bg-card border-border hover:border-primary/30 focus-visible:ring-primary relative flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300 focus-visible:ring-2 focus-visible:outline-none ${isCompact ? 'shadow-sm hover:shadow-md' : 'shadow-premium hover:shadow-glow'} `}
       >
         <div className="bg-primary/10 absolute inset-x-0 top-0 h-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-        <div className="relative h-48 overflow-hidden sm:h-52">
+        <div
+          className={
+            isCompact
+              ? 'relative h-32 overflow-hidden'
+              : 'relative h-48 overflow-hidden sm:h-52'
+          }
+        >
           <SafeImage
-            src={service.image}
+            src={coverSrc}
             alt={service.title}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            style={{ objectFit: 'cover', objectPosition }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-          <div className="absolute right-4 bottom-4 left-4">
-            <span className="bg-primary/90 text-primary-foreground inline-block rounded-full px-3 py-1 text-xs font-medium">
+          <div className="absolute right-3 bottom-3 left-3">
+            <span
+              className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryColor} `}
+            >
               {CATEGORY_LABELS[service.category]}
             </span>
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col p-5">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="bg-primary/10 text-primary flex h-9 w-9 items-center justify-center rounded-xl">
-              <Icon className="h-4 w-4" />
+        <div
+          className={
+            isCompact ? 'flex flex-1 flex-col p-4' : 'flex flex-1 flex-col p-5'
+          }
+        >
+          <div className="mb-2 flex items-center gap-2">
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-lg ${categoryColor.replace('bg-', 'bg-').replace('text-', 'text-').replace('border-', 'border-')} `}
+            >
+              <Icon className={isCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
             </div>
-            <h3 className="text-foreground text-base font-semibold">
+            <h3
+              className={
+                isCompact
+                  ? 'text-foreground text-sm font-semibold'
+                  : 'text-foreground text-base font-semibold'
+              }
+            >
               {service.title}
             </h3>
           </div>
 
-          <p className="text-muted-foreground mb-3 line-clamp-2 flex-1 text-sm">
+          <p
+            className={`text-muted-foreground mb-3 line-clamp-2 flex-1 ${isCompact ? 'text-xs' : 'text-sm'} `}
+          >
             {service.shortDescription || service.description}
           </p>
 
-          <div className="mb-4 min-h-[20px]">
+          <div className="mb-3 min-h-[16px]">
             {service.benefits && service.benefits.length > 0 && (
               <div className="flex flex-wrap gap-1">
-                {service.benefits.slice(0, 3).map((benefit) => (
+                {service.benefits.slice(0, isCompact ? 2 : 3).map((benefit) => (
                   <span
                     key={benefit}
-                    className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs"
+                    className={`bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs ${isCompact ? 'text-[10px]' : ''} `}
                   >
                     {benefit}
                   </span>
@@ -85,9 +132,13 @@ export function ServiceCard({ service, index }: ServiceCardProps) {
             )}
           </div>
 
-          <div className="text-primary mt-auto flex items-center text-sm font-medium">
+          <div
+            className={`text-primary mt-auto flex items-center font-medium transition-transform duration-300 group-hover:translate-x-1 ${isCompact ? 'text-xs' : 'text-sm'} `}
+          >
             Saiba mais
-            <ArrowRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRight
+              className={isCompact ? 'ml-1 h-3.5 w-3.5' : 'ml-1 h-4 w-4'}
+            />
           </div>
         </div>
       </Link>

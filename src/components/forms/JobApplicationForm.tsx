@@ -28,12 +28,18 @@ interface JobApplicationFormProps {
     state: string;
     slug?: string;
   };
+  /** Quando falso, não renderiza o JobApplicationWhatsAppFallback interno
+   *  (útil quando o componente pai já renderiza o fallback separado). */
+  showWhatsAppFallback?: boolean;
 }
 function protocolOf(applicationId: string): string {
   return applicationId.slice(0, 8).toUpperCase();
 }
 
-export function JobApplicationForm({ job }: JobApplicationFormProps) {
+export function JobApplicationForm({
+  job,
+  showWhatsAppFallback = true,
+}: JobApplicationFormProps) {
   const { isAuthenticated, isLoading, person, currentTenantId } = useAuth();
   const [coverLetter, setCoverLetter] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,12 +94,14 @@ export function JobApplicationForm({ job }: JobApplicationFormProps) {
           </div>
         </Card>
 
-        <JobApplicationWhatsAppFallback
-          jobTitle={job.title}
-          city={job.city}
-          state={job.state}
-          slug={job.slug}
-        />
+        {showWhatsAppFallback && (
+          <JobApplicationWhatsAppFallback
+            jobTitle={job.title}
+            city={job.city}
+            state={job.state}
+            slug={job.slug}
+          />
+        )}
       </div>
     );
   }

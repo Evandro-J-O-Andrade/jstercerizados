@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -20,6 +20,8 @@ import { SEO } from '@/components/ui/SEO';
 import { SEO_PAGES } from '@/config/seoPages';
 import { Container } from '@/components/common/Container';
 import { ErrorState } from '@/components/fallback/ErrorState';
+import { EmptyState } from '@/components/fallback/EmptyState';
+import { PageLoader } from '@/components/ui/PageLoader';
 import { usePublicJobsAsVagas } from '@/hooks/useJobs';
 import { VacancyCard } from '@/components/vagas/VacancyCard';
 import {
@@ -117,7 +119,10 @@ export default function Vagas() {
     modalidade: '',
     categoria: '',
   });
-  const [sortOrder, setSortOrder] = useState<'recentes' | 'antigas'>('recentes');
+  const [sortOrder, setSortOrder] = useState<'recentes' | 'antigas'>(
+    'recentes',
+  );
+  const navigate = useNavigate();
   const resultsRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -131,11 +136,15 @@ export default function Vagas() {
 
   const vagas = useMemo(() => {
     const timestamp = (vaga: Vaga) => {
-      const value = Date.parse(vaga.dataPublicacao || vaga.data_publicacao || '');
+      const value = Date.parse(
+        vaga.dataPublicacao || vaga.data_publicacao || '',
+      );
       return Number.isNaN(value) ? 0 : value;
     };
     return [...filterVagas(dbJobs, filters)].sort((a, b) =>
-      sortOrder === 'recentes' ? timestamp(b) - timestamp(a) : timestamp(a) - timestamp(b),
+      sortOrder === 'recentes'
+        ? timestamp(b) - timestamp(a)
+        : timestamp(a) - timestamp(b),
     );
   }, [dbJobs, filters, sortOrder]);
 
@@ -386,7 +395,12 @@ export default function Vagas() {
                 </p>
                 <label>
                   Ordenar por{' '}
-                  <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as 'recentes' | 'antigas')}>
+                  <select
+                    value={sortOrder}
+                    onChange={(event) =>
+                      setSortOrder(event.target.value as 'recentes' | 'antigas')
+                    }
+                  >
                     <option value="recentes">Mais recentes</option>
                     <option value="antigas">Mais antigas</option>
                   </select>
@@ -403,32 +417,27 @@ export default function Vagas() {
               </div>
 
               {isLoading ? (
-                <div className="jse-vp__grid" aria-hidden="true">
-                  {Array.from({ length: 6 }).map((_, index) => (
-                    <div key={index} className="jse-vp__skeleton" />
-                  ))}
-                </div>
+                <PageLoader />
               ) : error ? (
                 <ErrorState
                   title="Erro ao carregar vagas"
                   message={error}
                   onRetry={refetch}
+                  onBack={() => navigate('/vagas')}
                 />
               ) : vagas.length === 0 ? (
-                <div className="jse-vp__empty">
-                  <h2>Nenhuma vaga com esses filtros</h2>
-                  <p>
-                    Ajuste a busca ou envie seu currículo ao banco de talentos
-                    para ser considerado em novas oportunidades.
-                  </p>
-                  <Link
-                    className="jse-vp__button jse-vp__button--primary"
-                    to="/trabalhe-conosco"
-                  >
-                    <Users aria-hidden="true" size={15} />
-                    Cadastrar currículo
-                  </Link>
-                </div>
+                <EmptyState
+                  title="Nenhuma vaga com esses filtros"
+                  description={
+                    hasAnyFilter
+                      ? 'Ajuste a busca ou limpe os filtros para ver todas as oportunidades.'
+                      : 'Não encontramos vagas disponíveis neste momento. Cadastre seu currículo para ser considerado em novas seleções.'
+                  }
+                  actionLabel={
+                    hasAnyFilter ? 'Limpar filtros' : 'Cadastrar currículo'
+                  }
+                  onAction={hasAnyFilter ? clearFilters : undefined}
+                />
               ) : (
                 <section aria-label="Lista de vagas publicadas">
                   <div className="jse-vp__grid">
@@ -611,7 +620,6 @@ export default function Vagas() {
                     ))}
                 </section>
               )}
-
             </aside>
           </div>
         </Container>

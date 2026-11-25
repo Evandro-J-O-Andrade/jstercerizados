@@ -1,0 +1,11 @@
+PACOTÃO J&S - COMO USAR
+
+Pastas por profissão, nome do arquivo = profissão + tipo.
+Ex: 01_Portaria/JS_Portaria_CARD.webp / JS_Portaria_BANNER.webp / JS_Portaria_GALERIA_01.webp ... 04
+
+Neste ZIP: 72 fotos
+- CARD + BANNER das 20 profissões = 40
+- GALERIAS das 8 primeiras profissões (Portaria até Auxiliar Administrativo) = 32
+Faltam 48 galerias das 12 últimas (Recepcionista até Supervisor) para fechar 120.
+Padrão: sem texto dentro da foto, sem cortar rosto, uniforme marrom com JS dourado no peito/gola.
+Arquivos: SUPER_MANIFEST_JS_PACOTAO.json, SUPER_CSV_JS_PACOTAO.csv, SUPER_SEO_JS_PACOTAO.txt

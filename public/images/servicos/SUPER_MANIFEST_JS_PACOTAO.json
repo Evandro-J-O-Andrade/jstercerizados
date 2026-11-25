@@ -1,0 +1,319 @@
+{
+  "pacote": "PACOTAO_JS_SUPER - J&S Empregos / J&S Terceirizados",
+  "site": "https://www.jsempregos.com.br",
+  "marca": "J&S EMPREGOS - MÃO DE OBRA TEMPORÁRIA E EFETIVA E FACILITIES / JS TERCEIRIZADOS - FACILITIES E MÃO DE OBRA TEMPORÁRIA E EFETIVA",
+  "padrao_visual": "Foto realista, 1 pessoa real por CARD, equipe real em BANNER e GALERIA_02, uniforme marrom com logo dourado JS bordado no peito/gola, sem texto dentro da foto, sem cortar rosto/topo/lateral, margem acima da cabeça, sem fundo preto, HD",
+  "estrutura_por_profissao": "1 CARD + 1 BANNER + 4 GALERIA = 6 fotos por profissão",
+  "total_profissoes": 20,
+  "total_arquivos_neste_zip": 72,
+  "total_planejado_completo": 120,
+  "status": "Neste ZIP: CARD + BANNER das 20 profissões completos (40) + GALERIAS das 8 primeiras profissões completas (32) = 72 fotos. Faltam 48 GALERIAS das 12 últimas profissões (09 a 20) para fechar 120 - serão geradas na continuação no mesmo padrão e nomes.",
+  "profissoes": [
+    {
+      "codigo": "01_Portaria",
+      "profissao": "Portaria",
+      "quantidade_neste_zip": 6,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "01_Portaria/JS_Portaria_CARD.webp",
+        "01_Portaria/JS_Portaria_BANNER.webp",
+        "01_Portaria/JS_Portaria_GALERIA_01.webp",
+        "01_Portaria/JS_Portaria_GALERIA_02.webp",
+        "01_Portaria/JS_Portaria_GALERIA_03.webp",
+        "01_Portaria/JS_Portaria_GALERIA_04.webp"
+      ]
+    },
+    {
+      "codigo": "02_Zeladoria",
+      "profissao": "Zeladoria",
+      "quantidade_neste_zip": 6,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "02_Zeladoria/JS_Zeladoria_CARD.webp",
+        "02_Zeladoria/JS_Zeladoria_BANNER.webp",
+        "02_Zeladoria/JS_Zeladoria_GALERIA_01.webp",
+        "02_Zeladoria/JS_Zeladoria_GALERIA_02.webp",
+        "02_Zeladoria/JS_Zeladoria_GALERIA_03.webp",
+        "02_Zeladoria/JS_Zeladoria_GALERIA_04.webp"
+      ]
+    },
+    {
+      "codigo": "03_Limpeza",
+      "profissao": "Limpeza",
+      "quantidade_neste_zip": 6,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "03_Limpeza/JS_Limpeza_CARD.webp",
+        "03_Limpeza/JS_Limpeza_BANNER.webp",
+        "03_Limpeza/JS_Limpeza_GALERIA_01.webp",
+        "03_Limpeza/JS_Limpeza_GALERIA_02.webp",
+        "03_Limpeza/JS_Limpeza_GALERIA_03.webp",
+        "03_Limpeza/JS_Limpeza_GALERIA_04.webp"
+      ]
+    },
+    {
+      "codigo": "04_Servicos_Gerais",
+      "profissao": "Serviços Gerais",
+      "quantidade_neste_zip": 6,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "04_Servicos_Gerais/JS_Servicos_Gerais_CARD.webp",
+        "04_Servicos_Gerais/JS_Servicos_Gerais_BANNER.webp",
+        "04_Servicos_Gerais/JS_Servicos_Gerais_GALERIA_01.webp",
+        "04_Servicos_Gerais/JS_Servicos_Gerais_GALERIA_02.webp",
+        "04_Servicos_Gerais/JS_Servicos_Gerais_GALERIA_03.webp",
+        "04_Servicos_Gerais/JS_Servicos_Gerais_GALERIA_04.webp"
+      ]
+    },
+    {
+      "codigo": "05_Auxiliar_Producao",
+      "profissao": "Auxiliar de Produção",
+      "quantidade_neste_zip": 6,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "05_Auxiliar_Producao/JS_Auxiliar_Producao_CARD.webp",
+        "05_Auxiliar_Producao/JS_Auxiliar_Producao_BANNER.webp",
+        "05_Auxiliar_Producao/JS_Auxiliar_Producao_GALERIA_01.webp",
+        "05_Auxiliar_Producao/JS_Auxiliar_Producao_GALERIA_02.webp",
+        "05_Auxiliar_Producao/JS_Auxiliar_Producao_GALERIA_03.webp",
+        "05_Auxiliar_Producao/JS_Auxiliar_Producao_GALERIA_04.webp"
+      ]
+    },
+    {
+      "codigo": "06_Ajudante_Geral",
+      "profissao": "Ajudante Geral",
+      "quantidade_neste_zip": 6,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "06_Ajudante_Geral/JS_Ajudante_Geral_CARD.webp",
+        "06_Ajudante_Geral/JS_Ajudante_Geral_BANNER.webp",
+        "06_Ajudante_Geral/JS_Ajudante_Geral_GALERIA_01.webp",
+        "06_Ajudante_Geral/JS_Ajudante_Geral_GALERIA_02.webp",
+        "06_Ajudante_Geral/JS_Ajudante_Geral_GALERIA_03.webp",
+        "06_Ajudante_Geral/JS_Ajudante_Geral_GALERIA_04.webp"
+      ]
+    },
+    {
+      "codigo": "07_Auxiliar_Logistico",
+      "profissao": "Auxiliar Logístico",
+      "quantidade_neste_zip": 6,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_CARD.webp",
+        "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_BANNER.webp",
+        "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_GALERIA_01.webp",
+        "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_GALERIA_02.webp",
+        "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_GALERIA_03.webp",
+        "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_GALERIA_04.webp"
+      ]
+    },
+    {
+      "codigo": "08_Auxiliar_Administrativo",
+      "profissao": "Auxiliar Administrativo",
+      "quantidade_neste_zip": 6,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_CARD.webp",
+        "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_BANNER.webp",
+        "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_GALERIA_01.webp",
+        "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_GALERIA_02.webp",
+        "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_GALERIA_03.webp",
+        "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_GALERIA_04.webp"
+      ]
+    },
+    {
+      "codigo": "09_Recepcionista",
+      "profissao": "Recepcionista",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "09_Recepcionista/JS_Recepcionista_CARD.webp",
+        "09_Recepcionista/JS_Recepcionista_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "10_Copeira",
+      "profissao": "Copeira",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "10_Copeira/JS_Copeira_CARD.webp",
+        "10_Copeira/JS_Copeira_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "11_Jardinagem",
+      "profissao": "Jardinagem",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "11_Jardinagem/JS_Jardinagem_CARD.webp",
+        "11_Jardinagem/JS_Jardinagem_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "12_Manutencao_Predial",
+      "profissao": "Manutenção Predial",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "12_Manutencao_Predial/JS_Manutencao_Predial_CARD.webp",
+        "12_Manutencao_Predial/JS_Manutencao_Predial_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "13_Pintor",
+      "profissao": "Pintor",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "13_Pintor/JS_Pintor_CARD.webp",
+        "13_Pintor/JS_Pintor_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "14_Eletricista",
+      "profissao": "Eletricista",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "14_Eletricista/JS_Eletricista_CARD.webp",
+        "14_Eletricista/JS_Eletricista_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "15_Encanador",
+      "profissao": "Encanador",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "15_Encanador/JS_Encanador_CARD.webp",
+        "15_Encanador/JS_Encanador_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "16_Mecanico_Industrial",
+      "profissao": "Mecânico Industrial",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "16_Mecanico_Industrial/JS_Mecanico_Industrial_CARD.webp",
+        "16_Mecanico_Industrial/JS_Mecanico_Industrial_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "17_Conferente",
+      "profissao": "Conferente",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "17_Conferente/JS_Conferente_CARD.webp",
+        "17_Conferente/JS_Conferente_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "18_Motorista",
+      "profissao": "Motorista",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "18_Motorista/JS_Motorista_CARD.webp",
+        "18_Motorista/JS_Motorista_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "19_Controlador_Acesso",
+      "profissao": "Controlador de Acesso",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "19_Controlador_Acesso/JS_Controlador_Acesso_CARD.webp",
+        "19_Controlador_Acesso/JS_Controlador_Acesso_BANNER.webp"
+      ]
+    },
+    {
+      "codigo": "20_Supervisor_Facilities",
+      "profissao": "Supervisor de Facilities",
+      "quantidade_neste_zip": 2,
+      "quantidade_planejada": 6,
+      "arquivos": [
+        "20_Supervisor_Facilities/JS_Supervisor_Facilities_CARD.webp",
+        "20_Supervisor_Facilities/JS_Supervisor_Facilities_BANNER.webp"
+      ]
+    }
+  ],
+  "arquivos": [
+    "01_Portaria/JS_Portaria_CARD.webp",
+    "02_Zeladoria/JS_Zeladoria_CARD.webp",
+    "03_Limpeza/JS_Limpeza_CARD.webp",
+    "04_Servicos_Gerais/JS_Servicos_Gerais_CARD.webp",
+    "05_Auxiliar_Producao/JS_Auxiliar_Producao_CARD.webp",
+    "06_Ajudante_Geral/JS_Ajudante_Geral_CARD.webp",
+    "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_CARD.webp",
+    "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_CARD.webp",
+    "09_Recepcionista/JS_Recepcionista_CARD.webp",
+    "10_Copeira/JS_Copeira_CARD.webp",
+    "11_Jardinagem/JS_Jardinagem_CARD.webp",
+    "12_Manutencao_Predial/JS_Manutencao_Predial_CARD.webp",
+    "13_Pintor/JS_Pintor_CARD.webp",
+    "14_Eletricista/JS_Eletricista_CARD.webp",
+    "15_Encanador/JS_Encanador_CARD.webp",
+    "16_Mecanico_Industrial/JS_Mecanico_Industrial_CARD.webp",
+    "17_Conferente/JS_Conferente_CARD.webp",
+    "18_Motorista/JS_Motorista_CARD.webp",
+    "19_Controlador_Acesso/JS_Controlador_Acesso_CARD.webp",
+    "20_Supervisor_Facilities/JS_Supervisor_Facilities_CARD.webp",
+    "01_Portaria/JS_Portaria_BANNER.webp",
+    "02_Zeladoria/JS_Zeladoria_BANNER.webp",
+    "03_Limpeza/JS_Limpeza_BANNER.webp",
+    "04_Servicos_Gerais/JS_Servicos_Gerais_BANNER.webp",
+    "05_Auxiliar_Producao/JS_Auxiliar_Producao_BANNER.webp",
+    "06_Ajudante_Geral/JS_Ajudante_Geral_BANNER.webp",
+    "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_BANNER.webp",
+    "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_BANNER.webp",
+    "09_Recepcionista/JS_Recepcionista_BANNER.webp",
+    "10_Copeira/JS_Copeira_BANNER.webp",
+    "11_Jardinagem/JS_Jardinagem_BANNER.webp",
+    "12_Manutencao_Predial/JS_Manutencao_Predial_BANNER.webp",
+    "13_Pintor/JS_Pintor_BANNER.webp",
+    "14_Eletricista/JS_Eletricista_BANNER.webp",
+    "15_Encanador/JS_Encanador_BANNER.webp",
+    "16_Mecanico_Industrial/JS_Mecanico_Industrial_BANNER.webp",
+    "17_Conferente/JS_Conferente_BANNER.webp",
+    "18_Motorista/JS_Motorista_BANNER.webp",
+    "19_Controlador_Acesso/JS_Controlador_Acesso_BANNER.webp",
+    "20_Supervisor_Facilities/JS_Supervisor_Facilities_BANNER.webp",
+    "01_Portaria/JS_Portaria_GALERIA_01.webp",
+    "01_Portaria/JS_Portaria_GALERIA_02.webp",
+    "01_Portaria/JS_Portaria_GALERIA_03.webp",
+    "01_Portaria/JS_Portaria_GALERIA_04.webp",
+    "02_Zeladoria/JS_Zeladoria_GALERIA_01.webp",
+    "02_Zeladoria/JS_Zeladoria_GALERIA_02.webp",
+    "02_Zeladoria/JS_Zeladoria_GALERIA_03.webp",
+    "02_Zeladoria/JS_Zeladoria_GALERIA_04.webp",
+    "03_Limpeza/JS_Limpeza_GALERIA_01.webp",
+    "03_Limpeza/JS_Limpeza_GALERIA_02.webp",
+    "03_Limpeza/JS_Limpeza_GALERIA_03.webp",
+    "03_Limpeza/JS_Limpeza_GALERIA_04.webp",
+    "04_Servicos_Gerais/JS_Servicos_Gerais_GALERIA_01.webp",
+    "04_Servicos_Gerais/JS_Servicos_Gerais_GALERIA_02.webp",
+    "04_Servicos_Gerais/JS_Servicos_Gerais_GALERIA_03.webp",
+    "04_Servicos_Gerais/JS_Servicos_Gerais_GALERIA_04.webp",
+    "05_Auxiliar_Producao/JS_Auxiliar_Producao_GALERIA_01.webp",
+    "05_Auxiliar_Producao/JS_Auxiliar_Producao_GALERIA_02.webp",
+    "05_Auxiliar_Producao/JS_Auxiliar_Producao_GALERIA_03.webp",
+    "05_Auxiliar_Producao/JS_Auxiliar_Producao_GALERIA_04.webp",
+    "06_Ajudante_Geral/JS_Ajudante_Geral_GALERIA_01.webp",
+    "06_Ajudante_Geral/JS_Ajudante_Geral_GALERIA_02.webp",
+    "06_Ajudante_Geral/JS_Ajudante_Geral_GALERIA_03.webp",
+    "06_Ajudante_Geral/JS_Ajudante_Geral_GALERIA_04.webp",
+    "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_GALERIA_01.webp",
+    "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_GALERIA_02.webp",
+    "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_GALERIA_03.webp",
+    "07_Auxiliar_Logistico/JS_Auxiliar_Logistico_GALERIA_04.webp",
+    "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_GALERIA_01.webp",
+    "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_GALERIA_02.webp",
+    "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_GALERIA_03.webp",
+    "08_Auxiliar_Administrativo/JS_Auxiliar_Administrativo_GALERIA_04.webp"
+  ]
+}

@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom';
 import { useAccount } from '@/platform/context';
 import { PermissionGuard } from '@/platform/permissions';
+import { CandidatoProvider } from '@/modules/candidato/CandidatoContext';
 import {
   getAvailableFeatures,
   type ModuleCategory,
@@ -71,6 +72,18 @@ function renderModuleRoute(
   const path = route.path.startsWith('/') ? route.path.slice(1) : route.path;
   const Element = route.element as ComponentType;
 
+  // O módulo candidato exige o CandidatoProvider ancestral para que
+  // useCandidato() funcione em DashboardCandidato e demais páginas da célula.
+  // Envolve apenas este módulo, sem expor o provider ao restante do sistema.
+  const routeElement =
+    module.id === 'candidato' ? (
+      <CandidatoProvider>
+        <Element />
+      </CandidatoProvider>
+    ) : (
+      <Element />
+    );
+
   if (!hasPermission) {
     return (
       <Route
@@ -82,7 +95,7 @@ function renderModuleRoute(
   }
 
   return (
-    <Route key={route.path} path={path} element={<Element />}>
+    <Route key={route.path} path={path} element={routeElement}>
       {route.children?.map((child) =>
         renderModuleRoute(child, module, activePermissions),
       )}
@@ -310,7 +323,9 @@ export function ModuleRouter({
                   <Suspense fallback={<RouteLoadingFallback />}>
                     <ModuleFeatureRenderer
                       module={module}
-                      hasIndexRoute={registry?.some((route) => route.path === '')}
+                      hasIndexRoute={registry?.some(
+                        (route) => route.path === '',
+                      )}
                     />
                   </Suspense>
                 </AdminModuleLayout>

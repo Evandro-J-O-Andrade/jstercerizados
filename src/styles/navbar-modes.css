@@ -1,10 +1,10 @@
-/*
+﻿/*
  * J&S Empregos — navbar pública: dois modos responsivos.
  *
- * O modo é decidido pela LARGURA ÚTIL da barra (container query), nunca por
- * breakpoint de viewport arbitrário. O container é a própria faixa de layout
- * (`.jse-navbar-row`), cujo content box já desconta o padding lateral; os
- * elementos condicionados são todos descendentes dele.
+ * O modo é decidido pela largura do viewport com media queries (max-width /
+ * min-width), nunca por container query. Quando a tela diminui, os itens são
+ * agrupados progressivamente até que o menu inteiro vire um único botão
+ * hamburger que abre o drawer completo.
  *
  * Limites medidos no build real (Playwright, 2026-11-20, /servicos):
  *
@@ -15,16 +15,12 @@
  *
  * Pontos de transição com folga para não colidir:
  *
- *   < 1230 px -> hamburger com drawer completo;
+ *   < 1230 px -> hamburger + drawer completo;
  *   1230 px+  -> navegação e CTAs completos (ícones + textos).
  *
  * Nenhuma regra usa overflow-x como disfarce, nenhuma quebra a barra em duas
  * linhas e a marca não é comprimida.
  */
-
-.jse-navbar-row {
-  container-type: inline-size;
-}
 
 /* ---------------------------------------------------------------- mobile -- */
 
@@ -61,7 +57,7 @@
 
 /* --------------------------------------------------- completo (com texto) -- */
 
-@container (min-width: 1230px) {
+@media (min-width: 1230px) {
   .jse-navbar-row .jse-nav-primary {
     display: flex;
     gap: 4px;
@@ -88,7 +84,7 @@
   }
 }
 
-@container (min-width: 1700px) {
+@media (min-width: 1700px) {
   .jse-navbar-row .jse-nav-primary {
     gap: 12px;
   }
@@ -110,4 +106,44 @@
   .jse-nav-backdrop {
     display: none;
   }
+}
+
+/* ------------------------------------------------------------ superfície -- */
+
+/*
+ * Navbar principal: superfície original com transparência leve aplicada via JS
+ * na classe .jse-navbar-header--scrolled (somente desktop, após scroll).
+ * Nunca herda regras do drawer.
+ */
+.jse-navbar-header {
+  background-color: hsl(var(--background));
+  opacity: 1;
+  backdrop-filter: none;
+}
+
+.jse-navbar-header--scrolled {
+  background-color: hsl(var(--background) / 0.85);
+  backdrop-filter: blur(12px);
+}
+
+/*
+ * Painel do menu hamburger: superfície totalmente sólida, nunca translúcida.
+ * Nenhuma imagem ou conteúdo fica visível através do painel, em dark ou light.
+ */
+.jse-nav-drawer {
+  background-color: hsl(var(--background)) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  /* Sem overflow-y-auto para evitar travamento de scroll em iOS/Android. */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/*
+ * Backdrop externo do drawer: superfície independente, pode ser translúcido.
+ * Não afeta a opacidade do painel interno.
+ */
+.jse-nav-backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
 }

@@ -22,16 +22,21 @@ import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { Section } from '@/components/sections/Section';
 import { JobApplicationForm } from '@/components/forms/JobApplicationForm';
+import { JobApplicationWhatsAppFallback } from '@/components/forms/JobApplicationWhatsAppFallback';
 import { JobCompanyReference } from '@/components/vagas/JobCompanyReference';
 import { buildJobMeta } from '@/seo/job-seo.mjs';
 import { NotFoundState } from '@/components/fallback/NotFoundState';
+import { ErrorState } from '@/components/fallback/ErrorState';
+import { PageLoader } from '@/components/ui/PageLoader';
 import {
   usePublicJobBySlugAsVaga,
   usePublicJobsAsVagas,
 } from '@/hooks/useJobs';
 import { getSupabaseClient } from '@/lib/supabase';
 import { APP_CONFIG, COMPANY } from '@/config';
+import { useAuth } from '@/contexts/AuthContext';
 import {
+  FALLBACK_BY_PURPOSE,
   categoryLabel,
   inferVacancyCategory,
   resolveVacancyGallery,
@@ -101,6 +106,7 @@ export default function VagaDetalhe() {
   } = usePublicJobBySlugAsVaga(slug);
   const { jobs: publicJobs } = usePublicJobsAsVagas({ limit: 12 });
   const [copied, setCopied] = useState(false);
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     if (!slug) return;
@@ -172,9 +178,7 @@ export default function VagaDetalhe() {
       <div className="jse-vp">
         <Section className="pt-24 pb-0 md:pt-32">
           <Container>
-            <p className="text-muted-foreground" role="status">
-              Carregando vaga…
-            </p>
+            <PageLoader />
           </Container>
         </Section>
       </div>
@@ -195,29 +199,16 @@ export default function VagaDetalhe() {
           />
           <Section className="pt-24 pb-0 md:pt-32">
             <Container>
-              <div role="alert" className="jse-vp__empty mx-auto max-w-xl">
-                <h1>Não foi possível carregar a vaga</h1>
-                <p>
-                  Houve uma falha ao consultar os dados desta oportunidade. Ela
-                  pode continuar existindo — tente novamente em instantes.
-                </p>
-                <p className="text-xs">Código técnico: {error}</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-3">
-                  <button
-                    type="button"
-                    className="jse-vp__button jse-vp__button--primary"
-                    onClick={() => refetch()}
-                  >
-                    Tentar novamente
-                  </button>
-                  <Link
-                    className="jse-vp__button jse-vp__button--outline"
-                    to="/vagas"
-                  >
-                    Ver todas as vagas
-                  </Link>
-                </div>
-              </div>
+              <ErrorState
+                title="Não foi possível carregar a vaga"
+                message={
+                  'Houve uma falha ao consultar os dados desta oportunidade. Ela pode continuar existindo — tente novamente em instantes.'
+                }
+                onRetry={refetch}
+                onBack={() => navigate('/vagas')}
+                backLabel="Ver todas as vagas"
+                supportText="Se o problema persistir, entre em contato com o suporte."
+              />
             </Container>
           </Section>
         </div>
@@ -256,7 +247,7 @@ export default function VagaDetalhe() {
   const salaryDisplay =
     vaga.salarioMin != null
       ? `${formatCurrency(vaga.salarioMin)}${
-          vaga.salarioTipo === 'hora' ? ' / hora' : ''
+          vaga.salarioTipo === 'hora' ? ' / hora' : ' / mês'
         }${
           vaga.salarioTipo !== 'hora' &&
           vaga.salarioMax != null &&
@@ -325,8 +316,12 @@ export default function VagaDetalhe() {
     }
   };
 
-  const hasHeroPhoto =
-    Boolean(visual.imageUrl) && visual.kind !== 'company-logo';
+  const heroImageUrl = visual.imageUrl ?? FALLBACK_BY_PURPOSE.hero.src;
+  const heroAltText = visual.imageUrl
+    ? visual.altText
+    : FALLBACK_BY_PURPOSE.hero.alt;
+  const heroIsFallback = !visual.imageUrl;
+  const hasHeroPhoto = visual.kind !== 'company-logo';
 
   return (
     <div className="jse-vp">
@@ -345,7 +340,7 @@ export default function VagaDetalhe() {
           'seleção',
         ].filter(Boolean)}
         type="Article"
-        image={visual.imageUrl ?? undefined}
+        image={heroImageUrl}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Vagas', href: '/vagas' },
@@ -377,7 +372,7 @@ export default function VagaDetalhe() {
               : undefined,
           requirements: vaga.requisitos,
           responsibilities: vaga.responsibilities,
-          image: visual.imageUrl ?? undefined,
+          image: heroImageUrl,
           slug: vaga.slug,
         }}
       />
@@ -394,7 +389,7 @@ export default function VagaDetalhe() {
 
           <header
             className={`jse-public-hero jse-vp__detail-hero${
-              hasHeroPhoto ? ' jse-vp__detail-hero--split' : ''
+              hasHeroPhoto ? 'jse-vp__detail-hero--split' : ''
             }`}
           >
             {hasHeroPhoto && (
@@ -406,8 +401,8 @@ export default function VagaDetalhe() {
                 */}
                 <img
                   className="jse-vp__detail-hero-photo"
-                  src={visual.imageUrl ?? ''}
-                  alt={visual.altText}
+                  src={heroImageUrl}
+                  alt={heroAltText}
                   decoding="async"
                   style={{
                     objectPosition: visual.objectPosition ?? 'center',
@@ -449,7 +444,7 @@ export default function VagaDetalhe() {
                   <span className="jse-vp__chip">{nivelLabel}</span>
                 )}
                 {qtyVagas && <span className="jse-vp__chip">{qtyVagas}</span>}
-                {visual.illustrative && (
+                {(visual.illustrative || heroIsFallback) && (
                   <span className="jse-vp__chip">Imagem ilustrativa</span>
                 )}
               </div>
@@ -531,14 +526,19 @@ export default function VagaDetalhe() {
             </div>
 
             <aside className="jse-vp__apply" aria-label="Resumo e candidatura">
-              <a className="jse-vp__button jse-vp__button--primary w-full" href="#candidatura">
-                Candidatar-se &#224; vaga
+              <a
+                className="jse-vp__button jse-vp__button--primary w-full"
+                href="#candidatura"
+              >
+                Candidatar-se à vaga
                 <ArrowRight aria-hidden="true" size={15} />
               </a>
               {vaga.empresa && (
                 <JobCompanyReference
                   companyName={vaga.empresa}
-                  companyLogo={vaga.empresaLogoAutorizado ? vaga.empresaLogo : undefined}
+                  companyLogo={
+                    vaga.empresaLogoAutorizado ? vaga.empresaLogo : undefined
+                  }
                   companyWebsite={vaga.empresaSite}
                   whatsappUrl={companyWhatsAppUrl}
                 />
@@ -658,7 +658,7 @@ export default function VagaDetalhe() {
             </aside>
           </div>
 
-          {gallery.length > 0 && (
+          {gallery.length > 0 ? (
             <section className="jse-vp__gallery" aria-labelledby="vaga-galeria">
               <div className="jse-vp__section-heading">
                 <h2 id="vaga-galeria">
@@ -689,8 +689,39 @@ export default function VagaDetalhe() {
                 instalações ou dos colaboradores da empresa contratante.
               </p>
             </section>
+          ) : (
+            <section
+              className="jse-vp__gallery jse-vp__gallery--empty"
+              aria-labelledby="vaga-galeria-empty"
+            >
+              <div className="jse-vp__section-heading">
+                <h2 id="vaga-galeria-empty">
+                  <Sparkles aria-hidden="true" />
+                  Conheça o ambiente de trabalho
+                </h2>
+              </div>
+              <div className="jse-vp__gallery-empty">
+                <img
+                  src="/images/vagas/fallback/fallback-galeria-sem-fotos.webp"
+                  alt="Galeria de imagens em preparação — J&S Empregos"
+                  width={1000}
+                  height={750}
+                  loading="lazy"
+                  decoding="async"
+                  className="jse-vp__gallery-empty-image"
+                />
+                <p className="jse-vp__gallery-empty-note">
+                  A galeria de imagens desta oportunidade está em preparação. Em
+                  breve teremos fotos do ambiente de trabalho e do processo
+                  produtivo desta função.
+                </p>
+                <p className="jse-vp__gallery-empty-note">
+                  Imagens ilustrativas — não são fotografias das instalações ou
+                  dos colaboradores da empresa contratante.
+                </p>
+              </div>
+            </section>
           )}
-
           <section
             id="candidatura"
             className="jse-vp__application"
@@ -716,7 +747,19 @@ export default function VagaDetalhe() {
                 state: vaga.estado ?? '',
                 slug: vaga.slug,
               }}
+              showWhatsAppFallback={false}
             />
+
+            {!isAuthenticated && (
+              <div className="mt-8">
+                <JobApplicationWhatsAppFallback
+                  jobTitle={vaga.titulo}
+                  city={vaga.cidade ?? ''}
+                  state={vaga.estado ?? ''}
+                  slug={vaga.slug}
+                />
+              </div>
+            )}
           </section>
 
           {relatedJobs.length > 0 && (

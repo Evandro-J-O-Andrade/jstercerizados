@@ -25,16 +25,25 @@ function devApiServer(): Plugin {
       server.middlewares.use((req, res, next) => {
         const originalEnd = res.end;
         res.end = function (chunk?: any, encoding?: any) {
-          if (res.getHeader('Content-Type')?.toString().startsWith('text/html') &&
-              !res.getHeader('Content-Type')?.toString().includes('charset')) {
+          if (
+            res.getHeader('Content-Type')?.toString().startsWith('text/html') &&
+            !res.getHeader('Content-Type')?.toString().includes('charset')
+          ) {
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
           }
-          if (res.getHeader('Content-Type')?.toString().startsWith('text/javascript') &&
-              !res.getHeader('Content-Type')?.toString().includes('charset')) {
+          if (
+            res
+              .getHeader('Content-Type')
+              ?.toString()
+              .startsWith('text/javascript') &&
+            !res.getHeader('Content-Type')?.toString().includes('charset')
+          ) {
             res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
           }
-          if (res.getHeader('Content-Type')?.toString().startsWith('text/css') &&
-              !res.getHeader('Content-Type')?.toString().includes('charset')) {
+          if (
+            res.getHeader('Content-Type')?.toString().startsWith('text/css') &&
+            !res.getHeader('Content-Type')?.toString().includes('charset')
+          ) {
             res.setHeader('Content-Type', 'text/css; charset=utf-8');
           }
           return originalEnd.call(this, chunk, encoding);
@@ -82,6 +91,9 @@ export default defineConfig({
   server: {
     port: 3000,
     open: false,
+    watch: {
+      ignored: ['**/_work/**'],
+    },
   },
   build: {
     outDir: 'dist',

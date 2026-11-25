@@ -27,6 +27,10 @@ import { COMPANY, WHATSAPP_MESSAGES, getWhatsAppUrl } from '@/config';
 import {
   resolveServiceGallery,
   resolveServiceCover,
+  resolveServiceBanner,
+  resolveServiceCoverObjectPosition,
+  resolveServiceBannerObjectPosition,
+  resolveServiceGalleryObjectPositions,
 } from '@/lib/images/image-resolver';
 import { staggerReveal, revealUp } from '@/animations/scroll';
 import { staggerItem } from '@/animations/fade';
@@ -121,9 +125,18 @@ export default function ServicoDetalhe() {
     );
   }
 
-  const heroImage = resolveServiceCover(service.image, {
+  const heroImage = resolveServiceBanner(service.image, {
     slug: service.slug,
     fallbackType: 'servicos',
+  });
+  const heroObjectPosition = resolveServiceBannerObjectPosition({
+    slug: service.slug,
+  });
+  const coverObjectPosition = resolveServiceCoverObjectPosition({
+    slug: service.slug,
+  });
+  const galleryObjectPositions = resolveServiceGalleryObjectPositions({
+    slug: service.slug,
   });
 
   const processSteps =
@@ -187,6 +200,7 @@ export default function ServicoDetalhe() {
             className="h-full w-full object-cover"
             loading="eager"
             decoding="async"
+            style={{ objectPosition: heroObjectPosition }}
           />
           <img
             src="/images/hero/hero-overlay.svg"
@@ -334,12 +348,18 @@ export default function ServicoDetalhe() {
               >
                 <div className="bg-card/30 border-border relative h-full w-full overflow-hidden rounded-3xl border backdrop-blur-sm">
                   <img
-                    src={service.image}
+                    src={resolveServiceCover(service.image, {
+                      slug: service.slug,
+                    })}
                     alt={service.title}
                     className="h-full w-full object-cover opacity-80"
                     loading="lazy"
                     width={600}
                     height={450}
+                    style={{
+                      objectFit: 'cover',
+                      objectPosition: coverObjectPosition,
+                    }}
                   />
 
                   <div className="from-background/80 absolute inset-0 bg-gradient-to-t via-transparent to-transparent" />
@@ -708,23 +728,28 @@ export default function ServicoDetalhe() {
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
             {resolveServiceGallery(service.gallery, { slug: service.slug }).map(
-              (img, index) => (
-                <motion.div
-                  key={index}
-                  variants={staggerItem('up')}
-                  whileHover={{ scale: 1.03 }}
-                  className="relative aspect-square overflow-hidden rounded-2xl"
-                >
-                  <SafeImage
-                    src={img}
-                    alt={`${service.title} - Imagem ${index + 1}`}
-                    className="h-full w-full object-cover opacity-80 transition-opacity duration-300 hover:opacity-100"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="from-background/60 absolute inset-0 bg-gradient-to-t to-transparent" />
-                </motion.div>
-              ),
+              (img, index) => {
+                const objectPosition =
+                  galleryObjectPositions[img] || 'center center';
+                return (
+                  <motion.div
+                    key={index}
+                    variants={staggerItem('up')}
+                    whileHover={{ scale: 1.03 }}
+                    className="relative aspect-square overflow-hidden rounded-2xl"
+                  >
+                    <SafeImage
+                      src={img}
+                      alt={`${service.title} - Imagem ${index + 1}`}
+                      className="h-full w-full object-cover opacity-80 transition-opacity duration-300 hover:opacity-100"
+                      loading="lazy"
+                      decoding="async"
+                      style={{ objectFit: 'cover', objectPosition }}
+                    />
+                    <div className="from-background/60 absolute inset-0 bg-gradient-to-t to-transparent" />
+                  </motion.div>
+                );
+              },
             )}
           </motion.div>
         </Container>

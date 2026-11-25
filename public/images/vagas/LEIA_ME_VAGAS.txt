@@ -1,0 +1,9 @@
+PACOTÃO VAGAS J&S - GALERIAS
+
+25 vagas x 4 galerias = 100 fotos
+Nome: JS_VAGA_<Vaga>_GALERIA_01..04.webp
+Pastas: 01_VAGA_... até 25_VAGA_...
+
+NÃO MISTURAR COM SERVIÇOS: Serviços estão em PACOTAO_JS_SUPER (120 fotos) para uso depois.
+Este pacote é só VAGAS e complementa o zipado de 150 imagens de vagas (CARD+BANNER).
+Padrão: foto real profissional HD, sem texto, sem cortar rosto, uniforme marrom JS dourado.
