@@ -1,17 +1,4 @@
-import type { VacancyMediaPurpose } from './vacancyMediaManifest';
-import {
-  VACANCY_GALLERY_BY_CATEGORY,
-  VACANCY_GALLERY_BY_SLUG,
-  type VacancyGalleryImage,
-} from './vacancyGalleryManifest';
-import {
-  isSameVacancyMediaUrl,
-  isVacancyPhotoUrl,
-  resolveVacancyPhoto,
-} from './vacancyPhotos';
-
-export type { VacancyMediaPurpose } from './vacancyMediaManifest';
-export type { VacancyGalleryImage } from './vacancyGalleryManifest';
+import { resolveVacancyPhoto } from './vacancyPhotos';
 
 export type VacancyVisualKind =
   | 'job-image'
@@ -32,20 +19,12 @@ export type VacancyCategory =
   | 'tecnologia'
   | 'geral';
 
-export interface VacancyVisualInput {
+interface VacancyVisualInput {
   title: string;
   slug?: string | null;
   area?: string | null;
   jobImageUrl?: string | null;
-  /** Imagem legada sem finalidade explícita é elegível apenas para o hero. */
-  jobImagePurpose?: VacancyMediaPurpose;
-  /** URLs legadas já fornecidas pela camada pública podem omitir a flag. */
-  jobImageApprovedForPublication?: boolean;
-  jobImageWidth?: number | null;
-  jobImageHeight?: number | null;
   companyLogoUrl?: string | null;
-  companyLogoWidth?: number | null;
-  companyLogoHeight?: number | null;
   companyName?: string | null;
   confidential?: boolean;
   /**
@@ -56,29 +35,12 @@ export interface VacancyVisualInput {
   companyLogoAuthorized?: boolean;
 }
 
-export interface VacancyMedia {
-  kind: Extract<
-    VacancyVisualKind,
-    'job-image' | 'category-photo' | 'company-logo'
-  >;
-  imageUrl: string;
-  altText: string;
-  /** Mídia do CMS pode chegar sem dimensões fornecidas. */
-  width: number | null;
-  height: number | null;
-  objectPosition: string;
-  illustrative: boolean;
-  approvedForPublication: true;
-}
-
 export interface VacancyVisual {
   kind: VacancyVisualKind;
   category: VacancyCategory;
   imageUrl: string | null;
   altText: string;
   companyLabel: string;
-  width: number | null;
-  height: number | null;
   /** Ponto focal da fotografia, quando o acervo define um. */
   objectPosition?: string;
   /** `true` quando a fotografia ilustra a categoria e não a vaga/empresa real. */
@@ -168,134 +130,86 @@ export function inferVacancyCategory(
   );
 }
 
-function resolveCompanyLabel(input: VacancyVisualInput): string {
-  return input.confidential
+/**
+ * Hierarquia visual do card e da página da vaga:
+ *
+ * 1. imagem própria aprovada da vaga (Bunker/CMS);
+ * 2. fotografia específica do slug, quando existir;
+ * 3. fotografia da categoria profissional (marcada como ilustrativa);
+ * 4. logo do contratante, quando a divulgação permite;
+ * 5. identidade institucional J&S (gradiente + ícone da área).
+ *
+ * Vaga confidencial nunca revela empresa, logo ou imagem da vaga.
+ */
+export function resolveVacancyVisual(input: VacancyVisualInput): VacancyVisual {
+  const category = inferVacancyCategory(input.title, input.area);
+  const companyLabel = input.confidential
     ? 'Empresa confidencial'
     : input.companyName?.trim() || 'Divulgação pela J&S Empregos LTDA';
-}
 
-function publicMediaUrl(
-  url: string | null | undefined,
-  authorized: boolean,
-): string | null {
-  const source = url?.trim();
-  return authorized && source && !isVacancyPhotoUrl(source) ? source : null;
-}
-
-/**
- * Seleciona mídia da vaga ou acervo do slug ou categoria. A marca só pode
- * ocupar uma posição secundária, nunca a fotografia principal de card/hero.
- * Insider usa acervo autorizado de origem diferente da fotografia do hero.
- */
-export function resolveVacancyMedia(
-  input: VacancyVisualInput,
-  purpose: VacancyMediaPurpose,
-): VacancyMedia | null {
-  const jobImageUrl = publicMediaUrl(
-    input.jobImageUrl,
-    !input.confidential && input.jobImageApprovedForPublication !== false,
-  );
-  const jobImagePurpose = input.jobImagePurpose ?? 'hero';
-  if (
-    jobImageUrl &&
-    jobImagePurpose === purpose &&
-    !isSameVacancyMediaUrl(jobImageUrl, input.companyLogoUrl)
-  ) {
+  if (input.confidential) {
+    // Vaga reservada não revela imagem própria da vaga, logo ou nome do
+    // contratante. A fotografia de categoria continua válida porque não
+    // identifica o empregador — sem ela, o portal perde a camada editorial.
+    const { photo } = resolveVacancyPhoto({ slug: input.slug, category });
     return {
-      kind: 'job-image',
-      imageUrl: jobImageUrl,
-      altText: `Imagem da oportunidade de ${input.title}`,
-      width: input.jobImageWidth ?? null,
-      height: input.jobImageHeight ?? null,
-      objectPosition: 'center 35%',
-      illustrative: false,
-      approvedForPublication: true,
+      kind: 'confidential',
+      category,
+      imageUrl: photo?.src ?? null,
+      altText: photo
+        ? `Fotografia ilustrativa de ${categoryLabel(category)}`
+        : `Identidade neutra para a vaga de ${input.title}`,
+      companyLabel,
+      objectPosition: photo?.objectPosition,
+      illustrative: Boolean(photo),
     };
   }
 
-  const photoInput = {
+  if (input.jobImageUrl?.trim()) {
+    return {
+      kind: 'job-image',
+      category,
+      imageUrl: input.jobImageUrl,
+      altText: `Imagem da oportunidade de ${input.title}`,
+      companyLabel,
+      illustrative: false,
+    };
+  }
+
+  const { photo, illustrative } = resolveVacancyPhoto({
     slug: input.slug,
-    category: inferVacancyCategory(input.title, input.area),
-  };
-  const heroSource =
-    purpose === 'insider' && !(jobImageUrl && jobImagePurpose === 'hero')
-      ? resolveVacancyPhoto(photoInput, 'hero').photo?.source
-      : undefined;
-  const { photo } = resolveVacancyPhoto(photoInput, purpose, heroSource);
+    category,
+  });
   if (photo) {
     return {
       kind: 'category-photo',
+      category,
       imageUrl: photo.src,
       altText: photo.alt,
-      width: photo.width,
-      height: photo.height,
+      companyLabel,
       objectPosition: photo.objectPosition,
-      illustrative: photo.illustrative,
-      approvedForPublication: true,
+      illustrative,
     };
   }
 
-  const logoUrl = publicMediaUrl(
-    input.companyLogoUrl,
-    !input.confidential && input.companyLogoAuthorized !== false,
-  );
-  if (!logoUrl || purpose !== 'sidebar') return null;
+  const logoAuthorized = input.companyLogoAuthorized !== false;
+  if (logoAuthorized && input.companyLogoUrl?.trim()) {
+    return {
+      kind: 'company-logo',
+      category,
+      imageUrl: input.companyLogoUrl,
+      altText: `Logo de ${companyLabel}`,
+      companyLabel,
+      illustrative: false,
+    };
+  }
 
   return {
-    kind: 'company-logo',
-    imageUrl: logoUrl,
-    altText: `Logo de ${resolveCompanyLabel(input)}`,
-    width: input.companyLogoWidth ?? null,
-    height: input.companyLogoHeight ?? null,
-    objectPosition: 'center',
+    kind: 'institutional',
+    category,
+    imageUrl: null,
+    altText: `Identidade institucional para a vaga de ${input.title}`,
+    companyLabel,
     illustrative: false,
-    approvedForPublication: true,
   };
-}
-
-/** Preserva o estado institucional e a identificação de vaga confidencial. */
-export function resolveVacancyVisual(
-  input: VacancyVisualInput,
-  purpose: VacancyMediaPurpose = 'hero',
-): VacancyVisual {
-  const media = resolveVacancyMedia(input, purpose);
-  const placeholder = input.confidential
-    ? `Identidade neutra para a vaga de ${input.title}`
-    : `Identidade institucional para a vaga de ${input.title}`;
-
-  return {
-    kind: input.confidential
-      ? 'confidential'
-      : (media?.kind ?? 'institutional'),
-    category: inferVacancyCategory(input.title, input.area),
-    companyLabel: resolveCompanyLabel(input),
-    imageUrl: media?.imageUrl ?? null,
-    altText: media?.altText ?? placeholder,
-    width: media?.width ?? null,
-    height: media?.height ?? null,
-    objectPosition: media?.objectPosition,
-    illustrative: media?.illustrative ?? false,
-  };
-}
-
-/**
- * Galeria "Conheça o ambiente de trabalho".
- *
- * Ordem: família de cargo (laminação vs marcenaria/produção) e depois a
- * categoria inferida. Categoria sem acervo aprovado devolve lista vazia — a
- * seção não é renderizada, em vez de repetir a foto do hero ou usar imagem de
- * outra profissão.
- */
-export function resolveVacancyGallery(input: {
-  slug?: string | null;
-  category?: VacancyCategory | string | null;
-}): readonly VacancyGalleryImage[] {
-  const slug = input.slug?.trim().toLocaleLowerCase('pt-BR') ?? '';
-  const bySlug = VACANCY_GALLERY_BY_SLUG.find(({ slugPattern }) =>
-    slugPattern.test(slug),
-  );
-  if (bySlug) return bySlug.images;
-
-  const category = input.category?.trim().toLocaleLowerCase('pt-BR') ?? '';
-  return VACANCY_GALLERY_BY_CATEGORY[category] ?? [];
 }
