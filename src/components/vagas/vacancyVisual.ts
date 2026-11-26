@@ -11,10 +11,8 @@ export type VacancyCategory =
   | 'administrativo'
   | 'atendimento'
   | 'facilities'
-  | 'gestao'
   | 'industria'
   | 'logistica'
-  | 'portaria'
   | 'rh'
   | 'tecnologia'
   | 'geral';
@@ -60,21 +58,8 @@ const CATEGORY_TERMS: ReadonlyArray<{
     terms: ['atendimento', 'recep', 'comercial', 'vendas', 'cliente'],
   },
   {
-    category: 'portaria',
-    terms: [
-      'portaria',
-      'controle de acesso',
-      'vigilante',
-      'segurança patrimonial',
-    ],
-  },
-  {
     category: 'facilities',
-    terms: ['limpeza', 'facilities', 'zelador', 'conservação', 'jardinagem'],
-  },
-  {
-    category: 'gestao',
-    terms: ['gestão', 'gerente', 'supervisor', 'coordenador', 'coordenação'],
+    terms: ['limpeza', 'facilities', 'zelador', 'portaria', 'segurança'],
   },
   {
     category: 'industria',
@@ -99,23 +84,6 @@ function normalize(value: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase('pt-BR');
-}
-
-/** Nome legível da categoria para textos alternativos. */
-export function categoryLabel(category: VacancyCategory): string {
-  const labels: Record<VacancyCategory, string> = {
-    administrativo: 'área administrativa',
-    atendimento: 'atendimento ao cliente',
-    facilities: 'limpeza e conservação',
-    gestao: 'gestão e liderança',
-    industria: 'indústria e produção',
-    logistica: 'logística',
-    portaria: 'portaria e controle de acesso',
-    rh: 'recursos humanos',
-    tecnologia: 'tecnologia',
-    geral: 'ambiente de trabalho',
-  };
-  return labels[category];
 }
 
 export function inferVacancyCategory(
@@ -148,20 +116,13 @@ export function resolveVacancyVisual(input: VacancyVisualInput): VacancyVisual {
     : input.companyName?.trim() || 'Divulgação pela J&S Empregos LTDA';
 
   if (input.confidential) {
-    // Vaga reservada não revela imagem própria da vaga, logo ou nome do
-    // contratante. A fotografia de categoria continua válida porque não
-    // identifica o empregador — sem ela, o portal perde a camada editorial.
-    const { photo } = resolveVacancyPhoto({ slug: input.slug, category });
     return {
       kind: 'confidential',
       category,
-      imageUrl: photo?.src ?? null,
-      altText: photo
-        ? `Fotografia ilustrativa de ${categoryLabel(category)}`
-        : `Identidade neutra para a vaga de ${input.title}`,
+      imageUrl: null,
+      altText: `Identidade neutra para a vaga de ${input.title}`,
       companyLabel,
-      objectPosition: photo?.objectPosition,
-      illustrative: Boolean(photo),
+      illustrative: false,
     };
   }
 

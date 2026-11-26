@@ -674,62 +674,6 @@
   color: var(--vp-text);
 }
 
-/*
- * Hero em duas colunas quando existe fotografia editorial.
- * A imagem fica inteira (contain) e o texto usa superfície própria, evitando
- * recorte de pessoas e texto sobre áreas claras da foto.
- */
-.jse-vp__detail-hero--split {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: stretch;
-  background: linear-gradient(150deg, #2b1a12 0%, #4a2410 100%);
-}
-
-.jse-vp__detail-hero-media {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(10px, 1.4vw, 22px);
-  min-height: clamp(260px, 30vw, 440px);
-  background: radial-gradient(
-    120% 90% at 50% 18%,
-    rgba(122, 66, 24, 0.55) 0%,
-    rgba(28, 16, 11, 0.92) 72%
-  );
-}
-
-.jse-vp__detail-hero-photo {
-  display: block;
-  max-width: 100%;
-  max-height: clamp(240px, 30vw, 420px);
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 14px;
-}
-
-.jse-vp__detail-hero--split .jse-vp__detail-hero-content {
-  max-width: none;
-  align-self: center;
-  padding: clamp(20px, 3vw, 44px);
-}
-
-@media (max-width: 900px) {
-  .jse-vp__detail-hero--split {
-    grid-template-columns: 1fr;
-  }
-
-  .jse-vp__detail-hero-media {
-    min-height: 0;
-    padding: 12px 12px 0;
-  }
-
-  .jse-vp__detail-hero-photo {
-    max-height: 300px;
-  }
-}
-
 .jse-vp__detail-hero-overlay {
   position: absolute;
   inset: 0;

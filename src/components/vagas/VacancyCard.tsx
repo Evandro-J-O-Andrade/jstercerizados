@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   BriefcaseBusiness,
   Building2,
-  DoorOpen,
   Factory,
   Headset,
   Laptop2,
@@ -12,7 +11,6 @@ import {
   ShieldCheck,
   ArrowRight,
   Send,
-  Users,
 } from 'lucide-react';
 import type { Vaga } from '@/types/common';
 import { resolveVacancyVisual, type VacancyCategory } from './vacancyVisual';
@@ -28,10 +26,8 @@ const CATEGORY_ICONS: Record<
   administrativo: Building2,
   atendimento: Headset,
   facilities: ShieldCheck,
-  gestao: Users,
   industria: Factory,
   logistica: PackageCheck,
-  portaria: DoorOpen,
   rh: BriefcaseBusiness,
   tecnologia: Laptop2,
   geral: BriefcaseBusiness,
