@@ -57,10 +57,7 @@ export interface VacancyVisualInput {
 }
 
 export interface VacancyMedia {
-  kind: Extract<
-    VacancyVisualKind,
-    'job-image' | 'category-photo' | 'company-logo'
-  >;
+  kind: Extract<VacancyVisualKind, 'job-image' | 'category-photo' | 'company-logo'>;
   imageUrl: string;
   altText: string;
   /** Mídia do CMS pode chegar sem dimensões fornecidas. */
@@ -264,9 +261,7 @@ export function resolveVacancyVisual(
     : `Identidade institucional para a vaga de ${input.title}`;
 
   return {
-    kind: input.confidential
-      ? 'confidential'
-      : (media?.kind ?? 'institutional'),
+    kind: input.confidential ? 'confidential' : (media?.kind ?? 'institutional'),
     category: inferVacancyCategory(input.title, input.area),
     companyLabel: resolveCompanyLabel(input),
     imageUrl: media?.imageUrl ?? null,
@@ -291,9 +286,7 @@ export function resolveVacancyGallery(input: {
   category?: VacancyCategory | string | null;
 }): readonly VacancyGalleryImage[] {
   const slug = input.slug?.trim().toLocaleLowerCase('pt-BR') ?? '';
-  const bySlug = VACANCY_GALLERY_BY_SLUG.find(({ slugPattern }) =>
-    slugPattern.test(slug),
-  );
+  const bySlug = VACANCY_GALLERY_BY_SLUG.find(({ slugPattern }) => slugPattern.test(slug));
   if (bySlug) return bySlug.images;
 
   const category = input.category?.trim().toLocaleLowerCase('pt-BR') ?? '';

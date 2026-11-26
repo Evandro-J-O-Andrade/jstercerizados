@@ -394,7 +394,7 @@ export default function VagaDetalhe() {
 
           <header
             className={`jse-public-hero jse-vp__detail-hero${
-              hasHeroPhoto ? 'jse-vp__detail-hero--split' : ''
+              hasHeroPhoto ? ' jse-vp__detail-hero--split' : ''
             }`}
           >
             {hasHeroPhoto && (
@@ -531,19 +531,14 @@ export default function VagaDetalhe() {
             </div>
 
             <aside className="jse-vp__apply" aria-label="Resumo e candidatura">
-              <a
-                className="jse-vp__button jse-vp__button--primary w-full"
-                href="#candidatura"
-              >
+              <a className="jse-vp__button jse-vp__button--primary w-full" href="#candidatura">
                 Candidatar-se &#224; vaga
                 <ArrowRight aria-hidden="true" size={15} />
               </a>
               {vaga.empresa && (
                 <JobCompanyReference
                   companyName={vaga.empresa}
-                  companyLogo={
-                    vaga.empresaLogoAutorizado ? vaga.empresaLogo : undefined
-                  }
+                  companyLogo={vaga.empresaLogoAutorizado ? vaga.empresaLogo : undefined}
                   companyWebsite={vaga.empresaSite}
                   whatsappUrl={companyWhatsAppUrl}
                 />
