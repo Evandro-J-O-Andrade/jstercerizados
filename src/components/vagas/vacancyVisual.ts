@@ -183,35 +183,6 @@ function publicMediaUrl(
 }
 
 /**
- * Fallbacks institucionais por finalidade. Só entram na camada de
- * apresentação (VacancyCard, VagaDetalhe) quando não existe mídia aprovada
- * para o cargo/profissão/categoria. Nunca substituem fotos reais aprovadas.
- * O cargo é sempre renderizado em HTML, nunca gravado na imagem.
- *
- * Nota: o resolver canônico continua devolvendo `null` quando não há mídia
- * aprovada, preservando o bloqueio Stage 02 (atendimento/tecnologia/logística
- * com `approved_for_publication=false`). Os componentes decidem se usam o
- * fallback institucional ou exibem um estado vazio.
- */
-export const FALLBACK_BY_PURPOSE: Record<
-  Exclude<VacancyMediaPurpose, 'sidebar'>,
-  { src: string; alt: string }
-> = {
-  card: {
-    src: '/images/vagas/fallback/fallback-card-institucional.webp',
-    alt: 'Arte institucional J&S Empregos para oportunidade de vaga',
-  },
-  hero: {
-    src: '/images/vagas/fallback/fallback-banner-horizontal-sem-cargo.webp',
-    alt: 'Banner institucional J&S Empregos para divulgação de vaga',
-  },
-  insider: {
-    src: '/images/vagas/fallback/fallback-galeria-sem-fotos.webp',
-    alt: 'Galeria de imagens em preparação — J&S Empregos',
-  },
-} as const;
-
-/**
  * Seleciona mídia da vaga ou acervo do slug ou categoria. A marca só pode
  * ocupar uma posição secundária, nunca a fotografia principal de card/hero.
  * Insider usa acervo autorizado de origem diferente da fotografia do hero.

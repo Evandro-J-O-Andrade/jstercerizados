@@ -1,9 +1,40 @@
+import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
-import { BriefcaseBusiness, ArrowRight, MapPin } from 'lucide-react';
+import {
+  BriefcaseBusiness,
+  Building2,
+  DoorOpen,
+  Factory,
+  Headset,
+  Laptop2,
+  MapPin,
+  PackageCheck,
+  ShieldCheck,
+  ArrowRight,
+  Users,
+} from 'lucide-react';
 import type { Vaga } from '@/types/common';
-import { resolveVacancyVisual } from './vacancyVisual';
-import { FALLBACK_BY_PURPOSE } from './vacancyVisual';
+import { resolveVacancyVisual, type VacancyCategory } from './vacancyVisual';
 import './vacancy-portal.css';
+
+const CATEGORY_ICONS: Record<
+  VacancyCategory,
+  ComponentType<{
+    className?: string;
+    'aria-hidden'?: boolean | 'true' | 'false';
+  }>
+> = {
+  administrativo: Building2,
+  atendimento: Headset,
+  facilities: ShieldCheck,
+  gestao: Users,
+  industria: Factory,
+  logistica: PackageCheck,
+  portaria: DoorOpen,
+  rh: BriefcaseBusiness,
+  tecnologia: Laptop2,
+  geral: BriefcaseBusiness,
+};
 
 const CONTRACT_LABELS: Record<string, string> = {
   CLT: 'CLT',
@@ -25,15 +56,16 @@ function formatSalary(vaga: Vaga): string | null {
   const value = vaga.salarioMin.toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL',
+    maximumFractionDigits: 0,
   });
-  const sufixo = vaga.salarioTipo === 'hora' ? ' / hora' : ' / mês';
   // Piso e teto iguais significam salário único, não faixa: "R$ 2.100 – R$ 2.100" é ruído.
   if (vaga.salarioMax == null || vaga.salarioMax === vaga.salarioMin)
-    return `${value}${sufixo}`;
+    return value;
   return `${value} – ${vaga.salarioMax.toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL',
-  })}${sufixo}`;
+    maximumFractionDigits: 0,
+  })}`;
 }
 
 export function VacancyCard({ vaga }: { vaga: Vaga }) {
@@ -55,6 +87,7 @@ export function VacancyCard({ vaga }: { vaga: Vaga }) {
     },
     'card',
   );
+  const CategoryIcon = CATEGORY_ICONS[visual.category];
   const salary = formatSalary(vaga);
   const contractLabel = vaga.tipoContrato
     ? CONTRACT_LABELS[vaga.tipoContrato] || vaga.tipoContrato
@@ -83,13 +116,7 @@ export function VacancyCard({ vaga }: { vaga: Vaga }) {
             style={{ objectPosition: visual.objectPosition ?? 'center 35%' }}
           />
         ) : (
-          <img
-            src={FALLBACK_BY_PURPOSE.card.src}
-            alt={FALLBACK_BY_PURPOSE.card.alt}
-            loading="lazy"
-            decoding="async"
-            style={{ objectPosition: 'center 35%' }}
-          />
+          <CategoryIcon aria-hidden="true" />
         )}
 
         {contractLabel && (
