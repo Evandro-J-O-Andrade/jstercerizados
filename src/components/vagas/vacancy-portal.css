@@ -1147,11 +1147,7 @@
     inset: 0;
   }
   .jse-vp__hero-overlay {
-    background: linear-gradient(
-      90deg,
-      rgba(43, 24, 16, 0.97),
-      rgba(43, 24, 16, 0.72)
-    );
+    background: linear-gradient(90deg, rgba(43, 24, 16, 0.97), rgba(43, 24, 16, 0.72));
   }
   .jse-vp__hero-content {
     padding: 20px 18px 22px;
