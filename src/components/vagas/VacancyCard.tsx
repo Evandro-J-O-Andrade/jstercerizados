@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   BriefcaseBusiness,
   Building2,
+  DoorOpen,
   Factory,
   Headset,
   Laptop2,
@@ -10,7 +11,7 @@ import {
   PackageCheck,
   ShieldCheck,
   ArrowRight,
-  Send,
+  Users,
 } from 'lucide-react';
 import type { Vaga } from '@/types/common';
 import { resolveVacancyVisual, type VacancyCategory } from './vacancyVisual';
@@ -26,8 +27,10 @@ const CATEGORY_ICONS: Record<
   administrativo: Building2,
   atendimento: Headset,
   facilities: ShieldCheck,
+  gestao: Users,
   industria: Factory,
   logistica: PackageCheck,
+  portaria: DoorOpen,
   rh: BriefcaseBusiness,
   tecnologia: Laptop2,
   geral: BriefcaseBusiness,
@@ -66,16 +69,24 @@ function formatSalary(vaga: Vaga): string | null {
 }
 
 export function VacancyCard({ vaga }: { vaga: Vaga }) {
-  const visual = resolveVacancyVisual({
-    title: vaga.titulo,
-    slug: vaga.slug,
-    area: vaga.area,
-    jobImageUrl: vaga.imagemUrl,
-    companyLogoUrl: vaga.empresaLogo,
-    companyName: vaga.empresa,
-    confidential: !vaga.empresa,
-    companyLogoAuthorized: vaga.empresaLogoAutorizado,
-  });
+  /*
+   * Finalidade `card` explícita. Sem isso o resolver cai no default `hero` e
+   * um banner horizontal 2172×724 entra num card de 486×186 — a foto vira uma
+   * faixa achatada e o card deixa de representar a profissão.
+   */
+  const visual = resolveVacancyVisual(
+    {
+      title: vaga.titulo,
+      slug: vaga.slug,
+      area: vaga.area,
+      jobImageUrl: vaga.imagemUrl,
+      companyLogoUrl: vaga.empresaLogo,
+      companyName: vaga.empresa,
+      confidential: !vaga.empresa,
+      companyLogoAuthorized: vaga.empresaLogoAutorizado,
+    },
+    'card',
+  );
   const CategoryIcon = CATEGORY_ICONS[visual.category];
   const salary = formatSalary(vaga);
   const contractLabel = vaga.tipoContrato
@@ -139,10 +150,6 @@ export function VacancyCard({ vaga }: { vaga: Vaga }) {
           )}
         </div>
 
-        {vaga.descricao && (
-          <p className="jse-vp__card-excerpt">{vaga.descricao}</p>
-        )}
-
         {salary && <p className="jse-vp__card-salary">{salary}</p>}
 
         <div className="jse-vp__card-actions">
@@ -150,14 +157,13 @@ export function VacancyCard({ vaga }: { vaga: Vaga }) {
             className="jse-vp__button jse-vp__button--outline"
             to={`/vagas/${vaga.slug}`}
           >
-            Ver detalhes
+            Ver oportunidade
             <ArrowRight aria-hidden="true" size={14} />
           </Link>
           <Link
-            className="jse-vp__button jse-vp__button--primary"
+            className="jse-vp__card-apply"
             to={`/vagas/${vaga.slug}#candidatura`}
           >
-            <Send aria-hidden="true" size={14} />
             Candidatar-se
           </Link>
         </div>

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -23,6 +23,7 @@ import { Container } from '@/components/common/Container';
 import { Section } from '@/components/sections/Section';
 import { JobApplicationForm } from '@/components/forms/JobApplicationForm';
 import { JobCompanyReference } from '@/components/vagas/JobCompanyReference';
+import { buildJobMeta } from '@/seo/job-seo.mjs';
 import { NotFoundState } from '@/components/fallback/NotFoundState';
 import {
   usePublicJobBySlugAsVaga,
@@ -31,11 +32,14 @@ import {
 import { getSupabaseClient } from '@/lib/supabase';
 import { APP_CONFIG, COMPANY } from '@/config';
 import {
+  categoryLabel,
   inferVacancyCategory,
+  resolveVacancyGallery,
   resolveVacancyVisual,
 } from '@/components/vagas/vacancyVisual';
 import { BLOG_ARTICLES } from '@/content/blog-posts';
 import { buildJobWhatsAppShareUrl } from '@/utils/job-whatsapp';
+import { canonicalizePublicJobSlug } from '@/utils/job-slug-alias';
 import '@/components/editorial/jse-editorial-portal.css';
 import '@/components/vagas/vacancy-portal.css';
 
@@ -97,6 +101,14 @@ export default function VagaDetalhe() {
   } = usePublicJobBySlugAsVaga(slug);
   const { jobs: publicJobs } = usePublicJobsAsVagas({ limit: 12 });
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    const canonicalSlug = canonicalizePublicJobSlug(slug);
+    if (canonicalSlug !== slug) {
+      navigate(`/vagas/${canonicalSlug}`, { replace: true });
+    }
+  }, [navigate, slug]);
 
   // Redireciona slugs antigos para o novo endereço da vaga
   useEffect(() => {
@@ -265,6 +277,15 @@ export default function VagaDetalhe() {
     companyLogoAuthorized: vaga.empresaLogoAutorizado,
   });
 
+  /*
+   * Galeria "Conheça o ambiente de trabalho": acervo ilustrativo aprovado da
+   * profissão. Categoria sem acervo devolve lista vazia e a seção não existe.
+   */
+  const gallery = resolveVacancyGallery({
+    slug: vaga.slug,
+    category: visual.category,
+  });
+
   const employmentTypeMap: Record<string, string> = {
     CLT: 'FULL_TIME',
     ESTAGIO: 'INTERN',
@@ -274,8 +295,12 @@ export default function VagaDetalhe() {
     CD: 'CONTRACTOR',
   };
 
-  const description =
-    vaga.descricao || `Oportunidade de ${vaga.titulo} na ${COMPANY.name}.`;
+  const jobMeta = buildJobMeta({
+    title: vaga.titulo,
+    city: vaga.cidade,
+    state: vaga.estado,
+    brand: COMPANY.name,
+  });
 
   const shareUrl =
     typeof window !== 'undefined'
@@ -306,8 +331,8 @@ export default function VagaDetalhe() {
   return (
     <div className="jse-vp">
       <SEO
-        title={`${vaga.titulo} — ${COMPANY.name}`}
-        description={description}
+        title={jobMeta.title}
+        description={jobMeta.description}
         keywords={[
           vaga.titulo,
           vaga.area || '',
@@ -328,7 +353,7 @@ export default function VagaDetalhe() {
         ]}
         jobPosting={{
           title: vaga.titulo,
-          description,
+          description: vaga.descricao || '',
           datePosted: vaga.data_publicacao || vaga.dataPublicacao,
           validThrough: vaga.expiresAt ?? undefined,
           hiringOrgName: vaga.empresa || undefined,
@@ -357,7 +382,7 @@ export default function VagaDetalhe() {
         }}
       />
 
-      <Section className="pt-24 pb-0 md:pt-32">
+      <Section className="pt-3 pb-0 sm:pt-4 sm:pb-0 lg:pt-4 lg:pb-0">
         <Container>
           <Link
             to="/vagas"
@@ -367,21 +392,28 @@ export default function VagaDetalhe() {
             Voltar para vagas
           </Link>
 
-          <header className="jse-vp__detail-hero">
+          <header
+            className={`jse-public-hero jse-vp__detail-hero${
+              hasHeroPhoto ? 'jse-vp__detail-hero--split' : ''
+            }`}
+          >
             {hasHeroPhoto && (
-              <img
-                className="jse-vp__hero-media"
-                src={visual.imageUrl ?? ''}
-                alt={visual.altText}
-                decoding="async"
-                style={{
-                  objectFit: 'cover',
-                  objectPosition: visual.objectPosition ?? 'center 35%',
-                }}
-              />
-            )}
-            {hasHeroPhoto && (
-              <div className="jse-vp__hero-overlay" aria-hidden="true" />
+              <div className="jse-vp__detail-hero-media">
+                {/*
+                  Banner horizontal: a imagem cobre toda a faixa do hero e o
+                  texto fica sobreposto à esquerda sobre o gradiente. O recorte
+                  focal é definido por `objectPosition` no manifesto de mídia.
+                */}
+                <img
+                  className="jse-vp__detail-hero-photo"
+                  src={visual.imageUrl ?? ''}
+                  alt={visual.altText}
+                  decoding="async"
+                  style={{
+                    objectPosition: visual.objectPosition ?? 'center',
+                  }}
+                />
+              </div>
             )}
             <div className="jse-vp__detail-hero-content">
               <nav className="jse-vp__crumbs" aria-label="Você está aqui">
@@ -423,15 +455,6 @@ export default function VagaDetalhe() {
               </div>
             </div>
           </header>
-
-          {vaga.empresa && (
-            <JobCompanyReference
-              companyName={vaga.empresa}
-              companyLogo={vaga.empresaLogo}
-              companyWebsite={vaga.empresaSite}
-              whatsappUrl={companyWhatsAppUrl}
-            />
-          )}
 
           <div className="jse-vp__detail-layout">
             <div className="jse-vp__prose">
@@ -508,6 +531,23 @@ export default function VagaDetalhe() {
             </div>
 
             <aside className="jse-vp__apply" aria-label="Resumo e candidatura">
+              <a
+                className="jse-vp__button jse-vp__button--primary w-full"
+                href="#candidatura"
+              >
+                Candidatar-se &#224; vaga
+                <ArrowRight aria-hidden="true" size={15} />
+              </a>
+              {vaga.empresa && (
+                <JobCompanyReference
+                  companyName={vaga.empresa}
+                  companyLogo={
+                    vaga.empresaLogoAutorizado ? vaga.empresaLogo : undefined
+                  }
+                  companyWebsite={vaga.empresaSite}
+                  whatsappUrl={companyWhatsAppUrl}
+                />
+              )}
               <div className="jse-vp__apply-card">
                 <h2>Resumo da oportunidade</h2>
                 <p>Confira as condições publicadas antes de se candidatar.</p>
@@ -622,6 +662,39 @@ export default function VagaDetalhe() {
               </div>
             </aside>
           </div>
+
+          {gallery.length > 0 && (
+            <section className="jse-vp__gallery" aria-labelledby="vaga-galeria">
+              <div className="jse-vp__section-heading">
+                <h2 id="vaga-galeria">
+                  <Sparkles aria-hidden="true" />
+                  Conheça o ambiente de trabalho
+                </h2>
+              </div>
+              <p className="jse-vp__gallery-lead">
+                Cenas do dia a dia de {categoryLabel(visual.category)}:
+                equipamentos, processo e ambiente em que a função acontece.
+              </p>
+              <ul className="jse-vp__gallery-grid">
+                {gallery.map((image) => (
+                  <li key={image.src}>
+                    <img
+                      src={image.src}
+                      alt={image.alt}
+                      width={image.width}
+                      height={image.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </li>
+                ))}
+              </ul>
+              <p className="jse-vp__gallery-note">
+                Imagens ilustrativas da profissão — não são fotografias das
+                instalações ou dos colaboradores da empresa contratante.
+              </p>
+            </section>
+          )}
 
           <section
             id="candidatura"
