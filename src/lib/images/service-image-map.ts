@@ -98,6 +98,9 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   'mao-de-obra-temporaria': {
     cover: '/images/servicos/mao-de-obra-temporaria/mao-de-obra-temporaria.jpg',
     coverObjectPosition: 'center 40%',
+    banner:
+      '/images/servicos/auxiliar-producao/JS_Auxiliar_Producao_BANNER.webp',
+    bannerObjectPosition: 'center 35%',
     gallery: [
       '/images/servicos/mao-de-obra-temporaria/mao-de-obra-temporaria.jpg',
     ],
@@ -109,6 +112,8 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   'mao-de-obra-efetiva': {
     cover: '/images/servicos/mao-de-obra-efetiva/mao-de-obra-efetiva.jpg',
     coverObjectPosition: 'center 40%',
+    banner: '/images/servicos/ajudante-geral/JS_Ajudante_Geral_BANNER.webp',
+    bannerObjectPosition: 'center 35%',
     gallery: ['/images/servicos/mao-de-obra-efetiva/mao-de-obra-efetiva.jpg'],
     galleryObjectPositions: {
       '/images/servicos/mao-de-obra-efetiva/mao-de-obra-efetiva.jpg':
@@ -118,6 +123,8 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   terceirizacao: {
     cover: '/images/servicos/terceirizacao/terceirizacao-real.webp',
     coverObjectPosition: 'center 35%',
+    banner: '/images/servicos/servicos-gerais/JS_Servicos_Gerais_BANNER.webp',
+    bannerObjectPosition: 'center 30%',
     gallery: ['/images/servicos/terceirizacao/terceirizacao-real.webp'],
     galleryObjectPositions: {
       '/images/servicos/terceirizacao/terceirizacao-real.webp': 'center 35%',
@@ -172,6 +179,9 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   'processo-de-rh': {
     cover: '/images/servicos/processo-de-rh/processo-de-rh.jpg',
     coverObjectPosition: 'center 35%',
+    banner:
+      '/images/servicos/auxiliar-administrativo/JS_Auxiliar_Administrativo_BANNER.webp',
+    bannerObjectPosition: 'center 35%',
     gallery: ['/images/servicos/processo-de-rh/processo-de-rh.jpg'],
     galleryObjectPositions: {
       '/images/servicos/processo-de-rh/processo-de-rh.jpg': 'center 35%',
@@ -180,6 +190,9 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   'banco-de-talentos': {
     cover: '/images/servicos/banco-de-talentos/banco-de-talentos -real.jpg',
     coverObjectPosition: 'center 35%',
+    banner:
+      '/images/servicos/auxiliar-administrativo/JS_Auxiliar_Administrativo_BANNER.webp',
+    bannerObjectPosition: 'center 35%',
     gallery: ['/images/servicos/banco-de-talentos/banco-de-talentos -real.jpg'],
     galleryObjectPositions: {
       '/images/servicos/banco-de-talentos/banco-de-talentos -real.jpg':
@@ -189,6 +202,9 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   hunting: {
     cover: '/images/servicos/hunting/executive-search.jpg',
     coverObjectPosition: 'center 35%',
+    banner:
+      '/images/servicos/auxiliar-administrativo/JS_Auxiliar_Administrativo_BANNER.webp',
+    bannerObjectPosition: 'center 35%',
     gallery: [
       '/images/servicos/hunting/executive-search.jpg',
       '/images/servicos/hunting/executive-search-2.jpg',
@@ -201,6 +217,9 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   'avaliacao-perfil': {
     cover: '/images/servicos/avaliacao-perfil/avaliacao-perfil - real.jpg',
     coverObjectPosition: 'center 35%',
+    banner:
+      '/images/servicos/auxiliar-administrativo/JS_Auxiliar_Administrativo_BANNER.webp',
+    bannerObjectPosition: 'center 35%',
     gallery: ['/images/servicos/avaliacao-perfil/avaliacao-perfil - real.jpg'],
     galleryObjectPositions: {
       '/images/servicos/avaliacao-perfil/avaliacao-perfil - real.jpg':
@@ -210,6 +229,8 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   'faxina-diarista': {
     cover: '/images/servicos/faxina-diarista/faxina.webp',
     coverObjectPosition: 'center 40%',
+    banner: '/images/servicos/limpeza/JS_Limpeza_BANNER.webp',
+    bannerObjectPosition: 'center 35%',
     gallery: ['/images/servicos/faxina-diarista/faxina.webp'],
     galleryObjectPositions: {
       '/images/servicos/faxina-diarista/faxina.webp': 'center 40%',

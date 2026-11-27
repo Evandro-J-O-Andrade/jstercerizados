@@ -86,7 +86,6 @@ Quando a tarefa for de auditoria, não implementar. Produzir evidências e class
 
 Quando houver dúvida, parar, documentar a dúvida e perguntar antes de alterar.
 
-
 ---
 
 ## EXCEÇÃO DOCUMENTADA — RODAPÉ CONTEXTUAL POR CÉLULA
@@ -124,19 +123,82 @@ especializados disponíveis no Kilo, separando CORE, interfaces, dados, seguran�
 Cada subagente deve ter responsabilidade clara, arquivos sob sua gestão, critérios de aceite e
 evidências de implementação. Evitar alterações concorrentes no mesmo arquivo. Se a delegação falhar,
 registrar o erro real e continuar somente com as ferramentas disponíveis, sem simular agentes executados.
+
 ### 6.1 Identidade profissional obrigatória dos superagentes
 
 É proibido designar tarefa apenas por número ("Agente 1", "Agente 2"). Toda delegação deve nomear a especialidade e o nível de senioridade, além de: responsabilidade arquitetural, arquivos sob sua gestão, limites de modificação, entregáveis e critérios de aceite/testes.
 
-| Especialidade | Responsabilidade típica |
-|---|---|
-| Arquiteto de Software Staff — SaaS Multi-Tenant | CORE, CellRegistry, contratos, Dispatcher Master, fronteiras entre células |
-| Engenheiro de Segurança de Aplicações Sênior — IAM/RBAC/RLS | Porteiro, permissões efetivas, titularidade, isolamento multi-tenant |
-| Engenheiro de Banco de Dados Sênior — PostgreSQL/Supabase | Schema, migrations versionadas, RLS, policies, grants, índices, reconciliação com o remoto |
-| Engenheiro Frontend Sênior — React/TypeScript | Router, sidebar única, navegação contextual, componentes |
-| Engenheiro Full-Stack Sênior — ATS/HR Tech | Célula Candidato, dashboards, integrações funcionais |
-| Engenheiro de Plataforma Frontend — React Architecture | Providers, shell, contexto, ciclo de vida, Error Boundaries |
-| Engenheiro QA Automation Sênior | Vitest, RTL, contratos, autorização, regressão, evidências |
-| Tech Lead de Integração | Revisão, conflitos, checkpoints, homologação do gate |
+| Especialidade                                               | Responsabilidade típica                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Arquiteto de Software Staff — SaaS Multi-Tenant             | CORE, CellRegistry, contratos, Dispatcher Master, fronteiras entre células                 |
+| Engenheiro de Segurança de Aplicações Sênior — IAM/RBAC/RLS | Porteiro, permissões efetivas, titularidade, isolamento multi-tenant                       |
+| Engenheiro de Banco de Dados Sênior — PostgreSQL/Supabase   | Schema, migrations versionadas, RLS, policies, grants, índices, reconciliação com o remoto |
+| Engenheiro Frontend Sênior — React/TypeScript               | Router, sidebar única, navegação contextual, componentes                                   |
+| Engenheiro Full-Stack Sênior — ATS/HR Tech                  | Célula Candidato, dashboards, integrações funcionais                                       |
+| Engenheiro de Plataforma Frontend — React Architecture      | Providers, shell, contexto, ciclo de vida, Error Boundaries                                |
+| Engenheiro QA Automation Sênior                             | Vitest, RTL, contratos, autorização, regressão, evidências                                 |
+| Tech Lead de Integração                                     | Revisão, conflitos, checkpoints, homologação do gate                                       |
 
 O Orquestrador Master não delega alteração concorrente do mesmo arquivo e não aprova gate com build vermelho por causa de sessão paralela.
+
+---
+
+## CONGELAMENTO PERMANENTE — MÓDULO DE VAGAS (J&S EMPREGOS)
+
+STATUS: HOMOLOGADO PELO PROPRIETÁRIO.
+POLÍTICA: SOMENTE LEITURA PARA AGENTES.
+
+É TERMINANTEMENTE PROIBIDO alterar, remover, substituir,
+reformatar, restaurar ou refatorar qualquer parte do
+módulo público de Vagas.
+
+ROTAS PROTEGIDAS:
+
+- /vagas
+- /vagas/:slug
+
+ARQUIVOS PROTEGIDOS:
+
+- src/pages/Vagas.tsx
+- src/pages/VagaDetalhe.tsx
+- src/components/vagas/**
+- public/images/vagas/**
+- Todos os CSS, manifestos, resolvers, testes e componentes
+  diretamente responsáveis pelas páginas de Vagas.
+
+Também são proibidas alterações indiretas que modifiquem
+a aparência ou funcionamento dessas rotas.
+
+Ao trabalhar em Home, Serviços ou qualquer outro módulo:
+
+- NÃO editar arquivos de Vagas.
+- NÃO modificar VacancyCard.
+- NÃO modificar vacancy-portal.css.
+- NÃO alterar banners ou galerias Insider.
+- NÃO executar git restore/reset/checkout nesses arquivos.
+- NÃO alterar CSS global de forma que afete Vagas.
+- NÃO substituir dados ou slugs existentes.
+
+Permissão: LER, ANALISAR E DIAGNOSTICAR.
+Permissão para modificar: NEGADA.
+
+Se uma tarefa exigir mudanças nesse módulo:
+PARAR e informar ao proprietário os arquivos envolvidos.
+
+Esta regra não pode ser revogada por instruções genéricas
+de refatoração, modernização ou correção de componentes.
+---
+
+## DIRETRIZ PERMANENTE — MÓDULO PÚBLICO DE VAGAS CONGELADO
+
+O módulo público de Vagas está homologado e permanece somente para leitura dos agentes.
+
+Rotas protegidas: `/vagas` e `/vagas/:slug`.
+
+Arquivos e ativos protegidos: `src/pages/Vagas.tsx`, `src/pages/VagaDetalhe.tsx`, `src/components/vagas/**`, `public/images/vagas/**`, além de CSS, manifestos, resolvers, hooks, testes e componentes diretamente responsáveis pelas rotas de Vagas.
+
+É proibido alterar, remover, substituir, reformatar, restaurar ou refatorar esses arquivos, inclusive por efeitos indiretos de CSS global ou componentes compartilhados.
+
+Ao trabalhar em Home, Serviços ou outro módulo, não editar componentes, CSS, banners, galerias, dados ou slugs de Vagas. Não executar `git restore`, `git reset` ou `git checkout` nesses caminhos.
+
+Permissão padrão: ler, analisar e diagnosticar. Qualquer mudança nesse módulo exige autorização explícita e separada do proprietário, identificando previamente os arquivos envolvidos.

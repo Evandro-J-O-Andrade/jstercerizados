@@ -6,11 +6,8 @@ import {
   Shield,
   Zap,
   Users,
-  Building2,
   Sparkles,
   CheckCircle2,
-  Clock,
-  MapPin,
 } from 'lucide-react';
 import { staggerReveal, revealUp } from '@/animations/scroll';
 import { staggerItem } from '@/animations/fade';
@@ -119,7 +116,7 @@ export default function Servicos() {
   }
 
   return (
-    <>
+    <div className="jse-servicos">
       <SEO
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -192,8 +189,8 @@ export default function Servicos() {
               transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
               className="text-foreground text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:text-6xl"
             >
-              Serviços que <span className="text-primary">impulsionam</span> seu
-              negócio
+              Soluções completas em RH e{' '}
+              <span className="text-primary">Facilities</span> para sua empresa
             </motion.h1>
 
             <motion.p
@@ -202,10 +199,8 @@ export default function Servicos() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="text-muted-foreground mt-6 max-w-2xl text-lg leading-relaxed"
             >
-              Recursos Humanos, Facilities e Terceirização com excelência
-              operacional, SLA garantido e profissionais certificados. Mais de{' '}
-              {COMPANY.yearsOfExperience}+ anos atendendo empresas em{' '}
-              {COMPANY.citiesCovered} cidades.
+              Equipes qualificadas, processos ágeis e serviços terceirizados com
+              qualidade, segurança e resultado.
             </motion.p>
 
             <motion.div
@@ -226,42 +221,17 @@ export default function Servicos() {
               >
                 <Button variant="secondary" size="lg">
                   <Phone className="mr-2 h-5 w-5" />
-                  Solicitar Orçamento
+                  Solicitar uma Proposta
                 </Button>
               </motion.a>
 
               <Link to="/contato">
                 <Button variant="outline" size="lg">
-                  Fale Conosco
+                  Falar com um Especialista
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
             </motion.div>
-          </motion.div>
-
-          {/* Trust indicators */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="mt-16 flex flex-wrap items-center gap-8 text-sm md:gap-12"
-          >
-            <div className="text-muted-foreground flex items-center gap-2">
-              <Shield className="text-primary h-5 w-5" />
-              <span>{COMPANY.professionals}+ Profissionais</span>
-            </div>
-            <div className="text-muted-foreground flex items-center gap-2">
-              <Clock className="text-primary h-5 w-5" />
-              <span>{COMPANY.yearsOfExperience}+ Anos de Experiência</span>
-            </div>
-            <div className="text-muted-foreground flex items-center gap-2">
-              <Building2 className="text-primary h-5 w-5" />
-              <span>{COMPANY.clientsServed}+ Clientes Atendidos</span>
-            </div>
-            <div className="text-muted-foreground flex items-center gap-2">
-              <MapPin className="text-primary h-5 w-5" />
-              <span>{COMPANY.citiesCovered} Cidades</span>
-            </div>
           </motion.div>
         </div>
 
@@ -282,56 +252,6 @@ export default function Servicos() {
           </motion.div>
         </motion.div>
       </section>
-
-      {/* STATS BAR */}
-      <Section className="bg-surface-alt">
-        <Container>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={staggerReveal(0.15)}
-            className="grid grid-cols-2 gap-6 md:grid-cols-4"
-          >
-            {[
-              {
-                label: 'Profissionais',
-                value: COMPANY.professionals.toLocaleString('pt-BR') + '+',
-                icon: Users,
-              },
-              {
-                label: 'Anos de Experiência',
-                value: COMPANY.yearsOfExperience + '+',
-                icon: Clock,
-              },
-              {
-                label: 'Clientes Atendidos',
-                value: COMPANY.clientsServed.toLocaleString('pt-BR') + '+',
-                icon: Building2,
-              },
-              {
-                label: 'Cidades Cobertas',
-                value: COMPANY.citiesCovered.toString(),
-                icon: MapPin,
-              },
-            ].map((stat) => (
-              <motion.div
-                key={stat.label}
-                variants={staggerItem('up')}
-                className="text-center"
-              >
-                <div className="bg-primary/10 text-primary mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full">
-                  <stat.icon className="h-6 w-6" />
-                </div>
-                <p className="text-foreground text-3xl font-bold">
-                  {stat.value}
-                </p>
-                <p className="text-muted-foreground text-sm">{stat.label}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </Container>
-      </Section>
 
       {/* SOLUÇÕES EM RH */}
       {rhServices.length > 0 && (
@@ -742,6 +662,6 @@ export default function Servicos() {
           </motion.div>
         </Container>
       </Section>
-    </>
+    </div>
   );
 }
