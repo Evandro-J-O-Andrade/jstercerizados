@@ -1,0 +1,24 @@
+{
+  "permission": {
+    "read": "allow",
+    "edit": {
+      "*": "ask",
+      "src/pages/Vagas.tsx": "deny",
+      "src/pages/VagaDetalhe.tsx": "deny",
+      "src/pages/vaga-detalhe*.css": "deny",
+      "src/components/vagas/**": "deny",
+      "public/images/vagas/**": "deny",
+      "src/hooks/useJobs.ts": "deny",
+      "src/index.css": "deny",
+      "src/styles/index.css": "deny",
+      "src/components/vagas/vacancy-portal.css": "deny",
+      "src/components/vagas/vacancyVisual.ts": "deny",
+      "src/components/vagas/VacancyCard.tsx": "deny"
+    },
+    "bash": "deny",
+    "task": "deny"
+  },
+  "instructions": [
+    "./.kilo/rules/00-vagas-congeladas.md"
+  ]
+}
