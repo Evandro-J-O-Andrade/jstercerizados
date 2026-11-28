@@ -3,10 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 test.setTimeout(60000);
 
 async function openServices(page: Page) {
-  await page
-    .goto('/', { waitUntil: 'commit', timeout: 30000 })
-    .catch(() => undefined);
-  await page.locator('a[href="/servicos"]').first().click({ force: true });
+  await page.goto('/servicos', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await expect(page.locator('.jse-services-premium')).toBeVisible({ timeout: 30000 });
   await expect(page).toHaveURL(/\/servicos$/);
 }
 
@@ -94,6 +92,46 @@ test.describe('/servicos S4 visual contract', () => {
         (card) => card.hasTitle && card.hasDescription && card.imageLoaded,
       ),
     ).toBe(true);
+    const panelHeaders = await page
+      .locator('.s4-panel__header-content')
+      .evaluateAll((headers) =>
+        headers.map((header) => {
+          const icon = header.querySelector('.s4-panel__icon')?.getBoundingClientRect();
+          const copy = header.querySelector('.s4-panel__heading')?.getBoundingClientRect();
+          return {
+            display: getComputedStyle(header).display,
+            iconLeft: icon?.left,
+            copyLeft: copy?.left,
+          };
+        }),
+      );
+    expect(panelHeaders).toHaveLength(2);
+    expect(
+      panelHeaders.every(
+        (header) =>
+          header.display === 'flex' &&
+          (header.copyLeft ?? 0) > (header.iconLeft ?? 0),
+      ),
+    ).toBe(true);
+    const cardTextMetrics = await cards.evaluateAll((elements) =>
+      elements.map((element) => {
+        const body = element.querySelector('.s4-card__body')?.getBoundingClientRect();
+        const link = element.querySelector('.s4-card__link')?.getBoundingClientRect();
+        return {
+          bodyBottom: body?.bottom,
+          linkBottom: link?.bottom,
+          text: element.textContent?.trim() ?? '',
+        };
+      }),
+    );
+    expect(
+      cardTextMetrics.every(
+        (card) =>
+          (card.linkBottom ?? 0) <= (card.bodyBottom ?? 0) + 1 &&
+          card.text.length > 80,
+      ),
+    ).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1672);
   });
 
   test('keeps the page free of horizontal overflow on mobile', async ({

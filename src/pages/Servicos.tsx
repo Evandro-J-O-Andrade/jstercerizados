@@ -339,6 +339,7 @@ export default function Servicos() {
         >
           <header className="s4-panel__header">
             <motion.div
+              className="s4-panel__header-content"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: '-100px' }}
@@ -374,6 +375,7 @@ export default function Servicos() {
         >
           <header className="s4-panel__header">
             <motion.div
+              className="s4-panel__header-content"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: '-100px' }}
@@ -511,25 +513,24 @@ export default function Servicos() {
             Solicite uma proposta gratuita e descubra como podemos elevar o
             padrão dos seus serviços com excelência operacional.
           </p>
-
-          <div className="s4-cta__action">
-            <motion.a
-              href={getWhatsAppUrl(
-                COMPANY.whatsapp,
-                WHATSAPP_MESSAGES.services,
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <Button className="s4-action s4-action--gold" size="lg">
-                <Phone className="h-5 w-5" aria-hidden="true" />
-                <span>Solicitar uma Proposta</span>
-              </Button>
-            </motion.a>
-          </div>
         </motion.div>
+        <div className="s4-cta__action">
+          <motion.a
+            href={getWhatsAppUrl(
+              COMPANY.whatsapp,
+              WHATSAPP_MESSAGES.services,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Button className="s4-action s4-action--gold" size="lg">
+              <Phone className="h-5 w-5" aria-hidden="true" />
+              <span>Solicitar uma Proposta</span>
+            </Button>
+          </motion.a>
+        </div>
       </section>
 
       {/* ========================================================================
