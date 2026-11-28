@@ -57,7 +57,7 @@ const SERVICES_CATALOG_FILTERS: Array<{
   { value: 'terceirizacao', label: 'Terceirização', icon: Handshake },
 ];
 
-const APPROVED_CTA_BANNER = '/images/home/banners/banner-principal.webp';
+const APPROVED_CTA_BANNER = '/images/jse-s4/cta-comercial-aperto-de-maos.webp';
 
 function selectFeaturedServices<T extends { slug: string }>(
   services: T[],
@@ -89,13 +89,15 @@ const PROCESS_STEPS = [
   {
     step: '01',
     title: 'Solicitação',
-    description: 'Entre em contato pelo site ou WhatsApp com suas necessidades.',
+    description:
+      'Entre em contato pelo site ou WhatsApp com suas necessidades.',
     icon: FileText,
   },
   {
     step: '02',
     title: 'Avaliação',
-    description: 'Nossa equipe avalia o perfil e prepara uma proposta personalizada.',
+    description:
+      'Nossa equipe avalia o perfil e prepara uma proposta personalizada.',
     icon: Search,
   },
   {
@@ -107,33 +109,46 @@ const PROCESS_STEPS = [
   {
     step: '04',
     title: 'Implantação',
-    description: 'Iniciamos a operação com profissionais treinados e equipados.',
+    description:
+      'Iniciamos a operação com profissionais treinados e equipados.',
     icon: Rocket,
   },
 ] as const;
 
 export default function Servicos() {
   const { services, isLoading, error, isEmpty, refetch } = usePublicServices();
-  const [activeCatalogFilter, setActiveCatalogFilter] = useState<ServicesCatalogFilter>('all');
+  const [activeCatalogFilter, setActiveCatalogFilter] =
+    useState<ServicesCatalogFilter>('all');
 
   const rhServices = services.filter((s) => s.category === 'rh');
   const facilitiesServices = services.filter(
     (s) => s.category === 'facilities' || s.category === 'terceirizacao',
   );
-  const featuredRhServices = selectFeaturedServices(rhServices, FEATURED_RH_SLUGS);
+  const featuredRhServices = selectFeaturedServices(
+    rhServices,
+    FEATURED_RH_SLUGS,
+  );
   const featuredFacilitiesServices = selectFeaturedServices(
     facilitiesServices,
     FEATURED_FACILITIES_SLUGS,
   );
-  const secondaryServices = getSecondaryServices(services, featuredRhServices, featuredFacilitiesServices);
-  const catalogRhServices = secondaryServices.filter((service) => service.category === 'rh');
+  const secondaryServices = getSecondaryServices(
+    services,
+    featuredRhServices,
+    featuredFacilitiesServices,
+  );
+  const catalogRhServices = secondaryServices.filter(
+    (service) => service.category === 'rh',
+  );
   const catalogOperationsServices = secondaryServices.filter(
     (service) => service.category !== 'rh',
   );
   const matchesCatalogFilter = (service: Service) =>
     activeCatalogFilter === 'all' || service.category === activeCatalogFilter;
-  const visibleCatalogRhServices = catalogRhServices.filter(matchesCatalogFilter);
-  const visibleCatalogOperationsServices = catalogOperationsServices.filter(matchesCatalogFilter);
+  const visibleCatalogRhServices =
+    catalogRhServices.filter(matchesCatalogFilter);
+  const visibleCatalogOperationsServices =
+    catalogOperationsServices.filter(matchesCatalogFilter);
 
   // Hero banner - use facilities as default for hero background
   const heroBanner = resolveServiceBanner(undefined, {
@@ -219,10 +234,12 @@ export default function Servicos() {
   return (
     <div
       className="jse-services-premium"
-      style={{
-        '--s4-hero-image': `url(${heroBanner})`,
-        '--s4-cta-image': `url(${ctaBanner})`,
-      } as React.CSSProperties}
+      style={
+        {
+          '--s4-hero-image': `url(${heroBanner})`,
+          '--s4-cta-image': `url(${ctaBanner})`,
+        } as React.CSSProperties
+      }
     >
       <SEO
         breadcrumbs={[
@@ -238,7 +255,11 @@ export default function Servicos() {
       {/* ========================================================================
          HERO COMERCIAL FOTOGRÁFICO — 255px, foto à direita 62%, gradiente esquerda
          ======================================================================== */}
-      <section className="s4-hero" aria-labelledby="hero-title" style={{ objectPosition: heroBannerPosition }}>
+      <section
+        className="s4-hero"
+        aria-labelledby="hero-title"
+        style={{ objectPosition: heroBannerPosition }}
+      >
         <div className="s4-hero__content">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -254,7 +275,9 @@ export default function Servicos() {
               transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
             >
               Soluções completas em{' '}
-              <span><strong>RH e Facilities</strong></span>{' '}
+              <span>
+                <strong>RH e Facilities</strong>
+              </span>{' '}
               para sua empresa
             </motion.h1>
 
@@ -275,7 +298,10 @@ export default function Servicos() {
               className="s4-hero__actions"
             >
               <motion.a
-                href={getWhatsAppUrl(COMPANY.whatsapp, WHATSAPP_MESSAGES.services)}
+                href={getWhatsAppUrl(
+                  COMPANY.whatsapp,
+                  WHATSAPP_MESSAGES.services,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 whileHover={{ scale: 1.02 }}
@@ -301,9 +327,16 @@ export default function Servicos() {
       {/* ========================================================================
          PAINÉIS LADO A LADO: RH (cobre) + FACILITIES (azul-marinho)
          ======================================================================== */}
-      <div className="s4-panels" role="region" aria-label="Nossas soluções em RH e Facilities">
+      <div
+        className="s4-panels"
+        role="region"
+        aria-label="Nossas soluções em RH e Facilities"
+      >
         {/* PAINEL RH — cobre/marrom */}
-        <aside className="s4-panel s4-panel--rh" aria-labelledby="rh-panel-title">
+        <aside
+          className="s4-panel s4-panel--rh"
+          aria-labelledby="rh-panel-title"
+        >
           <header className="s4-panel__header">
             <motion.div
               initial="hidden"
@@ -315,9 +348,7 @@ export default function Servicos() {
                 <Users className="h-7 w-7" aria-hidden="true" />
               </span>
               <div className="s4-panel__heading">
-                <h2 id="rh-panel-title">
-                  Soluções em RH
-                </h2>
+                <h2 id="rh-panel-title">Soluções em RH</h2>
                 <p>
                   Gestão de pessoas, recrutamento e mão de obra qualificada.
                 </p>
@@ -352,11 +383,10 @@ export default function Servicos() {
                 <Building2 className="h-7 w-7" aria-hidden="true" />
               </span>
               <div className="s4-panel__heading">
-                <h2 id="facilities-panel-title">
-                  Soluções em Facilities
-                </h2>
+                <h2 id="facilities-panel-title">Soluções em Facilities</h2>
                 <p>
-                  Serviços operacionais integrados para seu negócio, com qualidade e segurança.
+                  Serviços operacionais integrados para seu negócio, com
+                  qualidade e segurança.
                 </p>
               </div>
             </motion.div>
@@ -439,9 +469,21 @@ export default function Servicos() {
                   className="s4-step__connector"
                   aria-hidden="true"
                   animate={{ x: [0, 3, 0] }}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{
+                    duration: 2.4,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-6 w-6"
+                  >
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </motion.span>
@@ -466,13 +508,16 @@ export default function Servicos() {
             Precisa de profissionais ou serviços terceirizados?
           </h2>
           <p>
-            Solicite uma proposta gratuita e descubra como podemos elevar
-            o padrão dos seus serviços com excelência operacional.
+            Solicite uma proposta gratuita e descubra como podemos elevar o
+            padrão dos seus serviços com excelência operacional.
           </p>
 
           <div className="s4-cta__action">
             <motion.a
-              href={getWhatsAppUrl(COMPANY.whatsapp, WHATSAPP_MESSAGES.services)}
+              href={getWhatsAppUrl(
+                COMPANY.whatsapp,
+                WHATSAPP_MESSAGES.services,
+              )}
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ scale: 1.02 }}
@@ -502,7 +547,11 @@ export default function Servicos() {
             <p>Conheça as demais soluções publicadas pela J&S Empregos LTDA.</p>
           </header>
 
-          <div className="s4-catalog__filters" role="group" aria-label="Filtrar soluções">
+          <div
+            className="s4-catalog__filters"
+            role="group"
+            aria-label="Filtrar soluções"
+          >
             {SERVICES_CATALOG_FILTERS.map(({ value, label, icon: Icon }) => (
               <button
                 key={value}
@@ -518,41 +567,71 @@ export default function Servicos() {
           </div>
 
           <div className="s4-catalog__panels">
-            <section className="s4-catalog-panel s4-catalog-panel--rh" data-panel-category="rh">
+            <section
+              className="s4-catalog-panel s4-catalog-panel--rh"
+              data-panel-category="rh"
+            >
               <header className="s4-catalog-panel__header">
-                <div className="s4-catalog-panel__icon" aria-hidden="true"><Users className="h-5 w-5" /></div>
+                <div className="s4-catalog-panel__icon" aria-hidden="true">
+                  <Users className="h-5 w-5" />
+                </div>
                 <div>
                   <h3>Outras soluções em RH</h3>
-                  <p>Serviços para apoiar a gestão de pessoas e o desenvolvimento da sua empresa.</p>
+                  <p>
+                    Serviços para apoiar a gestão de pessoas e o desenvolvimento
+                    da sua empresa.
+                  </p>
                 </div>
               </header>
               {visibleCatalogRhServices.length > 0 ? (
                 <div className="s4-catalog-panel__grid" role="list">
                   {visibleCatalogRhServices.map((service, index) => (
-                    <ServicesLandingCard key={service.id} service={service} index={index} variant="catalog" />
+                    <ServicesLandingCard
+                      key={service.id}
+                      service={service}
+                      index={index}
+                      variant="catalog"
+                    />
                   ))}
                 </div>
               ) : (
-                <p className="s4-catalog__empty">Nenhuma solução publicada nesta categoria.</p>
+                <p className="s4-catalog__empty">
+                  Nenhuma solução publicada nesta categoria.
+                </p>
               )}
             </section>
 
-            <section className="s4-catalog-panel s4-catalog-panel--operations" data-panel-category="operations">
+            <section
+              className="s4-catalog-panel s4-catalog-panel--operations"
+              data-panel-category="operations"
+            >
               <header className="s4-catalog-panel__header">
-                <div className="s4-catalog-panel__icon" aria-hidden="true"><Building2 className="h-5 w-5" /></div>
+                <div className="s4-catalog-panel__icon" aria-hidden="true">
+                  <Building2 className="h-5 w-5" />
+                </div>
                 <div>
                   <h3>Facilities e Terceirização</h3>
-                  <p>Serviços operacionais para garantir segurança, conservação e continuidade.</p>
+                  <p>
+                    Serviços operacionais para garantir segurança, conservação e
+                    continuidade.
+                  </p>
                 </div>
               </header>
               {visibleCatalogOperationsServices.length > 0 ? (
                 <div className="s4-catalog-panel__grid" role="list">
                   {visibleCatalogOperationsServices.map((service, index) => (
-                    <ServicesLandingCard key={service.id} service={service} index={index} variant="catalog" />
+                    <ServicesLandingCard
+                      key={service.id}
+                      service={service}
+                      index={index}
+                      variant="catalog"
+                    />
                   ))}
                 </div>
               ) : (
-                <p className="s4-catalog__empty">Nenhuma solução publicada nesta categoria.</p>
+                <p className="s4-catalog__empty">
+                  Nenhuma solução publicada nesta categoria.
+                </p>
               )}
             </section>
           </div>
