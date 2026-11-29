@@ -20,6 +20,38 @@
   overflow-x: clip;
   isolation: isolate;
 }
+
+/* The page inherits the application's html.light/html.dark contract. Keep
+ * the approved photographic hero and CTA dark, while making ordinary
+ * surfaces semantic so Light does not inherit the premium dark palette. */
+html.light .jse-services-premium {
+  --s4-bg: #f8fafc;
+  --s4-surface: #ffffff;
+  --s4-text: #172334;
+  --s4-muted: #536273;
+  --s4-border: #dfe6ee;
+  --s4-rh-panel: #f5e8dc;
+  --s4-rh-card: #ffffff;
+  --s4-facilities-panel: #eaf2f8;
+  --s4-facilities-card: #ffffff;
+  --s4-gold: #9c6b0b;
+  --s4-gold-border: #a87510;
+  --s4-cream: #223247;
+  --s4-white: #172334;
+  --s4-muted-strong: #3f4d5e;
+  color: var(--s4-text);
+  background: var(--s4-bg);
+}
+
+html.dark .jse-services-premium {
+  --s4-surface: #0e1c29;
+  --s4-text: #f7f9fc;
+  --s4-muted-strong: #d0d5df;
+  --s4-rh-panel: #442619;
+  --s4-rh-card: #0d1114;
+  --s4-facilities-panel: #0b1e2b;
+  --s4-facilities-card: #06131d;
+}
 .jse-services-premium *,
 .jse-services-premium *::before,
 .jse-services-premium *::after {
@@ -152,11 +184,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 13px;
-  align-items: start;
+  align-items: stretch;
   background: #081722;
 }
 .jse-services-premium .s4-panel {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
   padding: 12px clamp(18px, 2.94vw, 49px) 11px;
   border: 1px solid rgba(231, 182, 114, 0.18);
   border-radius: 0 19px 17px 0;
@@ -222,11 +256,26 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
+  flex: 1 1 auto;
   align-items: stretch;
+}
+
+@media (min-width: 1301px) {
+  .jse-services-premium .s4-card {
+    height: 100%;
+  }
+
+  .jse-services-premium .s4-catalog > .mx-auto {
+    width: calc(100% + 2px);
+    max-width: none;
+    margin-left: -1px;
+    padding-inline: 0;
+  }
 }
 .jse-services-premium .s4-card {
   min-width: 0;
-  height: 308px;
+  min-height: 308px;
+  height: auto;
   border: 1px solid rgba(234, 180, 101, 0.43);
   border-radius: 16px;
   background: rgba(13, 17, 20, 0.45);
@@ -249,7 +298,7 @@
 .jse-services-premium .s4-card__inner {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
   text-decoration: none;
   color: inherit;
 }
@@ -302,7 +351,7 @@
 .jse-services-premium .s4-card__benefits {
   list-style: none;
   padding: 0;
-  margin: auto 0 8px;
+  margin: 8px 0;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -326,6 +375,8 @@
   justify-content: center;
   gap: 7px;
   min-height: 31px;
+  margin-top: auto;
+  flex-shrink: 0;
   border: 1px solid #c3912e;
   border-radius: 10px;
   color: #ffcd44;
@@ -990,4 +1041,94 @@
   .jse-services-premium .s4-card--catalog .s4-card__media img {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Light-mode surfaces: the hero and commercial CTA intentionally keep their
+ * photographic dark treatment; all ordinary content follows the app theme. */
+html.light .jse-services-premium .s4-panels,
+html.light .jse-services-premium .s4-process,
+html.light .jse-services-premium .s4-catalog {
+  background: var(--s4-bg);
+  color: var(--s4-text);
+}
+
+html.light .jse-services-premium .s4-panel--rh {
+  background: var(--s4-rh-panel);
+  border-color: #d9bda6;
+}
+
+html.light .jse-services-premium .s4-panel--facilities {
+  background: var(--s4-facilities-panel);
+  border-color: #b8cad9;
+}
+
+html.light .jse-services-premium .s4-card,
+html.light .jse-services-premium .s4-card--catalog {
+  background: var(--s4-surface);
+  border-color: var(--s4-border);
+  box-shadow: 0 8px 22px rgba(24, 43, 63, 0.08);
+}
+
+html.light .jse-services-premium .s4-card__title,
+html.light .jse-services-premium .s4-catalog-panel__header h3,
+html.light .jse-services-premium .s4-process__intro h2,
+html.light .jse-services-premium .s4-step__text h3 {
+  color: var(--s4-text);
+}
+
+html.light .jse-services-premium .s4-card__description,
+html.light .jse-services-premium .s4-card--catalog .s4-card__description,
+html.light .jse-services-premium .s4-catalog-panel__header p,
+html.light .jse-services-premium .s4-process__intro p,
+html.light .jse-services-premium .s4-step__text p {
+  color: var(--s4-muted-strong);
+}
+
+html.light .jse-services-premium .s4-card__benefits li,
+html.light .jse-services-premium .s4-card--catalog .s4-card__benefits li {
+  color: #364556;
+}
+
+html.light .jse-services-premium .s4-process__steps .s4-step {
+  background: var(--s4-surface);
+  border-color: var(--s4-border);
+  box-shadow: 0 6px 18px rgba(24, 43, 63, 0.06);
+}
+
+html.light .jse-services-premium .s4-catalog {
+  border-top-color: var(--s4-border);
+}
+
+html.light .jse-services-premium .s4-catalog__header h2 {
+  color: var(--s4-text);
+}
+
+html.light .jse-services-premium .s4-catalog__header p {
+  color: var(--s4-muted-strong);
+}
+
+html.light .jse-services-premium .s4-catalog__filter {
+  color: #815b0c;
+  background: #ffffff;
+  border-color: #c89a3b;
+}
+
+html.light .jse-services-premium .s4-catalog__filter:hover,
+html.light .jse-services-premium .s4-catalog__filter:focus-visible {
+  background: #fff7df;
+  border-color: var(--s4-gold);
+}
+
+html.light .jse-services-premium .s4-catalog-panel {
+  background: var(--s4-rh-panel);
+  border-color: #d9bda6;
+}
+
+html.light .jse-services-premium .s4-catalog-panel--operations {
+  background: var(--s4-facilities-panel);
+  border-color: #b8cad9;
+}
+
+html.light .jse-services-premium .s4-catalog__empty {
+  color: var(--s4-muted-strong);
 }
