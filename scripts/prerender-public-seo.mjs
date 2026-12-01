@@ -1,20 +1,103 @@
-﻿import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildJobMeta } from '../src/seo/job-seo.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const JOB_SLUG_ALIASES = JSON.parse(
+  fs.readFileSync(
+    path.join(ROOT, 'src', 'config', 'public-job-slug-aliases.json'),
+    'utf8',
+  ),
+);
+
+function canonicalJobSlug(slug) {
+  return JOB_SLUG_ALIASES[slug] || slug;
+}
 
 function loadSeoRegistry() {
   const p = path.join(ROOT, 'src', 'seo', 'public-seo-registry.json');
   if (!fs.existsSync(p)) throw new Error(`Registry SEO ausente: ${p}`);
   const raw = fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
   return JSON.parse(raw);
+}
+
+/**
+ * Catálogo editorial local (src/content/blog-posts.json) — mesma fonte usada por
+ * Blog.tsx/BlogPost.tsx. O pipeline de SEO precisa dela para que sitemap, /blog e
+ * o HTML individual de cada artigo não divirjam do que o site publica.
+ */
+const BLOG_POSTS_FILE = path.join(ROOT, 'src', 'content', 'blog-posts.json');
+
+/**
+ * Normaliza 'YYYY-MM-DD' sem passar por `new Date()`, que em fusos negativos
+ * deslocaria o dia (o catálogo usa datas puras, sem timezone).
+ *
+ * @param {unknown} v
+ * @returns {string|null} 'YYYY-MM-DD' ou null quando não há data utilizável
+ */
+function isoDateOnly(v) {
+  if (v == null) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v).trim());
+  if (!m) return null;
+  const [, y, mo, d] = m;
+  const probe = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)));
+  if (Number.isNaN(probe.getTime())) return null;
+  if (probe.getUTCFullYear() !== Number(y) || probe.getUTCMonth() !== Number(mo) - 1 || probe.getUTCDate() !== Number(d)) return null;
+  return `${y}-${mo}-${d}`;
+}
+
+/**
+ * Carrega o catálogo editorial local.
+ * Fail-closed: ausência, JSON inválido, ausência de array ou de artigos com slug
+ * utilizável lançam erro — o conteúdo editorial é obrigatório, não opcional.
+ *
+ * @returns {Array<object>} artigos normalizados (slug, title, excerpt, date, updatedDate, lastmod, category, authorName, keywords, blocks)
+ */
+function loadLocalBlogPosts() {
+  if (!fs.existsSync(BLOG_POSTS_FILE)) throw new Error(`Catálogo editorial ausente: ${BLOG_POSTS_FILE}`);
+  let raw;
+  try {
+    raw = JSON.parse(fs.readFileSync(BLOG_POSTS_FILE, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    throw new Error(`Catálogo editorial inválido (JSON não parseável) em ${BLOG_POSTS_FILE}: ${e.message}`);
+  }
+  if (!Array.isArray(raw)) throw new Error(`Catálogo editorial inválido em ${BLOG_POSTS_FILE}: esperado array de artigos.`);
+  const seen = new Set();
+  const out = [];
+  for (const item of raw) {
+    if (!item || !validSlug(item.slug) || seen.has(item.slug)) continue;
+    const published = isoDateOnly(item.date);
+    if (!published) continue;
+    const updated = isoDateOnly(item.updatedDate);
+    seen.add(item.slug);
+    out.push({
+      slug: item.slug,
+      title: safeText(item.title),
+      excerpt: safeText(item.excerpt),
+      date: published,
+      updatedDate: updated,
+      lastmod: updated || published,
+      category: safeText(item.category),
+      authorName: safeText(item.authorName),
+      readTime: safeText(item.readTime),
+      keywords: Array.isArray(item.keywords) ? item.keywords.map(safeText).filter(Boolean) : [],
+      blocks: Array.isArray(item.blocks) ? item.blocks : [],
+      // Arte editorial do kit (usada como hero e og:image no HTML estático).
+      coverImage: safeText(item.coverImage || item.cover_image),
+      cardImage: safeText(item.cardImage || item.card_image),
+      imageAlt: safeText(item.imageAlt || item.image_alt),
+      gallery: Array.isArray(item.gallery) ? item.gallery.map(safeText).filter(Boolean) : [],
+    });
+  }
+  if (!out.length) throw new Error(`Catálogo editorial sem artigos válidos em ${BLOG_POSTS_FILE}.`);
+  return out;
 }
 const REGISTRY = loadSeoRegistry();
 const SITE_URL = REGISTRY.siteUrl || 'https://jsempregos.com.br';
@@ -58,35 +141,51 @@ function trimDesc(s, max = 160) {
   return v.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
 }
 function absUrl(p) { return SITE_URL + (p === '/' ? '/' : p); }
-function validSlug(s) { return typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s); }
+function isAbsUrl(v) { return /^https?:\/\//i.test(String(v || '')); }
+/**
+ * Assets reais possuem espaços no nome (ex.: "Abarca Moveis.jpg"). Um espaço
+ * cru em og:image/JSON-LD é URL inválida para crawlers e para o WhatsApp,
+ * então cada segmento é codificado sem duplicar escapes existentes.
+ */
+function encodeAssetPath(p) {
+  return String(p).split('/').map((seg) => {
+    try { return encodeURIComponent(decodeURIComponent(seg)); }
+    catch { return encodeURIComponent(seg); }
+  }).join('/');
+}
+function toPublicImageUrl(v) {
+  if (!v) return absUrl('/images/brand/og-image.jpg');
+  if (isAbsUrl(v)) return String(v);
+  return absUrl(encodeAssetPath(String(v).startsWith('/') ? v : `/${v}`));
+}
+/**
+ * Arte promocional com texto (cartaz do anunciante) nunca é fotografia
+ * editorial: fica fora do og:image e do JSON-LD. Mesma regra do cliente em
+ * `src/utils/job-media.ts`.
+ */
+function isSourceArtMetadata(metadata) {
+  if (!metadata || typeof metadata !== 'object') return false;
+  if (metadata.image_contains_text === true) return true;
+  const kinds = new Set(['poster', 'ad_art', 'banner_art', 'cartaz']);
+  const origins = new Set(['banner_fornecido_pelo_proprietario', 'cartaz_anunciante']);
+  const kind = typeof metadata.image_kind === 'string' ? metadata.image_kind.toLowerCase() : '';
+  const origin = typeof metadata.source === 'string' ? metadata.source.toLowerCase() : '';
+  const purpose = typeof metadata.media_purpose === 'string' ? metadata.media_purpose.toLowerCase() : '';
+  return kinds.has(kind) || origins.has(origin) || kinds.has(purpose);
+}
+/**
+ * Banner social (1200×630 JPEG) derivado da fotografia editorial da vaga,
+ * usado quando o CMS não tem imagem aprovada e o logo não é a melhor escolha.
+ * Formatos raster compatíveis com WhatsApp/Facebook; nada de texto na arte.
+ */
+const JOB_SOCIAL_IMAGE = {
+  'auxiliar-de-laminacao-poa': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
+  // Mantido durante a janela entre o deploy do 301 e a troca atômica do slug.
+  'auxiliar-de-laminacao-poa-2026-11': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
+};
+function validSlug(s) { return typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.trim()); }
 function jsonLd(obj) { return JSON.stringify(obj).replace(/</g, '\\u003c'); }
 function toDate(v) { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10); }
-function escXml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
-function normalizeLoc(loc) {
-  try {
-    const u = new URL(loc);
-    if (u.protocol !== 'https:') throw new Error('URL nao-HTTPS');
-    u.hash = '';
-    let pth = u.pathname || '/';
-    if (pth !== '/' && pth.endsWith('/')) pth = pth.slice(0, -1);
-    u.pathname = pth;
-    return u.toString();
-  } catch { throw new Error(`URL invalida/nao canonica no sitemap: ${loc}`); }
-}
-function urlEntry(loc, lastmod) {
-  const canonical = normalizeLoc(loc);
-  const lines = ['  <url>', `    <loc>${escXml(canonical)}</loc>`];
-  if (lastmod) lines.push(`    <lastmod>${lastmod}</lastmod>`);
-  lines.push('  </url>');
-  return lines.join('\n');
-}
-function wrapUrlset(entries, comment) { const body = entries.length ? `\n${entries.join('\n\n')}\n` : '\n'; return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${comment ? `  <!-- ${comment} -->\n` : ''}${body}</urlset>\n`; }
-function wrapIndex(items) { const body = items.map(i => `  <sitemap>\n    <loc>${escXml(normalizeLoc(i.loc))}</loc>${i.lastmod ? `\n    <lastmod>${i.lastmod}</lastmod>` : ''}\n  </sitemap>`).join('\n'); return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`; }
-function dedupeLocEntries(entries, issues, label) {
-  const seen = new Set(); const out = [];
-  for (const e of entries) { if (seen.has(e.loc)) { issues.push(`Duplicata removida (${label}): ${e.loc}`); continue; } seen.add(e.loc); out.push(e); }
-  return out;
-}
 
 const STATIC_META = Object.fromEntries(
   (REGISTRY.staticPages || []).filter(p => p && p.indexable && p.sitemap === 'pages').map(p => [
@@ -122,25 +221,135 @@ async function fetchAll(supabase, table, select, build) {
   }
   return out;
 }
+
 function buildStaticEntries() {
-  return STATIC_PATHS.map(p => { const m = STATIC_META[p]; return { kind: 'static', path: p, name: m.h1, title: m.title, description: trimDesc(m.description), h1: m.h1, intro: m.intro, image: '/images/brand/og-image.svg', source: null }; });
+  return STATIC_PATHS.map(p => { const m = STATIC_META[p]; return { kind: 'static', path: p, name: m.h1, title: m.title, description: trimDesc(m.description), h1: m.h1, intro: m.intro, image: '/images/brand/og-image.jpg', source: null }; });
 }
 function buildJobEntry(job) {
-  const name = safeText(job.title); const city = safeText(job.city); const loc = city ? `${city}${job.state ? '/' + safeText(job.state) : ''}` : '';
-  const title = `${name}${city ? ` em ${city}` : ''} — Vaga de Emprego | ${BRAND}`;
-  const desc = trimDesc(job.description || `Vaga de ${name}${loc ? ` em ${loc}` : ''}. Confira requisitos e candidate-se pela J&S Empregos.`);
-  return { kind: 'job', path: `/vagas/${job.slug}`, name, title, description: desc, h1: name, intro: desc, image: job.company_logo_url || '/images/brand/og-image.svg', source: job, lastmod: toDate(job.updated_at || job.published_at || job.created_at) };
+  const name = safeText(job.title);
+  const { title, description: desc } = buildJobMeta({ title: name, city: safeText(job.city), state: safeText(job.state), brand: BRAND });
+  // Imagem própria da vaga (CMS) → banner social gerado da fotografia editorial
+  // → marca institucional. Arte promocional com texto (cartaz) já foi
+  // descartada no flatten dos metadados, nunca chega aqui.
+  const image = toPublicImageUrl(
+    job.imagem_url || JOB_SOCIAL_IMAGE[job.slug] || '/images/brand/og-image.jpg',
+  );
+  return { kind: 'job', path: `/vagas/${job.slug}`, name, title, description: desc, h1: name, intro: desc, image, source: job, lastmod: toDate(job.updated_at || job.published_at || job.created_at) };
 }
 function buildServiceEntry(svc) {
   const name = safeText(svc.name);
   const title = `${safeText(svc.seo_title) || name} | ${BRAND}`;
   const desc = trimDesc(svc.seo_description || svc.short_description || svc.description || `Conheça o serviço ${name} da J&S Empregos.`);
-  return { kind: 'service', path: `/servicos/${svc.slug}`, name, title, description: desc, h1: name, intro: trimDesc(svc.short_description || svc.description || desc, 220), image: svc.hero_image_url || svc.card_image_url || '/images/brand/og-image.svg', source: svc, lastmod: toDate(svc.published_at) };
+  const image = toPublicImageUrl(svc.hero_image_url || svc.card_image_url || '/images/brand/og-image.jpg');
+  return { kind: 'service', path: `/servicos/${svc.slug}`, name, title, description: desc, h1: name, intro: trimDesc(svc.short_description || svc.description || desc, 220), image, source: svc, lastmod: toDate(svc.published_at) };
 }
+function buildBlogEntry(post) {
+  const name = safeText(post.title);
+  const title = `${safeText(post.seo_title) || name} | ${BRAND}`;
+  const desc = trimDesc(post.seo_description || post.excerpt || post.meta_description || `Leia "${name}" no blog da J&S Empregos.`);
+  const image = toPublicImageUrl(post.cover_image_url || '/images/brand/og-image.jpg');
+  return { kind: 'blog', path: `/blog/${post.slug}`, name, title, description: desc, h1: name, intro: trimDesc(post.excerpt || post.meta_description || desc, 220), image, source: post, lastmod: toDate(post.updated_at || post.published_at || post.created_at) };
+}
+/**
+ * Converte um artigo do catálogo editorial local no mesmo formato de entrada
+ * usado pelo prerender, permitindo reutilizar head, JSON-LD e corpo.
+ */
+function buildLocalBlogEntry(article) {
+  const name = safeText(article.title);
+  const title = `${name} | ${BRAND}`;
+  const desc = trimDesc(article.excerpt || `Leia "${name}" no blog da J&S Empregos.`);
+  return {
+    kind: 'blog',
+    path: `/blog/${article.slug}`,
+    name,
+    title,
+    description: desc,
+    h1: name,
+    intro: trimDesc(article.excerpt || desc, 220),
+    // Capa editorial do kit quando o tema tem arte; sem arte, mantém a imagem
+    // institucional genérica (nunca aponta para arquivo inexistente).
+    image: toPublicImageUrl(
+      article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
+    ),
+    // `localArticle` mantém os campos do JSON separados do formato do Supabase:
+    // as datas já são 'YYYY-MM-DD' e não devem ser reinterpretadas por fuso.
+    source: { localArticle: article },
+    lastmod: article.lastmod,
+    wordCount: countWords(article.blocks),
+  };
+}
+
+/**
+ * Formata 'YYYY-MM-DD' para exibição (DD/MM/YYYY) sem passar por `new Date()`,
+ * que em fusos negativos mostraria o dia anterior.
+ */
+function formatIsoDate(value) {
+  const d = isoDateOnly(value);
+  if (!d) return '';
+  const [y, m, day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+/** Conta palavras do texto puro do artigo (usado como `wordCount` no JSON-LD). */
+function countWords(blocks) {
+  const text = (Array.isArray(blocks) ? blocks : [])
+    .map(b => (b && (b.type === 'list' ? (Array.isArray(b.items) ? b.items : []) : [b.text])).filter(v => safeText(v)).join(' '))
+    .join(' ');
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+/**
+ * Renderiza os blocos editoriais do catálogo local (parágrafo, heading e lista),
+ * com escape de HTML. Reaproveita a mesma estrutura de `ArticleBlocks`
+ * (src/pages/BlogPost.tsx) para manter paridade entre HTML pré-renderizado e React.
+ */
+function renderArticleBlocks(blocks, h, t) {
+  if (!Array.isArray(blocks) || !blocks.length) return '';
+  const out = [];
+  for (const block of blocks) {
+    if (!block || typeof block !== 'object') continue;
+    if (block.type === 'heading') {
+      const text = t(block.text);
+      if (text) out.push(`<h2>${text}</h2>`);
+      continue;
+    }
+    if (block.type === 'list') {
+      const items = (Array.isArray(block.items) ? block.items : []).map(v => safeText(v)).filter(Boolean);
+      if (items.length) out.push(`<ul>${items.map(i => `<li>${h(i)}</li>`).join('')}</ul>`);
+      continue;
+    }
+    // CTA contextual ao fim do artigo. Paridade com o bloco `cta` de
+    // src/pages/BlogPost.tsx; o destino é rota interna já existente.
+    if (block.type === 'cta') {
+      const label = t(block.label);
+      const href = safeText(block.href);
+      if (!label || !href || !href.startsWith('/')) continue;
+      out.push(`<p><a href="${h(href)}">${label}</a></p>`);
+      continue;
+    }
+    // Imagem interna entre seções (arte do kit sem texto impresso). Mantém
+    // paridade com `ArticleBlocks` em src/pages/BlogPost.tsx.
+    if (block.type === 'image') {
+      const src = safeText(block.src);
+      const alt = safeText(block.alt);
+      if (!src) continue;
+      const caption = t(block.caption);
+      out.push(
+        `<figure><img src="${h(src)}" alt="${h(alt)}" loading="lazy" decoding="async" class="aspect-video w-full rounded-xl object-cover" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`,
+      );
+      continue;
+    }
+    const text = t(block.text);
+    if (text) out.push(`<p>${text}</p>`);
+  }
+  return out.join('\n');
+}
+
 function breadcrumbs(entry) {
   const items = [{ name: 'Início', item: absUrl('/') }];
   if (entry.kind === 'job') items.push({ name: 'Vagas', item: absUrl('/vagas') });
   if (entry.kind === 'service') items.push({ name: 'Serviços', item: absUrl('/servicos') });
+  if (entry.kind === 'blog') items.push({ name: 'Blog', item: absUrl('/blog') });
   if (entry.path !== '/') items.push({ name: entry.name, item: absUrl(entry.path) });
   return { '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.item })) };
 }
@@ -152,36 +361,163 @@ function pageSchema(entry) {
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: entry.title, description: entry.description, inLanguage: 'pt-BR', isPartOf: { '@id': SITE_URL + '/#website' } },
   ];
   if (entry.path !== '/') graph.push(breadcrumbs(entry));
-  if (entry.kind === 'service') graph.push({ '@type': 'Service', name: entry.name, description: entry.description, url, provider: { '@id': SITE_URL + '/#organization' } });
+  if (entry.kind === 'service') graph.push({ '@type': 'Service', name: entry.name, description: entry.description, url, image: entry.image, provider: { '@id': SITE_URL + '/#organization' } });
+  if (entry.kind === 'blog') {
+    const p = entry.source || {};
+    // Artigos locais trazem `localArticle` com datas 'YYYY-MM-DD' puras; os
+    // remotos usam os campos de timestamp do Supabase. A precedência do campo
+    // local evita reinterpretação de fuso em cima de uma data já normalizada.
+    const article_ = p.localArticle || {};
+    const published = isoDateOnly(article_.date) || p.published_at || p.created_at;
+    const modified = isoDateOnly(article_.updatedDate) || isoDateOnly(article_.date) || p.updated_at || published;
+    const authorName = article_.authorName || p.author_name;
+    const article = { '@type': 'BlogPosting', headline: entry.name, description: entry.description, url, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, publisher: { '@id': SITE_URL + '/#organization' } };
+    if (published) article.datePublished = published;
+    if (modified) article.dateModified = modified;
+    if (entry.image) article.image = [entry.image];
+    if (safeText(authorName)) article.author = { '@type': 'Person', name: safeText(authorName) };
+    const kw = Array.isArray(article_.keywords) ? article_.keywords.filter(k => safeText(k)) : [];
+    if (kw.length) article.keywords = kw.map(k => safeText(k)).join(', ');
+    const wordCount = typeof entry.wordCount === 'number' && entry.wordCount > 0 ? entry.wordCount : undefined;
+    if (wordCount) article.wordCount = wordCount;
+    if (article_.category) article.articleSection = safeText(article_.category);
+    if (article_.readTime) article.timeRequired = article_.readTime;
+    article.inLanguage = 'pt-BR';
+    graph.push(article);
+  }
   if (entry.kind === 'job') {
     const j = entry.source || {};
-    const posted = j.published_at || j.updated_at || j.created_at;
-    const desc = safeText(j.description || entry.description);
-    if (entry.name && desc && posted) {
-      const posting = { '@type': 'JobPosting', title: entry.name, description: desc, url, datePosted: posted, hiringOrganization: { '@type': 'Organization', name: 'Confidencial' } };
+    const posted = j.published_at || j.created_at;
+    const desc = safeText(j.description);
+    if (entry.name && desc && posted && (safeText(j.city) || safeText(j.state))) {
+      const posting = { '@type': 'JobPosting', title: entry.name, description: desc, url, datePosted: posted };
+      if (entry.image) posting.image = [entry.image];
+      const employerName = safeText(j.company_name);
+      const hiringName = employerName && employerName.toLowerCase() !== BRAND.toLowerCase() ? employerName : 'confidential';
+      posting.hiringOrganization = { '@type': 'Organization', name: hiringName };
       if (j.city || j.state) posting.jobLocation = { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: safeText(j.city) || undefined, addressRegion: safeText(j.state) || undefined, addressCountry: 'BR' } };
       if (j.contract_type) posting.employmentType = ({ clt: 'FULL_TIME', internship: 'INTERN', temporary: 'TEMPORARY', freelance: 'CONTRACTOR', contracted: 'CONTRACTOR' }[String(j.contract_type).toLowerCase()] || undefined);
       if (String(j.work_mode || '').toLowerCase() === 'remote') posting.jobLocationType = 'TELECOMMUTE';
       if (j.expires_at) posting.validThrough = j.expires_at;
+      // Remuneração e benefícios só entram quando existem no registro publicado.
+      if (j.salary_min != null) {
+        const unit = String(j.salary_type || '').toLowerCase() === 'hourly' ? 'HOUR' : 'MONTH';
+        posting.baseSalary = {
+          '@type': 'MonetaryAmount',
+          currency: 'BRL',
+          value: {
+            '@type': 'QuantitativeValue',
+            minValue: Number(j.salary_min),
+            ...(j.salary_max != null ? { maxValue: Number(j.salary_max) } : {}),
+            unitText: unit,
+          },
+        };
+      }
+      if (j.benefits) {
+        const list = String(j.benefits).split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+        if (list.length) posting.jobBenefits = list;
+      }
       graph.push(posting);
     }
   }
   return { '@context': 'https://schema.org', '@graph': graph };
 }
-function renderBody(entry, allServices, allJobs) {
+
+function renderFooter() {
+  // Rodapé institucional equivalente ao do React (src/components/layout/Footer.tsx).
+  // Existe para que o HTML pré-renderizado — visitante sem JavaScript e robô que
+  // não executa JS — tenha a mesma navegação pública essencial e os links sociais.
+  // Fica dentro de #seo-prerendered, portanto nunca aparece antes do cinema.
+  const col = (title, links) =>
+    `<section><h2>${escHtml(title)}</h2><ul>${links
+      .map(([label, href]) => `<li><a href="${escHtml(href)}">${escHtml(label)}</a></li>`)
+      .join('')}</ul></section>`;
+  return [
+    '<footer id="seo-footer" aria-label="Rodapé institucional">',
+    '<h2>J&amp;S Empregos</h2>',
+    '<p>Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, terceirização e facilities.</p>',
+    col('Empresa', [
+      ['Sobre Nós', '/sobre'],
+      ['Clientes', '/clientes'],
+      ['Parceiros', '/parceiros'],
+      ['Fornecedores', '/fornecedores'],
+      ['Blog', '/blog'],
+      ['Política de Privacidade', '/privacidade'],
+      ['Termos de Uso', '/termos'],
+    ]),
+    col('Serviços', [
+      ['Todos os Serviços', '/servicos'],
+      ['Assessoria em RH', '/servicos/assessoria-rh'],
+      ['Recrutamento e Seleção', '/servicos/recrutamento-selecao'],
+      ['Mão de Obra Temporária', '/servicos/mao-de-obra-temporaria'],
+      ['Mão de Obra Efetiva', '/servicos/mao-de-obra-efetiva'],
+      ['Facilities', '/servicos/facilities'],
+      ['Jardinagem', '/servicos/jardinagem'],
+    ]),
+    col('Para Candidatos', [
+      ['Vagas', '/vagas'],
+      ['Cadastrar Currículo', '/trabalhe-conosco'],
+      ['Processo Seletivo', '/processo-seletivo'],
+    ]),
+    col('Para Empresas', [
+      ['Empresas', '/empresas'],
+      ['Divulgar Vaga', '/empresas/divulgar-vaga'],
+    ]),
+    col('Contato', [
+      ['Fale Conosco', '/contato'],
+      ['Suporte', '/suporte'],
+      ['FAQ', '/faq'],
+      ['Entrar', '/login'],
+    ]),
+    '<section aria-label="Redes sociais"><h2>Siga a J&amp;S Empregos</h2><ul>',
+    '<li><a href="https://wa.me/5511968380592" rel="noopener noreferrer" target="_blank">WhatsApp</a></li>',
+    '<li><a href="https://www.instagram.com/jstercerizados/" rel="noopener noreferrer" target="_blank">Instagram</a></li>',
+    '<li><a href="https://facebook.com/jsempregos" rel="noopener noreferrer" target="_blank">Facebook</a></li>',
+    '<li><a href="https://linkedin.com/company/jsempregos" rel="noopener noreferrer" target="_blank">LinkedIn</a></li>',
+    '</ul></section>',
+    '<p>© J&amp;S Empregos LTDA. Todos os direitos reservados.</p>',
+    '</footer>',
+  ].join('\n');
+}
+
+/**
+ * Lê os conceitos de curso do mesmo JSON consumido por `src/content/cursos.ts`.
+ * Fonte única: evita que o HTML inicial e o React descrevam grades diferentes.
+ */
+let cursoConceitosCache = null;
+function readCursoConceitos() {
+  if (cursoConceitosCache) return cursoConceitosCache;
+  try {
+    const raw = fs.readFileSync(
+      path.join(process.cwd(), 'src/content/cursos-conceitos.json'),
+      'utf8',
+    );
+    const parsed = JSON.parse(raw);
+    cursoConceitosCache = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    cursoConceitosCache = [];
+  }
+  return cursoConceitosCache;
+}
+
+function renderBody(entry, allServices, allJobs, allBlogPosts) {
   const h = escHtml; const t = (v) => h(safeText(v));
   let nav = `<nav aria-label="Navegação"><a href="/">Início</a>`;
   if (entry.kind === 'job') nav += ` / <a href="/vagas">Vagas</a>`;
   if (entry.kind === 'service') nav += ` / <a href="/servicos">Serviços</a>`;
-  if (entry.path !== '/' && entry.kind === 'static') nav += ` / <span>${t(entry.name)}</span>`;
-  if (entry.kind !== 'static') nav += ` / <span>${t(entry.name)}</span>`;
+  if (entry.kind === 'blog') nav += ` / <a href="/blog">Blog</a>`;
+  if (entry.path !== '/') nav += ` / <span>${t(entry.name)}</span>`;
   nav += `</nav>`;
-  let inner = `${nav}<article><h1>${t(entry.h1 || entry.name)}</h1><p>${t(entry.intro || entry.description)}</p>`;
+
+  let inner = `${nav}<article>`;
+  if (entry.kind === 'blog' && entry.image) inner += `<figure><img src="${h(entry.image)}" alt="${t(entry.name)}" loading="eager" style="max-width:100%;height:auto" /></figure>`;
+  inner += `<h1>${t(entry.h1 || entry.name)}</h1><p>${t(entry.intro || entry.description)}</p>`;
+
   if (entry.kind === 'job') {
-    const j = entry.source || {}; const loc = [safeText(j.city), safeText(j.state)].filter(Boolean).join(' / ');
+    const j = entry.source || {};
+    const loc = [safeText(j.city), safeText(j.state)].filter(Boolean).join(' / ');
+    if (safeText(j.company_name)) inner += `<p><strong>Empresa:</strong> ${t(j.company_name)}</p>`;
     if (loc) inner += `<p><strong>Local:</strong> ${h(loc)}</p>`;
-    const mode = ({ onsite: 'Presencial', hybrid: 'Híbrido', remote: 'Remoto' })[String(j.work_mode || '').toLowerCase()]; if (mode) inner += `<p><strong>Modalidade:</strong> ${h(mode)}</p>`;
-    const ct = ({ clt: 'CLT', internship: 'Estágio', temporary: 'Temporário', freelance: 'Freelance', contracted: 'Terceirizado' })[String(j.contract_type || '').toLowerCase()]; if (ct) inner += `<p><strong>Contrato:</strong> ${h(ct)}</p>`;
     if (safeText(j.description)) inner += `<section><h2>Descrição da vaga</h2><p>${t(j.description)}</p></section>`;
     if (safeText(j.responsibilities)) inner += `<section><h2>Responsabilidades</h2><p>${t(j.responsibilities)}</p></section>`;
     if (safeText(j.requirements)) inner += `<section><h2>Requisitos</h2><p>${t(j.requirements)}</p></section>`;
@@ -189,28 +525,109 @@ function renderBody(entry, allServices, allJobs) {
     inner += `<p><a href="/vagas">Ver todas as vagas</a> · <a href="/candidatos">Área do candidato</a> · <a href="/contato">Contato</a></p>`;
   } else if (entry.kind === 'service') {
     const s = entry.source || {};
+    if (entry.image) inner += `<figure><img src="${h(entry.image)}" alt="${t(entry.name)}" loading="lazy" style="max-width:100%;height:auto" /></figure>`;
     if (safeText(s.short_description)) inner += `<p><strong>${t(s.short_description)}</strong></p>`;
     if (safeText(s.description)) inner += `<section><h2>Sobre o serviço</h2><p>${t(s.description)}</p></section>`;
     const benefits = Array.isArray(s.benefits) ? s.benefits.filter(x => safeText(x)) : (typeof s.benefits === 'string' && safeText(s.benefits) ? [s.benefits] : []);
     if (benefits.length) inner += `<section><h2>Benefícios</h2><ul>${benefits.map(b => `<li>${t(b)}</li>`).join('')}</ul></section>`;
     inner += `<p><a href="/servicos">Ver todos os serviços</a> · <a href="/empresas">Soluções para empresas</a> · <a href="/contato">Solicitar contato</a></p>`;
+  } else if (entry.kind === 'blog') {
+    const p = entry.source || {};
+    const local = p.localArticle || null;
+    if (local) {
+      // Artigo do catálogo editorial local: conteúdo real (título, resumo e
+      // todos os blocos), não apenas o resumo.
+      if (safeText(local.category)) inner += `<p><strong>Categoria:</strong> ${t(local.category)}</p>`;
+      if (safeText(local.authorName)) inner += `<p><strong>Autor:</strong> ${t(local.authorName)}</p>`;
+      if (safeText(local.date)) inner += `<p><strong>Publicado em:</strong> ${h(formatIsoDate(local.date))}</p>`;
+      if (safeText(local.updatedDate) && local.updatedDate !== local.date) inner += `<p><strong>Atualizado em:</strong> ${h(formatIsoDate(local.updatedDate))}</p>`;
+      if (safeText(local.readTime)) inner += `<p><strong>Tempo de leitura:</strong> ${t(local.readTime)}</p>`;
+      if (safeText(local.excerpt)) inner += `<p>${t(local.excerpt)}</p>`;
+      const body = renderArticleBlocks(local.blocks, h, t);
+      if (body) inner += `<section><h2>Conteúdo</h2>${body}</section>`;
+      // Galeria contextual: paridade com a seção "Galeria" de
+      // src/pages/BlogPost.tsx. Sem isso, o HTML rastreável (e o leitor sem JS)
+      // perdia as fotos complementares do artigo.
+      const galeria = Array.isArray(local.gallery) ? local.gallery.filter(v => safeText(v)) : [];
+      if (galeria.length) {
+        inner += `<section><h2>Galeria</h2><div>${galeria
+          .map(
+            (src, i) =>
+              `<figure><img src="${h(src)}" alt="${t(local.imageAlt || local.title)} — imagem complementar ${i + 1}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></figure>`,
+          )
+          .join('')}</div></section>`;
+      }
+      inner += `<p><a href="/blog">Voltar ao blog</a> · <a href="/vagas">Vagas</a> · <a href="/contato">Contato</a></p>`;
+    } else {
+      if (safeText(p.category)) inner += `<p><strong>Categoria:</strong> ${t(p.category)}</p>`;
+      if (safeText(p.published_at || p.created_at)) inner += `<p><strong>Publicado em:</strong> ${t((p.published_at || p.created_at || '').toString().slice(0,10))}</p>`;
+      if (safeText(p.content)) inner += `<section><h2>Conteúdo</h2><p>${t(p.content)}</p></section>`;
+      if (safeText(p.excerpt) && safeText(p.excerpt) !== safeText(p.content)) inner += `<section><h2>Resumo</h2><p>${t(p.excerpt)}</p></section>`;
+      inner += `<p><a href="/blog">Voltar ao blog</a> · <a href="/contato">Contato</a></p>`;
+    }
   } else if (entry.path === '/vagas') {
     inner += `<section><h2>Oportunidades publicadas</h2><ul>${allJobs.slice(0, 80).map(j => `<li><a href="/vagas/${h(j.slug)}">${t(j.title)}</a></li>`).join('')}</ul></section>`;
   } else if (entry.path === '/servicos') {
     inner += `<section><h2>Serviços disponíveis</h2><ul>${allServices.slice(0, 80).map(s => `<li><a href="/servicos/${h(s.slug)}">${t(s.name)}</a></li>`).join('')}</ul></section>`;
+  } else if (entry.path === '/blog') {
+    if (allBlogPosts.length) {
+      inner += `<section><h2>Artigos publicados</h2><ul>${allBlogPosts.slice(0, 80).map(p => `<li><a href="/blog/${h(p.slug)}">${t(p.title)}</a>${p.excerpt ? ` — ${t(p.excerpt)}` : ''}</li>`).join('')}</ul></section>`;
+    } else {
+      inner += `<section><h2>Artigos publicados</h2><p>Novos conteúdos serão publicados em breve.</p></section>`;
+    }
+  } else if (entry.path === '/noticias') {
+    // Jornal: sem matéria publicada e aprovada, o HTML inicial declara o estado
+    // vazio e descreve as editorias cobertas. Manchete fictícia nunca é gerada.
+    inner += `<section><h2>Últimas notícias</h2><p>Nenhuma notícia publicada no momento. O Jornal está em estruturação editorial: as matérias entram aqui depois de apuradas e aprovadas, com fonte e data identificadas.</p></section>`;
+    inner += `<section><h2>Editorias</h2><ul>${['Notícias de Emprego', 'Empresas & Negócios', 'Recursos Humanos', 'Facilities', 'Tendências', 'Cursos & Carreira'].map(e => `<li>${t(e)}</li>`).join('')}</ul></section>`;
+    inner += `<p><a href="/vagas">Vagas publicadas</a> · <a href="/servicos">Serviços para empresas</a> · <a href="/cursos">Cursos</a> · <a href="/blog">Guias e artigos</a></p>`;
+  } else if (entry.path === '/empresas/conteudos') {
+    // Conteúdos para Empresas: os cartões e os três recortes de leitura existem
+    // no HTML inicial, com destino real (artigo publicado, filtro do Blog ou
+    // serviço cadastrado). Nenhum número de clientes, cidade ou certificação é
+    // afirmado — a política do pacote institucional proíbe.
+    const features = [
+      ['Recrutamento e seleção', 'Como estruturar requisitos, etapas e comunicação de processos seletivos.', '/blog/recrutamento-e-selecao-como-funciona'],
+      ['Mão de obra temporária e efetiva', 'Entenda diferenças de objetivos, planejamento e responsabilidades.', '/blog/mao-de-obra-temporaria-ou-efetiva'],
+      ['Contratação com mais agilidade', 'Orientações para definir escopo, critérios e prazos de contratação.', '/blog/como-reduzir-tempo-de-contratacao'],
+      ['Facilities e serviços de apoio', 'Rotinas de portaria, limpeza, jardinagem e controle de acesso descritas em serviços reais.', '/servicos/facilities'],
+      ['RH e gestão de pessoas', 'Artigos publicados sobre rotinas de RH, integração e desenvolvimento de equipes.', '/blog?categoria=RH'],
+      ['Tendências do mercado', 'Análises editoriais sobre competências e mudanças no mercado de trabalho.', '/blog?categoria=Tend%C3%AAncias'],
+    ];
+    inner += `<section><h2>Recortes de conteúdo</h2><ul>${features
+      .map(([title, desc, href]) => `<li><a href="${h(href)}">${t(title)}</a> — ${t(desc)}</li>`)
+      .join('')}</ul></section>`;
+    inner += `<section><h2>Para quem é este conteúdo</h2><ul>
+      <li>Para o RH: seleção, integração e desenvolvimento de profissionais.</li>
+      <li>Para gestores de operações: organização de postos, rotinas de facilities e acompanhamento de serviços.</li>
+      <li>Para empresas com demandas de contratação: função, localidade, turnos, quantidade de postos e requisitos.</li>
+    </ul></section>`;
+    inner += `<p><a href="/empresas/divulgar-vaga">Solicitar profissionais</a> · <a href="/servicos">Serviços</a> · <a href="/blog?categoria=RH">Artigos de RH</a> · <a href="/sobre">Sobre a J&amp;S</a> · <a href="/contato">Contato</a></p>`;
+  } else if (entry.path === '/cursos') {
+    // Catálogo de cursos: nenhum curso publicado no banco até o contrato público
+    // ser aprovado, portanto o HTML inicial descreve o estado vazio e lista os
+    // temas em preparação — sem preço, carga horária, certificado ou matrícula.
+    inner += `<section><h2>Formações publicadas</h2><p>Nenhuma formação publicada no momento. A grade de cursos está em estruturação; quando houver turmas publicadas, elas aparecem aqui com informações reais de conteúdo, modalidade e inscrição.</p></section>`;
+    const conceitos = readCursoConceitos();
+    if (conceitos.length) {
+      inner += `<section><h2>Em preparação</h2><p>Temas em desenvolvimento editorial. As páginas existem para apresentar o conteúdo previsto e não representam turma aberta, matrícula ou certificação.</p><ul>${conceitos.map(c => `<li><a href="/cursos/${h(c.slug)}">${t(c.title)}</a> — ${t(c.summary)}</li>`).join('')}</ul></section>`;
+    }
+    inner += `<p><a href="/vagas">Vagas abertas</a> · <a href="/contato">Falar com a J&amp;S</a></p>`;
   } else if (entry.path === '/') {
     inner += `<section><h2>Vagas em destaque</h2><ul>${allJobs.slice(0, 10).map(j => `<li><a href="/vagas/${h(j.slug)}">${t(j.title)}</a></li>`).join('')}</ul><p><a href="/vagas">Ver todas as vagas</a></p></section>`;
     inner += `<section><h2>Serviços</h2><ul>${allServices.slice(0, 10).map(s => `<li><a href="/servicos/${h(s.slug)}">${t(s.name)}</a></li>`).join('')}</ul><p><a href="/servicos">Ver todos os serviços</a></p></section>`;
   } else {
-    inner += `<p><a href="/vagas">Vagas</a> · <a href="/servicos">Serviços</a> · <a href="/contato">Contato</a></p>`;
+    inner += `<p><a href="/vagas">Vagas</a> · <a href="/servicos">Serviços</a> · <a href="/blog">Blog</a> · <a href="/contato">Contato</a></p>`;
   }
-  inner += `</article>`;
+
+  inner += `</article>${renderFooter()}`;
   return `<main id="seo-prerendered" data-prerendered="true" lang="pt-BR" style="max-width:1100px;margin:0 auto;padding:2rem 1rem;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6">${inner}</main>`;
 }
-function injectHtml(template, entry, allServices, allJobs) {
+
+function injectHtml(template, entry, allServices, allJobs, allBlogPosts) {
   const url = absUrl(entry.path); const title = escHtml(entry.title); const desc = escHtml(entry.description);
-  const image = absUrl(entry.image && entry.image.startsWith('http') ? entry.image : (entry.image || '/images/brand/og-image.svg'));
-  const ogType = entry.kind === 'job' ? 'article' : 'website';
+  const image = toPublicImageUrl(entry.image);
+  const ogType = (entry.kind === 'job' || entry.kind === 'blog') ? 'article' : 'website';
   const head = [
     `<title data-seo="1">${title}</title>`, `<meta data-seo="1" name="description" content="${desc}">`,
     `<meta data-seo="1" name="robots" content="index, follow">`, `<link data-seo="1" rel="canonical" href="${escHtml(url)}">`,
@@ -222,94 +639,236 @@ function injectHtml(template, entry, allServices, allJobs) {
     `<meta data-seo="1" name="twitter:image" content="${escHtml(image)}">`,
     `<script data-seo="1" type="application/ld+json">${jsonLd(pageSchema(entry))}</script>`,
   ].join('\n    ');
+
+  // Bootstrap síncrono anti-FOUC (executa em <head> antes do primeiro paint):
+  // 1. Adiciona html.js-init imediatamente, escondendo #seo-prerendered com CSS
+  //    critico (primeira pintura = fundo preto compativel com o cinema).
+  // 2. Agenda um temporizador de resiliencia: se React nao sinalizar montagem
+  //    ate 12s (bundle nao carregou, excecao antes da montagem, falha de rede),
+  //    remove html.js-init para restaurar o conteudo SEO visivel. Nunca deixa
+  //    tela preta permanente. Sem JS, o script nao executa e html permanece sem
+  //    a classe, extraindo o conteudo SEO (fallback legivel).
+  const bootstrapScript = [
+    '<script data-prerender-bootstrap="1">',
+    '(function(){',
+    '  var html = document.documentElement;',
+    '  var root = document.getElementById("root");',
+    '  html.classList.add("js-init");',
+    '  window.__jsBootstrapAt = Date.now();',
+    '  window.__reactMounted = false;',
+    '  function restore(){',
+    '    if (window.__reactMounted) return;',
+    '    html.classList.remove("js-init");',
+    '    var r = document.getElementById("root") || root;',
+    '    if (r) { r.classList.remove("no-js"); r.setAttribute("aria-live", "polite"); }',
+    '  }',
+    '  var timer = setTimeout(restore, 12000);',
+    '  window.__seoReleaseFallback = function(){',
+    '    if (timer) { clearTimeout(timer); timer = null; }',
+    '  };',
+    '  window.__seoRestoreFallback = function(){',
+    '    if (timer) { clearTimeout(timer); timer = null; }',
+    '    restore();',
+    '  };',
+    '})();',
+    '</script>',
+  ].join('\n');
+
+  // CSS critico anti-FOUC: enquanto o JS nao inicializa, o conteudo prerenderado
+  // permanece oculto para que a primeira pintura seja o cinema oficial (fundo preto).
+  // main.tsx sinaliza window.__reactMounted = true assim que createRoot inicializa.
+  // Sem JS, html nao recebe js-init e o conteudo SEO fica visivel (fallback legivel
+  // para motores de busca e visitantes sem JavaScript).
+  const criticalCss = [
+    '<style data-prerender-critical="1">',
+    'html.js-init #seo-prerendered {',
+    '  display: none !important;',
+    '  visibility: hidden !important;',
+    '}',
+    'html.js-init, html.js-init body {',
+    '  background: #000 !important;',
+    '}',
+    '</style>',
+  ].join('\n');
+
   let html = template;
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, '');
+  // Limpeza idempotente do template: dist/index.html também é o destino da rota
+  // "/" e, portanto, pode já conter tags/head de uma rodada anterior. Sem esta
+  // normalização global, rodadas repetidas acumulam <title>/metas duplicados
+  // (o Google passa a ver dois titles, e o primeiro pode ser o da Home).
+  html = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '');
   html = html.replace(/<meta\b[^>]*\bname=["']description["'][^>]*>/gi, '');
   html = html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, '');
   html = html.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi, '');
   html = html.replace(/<meta\b[^>]*\bproperty=["']og:[^"']+["'][^>]*>/gi, '');
   html = html.replace(/<meta\b[^>]*\bname=["']twitter:[^"']+["'][^>]*>/gi, '');
   html = html.replace(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '');
-  html = html.replace('</head>', `    ${head}\n  </head>`);
-  const body = renderBody(entry, allServices, allJobs);
-  if (!html.includes('<div id="root"></div>')) throw new Error('Template dist/index.html sem <div id="root"></div>');
-  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
-  if (html.includes('id="root"></div>')) throw new Error(`Injeção falhou para ${entry.path}`);
+  html = html.replace(/<style\b[^>]*data-prerender-critical=["']1["'][^>]*>[\s\S]*?<\/style>/gi, '');
+  html = html.replace(/<script\b[^>]*data-prerender-bootstrap=["']1["'][^>]*>[\s\S]*?<\/script>/gi, '');
+  html = html.replace('</head>', `    ${head}\n    ${bootstrapScript}\n    ${criticalCss}\n  </head>`);
+  const body = renderBody(entry, allServices, allJobs, allBlogPosts);
+  // Normaliza o template: substitui qualquer conteudo anterior em #root (vazio ou
+  // prerenderizado em rodadas anteriores) pelo corpo fresco com a classe .no-js.
+  // O conteudo SEO permanece em #root como fallback para recuperacao de falha JS.
+  html = html.replace(/<div id="root"[^>]*>[\s\S]*?<\/div>/, `<div id="root" class="no-js">${body}</div>`);
+  if (!html.includes('<div id="root" class="no-js">') || !html.includes('</main></div>')) {
+    throw new Error(`Injeção falhou para ${entry.path}`);
+  }
   return html;
 }
+
 async function writeRouteHtml(entry, html) {
   if (entry.path === '/') { await fsp.writeFile(path.join(DIST, 'index.html'), html, 'utf8'); return; }
   const dir = path.join(DIST, entry.path.replace(/^\//, ''));
   await fsp.mkdir(dir, { recursive: true });
   await fsp.writeFile(path.join(dir, 'index.html'), html, 'utf8');
 }
-function readSitemapUrls(file) {
-  const p = path.join(PUBLIC_DIR, file); if (!fs.existsSync(p)) return [];
-  const xml = fs.readFileSync(p, 'utf8');
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-}
-void readSitemapUrls;
+
 async function main() {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('dist/index.html não encontrado. Execute o build (vite) antes do prerender.');
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error('Credenciais Supabase ausentes (VITE_SUPABASE_URL/PUBLISHABLE_KEY).');
   const template = await fsp.readFile(path.join(DIST, 'index.html'), 'utf8');
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const tenantId = await resolveTenantId(supabase);
-  const jobs = await fetchAll(supabase, 'jobs', 'id,slug,title,description,responsibilities,requirements,benefits,city,state,contract_type,work_mode,seniority,published_at,updated_at,created_at,expires_at,status', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
-  const services = await fetchAll(supabase, 'public_services_v1', 'slug,name,short_description,description,seo_title,seo_description,hero_image_url,card_image_url,published_at,status,benefits', q => q.order('slug', { ascending: true }));
-  const now = new Date();
-  const eligibleJobs = jobs.filter(j => validSlug(j.slug) && (!j.expires_at || new Date(j.expires_at) > now));
-  const eligibleServices = services.filter(s => validSlug(s.slug) && String(s.status || 'published') === 'published');
-  const staticEntries = buildStaticEntries(); const jobEntries = eligibleJobs.map(buildJobEntry); const serviceEntries = eligibleServices.map(buildServiceEntry);
-  const allEntries = [...staticEntries, ...jobEntries, ...serviceEntries];
-  const seen = new Set(); for (const e of allEntries) { if (seen.has(e.path)) throw new Error(`Duplicata: ${e.path}`); seen.add(e.path); }
-  for (const entry of allEntries) { const html = injectHtml(template, entry, eligibleServices, eligibleJobs); await writeRouteHtml(entry, html); }
 
-  // Gera sitemaps/robots consistentes com o inventario usado no prerender (fonte: mesmo snapshot elegivel)
-  const today = new Date().toISOString().slice(0, 10);
-  const seoIssues = [];
-  const staticUrlEntries = dedupeLocEntries(STATIC_PATHS.map(p => ({ loc: normalizeLoc(absUrl(p)), lastmod: today })), seoIssues, 'pages');
-  const jobUrlEntries = dedupeLocEntries(eligibleJobs.map(j => ({ loc: normalizeLoc(absUrl(`/vagas/${j.slug}`)), lastmod: toDate(j.updated_at || j.published_at || j.created_at) || today })), seoIssues, 'vagas');
-  const serviceUrlEntries = dedupeLocEntries(eligibleServices.map(s => ({ loc: normalizeLoc(absUrl(`/servicos/${s.slug}`)), lastmod: toDate(s.updated_at || s.published_at) || today })), seoIssues, 'servicos');
-  const sitemapPages = wrapUrlset(staticUrlEntries.map(e => urlEntry(e.loc, e.lastmod)), 'Paginas publicas');
-  const sitemapVagas = wrapUrlset(jobUrlEntries.map(e => urlEntry(e.loc, e.lastmod)), `Vagas publicadas (tenant: ${TENANT_SLUG})`);
-  const sitemapServicos = wrapUrlset(serviceUrlEntries.map(e => urlEntry(e.loc, e.lastmod)), `Servicos publicados (tenant: ${TENANT_SLUG})`);
-  // Blog/regional: sem sitemap vazio ate existir conteudo real publicado
-  const indexItems = [
-    { loc: `${SITE_URL}/sitemap-pages.xml`, lastmod: staticUrlEntries.map(x => x.lastmod).filter(Boolean).sort().at(-1) || today },
-    { loc: `${SITE_URL}/sitemap-vagas.xml`, lastmod: jobUrlEntries.map(x => x.lastmod).filter(Boolean).sort().at(-1) || today },
-    { loc: `${SITE_URL}/sitemap-servicos.xml`, lastmod: serviceUrlEntries.map(x => x.lastmod).filter(Boolean).sort().at(-1) || today },
-  ];
-  const sitemapIndex = wrapIndex(indexItems);
-  const robots = `# ROBOTS.TXT - J&S Empregos LTDA\n# Controle de indexacao para motores de busca\n\nSitemap: ${SITE_URL}/sitemap.xml\n\nUser-agent: *\nAllow: /\n\n# Areas privadas / autenticacao\nDisallow: /login\nDisallow: /entrar/\nDisallow: /cadastro/\nDisallow: /recuperar-senha\nDisallow: /redefinir-senha\nDisallow: /auth/\nDisallow: /onboarding\nDisallow: /primeiro-acesso/\n\n# Areas administrativas / dashboard\nDisallow: /dashboard/\nDisallow: /candidato/\nDisallow: /admin/\n\n# APIs e internos\nDisallow: /api/\nDisallow: /supabase/\n\n# Parametros de sessao/autenticacao\nDisallow: /*?session=*\nDisallow: /*?code=*\nDisallow: /*?token=*\nDisallow: /*?error=*\nDisallow: /*?redirect_to=*\n`;
-  const seoFiles = {
-    'sitemap-pages.xml': sitemapPages,
-    'sitemap-vagas.xml': sitemapVagas,
-    'sitemap-servicos.xml': sitemapServicos,
-    'sitemap-index.xml': sitemapIndex,
-    'sitemap.xml': sitemapIndex,
-    'robots.txt': robots,
-  };
-  for (const [name, content] of Object.entries(seoFiles)) {
-    await fsp.writeFile(path.join(PUBLIC_DIR, name), content, 'utf8');
-    await fsp.writeFile(path.join(DIST, name), content, 'utf8');
+  const jobsRaw = await fetchAll(supabase, 'jobs', 'id,slug,title,description,responsibilities,requirements,benefits,salary_min,salary_max,salary_type,city,state,contract_type,work_mode,seniority,work_hours,published_at,updated_at,created_at,expires_at,status,company_id,metadata,companies(name,trading_name,logo_url)', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
+  // Achatar o vínculo real de empregador (jobs.company_id -> companies) e a
+  // mídia pública da vaga (metadata.imagem_url) usada no HTML e no JSON-LD.
+  // Arte promocional com texto (cartaz do anunciante) é descartada: og:image e
+  // JSON-LD nunca devem apontar para uma peça com título/salário impressos.
+  const jobs = jobsRaw.map((j) => {
+    const company = j.companies || null;
+    const companyName = safeText(company?.name || company?.trading_name || j.company_name);
+    const imagemUrl = isSourceArtMetadata(j.metadata) ? '' : safeText(j.metadata?.imagem_url);
+    return {
+      ...j,
+      ...(companyName ? { company_name: companyName } : {}),
+      ...(company?.logo_url ? { company_logo_url: company.logo_url } : {}),
+      ...(imagemUrl ? { imagem_url: imagemUrl } : {}),
+    };
+  });
+
+  // `public_services_v1` não expõe updated_at (coluna inexistente na view);
+  // o lastmod vem de published_at, que é o campo real de publicação.
+  // `public_services_v1` não expõe updated_at; usar published_at para lastmod.
+  const services = await fetchAll(supabase, 'public_services_v1', 'slug,name,short_description,description,seo_title,seo_description,hero_image_url,card_image_url,published_at,status,benefits', q => q.order('slug', { ascending: true }));
+  let blogPosts = [];
+  try {
+    // Colunas reais de blog_posts: não existem author_name, category nem tags.
+    blogPosts = await fetchAll(supabase, 'blog_posts', 'slug,title,excerpt,content,cover_image_url,seo_title,seo_description,published_at,updated_at,created_at,status,tenant_id', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
+  } catch (e) {
+    console.warn('[prerender] blog_posts indisponível, seguindo sem blog dinâmico:', e.message);
   }
 
-  // Cruzamento A (elegíveis), B (sitemaps gerados do mesmo inventário), C (prerenderizados)
+  const now = new Date();
+  const eligibleJobs = jobs
+    .filter(j => validSlug(j.slug) && (!j.expires_at || new Date(j.expires_at) > now))
+    .map(j => ({ ...j, slug: canonicalJobSlug(j.slug) }));
+  const eligibleServices = services.filter(s => validSlug(s.slug) && String(s.status || 'published') === 'published');
+  // Artigos locais (repositório) têm precedência sobre a tabela para o mesmo slug:
+  // são a fonte editorial versionada e revisada. Publicações do banco entram
+  // apenas quando não colidem com um slug local.
+  const localBlogPosts = loadLocalBlogPosts();
+  const localBlogSlugs = new Set(localBlogPosts.map((p) => p.slug));
+  const remoteBlogPosts = (blogPosts || []).filter((p) => p?.slug && !localBlogSlugs.has(p.slug));
+  // Inventário editorial do blog (usado na listagem /blog e no sitemap-blog.xml).
+  const eligibleBlog = [
+    ...localBlogPosts.map((p) => ({ ...p, status: 'published' })),
+    ...remoteBlogPosts.filter((p) => validSlug(p.slug) && String(p.status || 'published') === 'published'),
+  ];
+
+  const staticEntries = buildStaticEntries();
+  const jobEntries = eligibleJobs.map(buildJobEntry);
+  const serviceEntries = eligibleServices.map(buildServiceEntry);
+  const blogEntries = [
+    ...localBlogPosts.map(buildLocalBlogEntry),
+    ...remoteBlogPosts.filter((p) => validSlug(p.slug)).map(buildBlogEntry),
+  ];
+  const allEntries = [...staticEntries, ...jobEntries, ...serviceEntries, ...blogEntries];
+
+  const seen = new Set();
+  for (const e of allEntries) { if (seen.has(e.path)) throw new Error(`Duplicata: ${e.path}`); seen.add(e.path); }
+
+  for (const entry of allEntries) {
+    const html = injectHtml(template, entry, eligibleServices, eligibleJobs, eligibleBlog);
+    await writeRouteHtml(entry, html);
+  }
+
+  // Sitemaps/robots: o ÚNICO escritor é `scripts/generate-seo-files.mjs`, rodado
+  // ANTES do prerender no orquestrador. Aqui os artefatos já gerados são apenas
+  // copiados para `dist/`, garantindo paridade público/dist sem duas fontes
+  // divergentes (era isso que fazia o prerender sobrescrever sitemaps e robots
+  // com regras antigas, anulando as correções do gerador).
+  const SEO_ARTEFATOS = [
+    'sitemap-pages.xml',
+    'sitemap-paginas.xml',
+    'sitemap-vagas.xml',
+    'sitemap-servicos.xml',
+    'sitemap-blog.xml',
+    'sitemap-index.xml',
+    'sitemap.xml',
+    'robots.txt',
+  ];
+  const seoPublicados = new Set();
+  for (const nome of SEO_ARTEFATOS) {
+    const origem = path.join(PUBLIC_DIR, nome);
+    if (!fs.existsSync(origem)) continue;
+    await fsp.writeFile(path.join(DIST, nome), fs.readFileSync(origem), 'utf8');
+    seoPublicados.add(nome);
+  }
+  // Fail-closed: sem artefatos gerados não há como afirmar A = B = C.
+  if (!seoPublicados.has('sitemap.xml') || !seoPublicados.has('robots.txt')) {
+    throw new Error(
+      'Artefatos de SEO ausentes em public/ — execute scripts/generate-seo-files.mjs antes do prerender.',
+    );
+  }
+  // Remove sitemap-blog.xml antigo quando a fonte gerada não o produziu.
+  if (!seoPublicados.has('sitemap-blog.xml')) {
+    const p = path.join(DIST, 'sitemap-blog.xml');
+    try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch { /* ignore */ }
+  }
+
+  // Cruzamento A (elegíveis), B (sitemaps realmente publicados), C (prerenderizados)
   const setA = new Set(allEntries.map(e => absUrl(e.path)));
-  const urlsB = new Set([
-    ...[...sitemapPages.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]),
-    ...[...sitemapVagas.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]),
-    ...[...sitemapServicos.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]),
-  ]);
-  const setC = new Set(allEntries.map(e => absUrl(e.path)));
-  const missingInB = [...setA].filter(u => !urlsB.has(u)); const orphanInB = [...urlsB].filter(u => !setA.has(u)); const missingInC = [...setA].filter(u => !setC.has(u));
+  // B vem dos arquivos publicados — não de uma lista recalculada aqui. É o que
+  // garante que o cruzamento compare o sitemap real com os elegíveis e o HTML.
+  const urlsB = new Set();
+  for (const nome of ['sitemap-pages.xml', 'sitemap-vagas.xml', 'sitemap-servicos.xml', 'sitemap-blog.xml', 'sitemap-paginas.xml']) {
+    const p = path.join(PUBLIC_DIR, nome);
+    if (!fs.existsSync(p)) continue;
+    for (const m of fs.readFileSync(p, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) urlsB.add(m[1]);
+  }
+  const seoIssues = [];
+  const setC = new Set();
+  const brokenHtml = [];
+  for (const e of allEntries) {
+    const file = e.path === '/'
+      ? path.join(DIST, 'index.html')
+      : path.join(DIST, e.path.replace(/^\//, ''), 'index.html');
+    const onDisk = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    if (!onDisk) { brokenHtml.push(`${e.path} (HTML ausente)`); continue; }
+    if (!onDisk.includes('data-prerendered="true"')) { brokenHtml.push(`${e.path} (sem marcador prerender)`); continue; }
+    if (!onDisk.includes(`rel="canonical" href="${absUrl(e.path)}"`)) { brokenHtml.push(`${e.path} (canonical divergente)`); continue; }
+    setC.add(absUrl(e.path));
+  }
+  if (brokenHtml.length) seoIssues.push(...brokenHtml);
+  const missingInB = [...setA].filter(u => !urlsB.has(u));
+  const orphanInB = [...urlsB].filter(u => !setA.has(u));
+  const missingInC = [...setA].filter(u => !setC.has(u));
   const requiredPaths = ['/servicos/processo-de-rh', '/servicos/mao-de-obra-temporaria', '/vagas/consultor-de-vendas-hibrido'];
-  const report = { generatedAt: new Date().toISOString(), counts: { static: staticEntries.length, jobs: jobEntries.length, services: serviceEntries.length, total: allEntries.length }, required: Object.fromEntries(requiredPaths.map(p => [p, setA.has(absUrl(p))])), crossCheck: { eligibleA: setA.size, sitemapB: urlsB.size, prerenderedC: setC.size, missingInSitemap: missingInB, orphanInSitemap: orphanInB, missingInPrerender: missingInC }, seoIssues };
+
+  const report = {
+    generatedAt: new Date().toISOString(),
+    counts: { static: staticEntries.length, jobs: jobEntries.length, services: serviceEntries.length, blog: blogEntries.length, total: allEntries.length },
+    required: Object.fromEntries(requiredPaths.map(p => [p, setA.has(absUrl(p))])),
+    crossCheck: { eligibleA: setA.size, sitemapB: urlsB.size, prerenderedC: setC.size, missingInSitemap: missingInB, orphanInSitemap: orphanInB, missingInPrerender: missingInC },
+    seoIssues,
+  };
   await fsp.mkdir(path.join(ROOT, 'scripts'), { recursive: true });
   await fsp.writeFile(path.join(ROOT, 'scripts', '.prerender-report.json'), JSON.stringify(report, null, 2), 'utf8');
   console.log(JSON.stringify(report, null, 2));
   if (!(report.counts.total > 0 && missingInC.length === 0 && Object.values(report.required).every(Boolean))) throw new Error('Prerender incompleto ou URLs obrigatórias ausentes');
   if (missingInB.length || orphanInB.length) throw new Error(`Divergência sitemap vs elegíveis: faltantes=${missingInB.length} órfãos=${orphanInB.length}`);
 }
+
 main().catch(e => { console.error('PRERENDER FALHOU:', e.message); process.exit(1); });

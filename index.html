@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="dark scroll-smooth">
+<html lang="pt-BR" class="js-init dark scroll-smooth">
   <head>
     <!-- Google Tag Manager -->
     <script>
@@ -31,37 +31,127 @@
         }
       })();
     </script>
+
+    <!-- Anti-FOUC critical CSS: hide the SSR/prerendered SEO content inside #root
+         until React has mounted and signals via window.__reactMounted = true.
+         The bootstrap script below removes .js-init from <html>, revealing the content. -->
+    <style>
+      html.js-init #root > * {
+        display: none !important;
+      }
+      html.js-init #root::before {
+        content: '';
+        display: block;
+        width: 100%;
+        height: 100vh;
+        background: #0b0d10;
+      }
+    </style>
+
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <link rel="icon" type="image/png" href="/images/favicons/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/images/favicons/favicon-32x32.png"
+    />
     <link rel="icon" type="image/svg+xml" href="/images/favicons/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/images/favicons/favicon-180x180.png" />
     <link rel="icon" type="image/x-icon" href="/images/favicons/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="J&S Empregos" />
-    <meta name="google-site-verification" content="hxLRw4l-PpNUGHqIDdYwkvnjvqNtuqm10y9pbepy4bk" />
+    <meta
+      name="google-site-verification"
+      content="hxLRw4l-PpNUGHqIDdYwkvnjvqNtuqm10y9pbepy4bk"
+    />
     <meta name="google" content="notranslate" />
     <meta name="theme-color" content="#D4A017" />
     <meta name="application-name" content="J&S Empregos LTDA" />
-    <title>J&S Empregos LTDA — Assessoria em RH, Recrutamento, Mão de Obra e Facilities</title>
-    <meta name="description" content="Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, terceirização e facilities. Mais eficiência para sua empresa." />
+    <title>
+      J&S Empregos LTDA — Assessoria em RH, Recrutamento, Mão de Obra e
+      Facilities
+    </title>
+    <meta
+      name="description"
+      content="Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, terceirização e facilities. Mais eficiência para sua empresa."
+    />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://jsempregos.com.br/" />
-    <meta property="og:title" content="J&S Empregos LTDA — Assessoria em RH, Recrutamento, Mão de Obra e Facilities" />
-    <meta property="og:description" content="Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, terceirização e facilities. Mais eficiência para sua empresa." />
+    <meta
+      property="og:title"
+      content="J&S Empregos LTDA — Assessoria em RH, Recrutamento, Mão de Obra e Facilities"
+    />
+    <meta
+      property="og:description"
+      content="Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, terceirização e facilities. Mais eficiência para sua empresa."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jsempregos.com.br/" />
-    <meta property="og:image" content="/images/brand/og-image.svg" />
+    <meta property="og:image" content="/images/brand/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="J&S Empregos" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="J&S Empregos LTDA — Assessoria em RH, Recrutamento, Mão de Obra e Facilities" />
-    <meta name="twitter:description" content="Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, terceirização e facilities. Mais eficiência para sua empresa." />
-    <meta name="twitter:image" content="/images/brand/og-image.svg" />
+    <meta
+      name="twitter:title"
+      content="J&S Empregos LTDA — Assessoria em RH, Recrutamento, Mão de Obra e Facilities"
+    />
+    <meta
+      name="twitter:description"
+      content="Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, terceirização e facilities. Mais eficiência para sua empresa."
+    />
+    <meta name="twitter:image" content="/images/brand/og-image.jpg" />
     <meta name="twitter:site" content="@jsempregos" />
+    <!-- Entrada cinematográfica: a imagem institucional é o primeiro elemento visual
+         da sessão pública. O preload inicia o download durante o parse do HTML, em
+         paralelo com o bundle JS, em vez de começar apenas depois de o React montar
+         o overlay. Sem isso, em 4G a imagem levava ~7 s para decodificar e o visitante
+         via a tela preta do cinema sem a arte. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/home/cards/cardheros.png"
+      fetchpriority="high"
+      type="image/png"
+    />
+
+    <!-- Anti-FOUC bootstrap: remove .js-init from <html> once React has mounted.
+         Falls back to revealing content after 3s if React fails to mount. -->
+    <script>
+      (function () {
+        var html = document.documentElement;
+        var mounted = false;
+
+        function reveal() {
+          if (mounted) return;
+          mounted = true;
+          html.classList.remove('js-init');
+        }
+
+        // Primary signal: React sets window.__reactMounted = true after render()
+        function checkMounted() {
+          if (window.__reactMounted) {
+            reveal();
+            return true;
+          }
+          return false;
+        }
+
+        if (checkMounted()) return;
+
+        var interval = setInterval(function () {
+          if (checkMounted()) clearInterval(interval);
+        }, 50);
+
+        // Resilience timeout: reveal after 3s even if React fails to mount
+        setTimeout(function () {
+          clearInterval(interval);
+          reveal();
+        }, 3000);
+      })();
+    </script>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->

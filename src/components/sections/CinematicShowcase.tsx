@@ -323,10 +323,13 @@ export function CinematicShowcase({ onFinish }: { onFinish: () => void }) {
         variants={imageVariants}
         className="absolute inset-0 flex items-center justify-center"
       >
+        {/* Enquanto a imagem institucional decodifica, o fundo permanece o preto
+            já aprovado do cinema — SEM anel pulsante. Antes havia aqui um
+            `animate-pulse` sobre `bg-surface-alt`, que era literalmente o
+            "loading por cima do cinema": a primeira coisa visível da abertura
+            era um círculo pulsando em fundo claro. */}
         {!imageLoaded && (
-          <div className="bg-surface-alt absolute inset-0 flex items-center justify-center">
-            <div className="bg-muted h-16 w-16 animate-pulse rounded-full" />
-          </div>
+          <div className="absolute inset-0 bg-black" aria-hidden="true" />
         )}
         <img
           src={HERO_ASSETS.cardheros}

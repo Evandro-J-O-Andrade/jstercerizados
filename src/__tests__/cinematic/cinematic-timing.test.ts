@@ -5,18 +5,24 @@ import {
   CINEMATIC_TEXT_TIMING,
 } from '@/components/sections/cinematic-timing';
 
+/**
+ * Decisão mais recente do proprietário: 7 s no total (1,5 + 4 + 1,5),
+ * substituindo a baseline anterior de 15 s.
+ */
 describe('CINEMATIC_TIMING', () => {
-  it('EXIT_MS esta entre 1100 e 1300 ms', () => {
-    expect(CINEMATIC_TIMING.EXIT_MS).toBeGreaterThanOrEqual(1100);
-    expect(CINEMATIC_TIMING.EXIT_MS).toBeLessThanOrEqual(1300);
+  it('soma 7 segundos (1,5 + 4 + 1,5)', () => {
+    expect(CINEMATIC_TIMING.ENTER_MS).toBe(1500);
+    expect(CINEMATIC_TIMING.HOLD_MS).toBe(4000);
+    expect(CINEMATIC_TIMING.EXIT_MS).toBe(1500);
+    expect(
+      CINEMATIC_TIMING.ENTER_MS +
+        CINEMATIC_TIMING.HOLD_MS +
+        CINEMATIC_TIMING.EXIT_MS,
+    ).toBe(7000);
   });
 
-  it('ENTER_MS continua sendo 2200 ms (preserva timing cinematico existente)', () => {
-    expect(CINEMATIC_TIMING.ENTER_MS).toBe(2200);
-  });
-
-  it('HOLD_MS continua sendo 2500 ms (preserva timing cinematico existente)', () => {
-    expect(CINEMATIC_TIMING.HOLD_MS).toBe(2500);
+  it('entrada e saída simétricas de 1,5 s', () => {
+    expect(CINEMATIC_TIMING.ENTER_MS).toBe(CINEMATIC_TIMING.EXIT_MS);
   });
 
   it('todas as duracoes sao positivas', () => {
@@ -43,13 +49,20 @@ describe('CINEMATIC_TEXT_TIMING', () => {
     );
   });
 
-  it('delays de entrada cabem no ENTER_MS total (2200ms = 2.2s)', () => {
+  it('delays de entrada cabem no ENTER_MS total (1500ms = 1.5s)', () => {
     expect(CINEMATIC_TEXT_TIMING.SUBTITLE_DELAY_ENTER_S).toBeLessThanOrEqual(
-      2.2,
+      1.5,
     );
   });
 
-  it('duracao de saida do texto e menor que EXIT_MS (1200ms = 1.2s)', () => {
+  it('subtitulo termina de entrar dentro da janela de entrada', () => {
+    const termino =
+      CINEMATIC_TEXT_TIMING.SUBTITLE_DELAY_ENTER_S +
+      CINEMATIC_TEXT_TIMING.SUBTITLE_ENTER_DURATION_S;
+    expect(termino).toBeLessThanOrEqual(CINEMATIC_TIMING.ENTER_MS / 1000);
+  });
+
+  it('duracao de saida do texto e menor que EXIT_MS (1500ms = 1.5s)', () => {
     expect(
       CINEMATIC_TEXT_TIMING.TEXT_EXIT_DURATION_S * 1000,
     ).toBeLessThanOrEqual(CINEMATIC_TIMING.EXIT_MS);

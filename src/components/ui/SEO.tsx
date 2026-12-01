@@ -20,15 +20,43 @@ export interface ServiceSchemaInput {
   providerName?: string;
 }
 
+/**
+ * Dados editoriais autorais para o schema BlogPosting.
+ *
+ * Só deve ser informado por conteúdo de fato editorial (blog/artigo). Páginas de
+ * vaga usam `jobPosting` e recebem `type="Article"` apenas para `og:type=article`,
+ * sem emitir BlogPosting.
+ */
+export interface ArticleSchemaInput {
+  headline: string;
+  description?: string;
+  image?: string;
+  datePublished?: string;
+  dateModified?: string;
+  authorName?: string;
+  slug?: string;
+  /**
+   * Tipo de `Article` emitido. Guias e artigos do blog usam `BlogPosting`
+   * (default); notícias e reportagens usam `NewsArticle`, que descreve
+   * acontecimento com data e editoria. A escolha segue a natureza real do
+   * conteúdo — não é decorativa.
+   */
+  schemaType?: 'BlogPosting' | 'NewsArticle';
+  /** Editoria seccional (ex.: "Notícias de Emprego"), usada por `NewsArticle`. */
+  articleSection?: string;
+}
+
 interface SEOProps {
   title?: string;
   description?: string;
   keywords?: string[];
   image?: string;
   noindex?: boolean;
-  type?: 'WebSite' | 'Organization' | 'FAQPage' | 'Service' | 'Article' | 'WebPage';
+  type?:
+    'WebSite' | 'Organization' | 'FAQPage' | 'Service' | 'Article' | 'WebPage';
   breadcrumbs?: BreadcrumbItem[];
   service?: ServiceSchemaInput;
+  article?: ArticleSchemaInput;
   // Compat: se true e type Service, evita emitir LD-JSON aqui (página pode ter contrato próprio)
   suppressJsonLd?: boolean;
   jobPosting?: {
@@ -49,15 +77,30 @@ interface SEOProps {
     benefits?: string[];
     requirements?: string;
     responsibilities?: string;
+    image?: string;
     slug: string;
   };
+}
+
+/** Codifica cada segmento sem duplicar escapes já existentes (assets com espaço). */
+function encodeAssetPath(path: string): string {
+  return path
+    .split('/')
+    .map((segment) => {
+      try {
+        return encodeURIComponent(decodeURIComponent(segment));
+      } catch {
+        return encodeURIComponent(segment);
+      }
+    })
+    .join('/');
 }
 
 function toAbsoluteUrl(value: string): string {
   if (/^https?:\/\//i.test(value)) return value;
   const base = APP_CONFIG.url.replace(/\/$/, '');
   const path = value.startsWith('/') ? value : `/${value}`;
-  return `${base}${path}`;
+  return `${base}${encodeAssetPath(path)}`;
 }
 
 export function SEO({
@@ -70,6 +113,7 @@ export function SEO({
   breadcrumbs,
   jobPosting,
   service,
+  article,
   suppressJsonLd = false,
 }: SEOProps) {
   const location = useLocation();
@@ -80,14 +124,21 @@ export function SEO({
   const pageTitle = title ?? SEO_CONFIG.title;
   const pageDesc = description ?? SEO_CONFIG.description;
   const pageKeywords = keywords ?? SEO_CONFIG.keywords;
-  const pageImage = toAbsoluteUrl(image ?? '/images/brand/og-image.svg');
-  const ogType = type === 'Article' || jobPosting ? 'article' : (type === 'Service' ? 'website' : 'website');
+  const pageImage = toAbsoluteUrl(image ?? '/images/brand/og-image.jpg');
+  const ogType =
+    type === 'Article' || jobPosting
+      ? 'article'
+      : type === 'Service'
+        ? 'website'
+        : 'website';
 
   useEffect(() => {
     document.title = pageTitle;
 
     const updateMeta = (name: string, content: string) => {
-      let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
+      let el = document.querySelector(
+        `meta[name="${name}"]`,
+      ) as HTMLMetaElement | null;
       if (!el) {
         el = document.createElement('meta');
         el.setAttribute('name', name);
@@ -97,7 +148,9 @@ export function SEO({
     };
 
     const updateProperty = (property: string, content: string) => {
-      let el = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement | null;
+      let el = document.querySelector(
+        `meta[property="${property}"]`,
+      ) as HTMLMetaElement | null;
       if (!el) {
         el = document.createElement('meta');
         el.setAttribute('property', property);
@@ -107,7 +160,6 @@ export function SEO({
     };
 
     updateMeta('description', pageDesc);
-    updateMeta('keywords', pageKeywords.join(', '));
     updateMeta('robots', noindex ? 'noindex, nofollow' : 'index, follow');
     updateProperty('og:title', pageTitle);
     updateProperty('og:description', pageDesc);
@@ -120,9 +172,12 @@ export function SEO({
     updateMeta('twitter:title', pageTitle);
     updateMeta('twitter:description', pageDesc);
     updateMeta('twitter:image', pageImage);
-    if (SEO_CONFIG.twitter?.site) updateMeta('twitter:site', SEO_CONFIG.twitter.site);
+    if (SEO_CONFIG.twitter?.site)
+      updateMeta('twitter:site', SEO_CONFIG.twitter.site);
 
-    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    let canonical = document.querySelector(
+      'link[rel="canonical"]',
+    ) as HTMLLinkElement | null;
     if (!canonical) {
       canonical = document.createElement('link');
       canonical.setAttribute('rel', 'canonical');
@@ -144,11 +199,19 @@ export function SEO({
   site['publisher'] = { '@id': SITE_URL + '/#organization' };
   graph.push(site);
 
-  const pageNode = buildWebPageSchema({ url, name: pageTitle, description: pageDesc, type: type === 'FAQPage' ? 'FAQPage' : 'WebPage' }) as Record<string, unknown>;
+  const pageNode = buildWebPageSchema({
+    url,
+    name: pageTitle,
+    description: pageDesc,
+    type: type === 'FAQPage' ? 'FAQPage' : 'WebPage',
+  }) as Record<string, unknown>;
   graph.push(pageNode);
 
   if (breadcrumbs && breadcrumbs.length > 0) {
-    const bc = buildBreadcrumbSchema(breadcrumbs) as unknown as Record<string, unknown>;
+    const bc = buildBreadcrumbSchema(breadcrumbs) as unknown as Record<
+      string,
+      unknown
+    >;
     delete bc['@context'];
     graph.push(bc);
   }
@@ -166,11 +229,49 @@ export function SEO({
   }
 
   if (jobPosting) {
-    const jp = buildJobPostingSchema(jobPosting) as unknown as Record<string, unknown> | null;
+    const jp = buildJobPostingSchema(jobPosting) as unknown as Record<
+      string,
+      unknown
+    > | null;
     if (jp) {
       delete jp['@context'];
       graph.push(jp);
     }
+  }
+
+  // BlogPosting apenas para conteúdo editorial de fato.
+  //
+  // Uma página de vaga passa `type="Article"` só para obter `og:type=article`,
+  // mas já emite `JobPosting` com os dados reais da vaga; sem a guarda
+  // `!jobPosting` o graph sairia com dois tipos concorrentes para a mesma URL
+  // (BlogPosting + JobPosting), o que é inconsistente para o indexador.
+  if ((article || type === 'Article') && !jobPosting) {
+    const artSource = article || {
+      headline: pageTitle,
+      description: pageDesc,
+      image: pageImage,
+    };
+    const art: Record<string, unknown> = {
+      '@type': artSource.schemaType || 'BlogPosting',
+      headline: artSource.headline || pageTitle,
+      description: artSource.description || pageDesc,
+      url,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      publisher: { '@id': SITE_URL + '/#organization' },
+    };
+    if (artSource.articleSection) {
+      art.articleSection = artSource.articleSection;
+    }
+    if (artSource.image || pageImage)
+      art.image = [artSource.image || pageImage];
+    if (artSource.datePublished) art.datePublished = artSource.datePublished;
+    if (artSource.dateModified || artSource.datePublished) {
+      art.dateModified = artSource.dateModified || artSource.datePublished;
+    }
+    if (artSource.authorName) {
+      art.author = { '@type': 'Person', name: artSource.authorName };
+    }
+    graph.push(art);
   }
 
   if (type === 'FAQPage') {
@@ -185,7 +286,9 @@ export function SEO({
     <script
       type="application/ld+json"
       data-seo-runtime="1"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaOrg).replace(/</g, '\\u003c') }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(schemaOrg).replace(/</g, '\\u003c'),
+      }}
     />
   );
 }
