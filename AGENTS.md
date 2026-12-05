@@ -179,6 +179,27 @@ Ao trabalhar em Home, Serviços ou qualquer outro módulo:
 - NÃO alterar CSS global de forma que afete Vagas.
 - NÃO substituir dados ou slugs existentes.
 
+### VISUAL INTEGRITY GATE — PRESERVAÇÃO DO PATRIMÔNIO VISUAL
+
+Alterações de SEO, slugs, canonical, redirects, sitemap, Manifest, CSV, ALT,
+JSON-LD ou metadata não autorizam redesign nem substituição de mídia.
+
+Antes de homologar qualquer alteração pública, comparar com a baseline visual
+homologada, quando disponível:
+
+- identidade da entidade e UUID;
+- UUID/URL/hash da mídia original;
+- banner, hero, card, galeria e proporção;
+- fingerprint do layout;
+- destino e âncora do formulário de candidatura;
+- desktop, mobile, dark e light quando houver evidência visual.
+
+Se a identidade da mídia ou o fingerprint visual não puderem ser comprovados,
+o resultado deve ser `NO-GO` ou `PENDENTE`, nunca um fallback silencioso.
+
+O contrato local está em `src/utils/visual-integrity-gate.ts`. Ele não executa
+escritas no Supabase e não substitui a homologação visual real.
+
 Permissão: LER, ANALISAR E DIAGNOSTICAR.
 Permissão para modificar: NEGADA.
 
@@ -202,3 +223,17 @@ Arquivos e ativos protegidos: `src/pages/Vagas.tsx`, `src/pages/VagaDetalhe.tsx`
 Ao trabalhar em Home, Serviços ou outro módulo, não editar componentes, CSS, banners, galerias, dados ou slugs de Vagas. Não executar `git restore`, `git reset` ou `git checkout` nesses caminhos.
 
 Permissão padrão: ler, analisar e diagnosticar. Qualquer mudança nesse módulo exige autorização explícita e separada do proprietário, identificando previamente os arquivos envolvidos.
+## PERMANENT SECURITY BY DESIGN AND ZERO TRUST
+
+Security is mandatory during design, implementation, integration, commit, build, and deployment.
+
+- OAuth must preserve State, Nonce, PKCE when applicable, explicit redirect allowlists, and minimum scopes (`openid`, `email`, `profile`).
+- Administrative credentials and secrets must never be used in `VITE_*`, bundles, logs, manifests, CSV files, or documentation.
+- Authentication never grants authorization: RBAC, RLS, tenant isolation, and backend/resource authorization remain mandatory.
+- Sensitive operations deny by default and validate the resource in the backend/database.
+- Audit XSS, CSRF, IDOR/BOLA, SSRF, open redirects, session hijacking, privilege escalation, mass assignment, brute force, uploads, and supply chain risks.
+- Never instruct users to execute code in the browser console or treat Self-XSS warnings as access instructions.
+- Audit CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, and `frame-ancestors` without breaking OAuth or public surfaces.
+- Every security change requires positive and negative evidence; a confirmed critical vulnerability blocks publication.
+
+Mandatory gate: `CHECK -> IMPLEMENT -> SECURITY -> VALIDATE -> TEST -> EVIDENCE -> COMMIT`.
