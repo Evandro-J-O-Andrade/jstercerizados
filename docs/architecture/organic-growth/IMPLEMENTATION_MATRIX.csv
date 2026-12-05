@@ -1,0 +1,35 @@
+id,origem,modulo,funcionalidade,arquivo_existente,fonte_dados,responsavel,status,dependencias,implementacao,integracao,teste,evidencia,commit,bloqueador
+GEO-001,anexo-1,geography,Geographic Slug Engine,src/utils/geo-slug.ts,Supabase/contracts,Kilo,IMPLEMENTED,consolidacao-core,11 funcoes,parcial,16 testes passando,codigo+testes,N/A,consolidacao em src/core/geography (Codex)
+GEO-002,anexo-1,geography,Geographic Registry,src/core/registry/publication-registry.ts,Supabase,Codex,CONTRACT_ONLY,geo-slug,contrato local,pendente,pendente,contrato,N/A,schema real
+GEO-003,anexo-1,geography,Professional Registry,src/core/registry/professional-registry.ts,Supabase,Codex,CONTRACT_ONLY,geo-registry,contrato local,pendente,pendente,contrato,N/A,schema real
+SEO-001,anexo-1,seo,SEO Quality Gate,src/utils/seo-quality-gate.ts,contracts,Kilo,IMPLEMENTED,entity-types,validacao contextual,parcial,9 testes passando,codigo+testes,N/A,integracao com CMS
+VIS-001,anexo-1,visual,Visual Integrity Gate,src/utils/visual-integrity-gate.ts,contracts,Kilo,IMPLEMENTED,gates,validacao de midia,parcial,pendente,codigo,N/A,homologacao visual
+SEM-001,anexo-1,semantic,Semantic HTML Validator,src/utils/semantic-html-validator.ts,contracts,Kilo,IMPLEMENTED,seo,validacao estrutural,parcial,pendente,codigo,N/A,validacao em producao
+IMG-001,anexo-1,media,Image Map Contract,src/utils/image-map-contract.ts,contracts,Kilo,CONTRACT_ONLY,media-registry,contrato,pendente,pendente,contrato,N/A,migracao de imagens
+LNK-001,anexo-1,links,Link Discovery,src/utils/link-discovery.ts,contracts,Kilo,CONTRACT_ONLY,seo,contrato,pendente,pendente,contrato,N/A,mapeamento real
+META-001,anexo-1,metadata,SEO Metadata Types,src/types/seo-metadata.ts,contracts,Kilo,CONTRACT_ONLY,seo-metadata,contrato,pendente,pendente,contrato,N/A,tabela no banco
+AGENT-001,anexo-1,agent,Agent Readiness Gate,src/utils/agent-readiness-gate.ts,contracts,Kilo,IMPLEMENTED,15 criterios,validacao,parcial,pendente,codigo,N/A,validacao producao
+LLMS-001,anexo-1,agent,LLMS.txt Generator,src/utils/llms-txt-generator.ts,contracts,Kilo,IMPLEMENTED,llms-txt,gerador,parcial,pendente,codigo,N/A,database-driven
+WEBMCP-001,anexo-1,agent,WebMCP Tools,src/webmcp.ts,public pages,Kilo,IMPLEMENTED,webmcp,registro canonico de paginas publicas,parcial,validado localmente,codigo+bootstrap,N/A,nao ha consultas publicas database-driven
+GEO-004,anexo-2,geography,Onde Atuamos,src/pages/OndeAtuamos.tsx,Supabase,Kilo,IMPLEMENTED,geo-slug,pagina,parcial,pendente,codigo,N/A,dados reais
+GEO-005,anexo-2,geography,Servico Regional,src/pages/ServicoRegional.tsx,Supabase,Kilo,IMPLEMENTED,geo-slug,template,parcial,pendente,codigo,N/A,cobertura real
+REP-001,anexo-2,reputation,Google Reputation,src/components/sections/GoogleReputation.tsx,contracts,Kilo,IMPLEMENTED,places-api,LINK_ONLY,parcial,pendente,codigo,N/A,Places API
+CMS-001,anexo-3,cms,Sobre Nos Database-Driven,src/pages/Sobre.tsx,Supabase,Codex,PARTIAL,cms,mapeamento,pendente,pendente,auditoria,N/A,implementacao
+FAQ-001,anexo-3,faq,FAQ Schema,src/pages/FAQ.tsx,contracts,Kilo,IMPLEMENTED,seo,FAQPage+Question/Answer,parcial,2 testes focados,codigo,N/A,integracao completa
+ROBOTS-001,anexo-4,seo,Content-Signal,public/robots.txt,contracts,Kilo,IMPLEMENTED,robots,declaracao,parcial,pendente,codigo,N/A,validacao
+LLMS-002,anexo-4,agent,LLMS.txt public,public/llms.txt,contracts,Kilo,IMPLEMENTED,llms-txt,arquivo estatico,parcial,pendente,arquivo,N/A,database-driven
+HTTP-001,anexo-4,infra,HTTP 404 real,src/App.tsx,contracts,Kilo,BLOCKED,routing,soft 404,pendente,pendente,auditoria,N/A,configuracao cloudflare
+PRERENDER-001,anexo-4,infra,Prerender Delivery,scripts/prerender-public-seo.mjs,contracts,Kilo,BLOCKED,build,dist,pendente,pendente,auditoria,N/A,verificacao producao
+GIT-001,anexo-5,git,Repository Sanitization,docs/,git,Codex,PARTIAL,git,auditoria,pendente,pendente,relatorio,N/A,execucao
+MEDIA-001,anexo-5,media,Media Deduplication,public/images/,contracts,Codex,PARTIAL,sha256,1044 grupos,pendente,pendente,auditoria,N/A,validacao referencias
+STORAGE-001,anexo-5,storage,Storage Recovery,docs/,contracts,Codex,PARTIAL,storage,9.35GB,pendente,pendente,auditoria,N/A,medicao final
+COMMITS-001,anexo-5,git,Selective Commits,git,contracts,Codex,NOT_STARTED,git,commits seletivos,pendente,pendente,N/A,N/A,autorizacao explicita
+DB-SEO-001,anexo-6,metadata,SEO Metadata Registry,src/types/seo-metadata.ts,Supabase,Codex,CONTRACT_ONLY,seo-metadata,contrato,pendente,pendente,contrato,N/A,tabela no banco
+PLATFORM-001,anexo-7,platform,New Wave Identity,src/config/company.ts,contracts,Kilo,PARTIAL,identity,atribuicao,pendente,pendente,codigo,N/A,consolidacao
+AGENT-002,anexo-8,agent,WebMCP Consolidation,src/webmcp.ts,public pages,Kilo,IMPLEMENTED,webmcp,duplicidade removida,parcial,validado localmente,codigo+bootstrap,N/A,consultas publicas database-driven ainda ausentes
+MCP-001,anexo-8,agent,MCP Server Card,public/.well-known/,contracts,Kilo,BLOCKED,mcp,artefato removido,NAO_APLICAVEL,NAO_APLICAVEL,auditoria,N/A,servidor MCP real nao comprovado
+GOOGLE-001,anexo-8,google,Google Places API,contracts,Supabase,Codex,BLOCKED,places-api,configuracao,pendente,pendente,contrato,N/A,credenciais
+GOOGLE-002,anexo-8,google,Search Console API,contracts,Supabase,Codex,BLOCKED,search-console,configuracao,pendente,pendente,contrato,N/A,credenciais
+GOOGLE-003,anexo-8,google,Business Profile API,contracts,Supabase,Codex,BLOCKED,business-profile,configuracao,pendente,pendente,contrato,N/A,credenciais
+GOOGLE-004,anexo-8,google,Indexing API,contracts,Supabase,Codex,BLOCKED,indexing-api,configuracao,pendente,pendente,contrato,N/A,credenciais
+MASTER-001,anexo-9,governance,Master Execution Plan,docs/architecture/organic-growth/MASTER_EXECUTION_PLAN.md,contracts,Kilo,IMPLEMENTED,governance,documento,pendente,pendente,documento,N/A,N/A

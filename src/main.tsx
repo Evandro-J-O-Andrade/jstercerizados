@@ -10,6 +10,9 @@ import { ContextualHelpProvider } from '@/platform/help';
 import { IntroProvider } from '@/contexts/IntroContext';
 import App from '@/App';
 import '@/styles/index.css';
+import { registerPublicWebMcpTools } from './webmcp';
+
+registerPublicWebMcpTools();
 
 /**
  * Bootstrap de montagem do React.
