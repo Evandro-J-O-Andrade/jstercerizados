@@ -6,6 +6,9 @@ dist/
 
 # Google Cloud private credentials
 /gen-lang-client-*.json
+/js-empregos-*.json
+/jse-seo-intelligence-*.json
+/client_secret_*.json
 /.secrets/
 **/service-account*.json
 **/google-credentials*.json

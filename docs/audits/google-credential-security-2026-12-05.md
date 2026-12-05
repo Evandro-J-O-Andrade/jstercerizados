@@ -21,7 +21,21 @@ Resultado:
 - Na tentativa de movimentação segura, o arquivo já não estava mais na raiz.
 - Uma busca posterior pelo nome exato na worktree, no diretório privado esperado e em `C:\NewWaveProjetos` não o localizou.
 
-Classificação atual: `REMOVIDO_EXTERNAMENTE/LOCALIZAÇÃO_NÃO_CONFIRMADA`.
+Classificação do arquivo legado: `FORA_DO_REPOSITÓRIO/LOCALIZAÇÃO_CANÔNICA_CONFIRMADA`.
+
+## Reconciliação do diretório privado canônico
+
+O caminho informado pelo Kilo foi verificado somente por existência, nome e tamanho:
+
+`C:\Users\Evandro Andrade\.secrets\jse-credentials\`
+
+- O diretório existe fora da worktree.
+- `client_secret_997676966690-bdr68hugtc2uch9ph86d79btnn03dslb.apps.googleusercontent.com.json` existe no diretório privado, com 408 bytes.
+- `gen-lang-client-0598462700-803fd80b359e.json` existe no diretório privado, com 2.404 bytes.
+- Nenhum dos dois arquivos está rastreado, estagiado ou presente no histórico Git consultado.
+- O conteúdo dos arquivos não foi aberto, impresso, copiado ou registrado.
+
+Classificação atual: `FORA_DO_REPOSITÓRIO/ARMAZENAMENTO_PRIVADO_CONFIRMADO`.
 
 Isso não comprova revogação da credencial. Se ela foi baixada e não for mais necessária, a chave
 deve ser revogada no Google Cloud Console. Se for necessária, deve ser armazenada fora do Git,
