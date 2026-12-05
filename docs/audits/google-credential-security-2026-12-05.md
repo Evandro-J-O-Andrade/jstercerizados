@@ -37,6 +37,18 @@ O caminho informado pelo Kilo foi verificado somente por existência, nome e tam
 
 Classificação atual: `FORA_DO_REPOSITÓRIO/ARMAZENAMENTO_PRIVADO_CONFIRMADO`.
 
+## Configuração Supabase Google Auth
+
+O token administrativo existente no `.env` foi carregado em memória, sem impressão do valor.
+A Management API confirmou `HTTP 200` para o projeto `okxqfyoqbhcmflpurfrw`.
+
+- `external_google_enabled`: ativo.
+- Client ID OAuth: presente e correspondente ao cliente protegido no diretório privado.
+- `external_google_skip_nonce_check`: `false`.
+- `external_google_email_optional`: `false`.
+- Nenhum PATCH foi necessário, pois o estado remoto já estava conforme o contrato autorizado.
+- A homologação ponta a ponta do navegador ainda precisa ser executada.
+
 Isso não comprova revogação da credencial. Se ela foi baixada e não for mais necessária, a chave
 deve ser revogada no Google Cloud Console. Se for necessária, deve ser armazenada fora do Git,
 com acesso restrito e referência apenas por variável de ambiente/backend seguro.
