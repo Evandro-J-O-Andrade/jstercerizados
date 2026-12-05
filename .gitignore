@@ -4,6 +4,12 @@ dist/
 .env.local
 .env.*.local
 
+# Google Cloud private credentials
+/gen-lang-client-*.json
+/.secrets/
+**/service-account*.json
+**/google-credentials*.json
+
 .env.provision*
 *.log
 .DS_Store
