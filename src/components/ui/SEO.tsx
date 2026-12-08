@@ -8,9 +8,11 @@ import {
   getOrganizationSchema,
   buildWebSiteSchema,
   buildWebPageSchema,
+  buildFaqPageSchema,
   SITE_URL,
 } from '@/utils/schema';
 import type { BreadcrumbItem } from '@/types/seo';
+import type { FaqSchemaItem } from '@/utils/schema';
 
 export interface ServiceSchemaInput {
   name: string;
@@ -56,6 +58,7 @@ interface SEOProps {
   breadcrumbs?: BreadcrumbItem[];
   service?: ServiceSchemaInput;
   article?: ArticleSchemaInput;
+  faqItems?: FaqSchemaItem[];
   // Compat: se true e type Service, evita emitir LD-JSON aqui (página pode ter contrato próprio)
   suppressJsonLd?: boolean;
   jobPosting?: {
@@ -113,6 +116,7 @@ export function SEO({
   jobPosting,
   service,
   article,
+  faqItems,
   suppressJsonLd = false,
 }: SEOProps) {
   const location = useLocation();
@@ -187,6 +191,9 @@ export function SEO({
   graph.push(site);
 
   const pageNode = buildWebPageSchema({ url, name: pageTitle, description: pageDesc, type: type === 'FAQPage' ? 'FAQPage' : 'WebPage' }) as Record<string, unknown>;
+  if (type === 'FAQPage' && faqItems) {
+    pageNode.mainEntity = buildFaqPageSchema(faqItems).mainEntity;
+  }
   graph.push(pageNode);
 
   if (breadcrumbs && breadcrumbs.length > 0) {
@@ -247,10 +254,6 @@ export function SEO({
       art.author = { '@type': 'Person', name: artSource.authorName };
     }
     graph.push(art);
-  }
-
-  if (type === 'FAQPage') {
-    // FAQPage como tipo do WebPage já sinalizado; mainEntity pode ser preenchido por página específica no futuro
   }
 
   if (suppressJsonLd) return null;

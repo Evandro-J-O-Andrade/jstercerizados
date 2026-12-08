@@ -116,10 +116,10 @@ export function Navbar() {
 
   // Ao ampliar a janela para o modo desktop completo o drawer deixa de existir no
   // layout: fechá-lo evita estado órfão (foco fora da tela / scroll travado).
-  // 1280 px de viewport é o primeiro tamanho homologado para o desktop completo,
+  // 1440 px de viewport é o primeiro tamanho homologado para o desktop completo,
   // que é o ponto onde ícones, textos e ações completos cabem sem colisão.
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 1280px)');
+    const query = window.matchMedia('(min-width: 1440px)');
     const sync = (): void => {
       if (query.matches) closeMenu();
     };
@@ -352,13 +352,13 @@ export function Navbar() {
         {/*
         Dois modos por largura de viewport (media queries em
         `src/styles/navbar-modes.css`), não por container query:
-          - < 1230px -> hamburger + drawer completo;
-          - 1230px+  -> ícones + rótulos + CTAs com rótulos.
+          - < 1440px -> hamburger + drawer completo;
+          - 1440px+  -> ícones + rótulos + CTAs com rótulos.
         Quando a tela diminui, os itens agrupam até virar hamburger.
         O limite vem da soma medida (marca 204 + menu 715 + CTAs 281 + gaps),
         então a troca acontece antes de qualquer colisão.
       */}
-        <div className="jse-navbar-row flex items-center justify-between gap-2 px-4 py-3 min-[1536px]:px-8 min-[1800px]:px-12 sm:px-6">
+        <div className="jse-navbar-row flex items-center justify-between gap-2 px-4 py-2 min-[1536px]:px-8 min-[1800px]:px-12 sm:px-6">
           {/*
           A marca não é H1: cada página pública tem o seu próprio H1. Manter o
           nome da empresa como H1 faria toda página do portal anunciar o mesmo
@@ -366,14 +366,14 @@ export function Navbar() {
         */}
           <Link
             to="/"
-            className="jse-navbar-brand flex shrink-0 items-center gap-2.5 pl-1 sm:gap-3 sm:pl-2"
+            className="jse-navbar-brand flex shrink-0 items-center gap-2 pl-1 sm:gap-3 sm:pl-2"
           >
             <motion.img
               src={
                 resolvedTheme === 'dark' ? IMAGES.logo.dark : IMAGES.logo.light
               }
               alt={COMPANY.name}
-              className="drop-shadow-glow h-10 w-auto shrink-0 min-[1536px]:h-12 min-[1800px]:h-16 sm:h-11"
+              className="drop-shadow-glow h-[52px] w-auto shrink-0 min-[390px]:h-[56px] min-[1440px]:h-[60px]"
               whileHover={{ scale: 1.05 }}
               loading="eager"
             />
@@ -383,7 +383,7 @@ export function Navbar() {
             estreitas os grupos passam ao drawer completo, e a marca mantém
             `whitespace-nowrap` para nunca virar "J&S Empre...".
           */}
-            <span className="text-foreground text-lg font-extrabold tracking-tight whitespace-nowrap min-[1536px]:text-2xl min-[1800px]:text-3xl sm:text-xl">
+            <span className="text-foreground text-[20px] font-extrabold tracking-tight whitespace-nowrap min-[390px]:text-[22px] min-[1440px]:text-[24px]">
               {COMPANY.brand}
             </span>
           </Link>
@@ -429,7 +429,7 @@ export function Navbar() {
 
             {/*
             A ação primária de cadastro. Ela aparece somente no desktop completo
-            (container >= 1230px); abaixo disso o drawer oficial oferece
+            (container >= 1440px); abaixo disso o drawer oficial oferece
             "Cadastrar Currículo". Não existe modo intermediário somente com ícones.
             A jornada "Quero uma vaga" do hero não substitui este acesso: são
             destinos diferentes (/trabalhe-conosco).

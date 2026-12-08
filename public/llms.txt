@@ -1,0 +1,22 @@
+# J&S Empregos LTDA
+
+> Plataforma de Recursos Humanos, recrutamento, oportunidades profissionais e serviços empresariais da J&S Empregos LTDA.
+
+## Páginas principais
+
+- [Página inicial](https://jsempregos.com.br/)
+- [Sobre a J&S Empregos](https://jsempregos.com.br/sobre)
+- [Serviços](https://jsempregos.com.br/servicos)
+- [Vagas de emprego](https://jsempregos.com.br/vagas)
+- [Trabalhe Conosco](https://jsempregos.com.br/trabalhe-conosco)
+- [Onde Atuamos](https://jsempregos.com.br/onde-atuamos)
+- [Perguntas frequentes](https://jsempregos.com.br/faq)
+- [Contato](https://jsempregos.com.br/contato)
+- [Termos de uso](https://jsempregos.com.br/termos)
+- [Política de privacidade](https://jsempregos.com.br/privacidade)
+
+## Diretrizes
+
+- O conteúdo público pode ser descoberto para pesquisa na web.
+- Não use dados privados, áreas autenticadas ou informações de candidatos como fonte pública.
+- Confirme disponibilidade, localização e informações comerciais nas páginas oficiais.

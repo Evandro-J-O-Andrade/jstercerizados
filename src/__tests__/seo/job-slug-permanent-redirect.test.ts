@@ -3,13 +3,16 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = process.cwd();
-const oldPath = '/vagas/auxiliar-de-laminacao-poa-2026-11';
-const newPath = '/vagas/auxiliar-de-laminacao-poa';
+const oldPath = '/vagas/auxiliar-de-laminacao-poa';
+const newPath = '/vagas/auxiliar-de-laminacao-poa-2026-11';
 
-describe('redirecionamento permanente da vaga Auxiliar de Laminação', () => {
+describe('redirecionamento permanente da vaga Auxiliar de Laminacao', () => {
   it('declara o 301 no Apache antes das regras de arquivos e de 404', () => {
     const source = readFileSync(resolve(root, 'public/.htaccess'), 'utf8');
-    const redirect = `RewriteRule ^vagas/auxiliar-de-laminacao-poa-2026-11/?$ ${newPath} [R=301,L,NE]`;
+    const redirect =
+      'RewriteRule ^vagas/auxiliar-de-laminacao-poa/?$ ' +
+      newPath +
+      '/ [R=301,L,NE]';
 
     expect(source).toContain(redirect);
     expect(source.indexOf(redirect)).toBeLessThan(
@@ -20,15 +23,15 @@ describe('redirecionamento permanente da vaga Auxiliar de Laminação', () => {
     );
   });
 
-  it('declara o mesmo 301 no arquivo de redirects portável antes do fallback SPA', () => {
+  it('declara o mesmo 301 no arquivo de redirects portavel antes do fallback SPA', () => {
     const source = readFileSync(resolve(root, 'public/_redirects'), 'utf8');
-    const redirect = `${oldPath}  ${newPath}  301`;
+    const redirect = oldPath + '  ' + newPath + '/  301';
 
     expect(source).toContain(redirect);
     expect(source.indexOf(redirect)).toBeLessThan(source.indexOf('/*'));
   });
 
-  it('mantém uma fonte declarativa para a ponte durante a troca do banco', () => {
+  it('aliases JSON esta vazio (slug real e unico)', () => {
     const aliases = JSON.parse(
       readFileSync(
         resolve(root, 'src/config/public-job-slug-aliases.json'),
@@ -36,8 +39,6 @@ describe('redirecionamento permanente da vaga Auxiliar de Laminação', () => {
       ),
     ) as Record<string, string>;
 
-    expect(aliases['auxiliar-de-laminacao-poa-2026-11']).toBe(
-      'auxiliar-de-laminacao-poa',
-    );
+    expect(Object.keys(aliases)).toHaveLength(0);
   });
 });

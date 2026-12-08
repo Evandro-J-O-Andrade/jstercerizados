@@ -15,8 +15,8 @@
  *
  * Pontos de transição com folga para não colidir:
  *
- *   < 1230 px -> hamburger + drawer completo;
- *   1230 px+  -> navegação e CTAs completos (ícones + textos).
+ *   < 1440 px -> hamburger + drawer completo;
+ *   1440 px+  -> navegação e CTAs completos (ícones + textos).
  *
  * Nenhuma regra usa overflow-x como disfarce, nenhuma quebra a barra em duas
  * linhas e a marca não é comprimida.
@@ -57,10 +57,16 @@
 
 /* --------------------------------------------------- completo (com texto) -- */
 
-@media (min-width: 1230px) {
+@media (min-width: 1440px) {
+  .jse-navbar-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
   .jse-navbar-row .jse-nav-primary {
     display: flex;
-    gap: 4px;
+    gap: 10px;
+    justify-self: center;
   }
 
   .jse-navbar-row .jse-nav-burger {
@@ -68,7 +74,7 @@
   }
 
   .jse-navbar-row .jse-nav-item {
-    padding: 6px;
+    padding: 6px 8px;
   }
 
   .jse-navbar-row .jse-nav-label {
@@ -84,24 +90,14 @@
   }
 }
 
-@media (min-width: 1700px) {
-  .jse-navbar-row .jse-nav-primary {
-    gap: 12px;
-  }
-
-  .jse-navbar-row .jse-nav-item {
-    padding: 6px 10px;
-  }
-}
-
 /*
  * O drawer não é descendente do container (fica ao lado da faixa), por isso a
- * guarda usa 1280 px de viewport, primeiro tamanho homologado em que a faixa
+ * guarda usa 1440 px de viewport, primeiro tamanho homologado em que a faixa
  * horizontal completa cabe sem colisão.
  * O fechamento por JS em Navbar.tsx garante o mesmo comportamento quando a
  * janela é ampliada com o menu aberto.
  */
-@media (min-width: 1280px) {
+@media (min-width: 1440px) {
   .jse-nav-drawer,
   .jse-nav-backdrop {
     display: none;

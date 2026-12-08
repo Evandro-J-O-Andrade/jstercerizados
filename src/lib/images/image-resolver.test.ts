@@ -1,4 +1,8 @@
-import { resolveServiceCover, resolveServiceGallery } from './image-resolver';
+import {
+  resolveServiceBanner,
+  resolveServiceCover,
+  resolveServiceGallery,
+} from './image-resolver';
 
 describe('image-resolver', () => {
   it('slug mapeado com capa e galeria', () => {
@@ -49,6 +53,53 @@ describe('image-resolver', () => {
   it('compatibilidade com caminhos explícitos legados', () => {
     const cover = resolveServiceCover('/images/servicos/solucao-rh.jfif');
     expect(cover).toBe('/images/servicos/solucao-rh.jfif');
+  });
+
+  it.each([
+    [
+      'limpeza-de-fachada',
+      '/images/servicos/limpeza-fachada.svg',
+      '/images/servicos/limpeza-de-fachada/limpeza-de-fachada.webp',
+    ],
+    [
+      'limpeza-de-vidros',
+      '/images/servicos/limpeza-vidros.svg',
+      '/images/servicos/limpeza-de-vidros/limpeza-de-vidros.jpg',
+    ],
+    [
+      'faxina-diarista',
+      '/images/servicos/faxina.svg',
+      '/images/servicos/faxina-diarista/faxina.webp',
+    ],
+    [
+      'limpeza-pos-obra',
+      '/images/servicos/limpeza-pos-obra.svg',
+      '/images/servicos/limpeza-pos-obra/limpeza-pos-obra-banner.jpg',
+    ],
+    [
+      'limpeza-pre-mudanca',
+      '/images/servicos/limpeza-pre-mudanca.svg',
+      '/images/servicos/limpeza-pre-mudanca/limpeza-pre-mudanca.jpg',
+    ],
+    [
+      'limpeza-pos-mudanca',
+      '/images/servicos/limpeza-pos-mudanca.svg',
+      '/images/servicos/limpeza-pos-mudanca/limpeza-pos-mudanca.webp',
+    ],
+  ])(
+    'substitui hero CMS ausente por fotografia do mesmo serviço: %s',
+    (slug, missingCmsPath, expectedLocalPath) => {
+      expect(resolveServiceBanner(missingCmsPath, { slug })).toBe(
+        expectedLocalPath,
+      );
+    },
+  );
+
+  it('mantém a URL CMS válida como prioridade para o banner', () => {
+    const cmsUrl = 'https://cdn.example.com/limpeza-de-fachada.webp';
+    expect(resolveServiceBanner(cmsUrl, { slug: 'limpeza-de-fachada' })).toBe(
+      cmsUrl,
+    );
   });
 
   it('galeria vazia e ausência de imagens reais', () => {

@@ -28,7 +28,7 @@ export interface CardImageProps {
   /** Classe extra do container (ex.: `rounded-xl`). */
   className?: string;
   /** Proporção para fotos; ignorada em artes com texto. */
-  ratio?: 'video' | 'square' | 'wide';
+  ratio?: 'video' | 'square' | 'wide' | 'editorial';
   /** Prioridade de carregamento (primeira tela). */
   priority?: boolean;
   sizes?: string;
@@ -47,10 +47,16 @@ export function CardImage({
   const comTexto = variante === 'lettered' || variante === 'logo';
 
   const proporcao =
-    ratio === 'square' ? 'aspect-square' : ratio === 'wide' ? 'aspect-[16/7]' : 'aspect-video';
+    ratio === 'square'
+      ? 'aspect-square'
+      : ratio === 'wide'
+        ? 'aspect-[16/7]'
+        : ratio === 'editorial'
+          ? 'aspect-[4/3]'
+          : 'aspect-video';
 
   return (
-    <div className={cn('overflow-hidden bg-card', className)}>
+    <div className={cn('bg-card overflow-hidden', className)}>
       {/* Artes com texto nunca entram em caixa de recorte: a altura acompanha a
           proporção original, então "banner-editorial.webp" aparece inteiro. */}
       <img

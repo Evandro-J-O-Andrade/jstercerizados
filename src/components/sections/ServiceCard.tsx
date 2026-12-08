@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { Service } from '@/types/common';
 import { SERVICE_ICONS } from '@/constants/icons';
-import { SafeImage } from '@/components/ui/SafeImage';
+import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
 import {
   resolveServiceCover,
   resolveServiceCoverObjectPosition,
@@ -13,6 +13,7 @@ import {
 interface ServiceCardProps {
   service: Service;
   index: number;
+  imageSlug?: string;
   variant?: 'compact' | 'premium';
 }
 
@@ -34,14 +35,15 @@ export function ServiceCard({
   service,
   index,
   variant = 'premium',
+  imageSlug = service.slug,
 }: ServiceCardProps) {
   const Icon: ComponentType<{ className?: string }> =
     SERVICE_ICONS[service.icon] || SERVICE_ICONS.shield;
   const categoryColor = CATEGORY_COLORS[service.category] || CATEGORY_LABELS.rh;
 
-  const coverSrc = resolveServiceCover(service.image, { slug: service.slug });
+  const coverSrc = resolveServiceCover(service.image, { slug: imageSlug });
   const objectPosition = resolveServiceCoverObjectPosition({
-    slug: service.slug,
+    slug: imageSlug,
   });
 
   const isCompact = variant === 'compact';
@@ -68,16 +70,19 @@ export function ServiceCard({
         <div
           className={
             isCompact
-              ? 'relative h-32 overflow-hidden'
-              : 'relative h-48 overflow-hidden sm:h-52'
+              ? 'relative aspect-[4/3] overflow-hidden'
+              : 'relative aspect-[4/3] overflow-hidden'
           }
         >
-          <SafeImage
+          <ResponsiveMedia
             src={coverSrc}
             alt={service.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            style={{ objectFit: 'cover', objectPosition }}
+            ratio="card"
+            focalX={objectPosition?.split(' ')[0]}
+            focalY={objectPosition?.split(' ')[1]}
+            fit="cover"
+            className="h-full w-full transition-transform duration-700 group-hover:scale-105"
+            priority={index < 3}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute right-3 bottom-3 left-3">

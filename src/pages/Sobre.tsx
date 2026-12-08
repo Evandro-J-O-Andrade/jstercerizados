@@ -26,7 +26,7 @@ import { revealUp, revealLeft, revealRight } from '@/animations/scroll';
 import { useRef, useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 const valores = [
   {

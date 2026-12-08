@@ -59,10 +59,10 @@ describe('Login contextual', () => {
 
   it('admin: NAO renderiza link de cadastro', () => {
     renderLogin();
-    expect(screen.queryByTestId('candidato-signup-link')).not.toBeInTheDocument();
     expect(
-      screen.queryByTestId('empresa-signup-link'),
+      screen.queryByTestId('candidato-signup-link'),
     ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('empresa-signup-link')).not.toBeInTheDocument();
   });
 
   it('admin: renderiza form de login com titulo Painel Administrativo', () => {
@@ -75,9 +75,13 @@ describe('Login contextual', () => {
     renderLogin();
     fireEvent.click(screen.getByRole('button', { name: 'Candidato' }));
     await waitFor(() => {
-      expect(screen.getByText(/Continuar com Google/i)).toBeInTheDocument();
+      expect(screen.getByText(/Entrar com Google/i)).toBeInTheDocument();
     });
-    expect(screen.getByText(/Continuar com Microsoft/i)).toBeInTheDocument();
+    expect(screen.getByText(/Entrar com Microsoft/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Cadastrar com Google/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Cadastrar com Microsoft/i),
+    ).not.toBeInTheDocument();
     const signupLink = screen.getByTestId('candidato-signup-link');
     expect(signupLink).toHaveAttribute('href', '/cadastro/candidato');
   });
@@ -100,15 +104,11 @@ describe('Login contextual', () => {
     });
 
     expect(screen.getByLabelText(/^E-mail/i)).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText(/Nome completo/i),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByLabelText(/Confirmar senha/i),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Nome completo/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Confirmar senha/i)).not.toBeInTheDocument();
   });
 
-  it('botao Google chama loginWithProvider com google', async () => {
+  it('botao Entrar com Google preserva a intenção de login do candidato', async () => {
     const loginWithProvider = vi.fn().mockResolvedValue({});
     mockUseAuth.mockReturnValue({
       user: null,
@@ -124,15 +124,15 @@ describe('Login contextual', () => {
     renderLogin();
     fireEvent.click(screen.getByRole('button', { name: 'Candidato' }));
     await waitFor(() => {
-      expect(screen.getByText(/Continuar com Google/i)).toBeInTheDocument();
+      expect(screen.getByText(/Entrar com Google/i)).toBeInTheDocument();
     });
-    const googleBtn = screen
-      .getByText(/Continuar com Google/i)
-      .closest('button')!;
+    const googleBtn = screen.getByText(/Entrar com Google/i).closest('button')!;
     fireEvent.click(googleBtn);
 
     await waitFor(() => {
-      expect(loginWithProvider).toHaveBeenCalledWith('google');
+      expect(loginWithProvider).toHaveBeenCalledWith('google', {
+        intent: 'candidate-signin',
+      });
     });
   });
 
@@ -152,15 +152,15 @@ describe('Login contextual', () => {
     renderLogin();
     fireEvent.click(screen.getByRole('button', { name: 'Candidato' }));
     await waitFor(() => {
-      expect(screen.getByText(/Continuar com Microsoft/i)).toBeInTheDocument();
+      expect(screen.getByText(/Entrar com Microsoft/i)).toBeInTheDocument();
     });
-    const msBtn = screen
-      .getByText(/Continuar com Microsoft/i)
-      .closest('button')!;
+    const msBtn = screen.getByText(/Entrar com Microsoft/i).closest('button')!;
     fireEvent.click(msBtn);
 
     await waitFor(() => {
-      expect(loginWithProvider).toHaveBeenCalledWith('azure');
+      expect(loginWithProvider).toHaveBeenCalledWith('azure', {
+        intent: 'candidate-signin',
+      });
     });
   });
 

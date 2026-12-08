@@ -115,6 +115,32 @@ Um contrato TypeScript não é equivalente a uma funcionalidade concluída. Cada
 - Registrar credenciais e autorizações externas pendentes
 - Não expor secrets
 
+#### Nota de execução — n8n Community local (2026-12-06)
+
+- Usar somente Community Edition self-hosted; sem Cloud, trial ou assinatura.
+- A documentação oficial informa que n8n 3.x+ não é publicado no npm. A
+  versão npm verificada foi `2.50.7`, compatível com o Node local `24.18.0`.
+- A configuração Docker Compose com imagem `3.4.4` permanece preparada para
+  migração futura; não foi iniciada. Compose e npm usam armazenamentos
+  separados e não devem ser executados como instâncias concorrentes.
+- **Estado `PARTIAL` — instalação existente em andamento:** a pasta
+  `C:\n8n\node_modules\n8n` existe e foi identificado um processo Node ativo
+  cujo comando corresponde a uma instalação em `C:\n8n`. O `package.json` do
+  pacote e `node_modules\.bin\n8n.cmd` ainda não existem; a versão instalada
+  não pode ser verificada. Não iniciar outro `npm exec`, não encerrar esse
+  processo e não iniciar o servidor enquanto a instalação estiver ativa.
+- Não há listener em `5678` nem API Key; o workflow Google News RSS continua
+  preparado, inativo e sem execução real. O único log npm encontrado no cache
+  padrão estava vazio. Uma tentativa anterior de iniciar detached expirou sem
+  retornar PID e não deixou listener.
+- Após a instalação ativa terminar, verificar a versão pelo CLI existente,
+  confirmar que a porta está livre e só então iniciar a cópia em `C:\n8n`.
+  Validar `healthz` e `healthz/readiness`, solicitar ao proprietário a criação
+  da conta local, importar e executar o RSS. A API Key deve permanecer no
+  backend autorizado; não expor no frontend.
+- Não alterar `src/lib/n8n.ts`, Supabase ou a infraestrutura Compose nesta
+  etapa. Supabase continua sendo a fonte dos dados de negócio.
+
 ### FASE 11 — Agent Readiness
 
 - Concluir os 15 critérios da auditoria Hostinger

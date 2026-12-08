@@ -34,6 +34,50 @@ describe('PageTemplateBanner', () => {
     expect(screen.getByText(/carregando/i)).toBeInTheDocument();
   });
 
+  it('normaliza identificadores vazios antes de consultar a RPC', async () => {
+    mockUseAuth.mockReturnValue({
+      person: { id: '' } as never,
+      currentTenantId: '   ',
+      isAdminMaster: false,
+    } as never);
+    mockResolve.mockResolvedValue({
+      found: false,
+      key: 'sobre_greeting',
+      raw: null,
+      resolved: null,
+      vars: {},
+      missing: [],
+    });
+
+    render(<PageTemplateBanner templateKey="sobre_greeting" />);
+
+    await waitFor(() => {
+      expect(mockResolve).toHaveBeenCalledWith('sobre_greeting', null, null);
+    });
+  });
+
+  it('não envia identificadores que não sejam UUID para a RPC', async () => {
+    mockUseAuth.mockReturnValue({
+      person: { id: 'p1' } as never,
+      currentTenantId: 'tenant-a',
+      isAdminMaster: false,
+    } as never);
+    mockResolve.mockResolvedValue({
+      found: false,
+      key: 'sobre_greeting',
+      raw: null,
+      resolved: null,
+      vars: {},
+      missing: [],
+    });
+
+    render(<PageTemplateBanner templateKey="sobre_greeting" />);
+
+    await waitFor(() => {
+      expect(mockResolve).toHaveBeenCalledWith('sobre_greeting', null, null);
+    });
+  });
+
   it('renderiza template resolvido quando encontrado', async () => {
     mockUseAuth.mockReturnValue({
       person: { id: 'p1' } as never,

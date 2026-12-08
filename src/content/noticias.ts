@@ -91,7 +91,11 @@ export const DEFAULT_CONTENT_KIND: ContentKind = 'ARTICLE';
  * ESCOPO: vale para a aba atual (módulo recarregado a cada build/HMR). Se a
  * coluna for criada no banco, basta recarregar a página para voltar a usá-la.
  */
-let contentKindDisponivel = true;
+// O schema publicado atualmente não possui `content_kind` (confirmado por
+// leitura no projeto Supabase da J&S). Não enviamos uma consulta inválida na
+// primeira visita; a classificação NEWS só pode ser habilitada após a coluna
+// existir no banco e a aplicação ser atualizada com esse contrato.
+let contentKindDisponivel = false;
 
 /**
  * Colunas públicas mínimas — não selecionar `select('*')`.
@@ -108,14 +112,16 @@ let contentKindDisponivel = true;
  * não for aplicada, o Jornal permanece no estado vazio honesto em vez de exibir
  * matérias legadas como se fossem notícias (o que duplicaria a URL canônica).
  */
-const COLUNAS = 'slug,title,excerpt,content,cover_image_url,published_at,updated_at';
+const COLUNAS =
+  'slug,title,excerpt,content,cover_image_url,published_at,updated_at';
 
 /**
  * Fallback ainda menor, para o caso de a coluna `content` (corpo integral) não
  * estar exposta em algum ambiente: mantém a listagem funcionando sem o texto
  * completo.
  */
-const COLUNAS_MINIMAS = 'slug,title,excerpt,cover_image_url,published_at,updated_at';
+const COLUNAS_MINIMAS =
+  'slug,title,excerpt,cover_image_url,published_at,updated_at';
 
 type LinhaBlogPost = {
   slug?: string | null;
@@ -142,7 +148,9 @@ function mapear(linha: LinhaBlogPost): Noticia | null {
     title,
     excerpt: String(linha.excerpt || ''),
     content: String(linha.content || ''),
-    coverImage: linha.cover_image_url ? String(linha.cover_image_url) : undefined,
+    coverImage: linha.cover_image_url
+      ? String(linha.cover_image_url)
+      : undefined,
     // `editoria`, `regiao`, `fonteNome`, `fonteUrl` e `authorName` dependem de
     // colunas que ainda não existem no schema remoto (`category` e as de
     // proveniência). Os campos do contrato são preservados para quando a
@@ -153,7 +161,9 @@ function mapear(linha: LinhaBlogPost): Noticia | null {
     fonteUrl: linha.source_url ? String(linha.source_url) : undefined,
     authorName: linha.author_name ? String(linha.author_name) : undefined,
     publishedAt: String(linha.published_at || '').slice(0, 10),
-    updatedAt: linha.updated_at ? String(linha.updated_at).slice(0, 10) : undefined,
+    updatedAt: linha.updated_at
+      ? String(linha.updated_at).slice(0, 10)
+      : undefined,
   };
 }
 
@@ -167,7 +177,11 @@ function mapear(linha: LinhaBlogPost): Noticia | null {
 export async function listarNoticias(): Promise<NoticiasResultado> {
   const supabase = getSupabaseClient();
   if (!supabase) {
-    return { status: 'indisponivel', noticias: [], reason: 'cliente Supabase ausente' };
+    return {
+      status: 'indisponivel',
+      noticias: [],
+      reason: 'cliente Supabase ausente',
+    };
   }
 
   // A classificação editorial não existe no banco remoto: responder sem consultar
@@ -194,7 +208,8 @@ export async function listarNoticias(): Promise<NoticiasResultado> {
     const primaria = await consulta;
     // Tipagem explícita: a allow-list estendida e a mínima têm formas diferentes,
     // e ambas são reduzidas ao mesmo formato interno (`LinhaBlogPost`).
-    let data: LinhaBlogPost[] | null = (primaria.data ?? null) as LinhaBlogPost[] | null;
+    let data: LinhaBlogPost[] | null = (primaria.data ?? null) as
+      LinhaBlogPost[] | null;
     let error: { message: string } | null = primaria.error ?? null;
 
     // Coluna ausente no schema remoto (42703) não é "falta de notícia": recai

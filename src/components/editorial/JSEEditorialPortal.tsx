@@ -32,7 +32,10 @@ import {
   MessageCircle,
   type LucideIcon,
 } from 'lucide-react';
+import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
+import { cn } from '@/utils';
 import './jse-editorial-portal.css';
+import './jse-editorial-cards.css';
 
 /**
  * Composição editorial pública J&S.
@@ -159,14 +162,16 @@ const socialIcons: Record<JSESocialType, LucideIcon> = {
 function Media({
   media,
   className = '',
+  ratio = 'card',
 }: {
   media?: JSEMedia;
   className?: string;
+  ratio?: 'hero' | 'banner' | 'card' | 'square' | 'portrait';
 }) {
   if (!media?.src) {
     return (
       <div
-        className={`jse-ep__media jse-ep__media--empty ${className}`}
+        className={`jse-ecard__media jse-ecard__media--empty ${className}`}
         aria-hidden="true"
       >
         <BookOpen size={28} />
@@ -174,20 +179,16 @@ function Media({
     );
   }
   return (
-    <div
-      className={`jse-ep__media ${media.containsText ? 'jse-ep__media--lettered' : ''} ${className}`}
-    >
-      <img
-        src={media.src}
-        alt={media.alt}
-        loading="lazy"
-        decoding="async"
-        style={{ objectPosition: media.objectPosition || 'center' }}
-        className={
-          media.containsText ? 'jse-ep__image--contain' : 'jse-ep__image--cover'
-        }
-      />
-    </div>
+    <ResponsiveMedia
+      src={media.src}
+      alt={media.alt}
+      ratio={ratio}
+      focalX={media.objectPosition?.split(' ')[0]}
+      focalY={media.objectPosition?.split(' ')[1]}
+      containsText={media.containsText}
+      className={className}
+      wrapperClass="jse-ecard__media"
+    />
   );
 }
 
@@ -227,12 +228,22 @@ function Banner({
   headingLevel?: 1 | 2;
 }) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
+  const ratio = variant === 'hero' ? 'hero' : 'banner';
   return (
     <section
       className={`jse-ep__banner jse-ep__banner--${variant} ${variant === 'hero' ? 'jse-public-hero' : ''} ${banner.media?.containsText ? 'jse-ep__banner--lettered' : ''}`}
     >
       {banner.media && (
-        <Media media={banner.media} className="jse-ep__banner-media" />
+        <ResponsiveMedia
+          src={banner.media.src}
+          alt={banner.media.alt}
+          ratio={ratio as 'hero' | 'banner'}
+          focalX={banner.media.objectPosition?.split(' ')[0]}
+          focalY={banner.media.objectPosition?.split(' ')[1]}
+          containsText={banner.media.containsText}
+          className="jse-ep__banner-media"
+          priority={variant === 'hero'}
+        />
       )}
       <div className="jse-ep__banner-overlay" aria-hidden="true" />
       <div className="jse-ep__banner-content">
@@ -267,19 +278,25 @@ function TopicCard({
   const Icon = topicIcons[topic.icon || 'general'];
   const content: ReactNode = (
     <>
-      <div className="jse-ep__topic-heading">
+      <div className="jse-ecard__topic-heading">
         <Icon aria-hidden="true" />
         <strong>{topic.title}</strong>
       </div>
-      <Media media={topic.media} className="jse-ep__topic-media" />
+      <Media
+        media={topic.media}
+        className="jse-ecard__topic-media"
+        ratio="card"
+      />
       {topic.description && (
-        <span className="jse-ep__topic-description">{topic.description}</span>
+        <span className="jse-ecard__topic-description">
+          {topic.description}
+        </span>
       )}
     </>
   );
   if (topic.href) {
     return (
-      <Link className="jse-ep__topic" to={topic.href}>
+      <Link className="jse-ecard jse-ecard--topic" to={topic.href}>
         {content}
       </Link>
     );
@@ -288,7 +305,7 @@ function TopicCard({
     return (
       <button
         type="button"
-        className="jse-ep__topic"
+        className="jse-ecard jse-ecard--topic"
         onClick={() => onSelect(topic.category!)}
         aria-pressed={selected}
       >
@@ -296,21 +313,29 @@ function TopicCard({
       </button>
     );
   }
-  return <div className="jse-ep__topic jse-ep__topic--static">{content}</div>;
+  return (
+    <div className="jse-ecard jse-ecard--topic jse-ecard--static">
+      {content}
+    </div>
+  );
 }
 
 function CourseMiniCard({ course }: { course: JSECourse }) {
   const href = course.href || `/cursos/${encodeURIComponent(course.slug)}`;
   return (
-    <Link to={href} className="jse-ep__course">
-      <Media media={course.media} className="jse-ep__course-media" />
-      <div className="jse-ep__course-copy">
+    <Link to={href} className="jse-ecard jse-ecard--course">
+      <Media
+        media={course.media}
+        className="jse-ecard__course-media"
+        ratio="card"
+      />
+      <div className="jse-ecard__course-copy">
         {course.category && <span>{course.category}</span>}
         <h3>{course.title}</h3>
         {course.description && <p>{course.description}</p>}
       </div>
       <ArrowRight
-        className="jse-ep__course-arrow"
+        className="jse-ecard__course-arrow"
         size={18}
         aria-hidden="true"
       />
@@ -329,14 +354,21 @@ function ArticleCard({
   return (
     <Link
       to={href}
-      className={`jse-ep__article ${compact ? 'jse-ep__article--compact' : ''}`}
+      className={cn(
+        'jse-ecard jse-ecard--article',
+        compact && 'jse-ecard--article-compact',
+      )}
     >
-      <Media media={article.media} className="jse-ep__article-media" />
-      <div className="jse-ep__article-copy">
-        <span className="jse-ep__article-category">{article.category}</span>
+      <Media
+        media={article.media}
+        className="jse-ecard__article-media"
+        ratio="card"
+      />
+      <div className="jse-ecard__article-copy">
+        <span className="jse-ecard__article-category">{article.category}</span>
         <h3>{article.title}</h3>
         {!compact && article.excerpt && <p>{article.excerpt}</p>}
-        <span className="jse-ep__article-meta">
+        <span className="jse-ecard__article-meta">
           {article.publishedAt && (
             <>
               <CalendarDays size={13} aria-hidden="true" />
@@ -349,7 +381,7 @@ function ArticleCard({
         </span>
       </div>
       <ArrowRight
-        className="jse-ep__article-arrow"
+        className="jse-ecard__article-arrow"
         size={16}
         aria-hidden="true"
       />
@@ -493,7 +525,7 @@ export default function JSEEditorialPortal({
           <div className="jse-ep__main-column">
             <SectionHeading icon={BookOpen} title="Explore nossos conteúdos" />
             <div
-              className="jse-ep__topics"
+              className="jse-ecard-grid jse-ecard-grid--topics"
               aria-label="Temas profissionais"
               data-testid="editorial-topics"
             >
@@ -523,7 +555,7 @@ export default function JSEEditorialPortal({
                   link={{ href: coursesHref, label: 'Ver todos os cursos' }}
                 />
               </div>
-              <div className="jse-ep__course-grid">
+              <div className="jse-ecard-grid jse-ecard-grid--courses">
                 {courses.length ? (
                   courses
                     .slice(0, 6)
@@ -586,9 +618,9 @@ export default function JSEEditorialPortal({
                 </p>
               ) : visibleArticles.length ? (
                 <>
-                  <div className="jse-ep__article-grid">
+                  <div className="jse-ecard-grid jse-ecard-grid--articles">
                     <ArticleCard article={visibleArticles[0]} />
-                    <div className="jse-ep__article-stack">
+                    <div className="jse-ecard-grid jse-ecard-grid--article-stack">
                       {visibleArticles.slice(1).map((a) => (
                         <ArticleCard key={a.id} article={a} compact />
                       ))}
@@ -684,8 +716,9 @@ export default function JSEEditorialPortal({
                   <Link
                     key={c.id}
                     to={c.href || `/cursos/${encodeURIComponent(c.slug)}`}
+                    className="jse-ecard jse-ecard--sidebar-course"
                   >
-                    <Media media={c.media} />
+                    <Media media={c.media} ratio="square" />
                     <span>{c.title}</span>
                     <ArrowRight size={14} aria-hidden="true" />
                   </Link>

@@ -15,7 +15,7 @@ interface AvatarUploadProps {
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export function AvatarUpload({
-  candidateId,
+  candidateId: _candidateId,
   currentUrl,
   onConfirm,
   isLoading = false,
@@ -51,9 +51,18 @@ export function AvatarUpload({
     }
 
     try {
-      const fileExt = selectedFile.name.split('.').pop()?.toLowerCase() ?? 'png';
+      const fileExt =
+        selectedFile.name.split('.').pop()?.toLowerCase() ?? 'png';
       const safeName = `${crypto.randomUUID()}.${fileExt}`;
-      const filePath = `candidatos/${candidateId}/avatar/${safeName}`;
+
+      // A RLS do bucket avatars exige que a primeira pasta corresponda ao auth.uid().
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user?.id) {
+        throw new Error('Sessão não encontrada. Faça login novamente.');
+      }
+      const filePath = `${user.id}/avatar/${safeName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
@@ -104,37 +113,39 @@ export function AvatarUpload({
   return (
     <Card className="p-6">
       <div className="flex flex-col items-center gap-4">
-        <div className="relative group">
+        <div className="group relative">
           {currentUrl && !previewUrl ? (
             <img
               src={currentUrl}
               alt="Avatar"
-              className="h-24 w-24 rounded-full object-cover border-4 border-primary/20"
+              className="border-primary/20 h-24 w-24 rounded-full border-4 object-cover"
             />
           ) : previewUrl ? (
             <img
               src={previewUrl}
               alt="Pré-visualização"
-              className="h-24 w-24 rounded-full object-cover border-4 border-primary/20"
+              className="border-primary/20 h-24 w-24 rounded-full border-4 object-cover"
             />
           ) : (
-            <div className="h-24 w-24 rounded-full bg-muted flex items-center justify-center border-4 border-dashed border-muted">
-              <Image className="h-10 w-10 text-muted-foreground" />
+            <div className="bg-muted border-muted flex h-24 w-24 items-center justify-center rounded-full border-4 border-dashed">
+              <Image className="text-muted-foreground h-10 w-10" />
             </div>
           )}
           {!isLoading && (
             <button
               type="button"
               onClick={
-                selectedFile || previewUrl ? undefined : () => {
-                  const input = document.getElementById(
-                    'avatar-file-input',
-                  ) as HTMLInputElement | null;
-                  input?.click();
-                }
+                selectedFile || previewUrl
+                  ? undefined
+                  : () => {
+                      const input = document.getElementById(
+                        'avatar-file-input',
+                      ) as HTMLInputElement | null;
+                      input?.click();
+                    }
               }
               disabled={uploading || isLoading}
-              className="absolute bottom-0 right-0 bg-primary text-primary-foreground rounded-full p-1.5 hover:bg-primary/90 transition-colors"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 absolute right-0 bottom-0 rounded-full p-1.5 transition-colors"
               aria-label="Alterar avatar"
             >
               <Upload className="h-4 w-4" />
@@ -144,7 +155,7 @@ export function AvatarUpload({
             <button
               type="button"
               onClick={handleRemove}
-              className="absolute top-0 right-0 bg-destructive text-destructive-foreground rounded-full p-1.5 hover:bg-destructive/90 transition-colors"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute top-0 right-0 rounded-full p-1.5 transition-colors"
               aria-label="Remover avatar"
             >
               <Trash2 className="h-3 w-3" />
@@ -154,8 +165,8 @@ export function AvatarUpload({
 
         <input
           id="avatar-file-input"
-        type="file"
-        accept="*/*"
+          type="file"
+          accept="*/*"
           onChange={handleFileChange}
           className="hidden"
         />
@@ -164,14 +175,12 @@ export function AvatarUpload({
           <Button
             variant="outline"
             size="sm"
-            onClick={
-              () => {
-                const input = document.getElementById(
-                  'avatar-file-input',
-                ) as HTMLInputElement | null;
-                input?.click();
-              }
-            }
+            onClick={() => {
+              const input = document.getElementById(
+                'avatar-file-input',
+              ) as HTMLInputElement | null;
+              input?.click();
+            }}
             disabled={isLoading || uploading}
           >
             <Upload className="mr-2 h-4 w-4" />

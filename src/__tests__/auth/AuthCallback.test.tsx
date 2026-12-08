@@ -1,4 +1,10 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -9,7 +15,9 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: vi.fn() }));
 const resolveDestination = vi.fn(() => '/selecionar-tenant');
 
 /** Constrói um mock completo e tipado do contexto de autenticação para testes isolados. */
-function createAuthMock(overrides: Partial<ReturnType<typeof useAuth>> = {}): ReturnType<typeof useAuth> {
+function createAuthMock(
+  overrides: Partial<ReturnType<typeof useAuth>> = {},
+): ReturnType<typeof useAuth> {
   return {
     user: null,
     person: null,
@@ -76,22 +84,57 @@ describe('AuthCallback — hidratação e recuperação local', () => {
 
   afterEach(() => {
     cleanup();
+    window.sessionStorage.clear();
     vi.useRealTimers();
+  });
+
+  it('leva cadastro Google autenticado ao perfil profissional existente', () => {
+    window.sessionStorage.setItem('jse.oauth.intent', 'candidate-signup');
+    auth = {
+      ...auth,
+      isAuthenticated: true,
+      isLoading: false,
+      person: { id: 'person-test' } as NonNullable<typeof auth.person>,
+    };
+
+    render(<CallbackFlow />);
+
+    expect(screen.getByTestId('destination')).toHaveTextContent(
+      '/dashboard/candidato/perfil?onboarding=google',
+    );
+    expect(window.sessionStorage.getItem('jse.oauth.intent')).toBeNull();
+    expect(resolveDestination).not.toHaveBeenCalled();
+  });
+
+  it('não envia identidade autenticada sem pessoa para nenhum dashboard', () => {
+    auth = { ...auth, isAuthenticated: true, isLoading: false };
+
+    render(<CallbackFlow />);
+
+    expect(screen.getByTestId('destination')).toHaveTextContent(
+      '/login?error=Não foi possível localizar o cadastro profissional desta identidade. Solicite o cadastro ao atendimento.',
+    );
+    expect(resolveDestination).not.toHaveBeenCalled();
   });
 
   it('aguarda a identidade e o fim do loading antes de usar o destino canônico', () => {
     const view = render(<CallbackFlow />);
-    auth = { ...auth, isAuthenticated: true, person: { id: 'person-test' } as NonNullable<typeof auth.person> };
+    auth = {
+      ...auth,
+      isAuthenticated: true,
+      person: { id: 'person-test' } as NonNullable<typeof auth.person>,
+    };
     view.rerender(<CallbackFlow />);
     expect(resolveDestination).not.toHaveBeenCalled();
     auth = { ...auth, isLoading: false };
     view.rerender(<CallbackFlow />);
-    expect(screen.getByTestId('destination')).toHaveTextContent('/selecionar-tenant');
+    expect(screen.getByTestId('destination')).toHaveTextContent(
+      '/selecionar-tenant',
+    );
   });
 
   it.each([
     { isAuthenticated: false, isLoading: false },
-    { isAuthenticated: true, isLoading: false },
     { isAuthenticated: false, isLoading: true },
   ])('limita a espera sem sessão/identidade: %j', (state) => {
     auth = { ...auth, ...state };
@@ -106,19 +149,27 @@ describe('AuthCallback — hidratação e recuperação local', () => {
   it('mantém a janela entre rerenders e aceita identidade que chega depois do timeout', () => {
     const view = render(<CallbackFlow />);
     act(() => vi.advanceTimersByTime(7000));
-    auth = { ...auth, isAuthenticated: true, isLoading: false };
+    auth = { ...auth, isAuthenticated: true, isLoading: true };
     view.rerender(<CallbackFlow />);
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByRole('alert')).toBeInTheDocument();
-    auth = { ...auth, person: { id: 'person-test' } as NonNullable<typeof auth.person> };
+    auth = {
+      ...auth,
+      isLoading: false,
+      person: { id: 'person-test' } as NonNullable<typeof auth.person>,
+    };
     view.rerender(<CallbackFlow />);
-    expect(screen.getByTestId('destination')).toHaveTextContent('/selecionar-tenant');
+    expect(screen.getByTestId('destination')).toHaveTextContent(
+      '/selecionar-tenant',
+    );
   });
 
   it('permite nova espera local e limpa o timer ao desmontar', () => {
     const view = render(<CallbackFlow />);
     act(() => vi.advanceTimersByTime(8000));
-    fireEvent.click(screen.getByRole('button', { name: /Aguardar novamente/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Aguardar novamente/i }),
+    );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     act(() => vi.advanceTimersByTime(8000));
     expect(screen.getByRole('alert')).toBeInTheDocument();

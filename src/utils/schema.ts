@@ -109,7 +109,13 @@ export function buildJobPostingSchema(params: {
   const posted = params.datePosted;
   // Sem localização real não é possível afirmar que o emprego é elegível:
   // mesmo vagas remotas exigem abrangência geográfica autorizada pelo empregador.
-  if (!params.title?.trim() || !desc || !posted || (!params.city?.trim() && !params.state?.trim())) return null;
+  if (
+    !params.title?.trim() ||
+    !desc ||
+    !posted ||
+    (!params.city?.trim() && !params.state?.trim())
+  )
+    return null;
 
   const orgName = (params.hiringOrgName || '').trim();
   // Empregador deve ser real/autorizado; se não houver dado confiável, sinaliza confidencial (evita inventar empresa)
@@ -253,6 +259,29 @@ export function buildWebPageSchema(params: {
     ...(params.description ? { description: params.description } : {}),
     inLanguage: 'pt-BR',
     isPartOf: { '@id': SITE_URL + '/#website' },
+  };
+}
+
+export interface FaqSchemaItem {
+  question: string;
+  answer: string;
+}
+
+export function buildFaqPageSchema(
+  items: FaqSchemaItem[],
+): Record<string, unknown> {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: items
+      .filter((item) => item.question.trim() && item.answer.trim())
+      .map((item) => ({
+        '@type': 'Question',
+        name: item.question.trim(),
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer.trim(),
+        },
+      })),
   };
 }
 

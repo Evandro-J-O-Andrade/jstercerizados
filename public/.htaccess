@@ -1,9 +1,13 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Entrega Markdown quando um agente solicita explicitamente essa representação.
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteRule ^$ /index.md [L]
+
   # Alias permanente da vaga Auxiliar de Laminação. Deve vir antes do
   # atalho para arquivos/diretórios e antes do 404 de detalhes públicos.
-  RewriteRule ^vagas/auxiliar-de-laminacao-poa-2026-11/?$ /vagas/auxiliar-de-laminacao-poa [R=301,L,NE]
+  RewriteRule ^vagas/auxiliar-de-laminacao-poa/?$ /vagas/auxiliar-de-laminacao-poa-2026-11/ [R=301,L,NE]
 
   # Serve arquivos e diretórios existentes (sitemaps XML, robots, HTML prerenderizado, assets)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -57,5 +61,8 @@ ErrorDocument 404 /404.html
   </FilesMatch>
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^index\.html$">
+    Header set Link "<https://jsempregos.com.br/llms.txt>; rel=\"alternate\"; type=\"text/plain\", <https://jsempregos.com.br/index.md>; rel=\"alternate\"; type=\"text/markdown\""
   </FilesMatch>
 </IfModule>

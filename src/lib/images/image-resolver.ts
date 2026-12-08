@@ -143,7 +143,14 @@ export function resolveServiceBanner(
 ): string {
   // 1. URL/caminho válido vindo do serviço
   if (isLocalImagePath(input)) {
-    return (input as string).trim();
+    const inputPath = (input as string).trim();
+    const mapped = opts?.slug ? SERVICE_IMAGE_MAP[opts.slug] : undefined;
+    const isKnownUnavailableHero =
+      mapped?.invalidHeroPaths?.includes(inputPath);
+
+    if (!isKnownUnavailableHero) {
+      return inputPath;
+    }
   }
 
   // 2. Mapeamento local por slug

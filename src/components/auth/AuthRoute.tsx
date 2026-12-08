@@ -37,7 +37,12 @@ function TenantContextRequiredState() {
           para seleção automática. Selecione um tenant autorizado ou acesse uma
           rota global permitida.
         </p>
-        <Button variant="primary" size="lg" className="mt-6" to="/dashboard/global">
+        <Button
+          variant="primary"
+          size="lg"
+          className="mt-6"
+          to="/dashboard/global"
+        >
           Acessar a Central Global
         </Button>
       </section>
@@ -101,6 +106,7 @@ export function AuthRoute({ children }: AuthRouteProps) {
     isCandidate,
   } = useAuth();
   const location = useLocation();
+  const returnState = carryReturnTo(location.state, location);
 
   if (isLoading) {
     return <PageLoader />;
@@ -139,13 +145,13 @@ export function AuthRoute({ children }: AuthRouteProps) {
   const termsAccepted = hasAcceptedTerms || hasTermsInFirstLogin;
 
   if (!termsAccepted) {
-    return <Navigate to="/auth/terms" replace />;
+    return <Navigate to="/auth/terms" replace state={returnState} />;
   }
 
   const welcomeCompleted = Boolean(firstLoginState?.welcome_completed_at);
 
   if (!welcomeCompleted) {
-    return <Navigate to="/auth/welcome" replace />;
+    return <Navigate to="/auth/welcome" replace state={returnState} />;
   }
 
   const hasMembership = Array.isArray(tenantMemberships)
@@ -161,9 +167,7 @@ export function AuthRoute({ children }: AuthRouteProps) {
   const tenantSelectionRoute = isTenantSelectionPath(normalizedPath);
   const globalAdminRoute = isGlobalAdminRoute(normalizedPath, isAdminMaster);
   // Preserva o destino original: se a navegação já carrega `from`, ele é mantido.
-  const returnState = carryReturnTo(location.state, location);
-
-// Admin Master sem tenant em rota tenant-scoped: exigir contexto explícito.
+  // Admin Master sem tenant em rota tenant-scoped: exigir contexto explícito.
   // Com memberships, encaminha para seleção preservando o destino original.
   // Sem memberships, exibe estado explícito — nunca redirect silencioso para
   // a área Admin Master.
@@ -174,18 +178,19 @@ export function AuthRoute({ children }: AuthRouteProps) {
     !globalAdminRoute
   ) {
     if (import.meta.env.DEV) {
-      console.debug('[AuthRoute] Admin Master sem tenant em rota tenant-scoped', {
-        path: normalizedPath,
-        hasMembership,
-        returnState,
-        globalAdminRoute,
-        isGlobalRoute: isGlobalRoute(normalizedPath),
-      });
+      console.debug(
+        '[AuthRoute] Admin Master sem tenant em rota tenant-scoped',
+        {
+          path: normalizedPath,
+          hasMembership,
+          returnState,
+          globalAdminRoute,
+          isGlobalRoute: isGlobalRoute(normalizedPath),
+        },
+      );
     }
     if (hasMembership) {
-      return (
-        <Navigate to="/selecionar-tenant" replace state={returnState} />
-      );
+      return <Navigate to="/selecionar-tenant" replace state={returnState} />;
     }
     return <TenantContextRequiredState />;
   }
@@ -198,11 +203,8 @@ export function AuthRoute({ children }: AuthRouteProps) {
     !tenantSelectionRoute &&
     !globalAdminRoute
   ) {
-    return (
-      <Navigate to="/selecionar-tenant" replace state={returnState} />
-    );
+    return <Navigate to="/selecionar-tenant" replace state={returnState} />;
   }
 
   return <>{children}</>;
 }
-

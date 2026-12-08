@@ -5,8 +5,6 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 import {
-  Shield,
-  Search,
   Users,
   Building2,
   Briefcase,
@@ -33,10 +31,12 @@ import { staggerReveal, revealUp } from '@/animations/scroll';
 import { staggerItem } from '@/animations/fade';
 
 import { usePublicJobsAsVagas } from '@/hooks/useJobs';
+import { usePublicServices } from '@/hooks/useServices';
 import { VacancyCard } from '@/components/vagas/VacancyCard';
 import { HERO_SLIDES } from '@/content/homeHero';
 
 import { SafeImage } from '@/components/ui/SafeImage';
+import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
 
 import { ServiceCard } from '@/components/sections/ServiceCard';
 
@@ -161,137 +161,21 @@ const differentials = [
   },
 ];
 
-const empresaSolutions = [
-  {
-    title: 'Mão de Obra Temporária',
-
-    description:
-      'Profissionais qualificados para demandas sazonais ou projetos específicos.',
-
-    href: '/servicos/mao-de-obra-temporaria',
-
-    icon: Users,
-
-    highlight: true,
-  },
-
-  {
-    title: 'Mão de Obra Efetiva',
-
-    description:
-      'Contratação de profissionais permanentes com seleção completa e acompanhamento.',
-
-    href: '/servicos/mao-de-obra-efetiva',
-
-    icon: Users,
-
-    highlight: true,
-  },
-
-  {
-    title: 'Assessoria em RH',
-
-    description:
-      'Profissional de RH dedicado para recrutamento, gestão e consultoria estratégica.',
-
-    href: '/servicos/assessoria-rh',
-
-    icon: Shield,
-  },
-
-  {
-    title: 'Recrutamento e Seleção',
-
-    description:
-      'Encontramos o profissional certo para sua empresa com agilidade e assertividade.',
-
-    href: '/servicos/recrutamento-selecao',
-
-    icon: Search,
-  },
-
-  {
-    title: 'Processo de RH',
-
-    description:
-      'Estruturamos todo o processo de recrutamento e seleção da sua empresa.',
-
-    href: '/servicos/processo-de-rh',
-
-    icon: Shield,
-  },
-
-  {
-    title: 'Banco de Talentos',
-
-    description:
-      'Cadastre seu currículo e seja encontrado por empresas parceiras.',
-
-    href: '/trabalhe-conosco',
-
-    icon: Users,
-  },
-];
-
-const facilitiesSolutions = [
-  {
-    title: 'Limpeza',
-
-    description:
-      'Limpeza profissional com produtos ecológicos e equipe treinada para sua empresa.',
-
-    href: '/servicos/facilities',
-
-    imageSlug: 'limpeza',
-  },
-
-  {
-    title: 'Controlador de acesso',
-
-    description:
-      'Portaria 24h, recepção e controle de fluxo de pessoas para sua empresa ou condomínio.',
-
-    href: '/servicos/controle-acesso',
-
-    imageSlug: 'controle-de-acesso',
-  },
-
-  {
-    title: 'Portaria',
-
-    description:
-      'Equipe qualificada para recepção, portaria e segurança do seu local.',
-
-    href: '/servicos/portaria',
-
-    imageSlug: 'portaria',
-  },
-
-  {
-    title: 'Zeladoria',
-
-    description:
-      'Manutenção preventiva e conservação de instalações para condomínios e empresas.',
-
-    href: '/servicos/zeladoria-manutencao',
-
-    imageSlug: 'zeladoria',
-  },
-
-  {
-    title: 'Jardinagem',
-
-    description:
-      'Manutenção e conservação de áreas verdes com qualidade e profissionalismo.',
-
-    href: '/servicos/jardinagem',
-
-    imageSlug: 'jardinagem',
-  },
-];
+const candidateSolution = {
+  title: 'Banco de Talentos',
+  description:
+    'Cadastre seu currículo e seja encontrado por empresas parceiras.',
+  href: '/trabalhe-conosco',
+  icon: Users,
+};
 
 export default function Home() {
   const { jobs: dbJobs } = usePublicJobsAsVagas({ limit: 4 });
+  const {
+    services: publicServices,
+    isLoading: servicesLoading,
+    error: servicesError,
+  } = usePublicServices();
 
   const { companies } = useCompaniesByType('client');
 
@@ -299,6 +183,24 @@ export default function Home() {
     () => dbJobs.slice(0, 4),
 
     [dbJobs],
+  );
+
+  const facilitiesServices = useMemo(
+    () =>
+      publicServices
+        .filter(
+          (service) =>
+            service.category === 'facilities' ||
+            service.category === 'terceirizacao',
+        )
+        .slice(0, 4),
+    [publicServices],
+  );
+
+  const rhServices = useMemo(
+    () =>
+      publicServices.filter((service) => service.category === 'rh').slice(0, 5),
+    [publicServices],
   );
 
   const confirmedClients: ClientVisual[] = useMemo(() => {
@@ -341,7 +243,7 @@ export default function Home() {
 
               className="text-foreground text-3xl font-bold sm:text-4xl"
             >
-              Consultoria em RH e soluções para empresas
+              Consultoria em Recursos Humanos e soluções para empresas
             </motion.h2>
 
             <motion.p
@@ -349,8 +251,8 @@ export default function Home() {
 
               className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg"
             >
-              Assessoria em RH, recrutamento, mão de obra temporária,
-              terceirização e facilities para sua empresa.
+              Assessoria em Recursos Humanos, recrutamento, mão de obra
+              temporária, terceirização e facilities para sua empresa.
             </motion.p>
           </motion.div>
 
@@ -363,36 +265,80 @@ export default function Home() {
 
             variants={staggerReveal(0.1)}
 
-            className="3xl:grid-cols-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
-            {empresaSolutions.map((solution) => (
-              <motion.div
-                key={solution.title}
+            {servicesLoading &&
+              Array.from({ length: 5 }, (_, index) => (
+                <div
+                  key={`rh-service-skeleton-${index}`}
+                  className="bg-card border-border h-[300px] animate-pulse rounded-2xl border"
+                  aria-hidden="true"
+                />
+              ))}
 
-                variants={staggerItem('up')}
+            {!servicesLoading &&
+              rhServices.map((service, index) => (
+                <motion.div key={service.id} variants={staggerItem('up')}>
+                  <ServiceCard
+                    service={service}
+                    index={index}
+                    variant="premium"
+                  />
+                </motion.div>
+              ))}
 
-                className="bg-card border-border hover:border-primary/30 rounded-2xl border p-6 transition-all duration-300"
+            {!servicesLoading && rhServices.length === 0 && (
+              <p className="text-muted-foreground col-span-full text-center">
+                {servicesError
+                  ? 'Não foi possível carregar os serviços de Recursos Humanos publicados.'
+                  : 'Nenhum serviço de Recursos Humanos publicado no momento.'}
+              </p>
+            )}
+
+            <motion.div variants={staggerItem('up')} className="min-h-[320px]">
+              <Link
+                to={candidateSolution.href}
+                className="group bg-card border-border hover:border-primary/30 focus-visible:ring-primary shadow-premium hover:shadow-glow relative flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300 focus-visible:ring-2 focus-visible:outline-none"
               >
-                <div className="bg-primary/10 text-primary mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-                  <solution.icon className="h-6 w-6" />
+                <div className="bg-primary/10 absolute inset-x-0 top-0 h-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="relative overflow-hidden">
+                  <ResponsiveMedia
+                    src="/images/servicos/banco-de-talentos/banco-de-talentos -real.jpg"
+                    alt="Profissionais reunidos em ambiente corporativo para o Banco de Talentos"
+                    ratio="card"
+                    focalX="center"
+                    focalY="35%"
+                    fit="cover"
+                    className="aspect-[4/3] w-full transition-transform duration-700 group-hover:scale-105"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                  <div className="absolute right-3 bottom-3 left-3">
+                    <span className="inline-block rounded-full border border-violet-200 bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-violet-700">
+                      Para Candidatos
+                    </span>
+                  </div>
                 </div>
-
-                <h3 className="text-foreground mb-2 text-lg font-semibold">
-                  {solution.title}
-                </h3>
-
-                <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-                  {solution.description}
-                </p>
-
-                <Link to={solution.href}>
-                  <Button variant="outline" size="sm" className="w-full">
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="mb-2 flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 text-violet-700">
+                      <candidateSolution.icon className="h-4 w-4" />
+                    </div>
+                    <h3 className="text-foreground text-base font-semibold">
+                      {candidateSolution.title}
+                    </h3>
+                  </div>
+                  <p className="text-muted-foreground mb-3 line-clamp-2 flex-1 text-sm">
+                    {candidateSolution.description}
+                  </p>
+                  <div className="text-primary mt-auto flex items-center text-sm font-medium transition-transform duration-300 group-hover:translate-x-1">
                     Saiba mais
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </motion.div>
-            ))}
+                    <ArrowRight className="ml-1 h-4 w-4" />
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
           </motion.div>
 
           <motion.div
@@ -458,25 +404,32 @@ export default function Home() {
 
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {facilitiesSolutions.map((solution, index) => (
-              <ServiceCard
-                key={solution.title}
-                service={
-                  {
-                    id: solution.href,
-                    title: solution.title,
-                    slug: solution.imageSlug,
-                    shortDescription: solution.description,
-                    description: solution.description,
-                    category: 'facilities',
-                    icon: 'shield',
-                    benefits: [],
-                  } as any
-                }
-                index={index}
-                variant="compact"
-              />
-            ))}
+            {servicesLoading &&
+              Array.from({ length: 4 }, (_, index) => (
+                <div
+                  key={`service-skeleton-${index}`}
+                  className="bg-card border-border h-[260px] animate-pulse rounded-2xl border"
+                  aria-hidden="true"
+                />
+              ))}
+
+            {!servicesLoading &&
+              facilitiesServices.map((service, index) => (
+                <ServiceCard
+                  key={service.id}
+                  service={service}
+                  index={index}
+                  variant="compact"
+                />
+              ))}
+
+            {!servicesLoading && facilitiesServices.length === 0 && (
+              <p className="text-muted-foreground col-span-full text-center">
+                {servicesError
+                  ? 'Não foi possível carregar os serviços publicados.'
+                  : 'Nenhum serviço operacional publicado no momento.'}
+              </p>
+            )}
           </motion.div>
 
           <motion.div

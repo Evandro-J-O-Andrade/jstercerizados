@@ -1,0 +1,36 @@
+{
+  "name": "J&S - Google News RSS (RH e Empregos)",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=empregos+OR+recrutamento+OR+%22mercado+de+trabalho%22&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour",
+              "minute": 15
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30c28296-8f91-4bc4-9f8c-bb648eb6bf93",
+      "name": "Google News RSS",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google News RSS": {
+      "main": [[]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  },
+  "versionId": "41e488d5-3447-4e31-b03c-0f38df82ff50"
+}

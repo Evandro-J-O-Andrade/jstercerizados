@@ -349,7 +349,7 @@ export default function Servicos() {
                 <Users className="h-7 w-7" aria-hidden="true" />
               </span>
               <div className="s4-panel__heading">
-                <h2 id="rh-panel-title">Soluções em RH</h2>
+                <h2 id="rh-panel-title">Soluções em Recursos Humanos</h2>
                 <p>
                   Gestão de pessoas, recrutamento e mão de obra qualificada.
                 </p>
@@ -516,10 +516,7 @@ export default function Servicos() {
         </motion.div>
         <div className="s4-cta__action">
           <motion.a
-            href={getWhatsAppUrl(
-              COMPANY.whatsapp,
-              WHATSAPP_MESSAGES.services,
-            )}
+            href={getWhatsAppUrl(COMPANY.whatsapp, WHATSAPP_MESSAGES.services)}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ scale: 1.02 }}
@@ -577,7 +574,7 @@ export default function Servicos() {
                   <Users className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3>Outras soluções em RH</h3>
+                  <h3>Outras soluções em Recursos Humanos</h3>
                   <p>
                     Serviços para apoiar a gestão de pessoas e o desenvolvimento
                     da sua empresa.

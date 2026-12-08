@@ -131,6 +131,7 @@ export default function FAQ() {
           'facilities',
         ]}
         type="FAQPage"
+        faqItems={FAQ_CATEGORIES.flatMap((category) => category.items)}
       />
       <Section className="bg-surface-alt">
         <Container>

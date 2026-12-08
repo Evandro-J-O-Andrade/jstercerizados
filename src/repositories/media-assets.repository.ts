@@ -1,6 +1,10 @@
 import { SupabaseRepository } from './supabase.repository';
 import type { Database } from '@/types/database';
-import type { MediaAsset, PendingMediaAsset, MediaPurpose } from '@/components/media/MediaUploader.types';
+import type {
+  MediaAsset,
+  PendingMediaAsset,
+  MediaPurpose,
+} from '@/components/media/MediaUploader.types';
 
 type MediaAssetsRow = Database['public']['Tables']['media_assets']['Row'];
 
@@ -98,6 +102,20 @@ export class MediaAssetsRepository extends SupabaseRepository {
       .eq('tenant_id', tenantId)
       .eq('entity_type', entityType)
       .order('sort_order', { ascending: true });
+
+    if (error) throw error;
+    return (data || []).map(this.mapRow);
+  }
+
+  /** Lista todos os ativos do tenant atual, mantendo o escopo explícito. */
+  async findAllByTenant(tenantId: string): Promise<MediaAsset[]> {
+    if (!this.supabase || !tenantId) return [];
+
+    const { data, error } = await this.supabase
+      .from('media_assets')
+      .select('*')
+      .eq('tenant_id', tenantId)
+      .order('created_at', { ascending: false });
 
     if (error) throw error;
     return (data || []).map(this.mapRow);
@@ -229,17 +247,22 @@ export class MediaAssetsRepository extends SupabaseRepository {
       formData.append('purpose', purpose);
       formData.append('tenant_id', tenantId);
 
-      const { data, error } = await this.supabase!.functions.invoke('media-upload', {
-        body: formData,
-        method: 'POST',
-      });
+      const { data, error } = await this.supabase!.functions.invoke(
+        'media-upload',
+        {
+          body: formData,
+          method: 'POST',
+        },
+      );
 
       if (error) {
         throw new Error(`Upload falhou para ${file.name}: ${error.message}`);
       }
 
       if (!data?.success || !data.asset) {
-        throw new Error(`Resposta inválida do servidor para ${file.name}: ${data?.error}`);
+        throw new Error(
+          `Resposta inválida do servidor para ${file.name}: ${data?.error}`,
+        );
       }
 
       uploadedAssets.push(this.mapRow(data.asset as MediaAssetsRow));

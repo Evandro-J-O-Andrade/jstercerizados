@@ -7,20 +7,8 @@ const TENANT_SLUG = 'js-empregos';
 const OUT_DIR = path.join(process.cwd(), 'public');
 const MAX_URLS_PER_SITEMAP = 50000;
 const MAX_BYTES_PER_SITEMAP = 50 * 1024 * 1024;
-const JOB_SLUG_ALIASES = JSON.parse(
-  fs.readFileSync(
-    path.join(
-      process.cwd(),
-      'src',
-      'config',
-      'public-job-slug-aliases.json',
-    ),
-    'utf8',
-  ),
-);
-
 function canonicalJobSlug(slug) {
-  return JOB_SLUG_ALIASES[slug] || slug;
+  return slug;
 }
 
 function loadSeoRegistry() {

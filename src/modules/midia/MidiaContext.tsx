@@ -22,6 +22,7 @@ import type {
   MidiaPurpose,
   MidiaDashboardStats,
 } from './types';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface MidiaContextType {
   assets: MidiaAsset[];
@@ -39,6 +40,7 @@ interface MidiaContextType {
 const MidiaContext = createContext<MidiaContextType | undefined>(undefined);
 
 export function MidiaProvider({ children }: { children: ReactNode }) {
+  const { currentTenantId } = useAuth();
   const [assets, setAssets] = useState<MidiaAsset[]>([]);
   const [stats, setStats] = useState<MidiaDashboardStats | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -50,11 +52,14 @@ export function MidiaProvider({ children }: { children: ReactNode }) {
     try {
       // Carrega ativos gerais do tenant (sem filtro de entidade específica)
       // Nota: o repositório filtra por tenant_id internamente via RLS
-      const allAssets = await mediaAssetsRepository.findAllByEntity(
-        '', // tenant_id é injetado pelo RLS; vazio aqui para listar todos do contexto
-        'page',
-        '',
-      );
+      if (!currentTenantId) {
+        setAssets([]);
+        setStats(null);
+        return;
+      }
+
+      const allAssets =
+        await mediaAssetsRepository.findAllByTenant(currentTenantId);
       setAssets(allAssets);
 
       setStats({
@@ -63,7 +68,8 @@ export function MidiaProvider({ children }: { children: ReactNode }) {
           logo: allAssets.filter((a) => a.metadata?.purpose === 'logo').length,
           hero: allAssets.filter((a) => a.metadata?.purpose === 'hero').length,
           card: allAssets.filter((a) => a.metadata?.purpose === 'card').length,
-          gallery: allAssets.filter((a) => a.metadata?.purpose === 'gallery').length,
+          gallery: allAssets.filter((a) => a.metadata?.purpose === 'gallery')
+            .length,
         },
         byEntityType: allAssets.reduce(
           (acc, a) => {
@@ -85,7 +91,7 @@ export function MidiaProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [currentTenantId]);
 
   const loadByEntity = useCallback(
     async (
@@ -95,9 +101,13 @@ export function MidiaProvider({ children }: { children: ReactNode }) {
     ): Promise<MidiaAsset[]> => {
       setIsLoading(true);
       setError(null);
+      if (!currentTenantId) {
+        setAssets([]);
+        return [];
+      }
       try {
         const result = await mediaAssetsRepository.findByEntity(
-          '', // tenant_id injetado pelo RLS
+          currentTenantId,
           entityType,
           entityId,
           purpose,
@@ -105,14 +115,15 @@ export function MidiaProvider({ children }: { children: ReactNode }) {
         setAssets(result);
         return result;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Erro ao carregar ativos';
+        const msg =
+          err instanceof Error ? err.message : 'Erro ao carregar ativos';
         setError(msg);
         return [];
       } finally {
         setIsLoading(false);
       }
     },
-    [],
+    [currentTenantId],
   );
 
   useEffect(() => {

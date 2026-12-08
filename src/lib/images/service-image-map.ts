@@ -8,6 +8,8 @@ export interface ServiceImageMapEntry {
   coverObjectPosition?: string;
   banner?: string;
   bannerObjectPosition?: string;
+  /** CMS hero URLs known to be unavailable in the local public asset tree. */
+  invalidHeroPaths?: string[];
   gallery: string[];
   galleryObjectPositions?: Record<string, string>;
 }
@@ -229,11 +231,52 @@ export const SERVICE_IMAGE_MAP: Record<string, ServiceImageMapEntry> = {
   'faxina-diarista': {
     cover: '/images/servicos/faxina-diarista/faxina.webp',
     coverObjectPosition: 'center 40%',
-    banner: '/images/servicos/limpeza/JS_Limpeza_BANNER.webp',
-    bannerObjectPosition: 'center 35%',
+    banner: '/images/servicos/faxina-diarista/faxina.webp',
+    bannerObjectPosition: 'center center',
+    invalidHeroPaths: ['/images/servicos/faxina.svg'],
     gallery: ['/images/servicos/faxina-diarista/faxina.webp'],
     galleryObjectPositions: {
       '/images/servicos/faxina-diarista/faxina.webp': 'center 40%',
     },
+  },
+  'limpeza-de-fachada': {
+    cover: '/images/servicos/limpeza-de-fachada/limpeza-de-fachada.webp',
+    coverObjectPosition: 'center center',
+    banner: '/images/servicos/limpeza-de-fachada/limpeza-de-fachada.webp',
+    bannerObjectPosition: 'center center',
+    invalidHeroPaths: ['/images/servicos/limpeza-fachada.svg'],
+    gallery: ['/images/servicos/limpeza-de-fachada/limpeza-de-fachada.webp'],
+  },
+  'limpeza-de-vidros': {
+    cover: '/images/servicos/limpeza-de-vidros/limpeza-de-vidros.webp',
+    coverObjectPosition: 'center center',
+    banner: '/images/servicos/limpeza-de-vidros/limpeza-de-vidros.jpg',
+    bannerObjectPosition: 'center center',
+    invalidHeroPaths: ['/images/servicos/limpeza-vidros.svg'],
+    gallery: ['/images/servicos/limpeza-de-vidros/limpeza-de-vidros.jpg'],
+  },
+  'limpeza-pos-obra': {
+    cover: '/images/servicos/limpeza-pos-obra/limpeza-pos-obra.webp',
+    coverObjectPosition: 'center center',
+    banner: '/images/servicos/limpeza-pos-obra/limpeza-pos-obra-banner.jpg',
+    bannerObjectPosition: 'center center',
+    invalidHeroPaths: ['/images/servicos/limpeza-pos-obra.svg'],
+    gallery: ['/images/servicos/limpeza-pos-obra/limpeza-pos-obra.webp'],
+  },
+  'limpeza-pre-mudanca': {
+    cover: '/images/servicos/limpeza-pre-mudanca/limpeza-pre-mudanca.webp',
+    coverObjectPosition: 'center center',
+    banner: '/images/servicos/limpeza-pre-mudanca/limpeza-pre-mudanca.jpg',
+    bannerObjectPosition: 'center center',
+    invalidHeroPaths: ['/images/servicos/limpeza-pre-mudanca.svg'],
+    gallery: ['/images/servicos/limpeza-pre-mudanca/limpeza-pre-mudanca.jpg'],
+  },
+  'limpeza-pos-mudanca': {
+    cover: '/images/servicos/limpeza-pos-mudanca/limpeza-pos-mudanca.webp',
+    coverObjectPosition: 'center center',
+    banner: '/images/servicos/limpeza-pos-mudanca/limpeza-pos-mudanca.webp',
+    bannerObjectPosition: 'center center',
+    invalidHeroPaths: ['/images/servicos/limpeza-pos-mudanca.svg'],
+    gallery: ['/images/servicos/limpeza-pos-mudanca/limpeza-pos-mudanca.webp'],
   },
 };

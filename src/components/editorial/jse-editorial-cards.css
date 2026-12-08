@@ -1,0 +1,382 @@
+/*
+ * Cards Editoriais Unificados — J&S Empregos
+ *
+ * Centraliza estilos de TopicCard, ArticleCard, CourseMiniCard
+ * Reaproveita tokens --jse-* e --ep-* de jse-editorial-portal.css
+ * Não redefine cores globais, tema ou componentes existentes.
+ */
+
+/* ============================================================
+   BASE DO CARD EDITORIAL
+   ============================================================ */
+
+.jse-ecard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--ep-border);
+  background: var(--ep-card);
+  color: var(--ep-text);
+  box-shadow: 0 3px 8px #3212050e;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.jse-ecard:hover {
+  transform: translateY(-2px);
+  border-color: var(--jse-bronze);
+  box-shadow: 0 8px 22px #32120524;
+}
+
+.jse-ecard:focus-visible {
+  outline: 3px solid var(--jse-dourado);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   MEDIA WRAPPER — Reutiliza ResponsiveMedia internamente
+   ============================================================ */
+
+.jse-ecard__media {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(130deg, #d9c0a6, #f6e9d6);
+  flex-shrink: 0;
+}
+
+.jse-ecard__media--empty {
+  display: grid;
+  place-items: center;
+  color: #7c583f;
+  background: linear-gradient(125deg, #ead8c5, #f5eee8);
+}
+
+/* ============================================================
+   TOPIC CARD — Categorias/Temas (aspect-ratio 16:10)
+   ============================================================ */
+
+.jse-ecard--topic {
+  min-width: 0;
+  text-align: left;
+}
+
+.jse-ecard--topic .jse-ecard__media {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+}
+
+.jse-ecard--topic .jse-ecard__media--lettered {
+  aspect-ratio: auto;
+}
+
+.jse-ecard__topic-heading {
+  background: linear-gradient(
+    110deg,
+    var(--jse-cacau),
+    var(--jse-cobre-escuro)
+  );
+  color: #fff7ef;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 10px 11px;
+  min-height: 59px;
+  width: 100%;
+}
+
+.jse-ecard__topic-heading svg {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+  color: var(--jse-dourado);
+}
+
+.jse-ecard__topic-heading strong {
+  font-size: clamp(0.8rem, 0.83vw, 1rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.jse-ecard__topic-description {
+  display: block;
+  font-size: 0.77rem;
+  line-height: 1.3;
+  font-weight: 600;
+  padding: 10px;
+  flex: 1;
+}
+
+/* ============================================================
+   ARTICLE CARD — Blog/Jornal (aspect-ratio 4:3)
+   ============================================================ */
+
+.jse-ecard--article {
+  min-width: 0;
+  position: relative;
+}
+
+.jse-ecard--article .jse-ecard__media {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+}
+
+.jse-ecard--article .jse-ecard__media--lettered {
+  aspect-ratio: auto;
+}
+
+.jse-ecard--article-compact {
+  display: grid;
+  grid-template-columns: minmax(95px, 34%) minmax(0, 1fr);
+  flex: 1;
+  min-height: 110px;
+}
+
+.jse-ecard--article-compact .jse-ecard__media {
+  height: 100%;
+  min-height: 110px;
+  aspect-ratio: auto;
+}
+
+.jse-ecard__article-copy {
+  padding: 14px 16px 16px;
+  min-width: 0;
+  flex: 1;
+}
+
+.jse-ecard--article-compact .jse-ecard__article-copy {
+  padding: 11px 12px;
+}
+
+.jse-ecard__article-category {
+  color: var(--ep-accent);
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+}
+
+.jse-ecard__article-copy h3 {
+  font-size: clamp(0.98rem, 1.18vw, 1.45rem);
+  margin: 5px 0 7px;
+  line-height: 1.2;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.jse-ecard--article-compact h3 {
+  font-size: clamp(0.83rem, 0.9vw, 1rem);
+  line-height: 1.2;
+}
+
+.jse-ecard__article-copy p {
+  font-size: 0.85rem;
+  color: var(--ep-muted);
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.jse-ecard__article-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.71rem;
+  color: var(--ep-muted);
+}
+
+.jse-ecard__article-arrow {
+  position: absolute;
+  bottom: 13px;
+  right: 11px;
+  color: var(--ep-accent);
+}
+
+/* ============================================================
+   COURSE MINI CARD — 42% media / 58% copy, min-height 130px
+   ============================================================ */
+
+.jse-ecard--course {
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  min-height: 130px;
+  position: relative;
+}
+
+.jse-ecard--course .jse-ecard__media {
+  height: 100%;
+  min-height: 130px;
+}
+
+.jse-ecard__course-copy {
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.jse-ecard__course-copy > span {
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--ep-accent);
+  letter-spacing: 0.04em;
+}
+
+.jse-ecard__course-copy h3 {
+  font-size: clamp(0.86rem, 0.9vw, 1.06rem);
+  font-weight: 800;
+  margin: 5px 0;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.jse-ecard__course-copy p {
+  margin: 5px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--ep-muted);
+}
+
+.jse-ecard__course-arrow {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  color: var(--ep-accent);
+}
+
+/* ============================================================
+   GRID LAYOUTS RESPONSIVOS
+   ============================================================ */
+
+.jse-ecard-grid--topics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(8px, 0.8vw, 14px);
+}
+
+.jse-ecard-grid--articles {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 14px;
+}
+
+.jse-ecard-grid--article-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jse-ecard-grid--courses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+
+@media (max-width: 1399px) {
+  .jse-ecard-grid--topics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .jse-ecard-grid--courses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1050px) {
+  .jse-ecard-grid--articles {
+    grid-template-columns: 1fr;
+  }
+  .jse-ecard-grid--article-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 820px) {
+  .jse-ecard-grid--topics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .jse-ecard-grid--topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jse-ecard-grid--courses {
+    grid-template-columns: 1fr;
+  }
+  .jse-ecard--article-compact {
+    min-height: 110px;
+  }
+}
+
+/* ============================================================
+   SIDEBAR COURSE CARD — Square media (1:1)
+   ============================================================ */
+
+.jse-ecard--sidebar-course {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  margin-inline: 6px;
+  border-bottom: 1px solid var(--ep-border);
+  font-size: 0.8rem;
+  font-weight: 650;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  transition: background 0.18s;
+}
+
+.jse-ecard--sidebar-course:hover {
+  background: var(--ep-soft);
+  transform: none;
+  border-color: var(--ep-border);
+  box-shadow: none;
+}
+
+.jse-ecard--sidebar-course .jse-ecard__media {
+  flex: 0 0 55px;
+  width: 55px;
+  height: 47px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--ep-soft);
+}
+
+.jse-ecard--sidebar-course .jse-ecard__media img {
+  object-fit: cover;
+}
+
+.jse-ecard--sidebar-course > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jse-ecard--sidebar-course .jse-ecard__course-arrow {
+  position: static;
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--ep-accent);
+}
+
+/* ============================================================
+   REDUZIDO DE MOVIMENTO
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .jse-ecard,
+  .jse-ecard * {
+    transition-duration: 0.01ms !important;
+  }
+}

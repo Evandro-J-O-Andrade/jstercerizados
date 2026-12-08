@@ -10,6 +10,9 @@ const DashboardMedia = lazy(() =>
 const UploadPage = lazy(() => import('@/modules/media/pages/Upload'));
 const GalleryPage = lazy(() => import('@/modules/media/pages/Gallery'));
 const AssetsPage = lazy(() => import('@/modules/media/pages/Assets'));
+const CmsPage = lazy(() => import('@/modules/media/pages/CmsPage'));
+const SeoPage = lazy(() => import('@/modules/media/pages/SeoPage'));
+const ManifestPage = lazy(() => import('@/modules/media/pages/ManifestPage'));
 
 export const mediaRoutes: ModuleRoute[] = [
   {
@@ -39,5 +42,26 @@ export const mediaRoutes: ModuleRoute[] = [
     element: AssetsPage as unknown as ComponentType,
     requiredPermissions: [MEDIA_PERMISSIONS.assetsRead],
     icon: 'FileImage',
+  },
+  {
+    path: 'cms',
+    label: 'CMS Enterprise',
+    element: CmsPage as unknown as ComponentType,
+    requiredPermissions: [MEDIA_PERMISSIONS.cmsManage],
+    icon: 'FileText',
+  },
+  {
+    path: 'seo',
+    label: 'SEO Intelligence',
+    element: SeoPage as unknown as ComponentType,
+    requiredPermissions: [MEDIA_PERMISSIONS.seoManage],
+    icon: 'Search',
+  },
+  {
+    path: 'manifest',
+    label: 'CSV & Manifest Studio',
+    element: ManifestPage as unknown as ComponentType,
+    requiredPermissions: [MEDIA_PERMISSIONS.manifestManage],
+    icon: 'FileSpreadsheet',
   },
 ];

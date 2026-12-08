@@ -33,7 +33,8 @@ export function ClientCard({ client, index = 0 }: ClientCardProps) {
             <SafeImage
               src={client.logo}
               alt={client.name}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              objectFit="contain"
+              className="h-full w-full p-4 transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
             <div className="bg-muted/50 flex h-full w-full items-center justify-center">

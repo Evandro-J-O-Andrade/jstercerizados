@@ -13,7 +13,7 @@ import { Container } from '@/components/common/Container';
 import { SEO } from '@/components/ui/SEO';
 import { Button } from '@/components/ui/Button';
 import { COMPANY } from '@/config';
-import { CardImage } from '@/components/media/CardImage';
+import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
 import { formatIsoDate } from '@/content/blog-posts';
 import {
   EDITORIAS,
@@ -96,12 +96,17 @@ export default function Noticias() {
         <Container>
           <div className="border-border bg-card overflow-hidden rounded-3xl border shadow-sm">
             <div className="jse-public-hero jse-public-hero-media">
-              <img
+              <ResponsiveMedia
                 src="/images/blog/banner-hero-institucional.webp"
                 alt="Profissionais em ambiente corporativo — Jornal J&S Empregos"
-                className="jse-public-hero-media__image object-[center_35%]"
+                ratio="auto"
+                focalX="center"
+                focalY="35%"
+                fit="cover"
+                className="jse-public-hero-media__image"
                 loading="eager"
                 decoding="async"
+                priority
               />
               <div className="jse-public-hero-media__overlay from-background/95 via-background/60 bg-gradient-to-r to-transparent" />
               <div className="jse-public-hero-media__content flex max-w-3xl flex-col justify-end p-6 sm:p-10">
@@ -237,10 +242,14 @@ export default function Noticias() {
                     <article className="card-base card-border-refined mt-6 overflow-hidden rounded-3xl">
                       <Link to={`/noticias/${manchete.slug}`} className="block">
                         {manchete.coverImage && (
-                          <CardImage
+                          <ResponsiveMedia
                             src={manchete.coverImage}
                             alt={`Capa da notícia: ${manchete.title}`}
-                            ratio="wide"
+                            ratio="card"
+                            fit="cover"
+                            className="aspect-[4/3] w-full"
+                            loading="eager"
+                            decoding="async"
                             priority
                           />
                         )}
@@ -289,9 +298,14 @@ export default function Noticias() {
                               className="block h-full"
                             >
                               {n.coverImage && (
-                                <CardImage
+                                <ResponsiveMedia
                                   src={n.coverImage}
                                   alt={`Capa da notícia: ${n.title}`}
+                                  ratio="card"
+                                  fit="cover"
+                                  className="aspect-[4/3] w-full"
+                                  loading="lazy"
+                                  decoding="async"
                                 />
                               )}
                               <div className="p-6">

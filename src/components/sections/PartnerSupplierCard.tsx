@@ -63,7 +63,7 @@ export function PartnerSupplierCard({
       whileHover={{ y: -4 }}
     >
       <Card variant="interactive" hover className="flex h-full flex-col">
-        <div className="bg-surface-alt relative flex h-44 items-center justify-center overflow-hidden rounded-t-xl">
+        <div className="bg-surface-alt relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-t-xl">
           {heroMedia ? (
             <SafeImage
               src={heroMedia}

@@ -96,6 +96,7 @@ export interface Service {
   shortDescription: string;
   benefits: string[];
   image: string;
+  heroImage?: string;
   gallery?: string[];
   icon: string;
   category: 'rh' | 'facilities' | 'terceirizacao' | 'candidato';

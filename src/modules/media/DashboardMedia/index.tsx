@@ -2,14 +2,32 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ContentBoundary } from '@/components/feedback/ContentBoundary';
 import { Image, Upload, LayoutGrid, FileImage } from 'lucide-react';
-import { getSupabaseClient } from '@/lib/supabase';
 import type { MediaAsset } from '@/components/media/MediaUploader.types';
+import { mediaAssetsRepository } from '@/repositories/media-assets.repository';
 
 const MEDIA_HOME = '/dashboard/media';
 
 type PurposeStats = {
   total: number;
+  pending: number;
+  logos: number;
+  galleries: number;
 };
+
+function getPurposeStats(assets: MediaAsset[]): PurposeStats {
+  return {
+    total: assets.length,
+    pending: assets.filter((asset) => {
+      const metadata = asset.metadata ?? {};
+      return (
+        metadata.status === 'pending' || metadata.upload_status === 'pending'
+      );
+    }).length,
+    logos: assets.filter((asset) => asset.metadata?.purpose === 'logo').length,
+    galleries: assets.filter((asset) => asset.metadata?.purpose === 'gallery')
+      .length,
+  };
+}
 
 export function DashboardMedia() {
   const { person, currentTenantId } = useAuth();
@@ -28,33 +46,7 @@ export function DashboardMedia() {
 
     const fetchAssets = async () => {
       try {
-        const supabase = getSupabaseClient();
-        if (!supabase) throw new Error('Supabase não configurado.');
-        const { data, error: err } = await supabase
-          .from('media_assets')
-          .select('*')
-          .eq('tenant_id', currentTenantId)
-          .order('created_at', { ascending: false });
-
-        if (err) throw err;
-
-        setAssets(
-          (data || []).map((row) => ({
-            id: row.id,
-            bucket_id: row.bucket_id,
-            storage_path: row.storage_path,
-            file_url: row.file_url,
-            file_name: row.file_name,
-            mime_type: row.mime_type,
-            width: row.width,
-            height: row.height,
-            is_primary: row.is_primary,
-            sort_order: row.sort_order,
-            alt_text: row.alt_text,
-            created_at: row.created_at,
-            metadata: row.metadata as Record<string, unknown> | undefined,
-          })),
-        );
+        setAssets(await mediaAssetsRepository.findAllByTenant(currentTenantId));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao carregar mídia');
       } finally {
@@ -67,9 +59,7 @@ export function DashboardMedia() {
 
   const status = isLoading ? 'loading' : error ? 'error' : 'success';
 
-  const stats: PurposeStats = {
-    total: assets.length,
-  };
+  const stats = getPurposeStats(assets);
 
   const quickLinks = [
     {
@@ -104,9 +94,12 @@ export function DashboardMedia() {
               <Image className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-foreground text-xl font-semibold">Área de Mídia</h1>
+              <h1 className="text-foreground text-xl font-semibold">
+                Área de Mídia
+              </h1>
               <p className="text-muted-foreground text-sm">
-                Olá, {firstName}. Gerencie ativos de mídia, uploads e galerias abaixo.
+                Olá, {firstName}. Gerencie ativos de mídia, uploads e galerias
+                abaixo.
               </p>
             </div>
           </div>
@@ -123,31 +116,32 @@ export function DashboardMedia() {
       >
         <div className="flex min-h-0 flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl space-y-6">
-
             {/* Indicadores */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="bg-card border-border rounded-xl p-4 border">
+              <div className="bg-card border-border rounded-xl border p-4">
                 <p className="text-muted-foreground text-sm">Total de ativos</p>
                 <p className="text-foreground mt-1 text-2xl font-semibold">
                   {stats.total}
                 </p>
               </div>
-              <div className="bg-card border-border rounded-xl p-4 border">
-                <p className="text-muted-foreground text-sm">Uploads pendentes</p>
+              <div className="bg-card border-border rounded-xl border p-4">
+                <p className="text-muted-foreground text-sm">
+                  Uploads pendentes
+                </p>
                 <p className="text-foreground mt-1 text-2xl font-semibold">
-                  0
+                  {stats.pending}
                 </p>
               </div>
-              <div className="bg-card border-border rounded-xl p-4 border">
+              <div className="bg-card border-border rounded-xl border p-4">
                 <p className="text-muted-foreground text-sm">Logos</p>
                 <p className="text-foreground mt-1 text-2xl font-semibold">
-                  0
+                  {stats.logos}
                 </p>
               </div>
-              <div className="bg-card border-border rounded-xl p-4 border">
+              <div className="bg-card border-border rounded-xl border p-4">
                 <p className="text-muted-foreground text-sm">Galeria</p>
                 <p className="text-foreground mt-1 text-2xl font-semibold">
-                  0
+                  {stats.galleries}
                 </p>
               </div>
             </div>
@@ -158,7 +152,7 @@ export function DashboardMedia() {
                 <a
                   key={link.label}
                   href={link.path}
-                  className="bg-card border-border rounded-xl p-5 border flex flex-col gap-3 hover:border-primary/50 transition-colors"
+                  className="bg-card border-border hover:border-primary/50 flex flex-col gap-3 rounded-xl border p-5 transition-colors"
                 >
                   <div className="bg-primary/10 text-primary rounded-xl p-3">
                     <link.icon className="h-5 w-5" />
@@ -176,8 +170,8 @@ export function DashboardMedia() {
             </div>
 
             {/* Upload rápido */}
-            <section className="bg-card border-border rounded-xl p-5 border">
-              <div className="flex items-center justify-between mb-4">
+            <section className="bg-card border-border rounded-xl border p-5">
+              <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="text-foreground text-lg font-semibold">
                     Upload rápido
@@ -187,12 +181,12 @@ export function DashboardMedia() {
                   </p>
                 </div>
               </div>
-              <div className="rounded-lg border p-4 bg-muted/50 text-sm text-muted-foreground">
-                Use o menu lateral para acessar a página de Upload com configuração completa
-                de tipo de entidade, propósito e tamanho máximo de arquivo.
+              <div className="bg-muted/50 text-muted-foreground rounded-lg border p-4 text-sm">
+                Use o menu lateral para acessar a página de Upload com
+                configuração completa de tipo de entidade, propósito e tamanho
+                máximo de arquivo.
               </div>
             </section>
-
           </div>
         </div>
       </ContentBoundary>

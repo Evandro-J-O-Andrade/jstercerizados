@@ -46,6 +46,7 @@ export function mapPublicServiceV1ToService(
     title: row.name,
     description: row.description ?? '',
     shortDescription: row.short_description ?? '',
+    heroImage: pickString(row.hero_image_url) ?? undefined,
     benefits: parseBenefitList(row.benefits),
     image,
     gallery: parseGallery(row.gallery),

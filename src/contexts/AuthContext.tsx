@@ -23,6 +23,12 @@ import type {
 } from '@/types/auth';
 import { dispatcherMaster, type DispatchContext } from '@/core/dispatcher';
 import { generateCorrelationId } from '@/core/execution/ExecutionContract';
+import {
+  clearOAuthIntent,
+  getOAuthIntent,
+  setOAuthIntent,
+  type OAuthIntent,
+} from '@/lib/oauth-intent';
 
 interface AuthContextType {
   user: User | null;
@@ -59,6 +65,7 @@ interface AuthContextType {
   ) => Promise<{ error?: string }>;
   loginWithProvider: (
     provider: 'google' | 'azure',
+    options?: { intent?: OAuthIntent },
   ) => Promise<{ error?: string }>;
   logout: () => Promise<void>;
   register: (
@@ -443,10 +450,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           })),
         });
 
-        const {
-          data: firstLoginData,
-          error: firstLoginError,
-        } = await supabase
+        const { data: firstLoginData, error: firstLoginError } = await supabase
           .from('first_login_state')
           .select('*')
           .eq('person_id', personData.id)
@@ -484,13 +488,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .order('accepted_at', { ascending: false });
 
         if (legalAcceptancesError) {
-          console.error(
-            '[AUTH:FIRST_LOGIN] erro ao ler legal_acceptances',
-            {
-              code: legalAcceptancesError.code,
-              message: legalAcceptancesError.message,
-            },
-          );
+          console.error('[AUTH:FIRST_LOGIN] erro ao ler legal_acceptances', {
+            code: legalAcceptancesError.code,
+            message: legalAcceptancesError.message,
+          });
         }
 
         // Check if this operation is still current before updating state
@@ -702,7 +703,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             identityError,
           );
           initialSessionProcessedRef.current = false;
-          await supabase.auth.signOut();
+          const pendingCandidateSignup =
+            getOAuthIntent() === 'candidate-signup';
+          if (!pendingCandidateSignup) {
+            await supabase.auth.signOut();
+          }
           if (isMountedRef.current) {
             setPerson(null);
             setTenantMemberships([]);
@@ -714,8 +719,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setFirstLoginStateError(null);
             setLegalAcceptances([]);
             setIsAdminMaster(false);
-            setSession(null);
-            setUser(null);
+            if (!pendingCandidateSignup) {
+              setSession(null);
+              setUser(null);
+            }
           }
         } finally {
           authLoadInFlightRef.current = false;
@@ -945,6 +952,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginWithProvider = async (
     provider: 'google' | 'azure',
+    options?: { intent?: OAuthIntent },
   ): Promise<{ error?: string }> => {
     setAuthError(null);
     const supabase = getSupabaseClient();
@@ -959,16 +967,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
+      if (options?.intent) {
+        setOAuthIntent(options.intent);
+      } else {
+        clearOAuthIntent();
+      }
       const redirectTo = `${window.location.origin}/auth/callback`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo },
+        options: {
+          redirectTo,
+          queryParams: {
+            prompt: 'select_account',
+          },
+        },
       });
       if (error) {
+        clearOAuthIntent();
         return { error: normalizeError(error).userMessage };
       }
       return {};
     } catch (error) {
+      clearOAuthIntent();
       return {
         error: normalizeError(error).userMessage,
       };
@@ -1292,12 +1312,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // funcionava, mas o estado local continuava nulo e o AuthRoute devolvia o
       // usuário para `/auth/welcome` — a Welcome "voltava" depois do clique.
       const agora = new Date().toISOString();
-      setFirstLoginState((prev) => ({
-        ...(prev ?? {}),
-        ...updates,
-        person_id: person.id,
-        updated_at: agora,
-      }) as FirstLoginState);
+      setFirstLoginState(
+        (prev) =>
+          ({
+            ...(prev ?? {}),
+            ...updates,
+            person_id: person.id,
+            updated_at: agora,
+          }) as FirstLoginState,
+      );
       setFirstLoginStateError(null);
 
       return {};

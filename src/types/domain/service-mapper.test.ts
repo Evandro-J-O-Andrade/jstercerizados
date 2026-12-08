@@ -43,6 +43,12 @@ describe('mapPublicServiceV1ToService (Bloco 5B + 5C enrichment)', () => {
     expect(s!.benefits).toEqual(['Acesso a talentos', 'Triagem ágil']);
   });
 
+  it('preserves hero_image_url separately for banner resolution', () => {
+    const s = mapPublicServiceV1ToService(base);
+    expect(s?.image).toBe('/img/card.jpg');
+    expect(s?.heroImage).toBe('/img/hero.jpg');
+  });
+
   it('returns null when slug is missing', () => {
     expect(mapPublicServiceV1ToService({ ...base, slug: '' })).toBeNull();
   });

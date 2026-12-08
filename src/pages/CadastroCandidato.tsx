@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus, Briefcase, Eye, EyeOff } from 'lucide-react';
@@ -12,6 +12,7 @@ import { SEO } from '@/components/ui/SEO';
 import { useAuth } from '@/contexts/AuthContext';
 import { COMPANY } from '@/config';
 import { IMAGES } from '@/config/images';
+import { cn } from '@/utils';
 import { normalizeError } from '@/lib/error-normalizer';
 import { Turnstile } from '@/components/auth/Turnstile';
 import type { TurnstileHandle } from '@/components/auth/Turnstile';
@@ -23,6 +24,9 @@ const candidateSchema = z
     password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres'),
     confirmPassword: z.string().min(6, 'Confirmação de senha é obrigatória'),
     phone: z.string().min(1, 'Telefone é obrigatório'),
+    acceptedTerms: z.boolean().refine((val) => val === true, {
+      message: 'Você deve aceitar os Termos de Uso e a Política de Privacidade',
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Senhas não coincidem',
@@ -35,19 +39,37 @@ export default function CandidateRegister() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [pendingNotice, setPendingNotice] = useState(false);
+  const [socialSubmitting, setSocialSubmitting] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
   const submittedRef = useRef(false);
-  const { register: registerUser, isAuthenticated } = useAuth();
+  const {
+    register: registerUser,
+    loginWithProvider,
+    isAuthenticated,
+  } = useAuth();
   const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
+    watch,
   } = useForm<CandidateFormData>({
     resolver: zodResolver(candidateSchema),
   });
+
+  const passwordValue = watch('password') ?? '';
+
+  const passwordStrength = useMemo(
+    () => calculatePasswordStrength(passwordValue),
+    [passwordValue],
+  );
+
+  const passwordStrengthText = useMemo(
+    () => getPasswordStrengthText(passwordStrength),
+    [passwordStrength],
+  );
 
   /** Exibe mensagem segura: reutiliza texto já normalizado pelo AuthContext quando aplicável. */
   const toSafeMessage = (err: unknown): string => {
@@ -86,6 +108,21 @@ export default function CandidateRegister() {
     } catch (err) {
       submittedRef.current = true;
       setError(toSafeMessage(err));
+    }
+  };
+
+  const handleSocialSignup = async (provider: 'google' | 'azure') => {
+    setError('');
+    setSocialSubmitting(true);
+    try {
+      const result = await loginWithProvider(provider, {
+        intent: 'candidate-signup',
+      });
+      if (result.error) setError(toSafeMessage(result.error));
+    } catch (err) {
+      setError(toSafeMessage(err));
+    } finally {
+      setSocialSubmitting(false);
     }
   };
 
@@ -143,16 +180,49 @@ export default function CandidateRegister() {
             </p>
           </div>
 
+          <div className="mb-6 space-y-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              className="flex w-full items-center justify-center gap-2"
+              onClick={() => handleSocialSignup('google')}
+              loading={socialSubmitting}
+            >
+              <GoogleIcon />
+              Cadastrar com Google
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              className="flex w-full items-center justify-center gap-2"
+              onClick={() => handleSocialSignup('azure')}
+              loading={socialSubmitting}
+            >
+              <MicrosoftIcon />
+              Cadastrar com Microsoft
+            </Button>
+            <p className="text-muted-foreground text-center text-xs">
+              Ou cadastre-se com e-mail e senha
+            </p>
+          </div>
+
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {pendingNotice && (
               <div
                 role="alert"
                 className="border-primary/20 bg-primary/5 rounded-xl border p-4 text-sm"
               >
-                <p className="text-foreground font-medium">Cadastro realizado com sucesso.</p>
+                <p className="text-foreground font-medium">
+                  Cadastro realizado com sucesso.
+                </p>
                 <p className="text-muted-foreground mt-1">
-                  <span className="text-foreground font-medium">Confirmação pendente.</span>{' '}
-                  Verifique seu e-mail para confirmar a conta e concluir o acesso.
+                  <span className="text-foreground font-medium">
+                    Confirmação pendente.
+                  </span>{' '}
+                  Verifique seu e-mail para confirmar a conta e concluir o
+                  acesso.
                 </p>
                 <Link
                   to="/entrar/candidato"
@@ -211,12 +281,58 @@ export default function CandidateRegister() {
               </button>
             </div>
 
+            <div className="space-y-1">
+              <label className="text-muted-foreground text-xs font-medium">
+                Força da senha
+              </label>
+              <div className="flex gap-1">
+                {[1, 2, 3, 4].map((level) => (
+                  <div
+                    key={level}
+                    className={cn(
+                      'h-1.5 w-12 rounded-sm transition-all duration-200',
+                      passwordStrength >= level ? 'bg-primary' : 'bg-border',
+                    )}
+                  />
+                ))}
+              </div>
+              <p className="text-muted-foreground text-xs">
+                {passwordStrengthText}
+              </p>
+            </div>
+
             <Input
               label="Confirmar senha"
               type={showPassword ? 'text' : 'password'}
               error={errors.confirmPassword?.message}
               {...register('confirmPassword')}
             />
+
+            <div className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                id="acceptedTerms"
+                className="border-input text-primary focus:ring-primary mt-0.5 h-4 w-4 rounded"
+                {...register('acceptedTerms', {
+                  value: false,
+                  setValueAs: (v: boolean) => v,
+                })}
+              />
+              <label
+                htmlFor="acceptedTerms"
+                className="text-muted-foreground text-sm leading-none"
+              >
+                Li e aceito os{' '}
+                <span className="text-primary hover:text-primary/80 underline underline-offset-4">
+                  Termos de Uso
+                </span>{' '}
+                e a{' '}
+                <span className="text-primary hover:text-primary/80 underline underline-offset-4">
+                  Política de Privacidade
+                </span>
+                .
+              </label>
+            </div>
 
             <Turnstile
               ref={turnstileRef}
@@ -230,7 +346,7 @@ export default function CandidateRegister() {
               size="xl"
               className="w-full"
               loading={isSubmitting}
-              disabled={pendingNotice}
+              disabled={pendingNotice || !(watch('acceptedTerms') ?? false)}
               leftIcon={<UserPlus className="h-5 w-5" />}
             >
               Criar conta
@@ -251,5 +367,54 @@ export default function CandidateRegister() {
         </div>
       </motion.div>
     </div>
+  );
+}
+
+function calculatePasswordStrength(password: string): number {
+  if (!password) return 0;
+  let strength = 0;
+  if (password.length >= 6) strength += 1;
+  if (password.length >= 8) strength += 1;
+  if (/[A-Z]/.test(password)) strength += 1;
+  if (/[0-9]/.test(password) || /[^A-Za-z]/.test(password)) strength += 1;
+  return Math.min(strength, 4);
+}
+
+function getPasswordStrengthText(strength: number): string {
+  switch (strength) {
+    case 0:
+      return '';
+    case 1:
+      return 'Fraca';
+    case 2:
+      return 'Razoável';
+    case 3:
+      return 'Boa';
+    case 4:
+      return 'Forte';
+    default:
+      return '';
+  }
+}
+
+function GoogleIcon() {
+  return (
+    <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M12 10.2v3.84h5.52c-.24 1.44-1.74 4.2-5.52 4.2-3.3 0-6-2.76-6-6.18s2.7-6.18 6-6.18c1.92 0 3.18.81 3.9 1.5l2.64-2.55C16.98 3.06 14.7 2 12 2 6.96 2 2.88 6.06 2.88 11.1S6.96 20.2 12 20.2c6.84 0 9.12-4.8 9.12-9.24 0-.6-.06-1.08-.12-1.56H12z"
+      />
+    </svg>
+  );
+}
+
+function MicrosoftIcon() {
+  return (
+    <svg className="mr-2 h-5 w-5" viewBox="0 0 23 23" aria-hidden="true">
+      <path fill="#f25022" d="M1 1h10v10H1z" />
+      <path fill="#00a4ef" d="M12 1h10v10H12z" />
+      <path fill="#7fba00" d="M1 12h10v10H1z" />
+      <path fill="#ffb900" d="M12 12h10v10H12z" />
+    </svg>
   );
 }

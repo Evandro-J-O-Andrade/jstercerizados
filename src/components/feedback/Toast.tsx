@@ -10,19 +10,27 @@ import { X } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
-interface Toast {
+export interface Toast {
   id: string;
   message: string;
   type: ToastType;
+  duration?: number;
 }
 
-interface ToastContextValue {
+export type ToastInput = Omit<Toast, 'id'>;
+
+export interface ToastContextValue {
   toasts: Toast[];
-  addToast: (message: string, type?: ToastType) => void;
+  addToast: {
+    (message: string, type?: ToastType): void;
+    (toast: ToastInput): void;
+  };
   removeToast: (id: string) => void;
 }
 
-const ToastContext = createContext<ToastContextValue | undefined>(undefined);
+export const ToastContext = createContext<ToastContextValue | undefined>(
+  undefined,
+);
 
 export function useToast() {
   const context = useContext(ToastContext);
@@ -39,13 +47,24 @@ interface ToastProviderProps {
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const addToast = useCallback((message: string, type: ToastType = 'info') => {
-    const id = crypto.randomUUID();
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 5000);
-  }, []);
+  const addToast = useCallback(
+    (messageOrToast: string | ToastInput, type: ToastType = 'info') => {
+      const toast =
+        typeof messageOrToast === 'string'
+          ? { message: messageOrToast, type }
+          : messageOrToast;
+      const id = crypto.randomUUID();
+      const duration = toast.duration ?? 5000;
+
+      setToasts((prev) => [...prev, { id, ...toast }]);
+      if (duration > 0) {
+        setTimeout(() => {
+          setToasts((prev) => prev.filter((current) => current.id !== id));
+        }, duration);
+      }
+    },
+    [],
+  );
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));

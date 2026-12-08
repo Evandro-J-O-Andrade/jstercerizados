@@ -1,0 +1,508 @@
+import { useState } from 'react';
+import {
+  LayoutDashboard,
+  FileText,
+  Search,
+  Settings,
+  Plus,
+  ExternalLink,
+  Image as LucideImage,
+} from 'lucide-react';
+import { Section } from '@/components/sections/Section';
+import { Container } from '@/components/common/Container';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Badge } from '@/components/ui/Badge';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
+
+interface ContentItem {
+  id: string;
+  title: string;
+  type: 'page' | 'service' | 'article' | 'course' | 'banner' | 'category';
+  status: 'draft' | 'published' | 'archived';
+  slug: string;
+  updatedAt: string;
+  seoScore?: number;
+}
+
+const mockContent: ContentItem[] = [
+  {
+    id: '1',
+    title: 'Terceirização de Limpeza em Arujá',
+    type: 'service',
+    status: 'published',
+    slug: '/servicos/terceirizacao-limpeza',
+    updatedAt: '2026-12-05',
+    seoScore: 87,
+  },
+  {
+    id: '2',
+    title: 'Como preparar seu currículo',
+    type: 'article',
+    status: 'published',
+    slug: '/blog/como-preparar-curriculo',
+    updatedAt: '2026-12-03',
+    seoScore: 92,
+  },
+  {
+    id: '3',
+    title: 'Curso de Portaria e Controle de Acesso',
+    type: 'course',
+    status: 'draft',
+    slug: '/cursos/portaria-controle-acesso',
+    updatedAt: '2026-12-07',
+    seoScore: 65,
+  },
+  {
+    id: '4',
+    title: 'Banner Hero - Vagas',
+    type: 'banner',
+    status: 'published',
+    slug: '/vagas',
+    updatedAt: '2026-11-28',
+  },
+  {
+    id: '5',
+    title: 'Empresas - Página Institucional',
+    type: 'page',
+    status: 'published',
+    slug: '/empresas',
+    updatedAt: '2026-11-20',
+    seoScore: 78,
+  },
+  {
+    id: '6',
+    title: 'Vagas de Tecnologia em São Paulo',
+    type: 'article',
+    status: 'draft',
+    slug: '/jornal/vagas-tecnologia-sp',
+    updatedAt: '2026-12-06',
+    seoScore: 71,
+  },
+];
+
+const statusLabels: Record<ContentItem['status'], string> = {
+  draft: 'Rascunho',
+  published: 'Publicado',
+  archived: 'Arquivado',
+};
+
+const statusColors: Record<
+  ContentItem['status'],
+  'default' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline'
+> = {
+  draft: 'warning',
+  published: 'success',
+  archived: 'default',
+};
+
+const typeIcons = {
+  page: LayoutDashboard,
+  service: FileText,
+  article: FileText,
+  course: FileText,
+  banner: LucideImage,
+  category: Settings,
+};
+
+export default function CmsPage() {
+  const [search, setSearch] = useState('');
+  const [filterType, setFilterType] = useState<string>('all');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState('content');
+
+  const filteredContent = mockContent.filter((item) => {
+    const matchesSearch =
+      item.title.toLowerCase().includes(search.toLowerCase()) ||
+      item.slug.toLowerCase().includes(search.toLowerCase());
+    const matchesType = filterType === 'all' || item.type === filterType;
+    const matchesStatus =
+      filterStatus === 'all' || item.status === filterStatus;
+    return matchesSearch && matchesType && matchesStatus;
+  });
+
+  const toggleSelect = (id: string) => {
+    setSelectedItems((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
+    );
+  };
+
+  const toggleAll = () => {
+    if (selectedItems.length === filteredContent.length) {
+      setSelectedItems([]);
+    } else {
+      setSelectedItems(filteredContent.map((i) => i.id));
+    }
+  };
+
+  return (
+    <div className="bg-background min-h-screen">
+      <Section className="pt-8 pb-4">
+        <Container>
+          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-foreground text-3xl font-bold">
+                CMS Enterprise
+              </h1>
+              <p className="text-muted-foreground mt-1">
+                Gestão unificada de conteúdo, mídia, SEO e publicação
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" size="sm">
+                <Plus className="mr-2 h-4 w-4" />
+                Novo Conteúdo
+              </Button>
+              <Button variant="outline" size="sm">
+                <Settings className="mr-2 h-4 w-4" />
+                Configurações
+              </Button>
+              <Button size="sm">
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Ver Site Público
+              </Button>
+            </div>
+          </div>
+
+          <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="content">
+                Conteúdo (
+                {mockContent.filter((c) => c.status === 'published').length}{' '}
+                publicados)
+              </TabsTrigger>
+              <TabsTrigger value="media">
+                Mídia ({mockContent.filter((c) => c.type === 'banner').length}{' '}
+                banners)
+              </TabsTrigger>
+              <TabsTrigger value="seo">
+                SEO (
+                {
+                  mockContent.filter((c) => c.seoScore && c.seoScore >= 80)
+                    .length
+                }{' '}
+                otimizados)
+              </TabsTrigger>
+              <TabsTrigger value="audit">Auditoria</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="content">
+              <Card className="mt-6">
+                <div className="border-border border-b p-4">
+                  <div className="flex flex-col gap-4 sm:flex-row">
+                    <div className="relative max-w-md flex-1">
+                      <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                      <Input
+                        placeholder="Buscar por título, slug..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                    <Select
+                      value={filterType}
+                      onChange={(e) => setFilterType(e.target.value)}
+                    >
+                      <option value="all">Todos os tipos</option>
+                      <option value="page">Páginas</option>
+                      <option value="service">Serviços</option>
+                      <option value="article">Artigos</option>
+                      <option value="course">Cursos</option>
+                      <option value="banner">Banners</option>
+                      <option value="category">Categorias</option>
+                    </Select>
+                    <Select
+                      value={filterStatus}
+                      onChange={(e) => setFilterStatus(e.target.value)}
+                    >
+                      <option value="all">Todos os status</option>
+                      <option value="published">Publicado</option>
+                      <option value="draft">Rascunho</option>
+                      <option value="archived">Arquivado</option>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-border border-b">
+                        <th className="text-muted-foreground w-12 p-4 text-left font-medium">
+                          <input
+                            type="checkbox"
+                            checked={
+                              selectedItems.length === filteredContent.length &&
+                              filteredContent.length > 0
+                            }
+                            onChange={toggleAll}
+                            className="border-border rounded"
+                          />
+                        </th>
+                        <th className="text-muted-foreground p-4 text-left font-medium">
+                          Conteúdo
+                        </th>
+                        <th className="text-muted-foreground w-32 p-4 text-left font-medium">
+                          Tipo
+                        </th>
+                        <th className="text-muted-foreground w-32 p-4 text-left font-medium">
+                          Status
+                        </th>
+                        <th className="text-muted-foreground w-40 p-4 text-left font-medium">
+                          SEO
+                        </th>
+                        <th className="text-muted-foreground w-48 p-4 text-left font-medium">
+                          Atualizado
+                        </th>
+                        <th className="text-muted-foreground w-40 p-4 text-left font-medium">
+                          Ações
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredContent.map((item) => {
+                        const Icon = typeIcons[item.type];
+                        return (
+                          <tr
+                            key={item.id}
+                            className="border-border/50 hover:bg-accent/30 border-b"
+                          >
+                            <td className="p-4">
+                              <input
+                                type="checkbox"
+                                checked={selectedItems.includes(item.id)}
+                                onChange={() => toggleSelect(item.id)}
+                                className="border-border rounded"
+                              />
+                            </td>
+                            <td className="p-4">
+                              <div className="flex items-center gap-3">
+                                <Icon className="text-muted-foreground h-5 w-5" />
+                                <div>
+                                  <p className="text-foreground font-medium">
+                                    {item.title}
+                                  </p>
+                                  <p className="text-muted-foreground max-w-xs truncate text-xs">
+                                    {item.slug}
+                                  </p>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="text-muted-foreground p-4 text-sm capitalize">
+                              {item.type}
+                            </td>
+                            <td className="p-4">
+                              <Badge variant={statusColors[item.status]}>
+                                {statusLabels[item.status]}
+                              </Badge>
+                            </td>
+                            <td className="p-4">
+                              {item.seoScore !== undefined ? (
+                                <div className="flex items-center gap-2">
+                                  <div className="bg-muted h-2 w-24 overflow-hidden rounded-full">
+                                    <div
+                                      className="h-full bg-gradient-to-r from-emerald-500 to-amber-500"
+                                      style={{ width: `${item.seoScore}%` }}
+                                    />
+                                  </div>
+                                  <span className="text-sm font-medium">
+                                    {item.seoScore}%
+                                  </span>
+                                </div>
+                              ) : (
+                                <span className="text-muted-foreground text-xs">
+                                  —
+                                </span>
+                              )}
+                            </td>
+                            <td className="text-muted-foreground p-4 text-sm">
+                              {item.updatedAt}
+                            </td>
+                            <td className="p-4">
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0"
+                                  title="Editar"
+                                >
+                                  <Settings className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0"
+                                  title="Publicar/Despublicar"
+                                >
+                                  {item.status === 'published' ? (
+                                    <svg
+                                      className="h-4 w-4"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path d="M17 18a5 5 0 0 0-10 0" />
+                                      <path d="M12 2v20" />
+                                      <path d="M9 18h6" />
+                                    </svg>
+                                  ) : (
+                                    <svg
+                                      className="h-4 w-4"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path d="M12 19v-6" />
+                                      <path d="M12 5v-2" />
+                                      <path d="M19 12H5" />
+                                      <path d="M12 5a7 7 0 0 1 0 14" />
+                                    </svg>
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0"
+                                  title="Ver no site"
+                                >
+                                  <ExternalLink className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {filteredContent.length === 0 && (
+                  <div className="p-12 text-center">
+                    <FileText className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
+                    <h3 className="text-foreground text-lg font-medium">
+                      Nenhum conteúdo encontrado
+                    </h3>
+                    <p className="text-muted-foreground mt-1">
+                      Ajuste os filtros ou crie novo conteúdo
+                    </p>
+                  </div>
+                )}
+
+                <div className="border-border flex items-center justify-between border-t p-4">
+                  <span className="text-muted-foreground text-sm">
+                    {filteredContent.length} de {mockContent.length} itens
+                    {selectedItems.length > 0 && (
+                      <span className="text-primary ml-2 font-medium">
+                        ({selectedItems.length} selecionados)
+                      </span>
+                    )}
+                  </span>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={selectedItems.length === 0}
+                    >
+                      Publicar selecionados
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={selectedItems.length === 0}
+                    >
+                      Arquivar
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      disabled={selectedItems.length === 0}
+                    >
+                      Excluir
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="media">
+              <Card className="mt-6">
+                <div className="border-border flex items-center justify-between border-b p-4">
+                  <h2 className="text-lg font-semibold">
+                    Gerenciamento de Mídia
+                  </h2>
+                  <Button variant="outline" size="sm">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Upload
+                  </Button>
+                </div>
+                <div className="text-muted-foreground p-8 text-center">
+                  <LucideImage className="mx-auto mb-4 h-16 w-16 opacity-50" />
+                  <p>
+                    Integração com Media Studio — upload, variantes, focal
+                    point, acessibilidade
+                  </p>
+                  <p className="mt-2 text-sm">
+                    Conectar ao MediaAssetContract e ResponsiveMedia
+                  </p>
+                </div>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="seo">
+              <Card className="mt-6">
+                <div className="border-border flex items-center justify-between border-b p-4">
+                  <h2 className="text-lg font-semibold">SEO Intelligence</h2>
+                  <Button variant="outline" size="sm">
+                    <Search className="mr-2 h-4 w-4" />
+                    Auditar
+                  </Button>
+                </div>
+                <div className="text-muted-foreground p-8 text-center">
+                  <Search className="mx-auto mb-4 h-16 w-16 opacity-50" />
+                  <p>
+                    Sugestões de títulos, descrições, entidades semânticas,
+                    links internos
+                  </p>
+                  <p className="mt-2 text-sm">
+                    Gemini Gateway — revisão humana antes da publicação
+                  </p>
+                </div>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="audit">
+              <Card className="mt-6">
+                <div className="border-border flex items-center justify-between border-b p-4">
+                  <h2 className="text-lg font-semibold">Auditoria Digital</h2>
+                  <Button variant="outline" size="sm">
+                    Executar
+                  </Button>
+                </div>
+                <div className="text-muted-foreground p-8 text-center">
+                  <svg
+                    className="mx-auto mb-4 h-16 w-16 opacity-50"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+                    <path d="M12 6v6l4 2" />
+                  </svg>
+                  <p>
+                    Links quebrados, metadados ausentes, inconsistências de
+                    schema, Core Web Vitals
+                  </p>
+                </div>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </Container>
+      </Section>
+    </div>
+  );
+}

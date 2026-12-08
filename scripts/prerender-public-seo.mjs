@@ -10,16 +10,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const JOB_SLUG_ALIASES = JSON.parse(
-  fs.readFileSync(
-    path.join(ROOT, 'src', 'config', 'public-job-slug-aliases.json'),
-    'utf8',
-  ),
-);
-
-function canonicalJobSlug(slug) {
-  return JOB_SLUG_ALIASES[slug] || slug;
-}
+function canonicalJobSlug(slug) { return slug; }
 
 function loadSeoRegistry() {
   const p = path.join(ROOT, 'src', 'seo', 'public-seo-registry.json');
@@ -179,8 +170,6 @@ function isSourceArtMetadata(metadata) {
  * Formatos raster compatíveis com WhatsApp/Facebook; nada de texto na arte.
  */
 const JOB_SOCIAL_IMAGE = {
-  'auxiliar-de-laminacao-poa': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
-  // Mantido durante a janela entre o deploy do 301 e a troca atômica do slug.
   'auxiliar-de-laminacao-poa-2026-11': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
 };
 function validSlug(s) { return typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.trim()); }

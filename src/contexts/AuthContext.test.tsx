@@ -29,6 +29,7 @@ const mockSupabase = {
     getSession: mockAuthGetSession,
     onAuthStateChange: mockAuthOnAuthStateChange,
     signInWithPassword: vi.fn(),
+    signInWithOAuth: vi.fn().mockResolvedValue({ error: null }),
     signOut: vi.fn(),
   },
   from: mockFrom,
@@ -40,6 +41,7 @@ vi.mock('@/lib/supabase', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
   mockAuthGetSession.mockReturnValue(
     Promise.resolve({
       data: { session: null },
@@ -53,6 +55,22 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('AUTH-01: AuthContext', () => {
+  it('preserves candidate signup intent for the Microsoft OAuth provider', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      await result.current.loginWithProvider('azure', {
+        intent: 'candidate-signup',
+      });
+    });
+
+    expect(sessionStorage.getItem('jse.oauth.intent')).toBe('candidate-signup');
+  });
+
   it('starts with loading state', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
     expect(result.current.isLoading).toBe(true);

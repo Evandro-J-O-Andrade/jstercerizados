@@ -5,6 +5,9 @@ export const MEDIA_PERMISSIONS = {
   assetsDelete: 'media_assets.delete',
   uploadManage: 'media.upload.manage',
   galleryManage: 'media.gallery.manage',
+  cmsManage: 'media.cms.manage',
+  seoManage: 'media.seo.manage',
+  manifestManage: 'media.manifest.manage',
 } as const;
 
 export type MediaPermission =

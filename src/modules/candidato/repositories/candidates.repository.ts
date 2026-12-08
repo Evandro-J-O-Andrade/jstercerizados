@@ -188,8 +188,19 @@ export class CandidatesRepository extends SupabaseRepository {
     if (input.status !== undefined) payload.status = input.status;
     if (input.metadata !== undefined) payload.metadata = input.metadata;
     if (input.avatar_url !== undefined) {
+      let currentMetadata =
+        (payload.metadata as Record<string, unknown> | undefined) ?? {};
+
+      // Avatar updates are partial updates. Read the canonical row first when
+      // metadata was not supplied, otherwise an avatar-only save would replace
+      // the candidate's other metadata fields.
+      if (input.metadata === undefined) {
+        const currentCandidate = await this.findById(id, tenantId);
+        currentMetadata = currentCandidate?.metadata ?? {};
+      }
+
       payload.metadata = {
-        ...(payload.metadata as Record<string, unknown>),
+        ...currentMetadata,
         avatar_url: input.avatar_url,
       };
     }

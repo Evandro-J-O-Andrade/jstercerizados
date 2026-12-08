@@ -23,6 +23,23 @@ function devApiServer(): Plugin {
       });
       // Ensure charset=utf-8 is sent for HTML responses
       server.middlewares.use((req, res, next) => {
+        const requestUrl = new URL(req.url ?? '/', 'http://localhost');
+        const acceptsMarkdown = String(req.headers.accept ?? '')
+          .toLowerCase()
+          .includes('text/markdown');
+        if (requestUrl.pathname === '/' && acceptsMarkdown) {
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+          res.setHeader(
+            'Link',
+            '<https://jsempregos.com.br/llms.txt>; rel="alternate"; type="text/plain", <https://jsempregos.com.br/index.md>; rel="alternate"; type="text/markdown"',
+          );
+          res.end(readFileSync(resolve(__dirname, 'public/index.md')));
+          return;
+        }
+        next();
+      });
+      server.middlewares.use((req, res, next) => {
         const originalEnd = res.end;
         res.end = function (chunk?: any, encoding?: any) {
           if (

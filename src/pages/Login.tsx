@@ -91,7 +91,9 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
       // link profundo retorne a ele depois das boas-vindas, em vez de cair na home.
       navigate('/auth/welcome', {
         replace: true,
-        state: { from: (location.state as { from?: unknown } | null)?.from ?? location },
+        state: {
+          from: (location.state as { from?: unknown } | null)?.from ?? location,
+        },
       });
     }
   }, [isLoading, isAuthenticated, person, navigate]);
@@ -150,11 +152,16 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
   };
 
   const handleOAuth = useCallback(
-    async (provider: 'google' | 'azure') => {
+    async (
+      provider: 'google' | 'azure',
+      intent?: 'candidate-signin' | 'candidate-signup',
+    ) => {
       setError('');
       setIsSubmitting(true);
       try {
-        const result = await loginWithProvider(provider);
+        const result = intent
+          ? await loginWithProvider(provider, { intent })
+          : await loginWithProvider(provider);
         if (result.error) {
           setError(toSafeMessage(result.error));
         }
@@ -187,7 +194,13 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
       { pathname: location.pathname, search: nextSearch, hash: nextHash },
       { replace: true, state: location.state },
     );
-  }, [location.search, location.hash, location.pathname, location.state, navigate]);
+  }, [
+    location.search,
+    location.hash,
+    location.pathname,
+    location.state,
+    navigate,
+  ]);
 
   const flowConfig: Record<AccessFlow, FlowConfig> = {
     admin: {
@@ -253,7 +266,7 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
       <div className="bg-card lg:border-border mx-auto grid min-h-dvh w-full max-w-[1680px] grid-cols-1 lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.88fr)] lg:overflow-hidden lg:rounded-2xl lg:border">
         <section
           aria-label="J&S Empregos"
-          className="bg-surface text-foreground relative min-h-[calc(100dvh-3rem)] flex-col justify-between overflow-hidden p-4 lg:p-12 xl:p-16 lg:min-h-[calc(100dvh-3rem)] lg:flex"
+          className="bg-surface text-foreground relative min-h-[calc(100dvh-3rem)] flex-col justify-between overflow-hidden p-4 lg:flex lg:min-h-[calc(100dvh-3rem)] lg:p-12 xl:p-16"
         >
           <SafeImage
             src={IMAGES.hero.login.src}
@@ -264,20 +277,20 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
             skeleton={false}
           />
           <div className="bg-surface/85 absolute inset-0" aria-hidden="true" />
-          <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center py-8 lg:py-16 text-center">
+          <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center py-8 text-center lg:py-16">
             <img
               src="/images/global/brand/Login.png"
               alt=""
-              className="mb-6 lg:mb-10 h-32 lg:h-40 w-auto shrink-0 object-contain"
+              className="mb-6 h-32 w-auto shrink-0 object-contain lg:mb-10 lg:h-40"
               fetchPriority="high"
             />
-            <p className="text-[var(--brand-js-maroon)] text-sm font-semibold uppercase">
+            <p className="text-sm font-semibold text-[var(--brand-js-maroon)] uppercase">
               Portal de acesso · {COMPANY.brand}
             </p>
-            <h2 className="mt-3 lg:mt-4 text-4xl leading-tight font-bold xl:text-5xl">
+            <h2 className="mt-3 text-4xl leading-tight font-bold lg:mt-4 xl:text-5xl">
               {COMPANY.tagline}
             </h2>
-            <p className="text-foreground/75 mt-4 lg:mt-5 max-w-lg text-base leading-relaxed">
+            <p className="text-foreground/75 mt-4 max-w-lg text-base leading-relaxed lg:mt-5">
               {COMPANY.description}
             </p>
           </div>
@@ -366,30 +379,67 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
 
                     {config.allowOAuth && (
                       <div className="mb-5 space-y-2">
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="lg"
-                          className="w-full"
-                          onClick={() => handleOAuth('google')}
-                          loading={isSubmitting}
-                          data-provider="google"
-                        >
-                          <GoogleIcon />
-                          Continuar com Google
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="lg"
-                          className="w-full"
-                          onClick={() => handleOAuth('azure')}
-                          loading={isSubmitting}
-                          data-provider="azure"
-                        >
-                          <MicrosoftIcon />
-                          Continuar com Microsoft
-                        </Button>
+                        {accessFlow === 'candidato' ? (
+                          <>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="lg"
+                              className="w-full"
+                              onClick={() =>
+                                handleOAuth('google', 'candidate-signin')
+                              }
+                              loading={isSubmitting}
+                              data-provider="google"
+                              data-oauth-intent="candidate-signin"
+                            >
+                              <GoogleIcon />
+                              Entrar com Google
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="lg"
+                              className="w-full"
+                              onClick={() =>
+                                handleOAuth('azure', 'candidate-signin')
+                              }
+                              loading={isSubmitting}
+                              data-provider="azure"
+                              data-oauth-intent="candidate-signin"
+                            >
+                              <MicrosoftIcon />
+                              Entrar com Microsoft
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="lg"
+                              className="w-full"
+                              onClick={() => handleOAuth('google')}
+                              loading={isSubmitting}
+                              data-provider="google"
+                            >
+                              <GoogleIcon />
+                              Continuar com Google
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="lg"
+                              className="w-full"
+                              onClick={() => handleOAuth('azure')}
+                              loading={isSubmitting}
+                              data-provider="azure"
+                            >
+                              <MicrosoftIcon />
+                              Continuar com Microsoft
+                            </Button>
+                          </>
+                        )}
                         <div className="text-muted-foreground flex items-center gap-3 text-xs uppercase">
                           <span className="bg-border h-px flex-1" />
                           <span>ou</span>

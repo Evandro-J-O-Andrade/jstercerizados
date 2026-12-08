@@ -125,7 +125,7 @@ export default function ServicoDetalhe() {
     );
   }
 
-  const heroImage = resolveServiceBanner(service.image, {
+  const heroImage = resolveServiceBanner(service.heroImage ?? service.image, {
     slug: service.slug,
     fallbackType: 'servicos',
   });

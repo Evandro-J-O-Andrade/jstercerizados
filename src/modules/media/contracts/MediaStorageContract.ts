@@ -5,7 +5,8 @@
  * Documentos privados nunca recebem URLs públicas.
  */
 
-export type MediaBucketId = 'public-media' | 'avatars' | 'private-documents' | 'bunker';
+export type MediaBucketId =
+  'public-media' | 'avatars' | 'private-documents' | 'bunker';
 
 export interface MediaBucketConfig {
   id: MediaBucketId;
@@ -20,10 +21,16 @@ export const MEDIA_BUCKETS: Record<MediaBucketId, MediaBucketConfig> = {
     id: 'public-media',
     public: true,
     fileSizeLimit: 10 * 1024 * 1024,
-    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/gif'],
+    allowedMimeTypes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/svg+xml',
+      'image/gif',
+    ],
     description: 'Imagens públicas: logos, heroes, cards, galerias',
   },
-  'avatars': {
+  avatars: {
     id: 'avatars',
     public: true,
     fileSizeLimit: 5 * 1024 * 1024,
@@ -35,25 +42,35 @@ export const MEDIA_BUCKETS: Record<MediaBucketId, MediaBucketConfig> = {
     public: false,
     fileSizeLimit: 20 * 1024 * 1024,
     allowedMimeTypes: [
-      'image/jpeg', 'image/png', 'image/webp',
+      'image/jpeg',
+      'image/png',
+      'image/webp',
       'application/pdf',
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ],
     description: 'Documentos privados: currículos, contratos, certificados',
   },
-  'bunker': {
+  bunker: {
     id: 'bunker',
     public: false,
     fileSizeLimit: 50 * 1024 * 1024,
-    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-    description: 'Bucket único consolidado (futuro)',
+    allowedMimeTypes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'application/pdf',
+    ],
+    description:
+      'Bucket consolidado — storage privado protegido (media pública usa public-media)',
   },
 };
 
 export function getBucketForPurpose(purpose: string): MediaBucketId {
   if (purpose === 'avatar') return 'avatars';
   if (purpose === 'cv' || purpose === 'document') return 'private-documents';
+  // Mídias públicas: public-media (legado) ou bunker (canônico para novas mídias)
+  // Migração gradual: novos uploads usarão bunker; existentes permanecem em public-media
   return 'public-media';
 }
 

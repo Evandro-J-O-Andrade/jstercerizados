@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, CheckCircle2, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +16,7 @@ export default function AuthTerms() {
   const [error, setError] = useState('');
   const { acceptTerms, isAuthenticated, person } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export default function AuthTerms() {
       if (result.error) {
         setError(result.error);
       } else {
-        navigate('/auth/welcome', { replace: true });
+        navigate('/auth/welcome', { replace: true, state: location.state });
       }
     } catch {
       setError('Erro ao registrar aceite dos termos.');

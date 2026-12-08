@@ -15,13 +15,24 @@ const EMPTY: PageTemplateResolution = {
   error: null,
 };
 
+function normalizeNullableUuid(
+  value: string | null | undefined,
+): string | null {
+  const normalized = value?.trim();
+  if (!normalized) return null;
+
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return uuidPattern.test(normalized) ? normalized : null;
+}
+
 export function usePageTemplate(key: string): {
   data: PageTemplateResolution;
   loading: boolean;
 } {
   const { person, currentTenantId, isAdminMaster } = useAuth();
-  const personId = isAdminMaster ? null : (person?.id ?? null);
-  const tenantId = currentTenantId ?? null;
+  const personId = isAdminMaster ? null : normalizeNullableUuid(person?.id);
+  const tenantId = normalizeNullableUuid(currentTenantId);
 
   const [data, setData] = useState<PageTemplateResolution>({ ...EMPTY, key });
   const [loading, setLoading] = useState(true);

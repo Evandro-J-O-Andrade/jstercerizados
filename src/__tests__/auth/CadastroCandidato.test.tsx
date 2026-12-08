@@ -96,9 +96,8 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
       target: { value: 'senha123' },
     });
 
-    const turnstileNode = screen.getByTestId('turnstile');
-    fireEvent.click(turnstileNode);
-
+    fireEvent.click(screen.getByRole('checkbox', { name: /aceito/i }));
+    fireEvent.click(screen.getByTestId('turnstile'));
     fireEvent.click(screen.getByRole('button', { name: /Criar conta/i }));
 
     await waitFor(() => {
@@ -110,6 +109,29 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
           emailRedirectTo: '/entrar/candidato',
         }),
       );
+    });
+  });
+
+  it('offers social signup without asking for a second password', async () => {
+    const loginWithProvider = vi.fn().mockResolvedValue({});
+    mockUseAuth.mockReturnValue({
+      ...mockUseAuth(),
+      loginWithProvider,
+    } as never);
+
+    render(
+      <MemoryRouter>
+        <CadastroCandidato />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Cadastrar com Google/i }),
+    );
+    await waitFor(() => {
+      expect(loginWithProvider).toHaveBeenCalledWith('google', {
+        intent: 'candidate-signup',
+      });
     });
   });
 
@@ -135,6 +157,8 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
     fireEvent.change(screen.getByLabelText(/Confirmar senha/i), {
       target: { value: 'senha123' },
     });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /aceito/i }));
     fireEvent.click(screen.getByTestId('turnstile'));
 
     fireEvent.click(screen.getByRole('button', { name: /Criar conta/i }));
@@ -170,6 +194,8 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
     fireEvent.change(screen.getByLabelText(/Confirmar senha/i), {
       target: { value: 'senha123' },
     });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /aceito/i }));
     fireEvent.click(screen.getByTestId('turnstile'));
 
     fireEvent.click(screen.getByRole('button', { name: /Criar conta/i }));
@@ -183,10 +209,9 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
     expect(notice).toHaveTextContent(/Confirmação pendente/i);
     expect(notice.className).not.toContain('destructive');
     expect(screen.getByRole('button', { name: /Criar conta/i })).toBeDisabled();
-    expect(screen.getByRole('link', { name: /Ir para o acesso/i })).toHaveAttribute(
-      'href',
-      '/entrar/candidato',
-    );
+    expect(
+      screen.getByRole('link', { name: /Ir para o acesso/i }),
+    ).toHaveAttribute('href', '/entrar/candidato');
   });
 
   it('shows error message when register returns error', async () => {
@@ -215,6 +240,8 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
     fireEvent.change(screen.getByLabelText(/Confirmar senha/i), {
       target: { value: 'senha123' },
     });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /aceito/i }));
     fireEvent.click(screen.getByTestId('turnstile'));
 
     fireEvent.click(screen.getByRole('button', { name: /Criar conta/i }));

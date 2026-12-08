@@ -304,8 +304,9 @@ html.dark .jse-services-premium {
 }
 .jse-services-premium .s4-card__media {
   overflow: hidden;
-  height: 116px;
-  flex: 0 0 116px;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  flex: 0 0 auto;
   background: #19272e;
 }
 .jse-services-premium .s4-card__media img {
@@ -946,7 +947,6 @@ html.dark .jse-services-premium {
   align-items: stretch;
 }
 .jse-services-premium .s4-card--catalog {
-  height: 284px;
   min-height: 0;
   border-radius: 13px;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
@@ -955,8 +955,9 @@ html.dark .jse-services-premium {
   transform: translateY(-4px);
 }
 .jse-services-premium .s4-card--catalog .s4-card__media {
-  height: 103px;
-  flex-basis: 103px;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  flex-basis: auto;
 }
 .jse-services-premium .s4-card--catalog .s4-card__media img {
   transition:
@@ -1013,12 +1014,12 @@ html.dark .jse-services-premium {
     gap: 11px;
   }
   .jse-services-premium .s4-card--catalog {
-    height: auto;
     min-height: 0;
   }
   .jse-services-premium .s4-card--catalog .s4-card__media {
-    height: 154px;
-    flex-basis: 154px;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    flex-basis: auto;
   }
   .jse-services-premium .s4-card--catalog .s4-card__body {
     min-height: 178px;

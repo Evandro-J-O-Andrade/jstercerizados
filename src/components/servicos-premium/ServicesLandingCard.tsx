@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import type { Service } from '@/types/common';
-import { SafeImage } from '@/components/ui/SafeImage';
+import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
 import {
   resolveServiceCover,
   resolveServiceCoverObjectPosition,
@@ -20,7 +20,9 @@ export function ServicesLandingCard({
   variant = 'featured',
 }: ServicesLandingCardProps) {
   const coverSrc = resolveServiceCover(service.image, { slug: service.slug });
-  const objectPosition = resolveServiceCoverObjectPosition({ slug: service.slug });
+  const objectPosition = resolveServiceCoverObjectPosition({
+    slug: service.slug,
+  });
 
   const benefits = service.benefits?.slice(0, 2) ?? [];
 
@@ -43,12 +45,16 @@ export function ServicesLandingCard({
         aria-label={`Saiba mais sobre ${service.title}`}
       >
         <div className="s4-card__media">
-          <SafeImage
+          <ResponsiveMedia
             src={coverSrc}
             alt={service.title}
+            ratio="card"
+            focalX={objectPosition?.split(' ')[0]}
+            focalY={objectPosition?.split(' ')[1]}
+            fit="cover"
+            className="h-full w-full"
             loading="lazy"
-            className="h-full w-full object-cover"
-            style={{ objectFit: 'cover', objectPosition }}
+            decoding="async"
           />
         </div>
 

@@ -1,9 +1,4 @@
-import {
-  Suspense,
-  lazy,
-  useCallback,
-  useState,
-} from 'react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { useIntro } from '@/contexts/IntroContext';
@@ -71,6 +66,8 @@ const Home = lazy(() => import('@/pages/Home'));
 const Sobre = lazy(() => import('@/pages/Sobre'));
 const PublicServicos = lazy(() => import('@/pages/Servicos'));
 const ServicoDetalhe = lazy(() => import('@/pages/ServicoDetalhe'));
+const OndeAtuamos = lazy(() => import('@/pages/OndeAtuamos'));
+const ServicoRegional = lazy(() => import('@/pages/ServicoRegional'));
 const Cursos = lazy(() => import('@/pages/Cursos'));
 const CursoDetalhe = lazy(() => import('@/pages/CursoDetalhe'));
 const Noticias = lazy(() => import('@/pages/Noticias'));
@@ -178,7 +175,10 @@ function App() {
 
   return (
     <>
-      <div aria-hidden={suppressUnderlying || undefined} inert={suppressUnderlying || undefined}>
+      <div
+        aria-hidden={suppressUnderlying || undefined}
+        inert={suppressUnderlying || undefined}
+      >
         <RoutesAndLayout suppressRouteLoading={suppressUnderlying} />
       </div>
       {/* O cinema fica fora do container com inert: a página solicitada continua
@@ -593,7 +593,7 @@ function RoutesAndLayout({
                 </PermissionGuard>
               }
             />
-                        <Route
+            <Route
               path="admin-master/candidatos"
               element={
                 <ProtectedRoute allowedRoles={['admin_master']}>
@@ -939,7 +939,11 @@ function RoutesAndLayout({
                 {/* Enquanto o cinema está no ar, o fallback de rota lazy fica
                     desligado: a página de destino continua carregando por baixo,
                     mas nenhum spinner compete com a entrada institucional. */}
-                <Suspense fallback={suppressRouteLoading ? null : <RouteLoadingFallback />}>
+                <Suspense
+                  fallback={
+                    suppressRouteLoading ? null : <RouteLoadingFallback />
+                  }
+                >
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/vagas" element={<Vagas />} />
@@ -963,10 +967,22 @@ function RoutesAndLayout({
                       path="/servicos/:slug"
                       element={<ServicoDetalhe />}
                     />
+                    <Route path="/onde-atuamos" element={<OndeAtuamos />} />
+                    <Route
+                      path="/onde-atuamos/:slug"
+                      element={<OndeAtuamos />}
+                    />
+                    <Route
+                      path="/servicos/:slug/:municipio"
+                      element={<ServicoRegional />}
+                    />
                     <Route path="/cursos" element={<Cursos />} />
                     <Route path="/cursos/:slug" element={<CursoDetalhe />} />
                     <Route path="/noticias" element={<Noticias />} />
-                    <Route path="/noticias/:slug" element={<NoticiaDetalhe />} />
+                    <Route
+                      path="/noticias/:slug"
+                      element={<NoticiaDetalhe />}
+                    />
                     <Route
                       path="/trabalhe-conosco"
                       element={<TrabalheConosco />}
@@ -1022,4 +1038,3 @@ function RoutesAndLayout({
 }
 
 export default App;
-

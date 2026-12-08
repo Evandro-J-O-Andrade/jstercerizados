@@ -6,6 +6,7 @@ import { Container } from '@/components/common/Container';
 import { SEO } from '@/components/ui/SEO';
 import { Button } from '@/components/ui/Button';
 import { COMPANY } from '@/config';
+import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
 import {
   CURSOS_CONCEITOS,
   listarCursosPublicados,
@@ -62,12 +63,17 @@ export default function Cursos() {
         <Container>
           <div className="border-border bg-card overflow-hidden rounded-3xl border shadow-sm">
             <div className="jse-public-hero jse-public-hero-media">
-              <img
+              <ResponsiveMedia
                 src="/images/blog/banner-hero-institucional.webp"
                 alt="Profissionais em qualificação — Cursos J&S Empregos"
-                className="jse-public-hero-media__image object-[center_40%]"
+                ratio="auto"
+                focalX="center"
+                focalY="40%"
+                fit="cover"
+                className="jse-public-hero-media__image"
                 loading="eager"
                 decoding="async"
+                priority
               />
               <div className="jse-public-hero-media__overlay from-background/95 via-background/60 bg-gradient-to-r to-transparent" />
               <div className="jse-public-hero-media__content flex max-w-3xl flex-col justify-end p-6 sm:p-10">
@@ -124,10 +130,12 @@ export default function Cursos() {
                           className="block h-full"
                         >
                           {curso.coverImage && (
-                            <img
+                            <ResponsiveMedia
                               src={curso.coverImage}
                               alt={`Capa do curso ${curso.title}`}
-                              className="aspect-video w-full object-cover"
+                              ratio="card"
+                              fit="cover"
+                              className="aspect-[4/3] w-full"
                               loading="lazy"
                               decoding="async"
                             />
@@ -197,10 +205,12 @@ export default function Cursos() {
                         to={`/cursos/${curso.slug}`}
                         className="block h-full"
                       >
-                        <img
+                        <ResponsiveMedia
                           src={curso.cardImage}
                           alt={curso.imageAlt}
-                          className="aspect-video w-full object-cover"
+                          ratio="card"
+                          fit="cover"
+                          className="aspect-[4/3] w-full"
                           loading="lazy"
                           decoding="async"
                         />
