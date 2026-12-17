@@ -167,3 +167,7 @@ SEO_ORCHESTRATOR_P0.3.md
 src/candidato/
 # Artefatos internos retirados de public/ (nunca devem entrar no build)
 _internal/
+
+# Build checks locais e backup de dependencias.
+.s4-build-check/
+node_modules.broken-backup/
