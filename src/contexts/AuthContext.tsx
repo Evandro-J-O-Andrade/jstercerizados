@@ -85,6 +85,7 @@ interface AuthContextType {
     },
   ) => Promise<{ error?: string; status?: 'success' | 'email_pending' }>;
   resetPassword: (email: string) => Promise<{ error?: string }>;
+  resendSignupConfirmation: (email: string) => Promise<{ error?: string }>;
   updateProfile: (data: Partial<Person>) => Promise<{ error?: string }>;
   changePassword: (
     currentPassword: string,
@@ -201,6 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       explicitTenantId?: string | null,
     ): Promise<AuthDataLoadResult> => {
       const currentOperationId = ++loadOperationIdRef.current;
+      const hasExplicitTenantRequest = explicitTenantId !== undefined;
       const requestedTenantId =
         explicitTenantId === undefined
           ? readTenantSelection(authUserId)
@@ -262,26 +264,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .filter((id): id is string => Boolean(id)),
           ),
         );
-        const validatedTenantId =
-          requestedTenantId && tenantIds.includes(requestedTenantId)
-            ? requestedTenantId
-            : null;
-
-        if (requestedTenantId && !validatedTenantId) {
-          persistTenantSelection(authUserId, null);
-        }
-
         let tenantsData: { id: string; name: string }[] = [];
+        let activeTenantIds = tenantIds;
         if (tenantIds.length > 0) {
           const { data: tenantsResult, error: tenantsError } = await supabase
             .from('tenants')
-            .select('id, name')
+            .select('id, name, status')
             .in('id', tenantIds);
           if (tenantsError) throw tenantsError;
-          tenantsData = (tenantsResult || []) as {
+          activeTenantIds = (tenantsResult || [])
+            .filter(
+              (tenant: { id: string; status?: string }) =>
+                tenant.status === 'active' || tenant.status == null,
+            )
+            .map((tenant: { id: string }) => tenant.id);
+          tenantsData = (tenantsResult || []).map(
+            (tenant: { id: string; name: string }) => ({
+              id: tenant.id,
+              name: tenant.name,
+            }),
+          ) as {
             id: string;
             name: string;
           }[];
+        }
+
+        const autoSelectedTenantId =
+          !hasExplicitTenantRequest &&
+          !requestedTenantId &&
+          activeTenantIds.length === 1
+            ? activeTenantIds[0]
+            : null;
+        const validatedTenantId =
+          requestedTenantId && activeTenantIds.includes(requestedTenantId)
+            ? requestedTenantId
+            : autoSelectedTenantId;
+
+        if (
+          validatedTenantId &&
+          !hasExplicitTenantRequest &&
+          !requestedTenantId
+        ) {
+          persistTenantSelection(authUserId, validatedTenantId);
+        } else if (requestedTenantId && !validatedTenantId) {
+          persistTenantSelection(authUserId, null);
         }
 
         console.log('[AUTH:IDENTITY] tenants loaded', {
@@ -389,22 +415,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
 
         let permissionsData: Permission[] = [];
-        if (adminMaster) {
-          // admin_master global recebe TODAS as permissões do banco,
-          // não apenas aquelas vinculadas ao seu papel via role_permissions.
-          // Isso garante visibilidade completa do catálogo (26 células) e
-          // autoridade operacional efetiva para o ROOT.
-          const { data: perms, error: permissionsError } = await supabase
-            .from('permissions')
-            .select('*');
-          if (permissionsError) throw permissionsError;
-
-          const normalizedPermissions = (perms || [])
-            .map(normalizePermission)
-            .filter((p): p is Permission => p !== null);
-
-          permissionsData = normalizedPermissions;
-        } else if (validatedRoleIds.length > 0) {
+        if (validatedRoleIds.length > 0) {
           const { data: rolePerms, error: rolePermissionsError } =
             await supabase
               .from('role_permissions')
@@ -977,6 +988,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         provider,
         options: {
           redirectTo,
+          ...(provider === 'azure' ? { scopes: 'email' } : {}),
           queryParams: {
             prompt: 'select_account',
           },
@@ -1181,6 +1193,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user || !person) {
       return { error: 'Usuário não autenticado' };
     }
+    if (!currentTenantId) {
+      return { error: 'Nenhum tenant autorizado está selecionado.' };
+    }
 
     try {
       const acceptancePayload: Record<string, unknown> = {
@@ -1194,11 +1209,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         metadata: metadata || {},
       };
 
-      const { data: acceptanceData, error: acceptanceError } = await supabase
-        .from('legal_acceptances')
-        .insert(acceptancePayload)
-        .select('*')
-        .single();
+      const { data: existingAcceptance, error: existingAcceptanceError } =
+        await supabase
+          .from('legal_acceptances')
+          .select('*')
+          .eq('person_id', person.id)
+          .eq('tenant_id', currentTenantId)
+          .eq('document_type', documentType)
+          .eq('document_version', documentVersion)
+          .maybeSingle();
+
+      if (existingAcceptanceError) {
+        return { error: normalizeError(existingAcceptanceError).userMessage };
+      }
+
+      const { data: acceptanceData, error: acceptanceError } =
+        existingAcceptance
+          ? { data: existingAcceptance, error: null }
+          : await supabase
+              .from('legal_acceptances')
+              .insert(acceptancePayload)
+              .select('*')
+              .single();
 
       if (acceptanceError) {
         return { error: normalizeError(acceptanceError).userMessage };
@@ -1229,6 +1261,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             details: stateError.details,
             hint: stateError.hint,
           });
+          return {
+            error:
+              'O aceite foi registrado, mas não foi possível concluir o primeiro acesso. Tente novamente.',
+          };
         } else {
           setFirstLoginState({
             ...firstLoginState,
@@ -1588,6 +1624,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const resendSignupConfirmation = async (
+    email: string,
+  ): Promise<{ error?: string }> => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const genericError =
+      'Não foi possível solicitar o reenvio agora. Aguarde alguns minutos e tente novamente.';
+    if (!normalizedEmail) return { error: genericError };
+
+    const supabase = getSupabaseClient();
+    if (!supabase) return { error: 'Autenticação indisponível no momento.' };
+
+    try {
+      const redirectTo = `${import.meta.env?.VITE_SITE_URL || window.location.origin}/entrar/candidato`;
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: normalizedEmail,
+        options: { emailRedirectTo: redirectTo },
+      });
+      if (error) {
+        // Não expor se o e-mail existe, pertence a outra pessoa ou atingiu o
+        // limite do provedor. O cooldown da UI reduz novas tentativas.
+        console.warn('[AUTH:RESEND_CONFIRMATION] request rejected', {
+          code: (error as { code?: string }).code ?? null,
+          status: (error as { status?: number }).status ?? null,
+        });
+        return { error: genericError };
+      }
+      return {};
+    } catch (error) {
+      console.warn('[AUTH:RESEND_CONFIRMATION] request failed', {
+        name: error instanceof Error ? error.name : 'unknown',
+      });
+      return { error: genericError };
+    }
+  };
+
   const updateProfile = async (
     data: Partial<Person>,
   ): Promise<{ error?: string }> => {
@@ -1660,6 +1732,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginWithProvider,
         logout,
         register,
+        resendSignupConfirmation,
         resetPassword,
         updateProfile,
         changePassword,

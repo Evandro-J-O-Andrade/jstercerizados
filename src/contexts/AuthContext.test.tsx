@@ -14,6 +14,7 @@ const mockAuthGetSession = vi.fn(() =>
 const mockAuthOnAuthStateChange = vi.fn(() => ({
   data: { subscription: { unsubscribe: vi.fn() } },
 }));
+const mockAuthResend = vi.fn();
 
 const mockFrom = vi.fn(() => ({
   select: vi.fn().mockReturnThis(),
@@ -31,6 +32,7 @@ const mockSupabase = {
     signInWithPassword: vi.fn(),
     signInWithOAuth: vi.fn().mockResolvedValue({ error: null }),
     signOut: vi.fn(),
+    resend: mockAuthResend,
   },
   from: mockFrom,
 };
@@ -55,6 +57,23 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('AUTH-01: AuthContext', () => {
+  it('resends signup confirmation without creating a new identity', async () => {
+    mockAuthResend.mockResolvedValue({ error: null });
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await act(async () => {
+      await result.current.resendSignupConfirmation('  Candidato@Example.com ');
+    });
+
+    expect(mockAuthResend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: 'candidato@example.com',
+      options: {
+        emailRedirectTo: expect.stringContaining('/entrar/candidato'),
+      },
+    });
+  });
+
   it('preserves candidate signup intent for the Microsoft OAuth provider', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -69,6 +88,13 @@ describe('AUTH-01: AuthContext', () => {
     });
 
     expect(sessionStorage.getItem('jse.oauth.intent')).toBe('candidate-signup');
+    expect(mockSupabase.auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'azure',
+      options: expect.objectContaining({
+        scopes: 'email',
+        redirectTo: expect.stringContaining('/auth/callback'),
+      }),
+    });
   });
 
   it('starts with loading state', async () => {

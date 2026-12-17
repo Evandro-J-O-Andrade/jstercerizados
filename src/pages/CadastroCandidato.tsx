@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus, Briefcase, Eye, EyeOff } from 'lucide-react';
@@ -39,12 +39,17 @@ export default function CandidateRegister() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [pendingNotice, setPendingNotice] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
   const [socialSubmitting, setSocialSubmitting] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
   const submittedRef = useRef(false);
   const {
     register: registerUser,
+    resendSignupConfirmation,
     loginWithProvider,
     isAuthenticated,
   } = useAuth();
@@ -70,6 +75,14 @@ export default function CandidateRegister() {
     () => getPasswordStrengthText(passwordStrength),
     [passwordStrength],
   );
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return undefined;
+    const timer = window.setInterval(() => {
+      setResendCooldown((value) => Math.max(0, value - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   /** Exibe mensagem segura: reutiliza texto já normalizado pelo AuthContext quando aplicável. */
   const toSafeMessage = (err: unknown): string => {
@@ -102,6 +115,8 @@ export default function CandidateRegister() {
         }
       } else if (result.status === 'email_pending') {
         setPendingNotice(true);
+        setPendingEmail(data.email.trim().toLowerCase());
+        setResendStatus(null);
       } else {
         navigate('/dashboard/candidato');
       }
@@ -109,6 +124,22 @@ export default function CandidateRegister() {
       submittedRef.current = true;
       setError(toSafeMessage(err));
     }
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!pendingEmail || resendCooldown > 0 || resending) return;
+    setResending(true);
+    setResendStatus(null);
+    const result = await resendSignupConfirmation(pendingEmail);
+    if (result.error) {
+      setResendStatus(result.error);
+    } else {
+      setResendCooldown(60);
+      setResendStatus(
+        'Se houver um cadastro pendente para este endereço, um novo link foi solicitado. Verifique sua caixa de entrada e spam.',
+      );
+    }
+    setResending(false);
   };
 
   const handleSocialSignup = async (provider: 'google' | 'azure') => {
@@ -230,6 +261,26 @@ export default function CandidateRegister() {
                 >
                   Ir para o acesso
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => void handleResendConfirmation()}
+                  disabled={resending || resendCooldown > 0}
+                  className="text-primary hover:text-primary/80 mt-3 block font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {resending
+                    ? 'Solicitando novo link…'
+                    : resendCooldown > 0
+                      ? `Reenviar novamente em ${resendCooldown}s`
+                      : 'Reenviar link de verificação'}
+                </button>
+                {resendStatus && (
+                  <p
+                    role="status"
+                    className="text-muted-foreground mt-2 text-xs"
+                  >
+                    {resendStatus}
+                  </p>
+                )}
               </div>
             )}
             {error && (

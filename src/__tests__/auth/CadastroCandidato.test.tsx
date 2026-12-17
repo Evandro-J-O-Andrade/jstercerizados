@@ -32,6 +32,7 @@ const mockUseAuth = vi.mocked(useAuth);
 
 describe('CadastroCandidato — cadastro com Auth simulado', () => {
   const mockRegister = vi.fn();
+  const mockResendSignupConfirmation = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -43,6 +44,7 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
       login: vi.fn(),
       loginWithProvider: vi.fn(),
       resetPassword: vi.fn(),
+      resendSignupConfirmation: mockResendSignupConfirmation,
       updateProfile: vi.fn(),
       changePassword: vi.fn(),
       acceptTerms: vi.fn(),
@@ -71,6 +73,7 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
       isEmpresa: false,
     });
     mockRegister.mockResolvedValue({ status: 'success' });
+    mockResendSignupConfirmation.mockResolvedValue({});
   });
 
   it('passes signupContext: candidato to register()', async () => {
@@ -212,6 +215,14 @@ describe('CadastroCandidato — cadastro com Auth simulado', () => {
     expect(
       screen.getByRole('link', { name: /Ir para o acesso/i }),
     ).toHaveAttribute('href', '/entrar/candidato');
+    fireEvent.click(
+      screen.getByRole('button', { name: /Reenviar link de verificação/i }),
+    );
+    await waitFor(() => {
+      expect(mockResendSignupConfirmation).toHaveBeenCalledWith(
+        'joao@example.com',
+      );
+    });
   });
 
   it('shows error message when register returns error', async () => {

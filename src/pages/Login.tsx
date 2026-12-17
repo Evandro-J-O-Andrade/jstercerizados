@@ -57,6 +57,10 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [resendEmail, setResendEmail] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
   // Token retornado pelo Turnstile (ou null se dev/disabled). Por enquanto
   // exibimos o estado no botao; o backend (Edge Function) fara a
   // verificacao real antes de chamar signInWithPassword.
@@ -71,6 +75,7 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
     isLoading,
     authError,
     person,
+    resendSignupConfirmation,
   } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -105,6 +110,14 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
     turnstileRef.current?.reset();
   }, []);
 
+  useEffect(() => {
+    if (resendCooldown <= 0) return undefined;
+    const timer = window.setInterval(() => {
+      setResendCooldown((value) => Math.max(0, value - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
   /** Preserva mensagens já seguras (strings do AuthContext) e normaliza apenas erros brutos. */
   const toSafeMessage = (err: unknown): string => {
     if (typeof err === 'string' && err.trim()) return err;
@@ -124,6 +137,8 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
 
   const onSignIn = async (data: LoginFormData): Promise<void> => {
     setError('');
+    setResendEmail(data.email.trim().toLowerCase());
+    setResendStatus(null);
     setIsSubmitting(true);
     submittedRef.current = false;
 
@@ -149,6 +164,22 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!resendEmail || resendCooldown > 0 || resending) return;
+    setResending(true);
+    setResendStatus(null);
+    const result = await resendSignupConfirmation(resendEmail);
+    if (result.error) {
+      setResendStatus(result.error);
+    } else {
+      setResendCooldown(60);
+      setResendStatus(
+        'Se houver um cadastro pendente para este endereço, um novo link foi solicitado. Verifique sua caixa de entrada e spam.',
+      );
+    }
+    setResending(false);
   };
 
   const handleOAuth = useCallback(
@@ -454,6 +485,33 @@ export default function Login({ requestedContext = null }: LoginProps = {}) {
                         className="bg-destructive/10 text-destructive mb-4 rounded-xl p-4 text-sm"
                       >
                         {error}
+                      </div>
+                    )}
+                    {accessFlow === 'candidato' && /confirm/i.test(error) && (
+                      <div className="border-primary/20 bg-primary/5 mb-4 rounded-xl border p-4 text-sm">
+                        <p className="text-foreground font-medium">
+                          Seu e-mail ainda não foi confirmado?
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => void handleResendConfirmation()}
+                          disabled={resending || resendCooldown > 0}
+                          className="text-primary mt-2 font-medium disabled:opacity-50"
+                        >
+                          {resending
+                            ? 'Solicitando novo link…'
+                            : resendCooldown > 0
+                              ? `Reenviar novamente em ${resendCooldown}s`
+                              : 'Reenviar link de verificação'}
+                        </button>
+                        {resendStatus && (
+                          <p
+                            role="status"
+                            className="text-muted-foreground mt-2 text-xs"
+                          >
+                            {resendStatus}
+                          </p>
+                        )}
                       </div>
                     )}
 

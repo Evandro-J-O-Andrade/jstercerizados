@@ -40,6 +40,7 @@ function createAuthMock(
     logout: vi.fn(),
     register: vi.fn(),
     resetPassword: vi.fn(),
+    resendSignupConfirmation: vi.fn(),
     updateProfile: vi.fn(),
     changePassword: vi.fn(),
     acceptTerms: vi.fn(),
