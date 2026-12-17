@@ -1,104 +1,146 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <!-- Serviços publicados (tenant: js-empregos) -->
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/assessoria-rh</loc>
+    <loc>https://jsempregos.com.br/servicos/assessoria-rh/</loc>
+    <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/assessoria-rh.png</image:loc>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://jsempregos.com.br/servicos/avaliacao-perfil/</loc>
+    <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/avaliacao-perfil/avaliacao-perfil.jpg</image:loc>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://jsempregos.com.br/servicos/banco-de-talentos/</loc>
+    <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/banco-de-talentos/banco-de-talentos.jpg</image:loc>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://jsempregos.com.br/servicos/controle-acesso/</loc>
+    <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/controle-acesso/controle-de-acesso.jpg</image:loc>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://jsempregos.com.br/servicos/facilities/</loc>
+    <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/facilities/facilities-real.webp</image:loc>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://jsempregos.com.br/servicos/faxina-diarista/</loc>
     <lastmod>2026-09-02</lastmod>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/avaliacao-perfil</loc>
+    <loc>https://jsempregos.com.br/servicos/hunting/</loc>
+    <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/hunting/executive-search.jpg</image:loc>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://jsempregos.com.br/servicos/jardinagem/</loc>
+    <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/jardinagem/jardinagem-real.webp</image:loc>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://jsempregos.com.br/servicos/limpeza-de-fachada/</loc>
     <lastmod>2026-09-02</lastmod>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/banco-de-talentos</loc>
+    <loc>https://jsempregos.com.br/servicos/limpeza-de-vidros/</loc>
     <lastmod>2026-09-02</lastmod>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/controle-acesso</loc>
+    <loc>https://jsempregos.com.br/servicos/limpeza-pos-mudanca/</loc>
     <lastmod>2026-09-02</lastmod>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/facilities</loc>
+    <loc>https://jsempregos.com.br/servicos/limpeza-pos-obra/</loc>
     <lastmod>2026-09-02</lastmod>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/faxina-diarista</loc>
+    <loc>https://jsempregos.com.br/servicos/limpeza-pre-mudanca/</loc>
     <lastmod>2026-09-02</lastmod>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/hunting</loc>
+    <loc>https://jsempregos.com.br/servicos/mao-de-obra-efetiva/</loc>
     <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/mao-de-obra-efetiva/mao-de-obra-efetiva.jpg</image:loc>
+    </image:image>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/jardinagem</loc>
+    <loc>https://jsempregos.com.br/servicos/mao-de-obra-temporaria/</loc>
     <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/mao-de-obra-temporaria/mao-de-obra-temporaria.jpg</image:loc>
+    </image:image>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/limpeza-de-fachada</loc>
+    <loc>https://jsempregos.com.br/servicos/portaria/</loc>
     <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/portaria/recepcao-e-portaria.jpg</image:loc>
+    </image:image>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/limpeza-de-vidros</loc>
+    <loc>https://jsempregos.com.br/servicos/processo-de-rh/</loc>
     <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/solucao-rh.jfif</image:loc>
+    </image:image>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/limpeza-pos-mudanca</loc>
+    <loc>https://jsempregos.com.br/servicos/recrutamento-selecao/</loc>
     <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/recrutamento-selecao/recrutamento-alt.jfif</image:loc>
+    </image:image>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/limpeza-pos-obra</loc>
+    <loc>https://jsempregos.com.br/servicos/terceirizacao/</loc>
     <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/terceirizacao/terceirizacao-real.webp</image:loc>
+    </image:image>
   </url>
 
   <url>
-    <loc>https://jsempregos.com.br/servicos/limpeza-pre-mudanca</loc>
+    <loc>https://jsempregos.com.br/servicos/zeladoria-manutencao/</loc>
     <lastmod>2026-09-02</lastmod>
-  </url>
-
-  <url>
-    <loc>https://jsempregos.com.br/servicos/mao-de-obra-efetiva</loc>
-    <lastmod>2026-09-02</lastmod>
-  </url>
-
-  <url>
-    <loc>https://jsempregos.com.br/servicos/mao-de-obra-temporaria</loc>
-    <lastmod>2026-09-02</lastmod>
-  </url>
-
-  <url>
-    <loc>https://jsempregos.com.br/servicos/portaria</loc>
-    <lastmod>2026-09-02</lastmod>
-  </url>
-
-  <url>
-    <loc>https://jsempregos.com.br/servicos/processo-de-rh</loc>
-    <lastmod>2026-09-02</lastmod>
-  </url>
-
-  <url>
-    <loc>https://jsempregos.com.br/servicos/recrutamento-selecao</loc>
-    <lastmod>2026-09-02</lastmod>
-  </url>
-
-  <url>
-    <loc>https://jsempregos.com.br/servicos/terceirizacao</loc>
-    <lastmod>2026-09-02</lastmod>
-  </url>
-
-  <url>
-    <loc>https://jsempregos.com.br/servicos/zeladoria-manutencao</loc>
-    <lastmod>2026-09-02</lastmod>
+    <image:image>
+      <image:loc>https://jsempregos.com.br/images/servicos/zeladoria.svg</image:loc>
+    </image:image>
   </url>
 </urlset>

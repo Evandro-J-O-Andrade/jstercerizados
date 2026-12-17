@@ -4,6 +4,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildJobMeta } from '../src/seo/job-seo.mjs';
+import { normalizeLoc } from './generate-seo-files.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -131,7 +132,9 @@ function trimDesc(s, max = 160) {
   if (v.length <= max) return v;
   return v.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
 }
-function absUrl(p) { return SITE_URL + (p === '/' ? '/' : p); }
+// O sitemap é a fonte canônica de URLs públicas. Reutilizar o mesmo normalizador
+// evita que o cross-check trate `/rota` e `/rota/` como recursos diferentes.
+function absUrl(p) { return normalizeLoc(SITE_URL + (p === '/' ? '/' : p)); }
 function isAbsUrl(v) { return /^https?:\/\//i.test(String(v || '')); }
 /**
  * Assets reais possuem espaços no nome (ex.: "Abarca Moveis.jpg"). Um espaço
@@ -232,6 +235,45 @@ function buildServiceEntry(svc) {
   const image = toPublicImageUrl(svc.hero_image_url || svc.card_image_url || '/images/brand/og-image.jpg');
   return { kind: 'service', path: `/servicos/${svc.slug}`, name, title, description: desc, h1: name, intro: trimDesc(svc.short_description || svc.description || desc, 220), image, source: svc, lastmod: toDate(svc.published_at) };
 }
+// --- Regionais: mesma fonte do gerador — linhas `service_areas` PUBLICADAS
+// no CMS (serviço + município/UF aprovados pela J&S). company_locations é
+// endereço de empresa cliente e NUNCA fonte regional. Helpers espelhados de
+// generate-seo-files.mjs porque os scripts rodam isolados; slug em geo-slug.ts.
+const GEO_ACCENT_MAP = { á: 'a', à: 'a', ã: 'a', â: 'a', ä: 'a', é: 'e', è: 'e', ê: 'e', ë: 'e', í: 'i', ì: 'i', î: 'i', ï: 'i', ó: 'o', ò: 'o', õ: 'o', ô: 'o', ö: 'o', ú: 'u', ù: 'u', û: 'u', ü: 'u', ç: 'c', ñ: 'n' };
+function slugifyGeo(text) {
+  return String(text || '').split('').map((ch) => GEO_ACCENT_MAP[ch.toLowerCase()] || ch.toLowerCase()).join('').trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+}
+function parseServiceArea(row) {
+  if (!row || typeof row !== 'object') return null;
+  const serviceId = typeof row.service_id === 'string' ? row.service_id.trim() : '';
+  const city = typeof row.city === 'string' ? row.city.trim() : '';
+  const uf = typeof row.uf === 'string' ? row.uf.trim().toUpperCase() : '';
+  if (!serviceId || !city || !/^[A-Z]{2}$/.test(uf)) return null;
+  if (typeof row.status !== 'string' || row.status !== 'published') return null;
+  const municipioSlug = slugifyGeo(city);
+  if (!municipioSlug) return null;
+  return {
+    serviceId, city, uf, region: `${city}/${uf}`, slug: `${municipioSlug}-${uf.toLowerCase()}`, publishedAt: row.published_at || null,
+    headline: typeof row.headline === 'string' && row.headline.trim() ? row.headline.trim() : null,
+    description: typeof row.description === 'string' && row.description.trim() ? row.description.trim() : null,
+    seoTitle: typeof row.seo_title === 'string' && row.seo_title.trim() ? row.seo_title.trim() : null,
+    seoDescription: typeof row.seo_description === 'string' && row.seo_description.trim() ? row.seo_description.trim() : null,
+  };
+}
+function buildRegionalServiceEntry(svc, area) {
+  const base = buildServiceEntry(svc);
+  // Conteúdo regional do CMS quando publicado; sem ele, deriva do serviço —
+  // nunca inventar presença física nem LocalBusiness por município.
+  return {
+    ...base,
+    path: `/servicos/${svc.slug}/${area.slug}`,
+    name: `${base.name} em ${area.city}`,
+    title: area.seoTitle ? `${area.seoTitle} | ${BRAND}` : `${base.name} em ${area.region} | ${BRAND}`,
+    description: area.seoDescription ? trimDesc(area.seoDescription, 220) : base.description,
+    h1: area.headline || `${base.name} em ${area.region}`,
+    intro: trimDesc(area.description || `${base.name} para empresas em ${area.region}. ${base.intro}`, 220),
+  };
+}
 function buildBlogEntry(post) {
   const name = safeText(post.title);
   const title = `${safeText(post.seo_title) || name} | ${BRAND}`;
@@ -257,14 +299,37 @@ function buildLocalBlogEntry(article) {
     intro: trimDesc(article.excerpt || desc, 220),
     // Capa editorial do kit quando o tema tem arte; sem arte, mantém a imagem
     // institucional genérica (nunca aponta para arquivo inexistente).
+    // `image` (OG) pode ser a capa; a imagem VISÍVEL do corpo é a arte sem
+    // texto (`cardImage`), em paridade com o hero de BlogPost.tsx — título
+    // gravado na capa não deve aparecer sobre o H1.
     image: toPublicImageUrl(
       article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
+    ),
+    heroImage: toPublicImageUrl(
+      article.cardImage || article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
     ),
     // `localArticle` mantém os campos do JSON separados do formato do Supabase:
     // as datas já são 'YYYY-MM-DD' e não devem ser reinterpretadas por fuso.
     source: { localArticle: article },
     lastmod: article.lastmod,
     wordCount: countWords(article.blocks),
+  };
+}
+
+function buildCourseEntry(course) {
+  const name = safeText(course.title);
+  const desc = trimDesc(course.summary || name);
+  return {
+    kind: 'course',
+    path: `/cursos/${course.slug}`,
+    name,
+    title: `${name} | ${BRAND}`,
+    description: desc,
+    h1: name,
+    intro: trimDesc(course.summary || desc, 220),
+    image: toPublicImageUrl('/images/brand/og-image.jpg'),
+    source: course,
+    // Sem data na allow-list pública de `courses`: lastmod omitido.
   };
 }
 
@@ -339,6 +404,7 @@ function breadcrumbs(entry) {
   if (entry.kind === 'job') items.push({ name: 'Vagas', item: absUrl('/vagas') });
   if (entry.kind === 'service') items.push({ name: 'Serviços', item: absUrl('/servicos') });
   if (entry.kind === 'blog') items.push({ name: 'Blog', item: absUrl('/blog') });
+  if (entry.kind === 'course') items.push({ name: 'Cursos', item: absUrl('/cursos') });
   if (entry.path !== '/') items.push({ name: entry.name, item: absUrl(entry.path) });
   return { '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.item })) };
 }
@@ -489,17 +555,18 @@ function readCursoConceitos() {
   return cursoConceitosCache;
 }
 
-function renderBody(entry, allServices, allJobs, allBlogPosts) {
+export function renderBody(entry, allServices, allJobs, allBlogPosts) {
   const h = escHtml; const t = (v) => h(safeText(v));
   let nav = `<nav aria-label="Navegação"><a href="/">Início</a>`;
   if (entry.kind === 'job') nav += ` / <a href="/vagas">Vagas</a>`;
   if (entry.kind === 'service') nav += ` / <a href="/servicos">Serviços</a>`;
   if (entry.kind === 'blog') nav += ` / <a href="/blog">Blog</a>`;
+  if (entry.kind === 'course') nav += ` / <a href="/cursos">Cursos</a>`;
   if (entry.path !== '/') nav += ` / <span>${t(entry.name)}</span>`;
   nav += `</nav>`;
 
   let inner = `${nav}<article>`;
-  if (entry.kind === 'blog' && entry.image) inner += `<figure><img src="${h(entry.image)}" alt="${t(entry.name)}" loading="eager" style="max-width:100%;height:auto" /></figure>`;
+  if (entry.kind === 'blog' && (entry.heroImage || entry.image)) inner += `<figure><img src="${h(entry.heroImage || entry.image)}" alt="${t(entry.name)}" loading="eager" style="max-width:100%;height:auto" /></figure>`;
   inner += `<h1>${t(entry.h1 || entry.name)}</h1><p>${t(entry.intro || entry.description)}</p>`;
 
   if (entry.kind === 'job') {
@@ -554,6 +621,10 @@ function renderBody(entry, allServices, allJobs, allBlogPosts) {
       if (safeText(p.excerpt) && safeText(p.excerpt) !== safeText(p.content)) inner += `<section><h2>Resumo</h2><p>${t(p.excerpt)}</p></section>`;
       inner += `<p><a href="/blog">Voltar ao blog</a> · <a href="/contato">Contato</a></p>`;
     }
+  } else if (entry.kind === 'course') {
+    const c = entry.source || {};
+    if (safeText(c.summary)) inner += `<section><h2>Sobre o curso</h2><p>${t(c.summary)}</p></section>`;
+    inner += `<p><a href="/cursos">Todos os cursos</a> · <a href="/contato">Falar com a J&amp;S</a> · <a href="/vagas">Vagas abertas</a></p>`;
   } else if (entry.path === '/vagas') {
     inner += `<section><h2>Oportunidades publicadas</h2><ul>${allJobs.slice(0, 80).map(j => `<li><a href="/vagas/${h(j.slug)}">${t(j.title)}</a></li>`).join('')}</ul></section>`;
   } else if (entry.path === '/servicos') {
@@ -602,6 +673,28 @@ function renderBody(entry, allServices, allJobs, allBlogPosts) {
       inner += `<section><h2>Em preparação</h2><p>Temas em desenvolvimento editorial. As páginas existem para apresentar o conteúdo previsto e não representam turma aberta, matrícula ou certificação.</p><ul>${conceitos.map(c => `<li><a href="/cursos/${h(c.slug)}">${t(c.title)}</a> — ${t(c.summary)}</li>`).join('')}</ul></section>`;
     }
     inner += `<p><a href="/vagas">Vagas abertas</a> · <a href="/contato">Falar com a J&amp;S</a></p>`;
+  } else if (entry.path === '/sobre') {
+    const placeMapsUrl = 'https://www.google.com/maps?cid=1433346103258921310';
+    inner += `<section><h2>Quem Somos</h2><p>A J&amp;S Empregos LTDA conecta empresas e profissionais, oferecendo recrutamento, seleção, mão de obra temporária e efetiva e serviços de facilities, com atendimento próximo, responsabilidade, transparência e acompanhamento.</p></section>`;
+    inner += `<section><h2>Palavra do CEO</h2><figure><img src="/images/sobre/ceo.png" alt="José — CEO" loading="lazy" decoding="async" /></figure><p><strong>José</strong> — CEO — J&amp;S Empregos LTDA</p><blockquote><p>Com a implementação de uma metodologia de trabalho, inovação tecnológica, software em gestão, treinamento e desenvolvimento dos colaboradores, recrutamento e seleção assertivos, a J&amp;S Empregos LTDA é capaz de proporcionar um serviço de Facilities que oferece boas práticas aos nossos clientes.</p></blockquote></section>`;
+    inner += `<section><h2>Como Trabalhamos</h2><ol><li>Entendimento das necessidades</li><li>Divulgação das oportunidades</li><li>Triagem de currículos</li><li>Entrevistas e avaliações</li><li>Apresentação dos profissionais</li><li>Acompanhamento do processo</li></ol><p><a href="/servicos">Serviços para empresas</a> · <a href="/vagas">Vagas abertas</a> · <a href="/contato">Contato</a></p></section>`;
+    inner += `<section><h2>Cobertura Regional</h2><p>Sede em Poá/SP. Atendemos empresas e candidatos na região conforme as áreas de atendimento aprovadas e publicadas pela J&amp;S Empregos LTDA. Consulte a disponibilidade do serviço desejado para o seu município.</p><p><a href="/contato">Consultar disponibilidade</a> · <a href="/servicos">Ver serviços</a></p></section>`;
+    inner += `<section aria-labelledby="google-reputation-title" class="py-12">
+      <div class="mx-auto max-w-4xl px-4">
+        <div class="card-base rounded-3xl p-8 text-center">
+          <h2 id="google-reputation-title" class="text-foreground mb-3 text-2xl font-bold">Sua opinião é importante para nós</h2>
+          <p class="text-foreground mb-4"><strong>J&amp;S Empregos LTDA</strong></p>
+          <p class="text-muted-foreground mb-4">Sua experiência nos ajuda a melhorar nossos serviços de recrutamento, seleção e terceirização.</p>
+          <p class="text-muted-foreground mb-6">Se você já foi atendido pela J&amp;S, compartilhe sua experiência em nosso perfil oficial no Google.</p>
+          <div class="flex flex-wrap justify-center gap-4">
+            <a href="${placeMapsUrl}" target="_blank" rel="noopener noreferrer" class="bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-xl px-6 py-3 font-medium">Avalie-nos no Google</a>
+            <a href="${placeMapsUrl}" target="_blank" rel="noopener noreferrer" class="border-border text-foreground inline-flex items-center gap-2 rounded-xl border px-6 py-3 font-medium">Ver avaliações no Google</a>
+            <a href="${placeMapsUrl}" target="_blank" rel="noopener noreferrer" class="border-border text-foreground inline-flex items-center gap-2 rounded-xl border px-6 py-3 font-medium">Ver no Google Maps</a>
+          </div>
+          <p class="text-muted-foreground mt-4 text-xs">Os botões abrem a ficha pública da empresa no Google Maps. Nela, selecione “Avaliar” para escrever ou “Avaliações” para ler. Nenhuma nota é exibida sem fonte oficial.</p>
+        </div>
+      </div>
+    </section>`;
   } else if (entry.path === '/') {
     inner += `<section><h2>Vagas em destaque</h2><ul>${allJobs.slice(0, 10).map(j => `<li><a href="/vagas/${h(j.slug)}">${t(j.title)}</a></li>`).join('')}</ul><p><a href="/vagas">Ver todas as vagas</a></p></section>`;
     inner += `<section><h2>Serviços</h2><ul>${allServices.slice(0, 10).map(s => `<li><a href="/servicos/${h(s.slug)}">${t(s.name)}</a></li>`).join('')}</ul><p><a href="/servicos">Ver todos os serviços</a></p></section>`;
@@ -613,7 +706,7 @@ function renderBody(entry, allServices, allJobs, allBlogPosts) {
   return `<main id="seo-prerendered" data-prerendered="true" lang="pt-BR" style="max-width:1100px;margin:0 auto;padding:2rem 1rem;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6">${inner}</main>`;
 }
 
-function injectHtml(template, entry, allServices, allJobs, allBlogPosts) {
+export function injectHtml(template, entry, allServices, allJobs, allBlogPosts) {
   const url = absUrl(entry.path); const title = escHtml(entry.title); const desc = escHtml(entry.description);
   const image = toPublicImageUrl(entry.image);
   const ogType = (entry.kind === 'job' || entry.kind === 'blog') ? 'article' : 'website';
@@ -694,6 +787,10 @@ function injectHtml(template, entry, allServices, allJobs, allBlogPosts) {
   html = html.replace(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '');
   html = html.replace(/<style\b[^>]*data-prerender-critical=["']1["'][^>]*>[\s\S]*?<\/style>/gi, '');
   html = html.replace(/<script\b[^>]*data-prerender-bootstrap=["']1["'][^>]*>[\s\S]*?<\/script>/gi, '');
+  // O template base possui um fallback institucional genérico dentro de
+  // <noscript>. Em uma rota pré-renderizada ele duplicaria o H1 e o conteúdo
+  // específico da página. O noscript do GTM não contém H1 e permanece intacto.
+  html = html.replace(/<noscript>\s*<h1>[\s\S]*?<\/noscript>/gi, '');
   html = html.replace('</head>', `    ${head}\n    ${bootstrapScript}\n    ${criticalCss}\n  </head>`);
   const body = renderBody(entry, allServices, allJobs, allBlogPosts);
   // Normaliza o template: substitui qualquer conteudo anterior em #root (vazio ou
@@ -740,13 +837,24 @@ async function main() {
   // `public_services_v1` não expõe updated_at (coluna inexistente na view);
   // o lastmod vem de published_at, que é o campo real de publicação.
   // `public_services_v1` não expõe updated_at; usar published_at para lastmod.
-  const services = await fetchAll(supabase, 'public_services_v1', 'slug,name,short_description,description,seo_title,seo_description,hero_image_url,card_image_url,published_at,status,benefits', q => q.order('slug', { ascending: true }));
+  const services = await fetchAll(supabase, 'public_services_v1', 'id,slug,name,short_description,description,seo_title,seo_description,hero_image_url,card_image_url,published_at,status,benefits', q => q.order('slug', { ascending: true }));
   let blogPosts = [];
   try {
     // Colunas reais de blog_posts: não existem author_name, category nem tags.
     blogPosts = await fetchAll(supabase, 'blog_posts', 'slug,title,excerpt,content,cover_image_url,seo_title,seo_description,published_at,updated_at,created_at,status,tenant_id', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
   } catch (e) {
     console.warn('[prerender] blog_posts indisponível, seguindo sem blog dinâmico:', e.message);
+  }
+  let publishedCourses = [];
+  try {
+    // Mesma allow-list/filtro do cliente e do gerador de sitemap. Sem o
+    // contrato público aprovado, a consulta falha e zero cursos entram —
+    // conceitos editoriais (noindex) nunca viram entrada indexável.
+    const { data, error } = await supabase.rpc('list_public_courses');
+    if (error) throw error;
+    publishedCourses = (data || []).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''))).slice(0, 200);
+  } catch (e) {
+    console.warn('[prerender] courses indisponível, seguindo sem cursos publicados:', e.message);
   }
 
   const now = new Date();
@@ -766,14 +874,51 @@ async function main() {
     ...remoteBlogPosts.filter((p) => validSlug(p.slug) && String(p.status || 'published') === 'published'),
   ];
 
+  // Cobertura regional aprovada (mesma fonte do gerador). Única exceção
+  // tolerada: tabela ainda não aplicada no ambiente (PGRST205) => zero
+  // regional + warning alto, idêntico ao gerador (build não quebra antes da
+  // migration, mas nada regional é publicado). Qualquer outro erro lança.
+  let areaRows = [];
+  try {
+    areaRows = await fetchAll(supabase, 'service_areas', 'id,tenant_id,service_id,city,uf,status,published_at,headline,description,seo_title,seo_description', q => q.eq('status', 'published').eq('tenant_id', tenantId));
+  } catch (e) {
+    const msg = String(e?.message || e);
+    const tableMissing = msg.includes('service_areas') && (msg.includes('PGRST205') || msg.includes('find the table') || msg.includes('does not exist') || msg.includes('42P01'));
+    if (!tableMissing) throw e;
+    console.warn(`[prerender] AVISO: service_areas ausente neste ambiente (${msg.slice(0, 120)}); zero páginas regionais geradas.`);
+  }
+  const regionalAreas = (() => {
+    const seen = new Set(); const out = [];
+    for (const row of areaRows) {
+      const area = parseServiceArea(row);
+      if (!area) continue;
+      const key = `${area.serviceId}|${area.slug}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(area);
+    }
+    return out.sort((a, b) => `${a.serviceId}|${a.slug}`.localeCompare(`${b.serviceId}|${b.slug}`));
+  })();
+
   const staticEntries = buildStaticEntries();
   const jobEntries = eligibleJobs.map(buildJobEntry);
   const serviceEntries = eligibleServices.map(buildServiceEntry);
+  const eligibleById = new Map(eligibleServices.map((svc) => [svc.id, svc]));
+  // Mesma elegibilidade do gerador: publicada + serviço publicado + conteúdo.
+  const regionalEntries = regionalAreas.flatMap((area) => {
+    if (typeof area.description !== 'string' || !area.description.trim()) return [];
+    const svc = eligibleById.get(area.serviceId);
+    return svc ? [buildRegionalServiceEntry(svc, area)] : [];
+  });
   const blogEntries = [
     ...localBlogPosts.map(buildLocalBlogEntry),
     ...remoteBlogPosts.filter((p) => validSlug(p.slug)).map(buildBlogEntry),
   ];
-  const allEntries = [...staticEntries, ...jobEntries, ...serviceEntries, ...blogEntries];
+  const conceitoSlugs = new Set(readCursoConceitos().map((c) => c.slug));
+  const courseEntries = (publishedCourses || [])
+    .filter((c) => validSlug(c.slug) && safeText(c.title) && !conceitoSlugs.has(String(c.slug).trim()))
+    .map(buildCourseEntry);
+  const allEntries = [...staticEntries, ...jobEntries, ...serviceEntries, ...regionalEntries, ...blogEntries, ...courseEntries];
 
   const seen = new Set();
   for (const e of allEntries) { if (seen.has(e.path)) throw new Error(`Duplicata: ${e.path}`); seen.add(e.path); }
@@ -794,6 +939,9 @@ async function main() {
     'sitemap-vagas.xml',
     'sitemap-servicos.xml',
     'sitemap-blog.xml',
+    'sitemap-cursos.xml',
+    'sitemap-regional.xml',
+    'seo-inventory.csv',
     'sitemap-index.xml',
     'sitemap.xml',
     'robots.txt',
@@ -816,13 +964,17 @@ async function main() {
     const p = path.join(DIST, 'sitemap-blog.xml');
     try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch { /* ignore */ }
   }
+  if (!seoPublicados.has('sitemap-cursos.xml')) {
+    const p = path.join(DIST, 'sitemap-cursos.xml');
+    try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch { /* ignore */ }
+  }
 
   // Cruzamento A (elegíveis), B (sitemaps realmente publicados), C (prerenderizados)
   const setA = new Set(allEntries.map(e => absUrl(e.path)));
   // B vem dos arquivos publicados — não de uma lista recalculada aqui. É o que
   // garante que o cruzamento compare o sitemap real com os elegíveis e o HTML.
   const urlsB = new Set();
-  for (const nome of ['sitemap-pages.xml', 'sitemap-vagas.xml', 'sitemap-servicos.xml', 'sitemap-blog.xml', 'sitemap-paginas.xml']) {
+  for (const nome of ['sitemap-pages.xml', 'sitemap-vagas.xml', 'sitemap-servicos.xml', 'sitemap-blog.xml', 'sitemap-cursos.xml', 'sitemap-regional.xml', 'sitemap-paginas.xml']) {
     const p = path.join(PUBLIC_DIR, nome);
     if (!fs.existsSync(p)) continue;
     for (const m of fs.readFileSync(p, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) urlsB.add(m[1]);
@@ -848,7 +1000,7 @@ async function main() {
 
   const report = {
     generatedAt: new Date().toISOString(),
-    counts: { static: staticEntries.length, jobs: jobEntries.length, services: serviceEntries.length, blog: blogEntries.length, total: allEntries.length },
+    counts: { static: staticEntries.length, jobs: jobEntries.length, services: serviceEntries.length, regional: regionalEntries.length, blog: blogEntries.length, total: allEntries.length },
     required: Object.fromEntries(requiredPaths.map(p => [p, setA.has(absUrl(p))])),
     crossCheck: { eligibleA: setA.size, sitemapB: urlsB.size, prerenderedC: setC.size, missingInSitemap: missingInB, orphanInSitemap: orphanInB, missingInPrerender: missingInC },
     seoIssues,
@@ -860,6 +1012,8 @@ async function main() {
   if (missingInB.length || orphanInB.length) throw new Error(`Divergência sitemap vs elegíveis: faltantes=${missingInB.length} órfãos=${orphanInB.length}`);
 }
 
-main().catch(e => { console.error('PRERENDER FALHOU:', e.message); process.exit(1); });
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch(e => { console.error('PRERENDER FALHOU:', e.message); process.exit(1); });
+}
 
 

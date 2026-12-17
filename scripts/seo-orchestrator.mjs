@@ -59,8 +59,17 @@ function readJsonSafe(file) {
 
 function extractLocs(xml) { return [...String(xml || '').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]); }
 
+// Sitemaps use a trailing slash for directory routes while the prerender
+// inventory indexes `dist/<route>/index.html` without one. Compare canonical
+// resources without changing the URLs emitted to users or crawlers.
+function comparableUrl(url) {
+  const value = String(url || '');
+  if (!value) return value;
+  return value.replace(/\/+$/, '');
+}
+
 async function snapshotSeoFiles(where, label) {
-  const files = ['sitemap.xml','sitemap-pages.xml','sitemap-vagas.xml','sitemap-servicos.xml','sitemap-blog.xml','sitemap-index.xml','sitemap-paginas.xml','robots.txt'];
+  const files = ['sitemap.xml','sitemap-pages.xml','sitemap-vagas.xml','sitemap-servicos.xml','sitemap-blog.xml','sitemap-regional.xml','seo-inventory.csv','sitemap-index.xml','sitemap-paginas.xml','robots.txt'];
   const snap = { label, where, files: {} };
   for (const f of files) {
     const p = path.join(where, f);
@@ -89,6 +98,7 @@ function validateSitemaps(snap) {
     ...(snap.files['sitemap-vagas.xml']?.locs || []),
     ...(snap.files['sitemap-servicos.xml']?.locs || []),
     ...(snap.files['sitemap-blog.xml']?.locs || []),
+    ...(snap.files['sitemap-regional.xml']?.locs || []),
   ];
   const seen = new Set(); const dups = [];
   for (const u of urls) { if (seen.has(u)) dups.push(u); seen.add(u); }
@@ -234,7 +244,7 @@ async function main() {
       if (distHtml.issues.length) report.errors.push(...distHtml.issues);
 
       // Paridade sitemap (public) x prerender/dist
-      const sitemapUrls = new Set(smVal.urls);
+      const sitemapUrls = new Set(smVal.urls.map(comparableUrl));
       if (prer?.crossCheck) {
         for (const u of (prer.crossCheck.missingInSitemap || [])) report.errors.push(`Sitemap sem URL elegível: ${u}`);
         for (const u of (prer.crossCheck.orphanInSitemap || [])) report.errors.push(`Sitemap com órfã: ${u}`);
@@ -243,7 +253,7 @@ async function main() {
         report.errors.push('Relatório de prerender ausente; não é possível confirmar cobertura/prerender.');
       }
       // Garantir que dist contenha HTML para cada URL do sitemap
-      const distHtmlSet = new Set((distHtml.urls || []));
+      const distHtmlSet = new Set((distHtml.urls || []).map(comparableUrl));
       for (const u of sitemapUrls) {
         if (distHtmlSet.size && !distHtmlSet.has(u)) report.errors.push(`dist sem HTML prerenderizado para URL do sitemap: ${u}`);
       }

@@ -51,6 +51,43 @@ function loadLocalBlogArticles() {
   return parsed;
 }
 
+/**
+ * Slugs dos conceitos editoriais de curso (páginas `noindex` de preview).
+ * Um curso publicado com o mesmo slug não pode entrar no sitemap pela URL
+ * do conceito: a exclusão mantém uma única fonte por URL.
+ */
+function loadCourseConceitoSlugs() {
+  const p = path.join(process.cwd(), 'src', 'content', 'cursos-conceitos.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(
+      parsed
+        .map((item) => (typeof item?.slug === 'string' ? item.slug.trim() : ''))
+        .filter((slug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Cursos efetivamente publicados (mesma allow-list do cliente:
+ * `slug,title,summary` + `status = 'published'`). Conceitos editoriais
+ * nunca entram aqui — não são oferta publicada.
+ */
+async function fetchPublishedCourses(supabase) {
+  const { data, error } = await supabase.rpc('list_public_courses');
+  if (error) throw error;
+  return (data || []).filter(
+    (r) =>
+      typeof r.slug === 'string' &&
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.slug.trim()) &&
+      typeof r.title === 'string' &&
+      r.title.trim().length > 0,
+  );
+}
+
 function loadDotEnv(file) {
   const p = path.join(process.cwd(), file);
   if (!fs.existsSync(p)) return;
@@ -70,6 +107,23 @@ loadDotEnv('.env.local');
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '';
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '';
+
+/**
+ * A configured Supabase source is authoritative for dynamic SEO URLs. If that
+ * source is temporarily unreachable, stop before writing reduced sitemaps over
+ * the last known artifacts. Static-only generation remains allowed when no
+ * Supabase configuration exists at all.
+ */
+export function shouldAbortGeneratedSeoWrite({
+  hasSupabaseConfig,
+  dynamicFetchFailures,
+}) {
+  return Boolean(
+    hasSupabaseConfig &&
+      Array.isArray(dynamicFetchFailures) &&
+      dynamicFetchFailures.length > 0,
+  );
+}
 
 function toDate(v) {
   if (!v) return null;
@@ -93,7 +147,11 @@ function normalizeLoc(loc) {
     if (u.protocol !== 'https:') throw new Error('URL não-HTTPS');
     u.hash = '';
     let p = u.pathname || '/';
-    if (p !== '/' && p.endsWith('/')) p = p.slice(0, -1);
+    // HTML routes follow the public server's trailing-slash policy. Static
+    // files (XML, TXT, assets, APIs) keep their exact file path.
+    const lastSegment = p.split('/').pop() || '';
+    const isStaticFile = /\.[a-z0-9]+$/i.test(lastSegment);
+    if (!isStaticFile && p !== '/') p = `${p.replace(/\/+$/, '')}/`;
     u.pathname = p;
     return u.toString();
   } catch {
@@ -101,17 +159,51 @@ function normalizeLoc(loc) {
   }
 }
 
-function urlEntry(loc, lastmod) {
+function encodeAssetPath(p) {
+  return String(p).split('/').map((seg) => {
+    try { return encodeURIComponent(decodeURIComponent(seg)); }
+    catch { return encodeURIComponent(seg); }
+  }).join('/');
+}
+
+/**
+ * Resolve uma imagem editorial real para URL absoluta HTTPS do sitemap
+ * de imagens. Caminhos locais só entram se o arquivo existir em
+ * `public/` (fail-closed: nada de placeholder nem og-image genérica
+ * repetida em todas as páginas). URLs remotas HTTPS (Storage público)
+ * são aceitas como estão, com espaços codificados pelo parser de URL.
+ */
+function toSitemapImageUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const v = value.trim();
+  if (/^https:\/\//i.test(v)) {
+    try { return new URL(v).toString(); } catch { return null; }
+  }
+  if (v.startsWith('/')) {
+    const localPath = path.join(OUT_DIR, decodeURIComponent(v));
+    if (!fs.existsSync(localPath)) return null;
+    return `${SITE_URL}${encodeAssetPath(v)}`;
+  }
+  return null;
+}
+
+function urlEntry(loc, lastmod, images) {
   const canonical = normalizeLoc(loc);
   const lines = ['  <url>', `    <loc>${esc(canonical)}</loc>`];
   if (lastmod) lines.push(`    <lastmod>${lastmod}</lastmod>`);
+  const imageList = (Array.isArray(images) ? images : images ? [images] : [])
+    .map(toSitemapImageUrl)
+    .filter(Boolean);
+  for (const imageUrl of [...new Set(imageList)]) {
+    lines.push('    <image:image>', `      <image:loc>${esc(imageUrl)}</image:loc>`, '    </image:image>');
+  }
   lines.push('  </url>');
   return lines.join('\n');
 }
 
 function wrapUrlset(entries, comment) {
   const body = entries.length ? `\n${entries.join('\n\n')}\n` : '\n';
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${comment ? `  <!-- ${comment} -->\n` : ''}${body}</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${comment ? `  <!-- ${comment} -->\n` : ''}${body}</urlset>\n`;
 }
 
 function wrapIndex(items) {
@@ -147,8 +239,28 @@ function chunkEntries(entries) {
   return chunks;
 }
 
+/**
+ * Arte promocional com texto (cartaz/banner do anunciante) nunca é
+ * fotografia editorial: mesma regra do prerender
+ * (`isSourceArtMetadata`) e do cliente (`src/utils/job-media.ts`).
+ * Espelhado aqui porque os scripts rodam isolados.
+ */
+function isSourceArtMetadata(metadata) {
+  if (!metadata || typeof metadata !== 'object') return false;
+  if (metadata.image_contains_text === true) return true;
+  const kinds = new Set(['poster', 'ad_art', 'banner_art', 'cartaz']);
+  const origins = new Set(['banner_fornecido_pelo_proprietario', 'cartaz_anunciante']);
+  const kind = typeof metadata.image_kind === 'string' ? metadata.image_kind.toLowerCase() : '';
+  const origin = typeof metadata.source === 'string' ? metadata.source.toLowerCase() : '';
+  const purpose = typeof metadata.media_purpose === 'string' ? metadata.media_purpose.toLowerCase() : '';
+  return kinds.has(kind) || origins.has(origin) || kinds.has(purpose);
+}
+const JOB_SOCIAL_IMAGE = {
+  'auxiliar-de-laminacao-poa-2026-11': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
+};
+
 async function fetchPublishedJobs(supabase, tenantId) {
-  const select = 'slug,published_at,updated_at,created_at,expires_at,status';
+  const select = 'slug,published_at,updated_at,created_at,expires_at,status,metadata';
   let q = supabase.from('jobs').select(select).eq('status', 'published').not('slug', 'is', null);
   if (tenantId) q = q.eq('tenant_id', tenantId);
   const { data, error } = await q;
@@ -160,11 +272,150 @@ async function fetchPublishedJobs(supabase, tenantId) {
 }
 
 async function fetchPublishedServices(supabase) {
-  const { data, error } = await supabase.from('public_services_v1').select('slug,published_at,status');
+  const { data, error } = await supabase.from('public_services_v1').select('id,slug,published_at,status,hero_image_url,card_image_url');
   if (error) throw error;
   return (data || [])
     .filter(r => typeof r.slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.slug.trim()))
     .filter(r => !r.status || String(r.status) === 'published');
+}
+
+// Slug de município/UF — mesma regra de src/utils/geo-slug.ts
+// (generateServiceRegionalSlug): remove acentos, minúsculas, hífens simples.
+const GEO_ACCENT_MAP = { á: 'a', à: 'a', ã: 'a', â: 'a', ä: 'a', é: 'e', è: 'e', ê: 'e', ë: 'e', í: 'i', ì: 'i', î: 'i', ï: 'i', ó: 'o', ò: 'o', õ: 'o', ô: 'o', ö: 'o', ú: 'u', ù: 'u', û: 'u', ü: 'u', ç: 'c', ñ: 'n' };
+function slugifyGeo(text) {
+  return String(text || '')
+    .split('')
+    .map((ch) => GEO_ACCENT_MAP[ch.toLowerCase()] || ch.toLowerCase())
+    .join('')
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/**
+ * Cobertura regional APROVADA da J&S a partir de `service_areas` publicadas.
+ *
+ * ATENÇÃO (correção 12/12/2026): `company_locations` NÃO é fonte regional —
+ * são endereços de empresas clientes (4 company_id distintos, 20×4=80
+ * combinações técnicas sem valor comercial). Fonte válida é exclusivamente
+ * a linha `service_areas` publicada no CMS ligando UM serviço publicado a
+ * UM município/UF atendido. Sem service_id ou sem city/UF válidos: null —
+ * nunca inferir cobertura.
+ */
+function parseServiceArea(row) {
+  if (!row || typeof row !== 'object') return null;
+  const serviceId = typeof row.service_id === 'string' ? row.service_id.trim() : '';
+  const city = typeof row.city === 'string' ? row.city.trim() : '';
+  const uf = typeof row.uf === 'string' ? row.uf.trim().toUpperCase() : '';
+  if (!serviceId || !city || !/^[A-Z]{2}$/.test(uf)) return null;
+  if (typeof row.status !== 'string' || row.status !== 'published') return null;
+  const municipioSlug = slugifyGeo(city);
+  if (!municipioSlug) return null;
+  return {
+    serviceId,
+    city,
+    uf,
+    region: `${city}/${uf}`,
+    slug: `${municipioSlug}-${uf.toLowerCase()}`,
+    publishedAt: row.published_at || null,
+    headline: typeof row.headline === 'string' && row.headline.trim() ? row.headline.trim() : null,
+    description: typeof row.description === 'string' && row.description.trim() ? row.description.trim() : null,
+  };
+}
+
+async function fetchPublishedServiceAreas(supabase, tenantId) {
+  const { data, error } = await supabase
+    .from('service_areas')
+    .select('id,tenant_id,service_id,city,uf,status,published_at,headline,description')
+    .eq('tenant_id', tenantId)
+    .eq('status', 'published');
+  if (error) throw error;
+  const seen = new Set();
+  const areas = [];
+  for (const row of data || []) {
+    const area = parseServiceArea(row);
+    if (!area) continue;
+    const key = `${area.serviceId}|${area.slug}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    areas.push(area);
+  }
+  return areas.sort((a, b) => `${a.serviceId}|${a.slug}`.localeCompare(`${b.serviceId}|${b.slug}`));
+}
+
+/**
+ * Páginas regionais reais: UMA URL por linha `service_areas` publicada cujo
+ * serviço também está publicado — nunca produto cartesiano. A rota
+ * /servicos/:slug/:municipio já existe no app (ServicoRegional) e resolve o
+ * serviço pelo slug na mesma view pública.
+ */
+function buildRegionalItems(services, areas) {
+  const items = [];
+  const publishedById = new Map();
+  for (const svc of services || []) {
+    if (!svc || typeof svc.id !== 'string' || !svc.id) continue;
+    // Defesa em profundidade: a lista já vem filtrada de
+    // fetchPublishedServices, mas um rascunho nunca gera regional.
+    if (svc.status && String(svc.status) !== 'published') continue;
+    if (typeof svc.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(svc.slug.trim())) continue;
+    publishedById.set(svc.id, svc);
+  }
+  for (const area of areas || []) {
+    if (!area || typeof area.serviceId !== 'string' || typeof area.slug !== 'string' || !area.slug) continue;
+    // Elegibilidade editorial: título+cidade sem conteúdo regional próprio
+    // não gera página indexável. A exclusão é contada como warning no main.
+    if (typeof area.description !== 'string' || !area.description.trim()) continue;
+    const svc = publishedById.get(area.serviceId);
+    if (!svc) continue;
+    items.push({
+      path: `/servicos/${svc.slug.trim()}/${area.slug}`,
+      lastmod: toDate(area.publishedAt || svc.published_at) || null,
+      region: area.region,
+      serviceSlug: svc.slug.trim(),
+      ...((svc.hero_image_url || svc.card_image_url) ? { image: svc.hero_image_url || svc.card_image_url } : {}),
+    });
+  }
+  items.sort((a, b) => a.path.localeCompare(b.path));
+  return items.filter((item, idx) => idx === 0 || item.path !== items[idx - 1].path);
+}
+
+function csvEscape(value) {
+  const s = value == null ? '' : String(value);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/**
+ * CSV de inventário construído das MESMAS entries dos sitemaps publicados.
+ * Colunas históricas preservadas primeiro; `image_urls`, `www_alias` e
+ * `http_validation` são acréscimos ao final (compatíveis com consumidores
+ * atuais). O alias www é registrado como variante do canônico — nunca
+ * como URL indexável. Status HTTP não é sondado na geração: fica
+ * explicitamente "não verificado".
+ */
+function buildSeoInventoryCsv(groups, generatedAt) {
+  const header = 'url,canonical,page_type,region,publish_status,lastmod,generated_at,image_urls,www_alias,http_validation';
+  const lines = [header];
+  for (const group of groups) {
+    for (const entry of group.entries || []) {
+      const imageUrls = (entry.images || []).join('|');
+      const wwwAlias = String(entry.loc || '').replace('://jsempregos.com.br', '://www.jsempregos.com.br');
+      lines.push([
+        csvEscape(entry.loc),
+        csvEscape(entry.loc),
+        csvEscape(group.type),
+        csvEscape(entry.region || ''),
+        'published',
+        csvEscape(entry.lastmod || ''),
+        csvEscape(generatedAt),
+        csvEscape(imageUrls),
+        csvEscape(wwwAlias),
+        'não verificado',
+      ].join(','));
+    }
+  }
+  return `${lines.join('\n')}\n`;
 }
 
 /**
@@ -175,7 +426,7 @@ async function fetchPublishedServices(supabase) {
 async function fetchPublishedBlogPosts(supabase, tenantId) {
   const { data, error } = await supabase
     .from('blog_posts')
-    .select('slug,tenant_id,published_at,updated_at,created_at,status')
+    .select('slug,tenant_id,published_at,updated_at,created_at,status,cover_image_url')
     .eq('status', 'published')
     .not('slug', 'is', null);
   if (error) throw error;
@@ -197,17 +448,36 @@ async function resolveTenantId(supabase) {
   return data?.id || null;
 }
 
+/**
+ * Imagem editorial principal por página estática (arquivos reais já
+ * usados nas páginas, via HERO_ASSETS/SERVICE_IMAGES). Páginas sem
+ * entrada aqui não ganham <image:loc> — nunca a og-image genérica.
+ * `toSitemapImageUrl` ainda exige que o arquivo exista em `public/`.
+ */
+const STATIC_PAGE_IMAGES = {
+  '/': ['/images/home/banners/banner-principal.webp'],
+  '/sobre': ['/images/sobre/banner-js-empregos.jpg', '/images/sobre/ceo.png'],
+  '/servicos': ['/images/hero/servicos-hero.webp'],
+  '/contato': ['/images/contato/fallbacks/contato.png'],
+  '/trabalhe-conosco': ['/images/trabalhe-conosco/trabalhe-conosco.webp'],
+  '/suporte': ['/images/suporte/hero/suporte.webp'],
+};
+
 function buildStaticPages() {
   const reg = loadSeoRegistry();
   const pages = Array.isArray(reg.staticPages) ? reg.staticPages : [];
   return pages
     .filter(p => p && p.indexable && p.sitemap === 'pages' && typeof p.path === 'string')
-    .map(p => ({
-      path: p.path === '/' ? '/' : String(p.path).replace(/\/+$/, '') || '/',
-      // Sem data de conteúdo real, `lastmod` é OMITIDO: repetir a data de geração
-      // anunciaria uma modificação inexistente a cada build.
-      lastmod: toDate(p.lastmod) || null,
-    }));
+    .map(p => {
+      const pagePath = p.path === '/' ? '/' : String(p.path).replace(/\/+$/, '') || '/';
+      return {
+        path: pagePath,
+        // Sem data de conteúdo real, `lastmod` é OMITIDO: repetir a data de geração
+        // anunciaria uma modificação inexistente a cada build.
+        lastmod: toDate(p.lastmod) || null,
+        images: STATIC_PAGE_IMAGES[pagePath] || [],
+      };
+    });
 }
 
 function write(file, content) {
@@ -261,9 +531,15 @@ Disallow: /*?redirect_to=*
 }
 
 function makeSitemapFiles(prefix, label, items, fallbackDate, issues) {
-  const normalized = items.map(i => ({ loc: normalizeLoc(`${SITE_URL}${i.path}`), lastmod: i.lastmod ?? null }));
+  const normalized = items.map(i => ({
+    loc: normalizeLoc(`${SITE_URL}${i.path}`),
+    lastmod: i.lastmod ?? null,
+    images: [...new Set((i.images || (i.image ? [i.image] : []))
+      .map(toSitemapImageUrl)
+      .filter(Boolean))],
+  }));
   const deduped = dedupeEntries(normalized, prefix, issues);
-  const chunks = chunkEntries(deduped.map(i => ({ ...i, xml: urlEntry(i.loc, i.lastmod) })));
+  const chunks = chunkEntries(deduped.map(i => ({ ...i, xml: urlEntry(i.loc, i.lastmod, i.images) })));
   const files = [];
   if (chunks.length === 1) {
     const name = `${prefix}.xml`;
@@ -275,7 +551,7 @@ function makeSitemapFiles(prefix, label, items, fallbackDate, issues) {
       urls: chunks[0].map(x => x.loc),
       // `lastmod` real por URL: o sitemap consolidado reaproveita estas datas em
       // vez de repetir a data de geração em todas as linhas.
-      entries: chunks[0].map(x => ({ loc: x.loc, lastmod: x.lastmod })),
+      entries: chunks[0].map(x => ({ loc: x.loc, lastmod: x.lastmod, images: x.images })),
     });
   } else {
     for (let i = 0; i < chunks.length; i++) {
@@ -286,7 +562,7 @@ function makeSitemapFiles(prefix, label, items, fallbackDate, issues) {
         loc: `${SITE_URL}/${name}`,
         lastmod: lm,
         urls: chunks[i].map(x => x.loc),
-        entries: chunks[i].map(x => ({ loc: x.loc, lastmod: x.lastmod })),
+        entries: chunks[i].map(x => ({ loc: x.loc, lastmod: x.lastmod, images: x.images })),
       });
     }
   }
@@ -298,11 +574,13 @@ async function main() {
   let jobs = [];
   let services = [];
   let blogArticles = [];
-  let regionalPages = [];
+  let courses = [];
   const warnings = [];
   const issues = [];
+  const dynamicFetchFailures = [];
 
   let tenantId = null;
+  let regionalAreas = [];
   if (SUPABASE_URL && SUPABASE_KEY) {
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     try {
@@ -310,28 +588,89 @@ async function main() {
       if (!tenantId) warnings.push(`Tenant '${TENANT_SLUG}' not resolved; skipping job URLs to avoid cross-tenant leakage.`);
       else jobs = await fetchPublishedJobs(supabase, tenantId);
     } catch (e) {
-      warnings.push(`Jobs fetch failed: ${e.message}`);
+      const message = `Jobs fetch failed: ${e.message}`;
+      warnings.push(message);
+      dynamicFetchFailures.push(message);
     }
     try {
       services = await fetchPublishedServices(supabase);
     } catch (e) {
-      warnings.push(`Services fetch failed: ${e.message}`);
+      const message = `Services fetch failed: ${e.message}`;
+      warnings.push(message);
+      dynamicFetchFailures.push(message);
     }
     try {
       blogArticles = await fetchPublishedBlogPosts(supabase, tenantId);
     } catch (e) {
-      warnings.push(`Blog fetch failed: ${e.message}`);
+      const message = `Blog fetch failed: ${e.message}`;
+      warnings.push(message);
+      dynamicFetchFailures.push(message);
     }
-    void regionalPages;
+    try {
+      courses = await fetchPublishedCourses(supabase);
+    } catch (e) {
+      const message = `Courses fetch failed: ${e.message}`;
+      warnings.push(message);
+      dynamicFetchFailures.push(message);
+    }
+    try {
+      // Sem tenant resolvido não há escopo seguro: zero regional (nunca
+      // inferir cobertura de outro tenant; company_locations é endereço de
+      // cliente, jamais fonte regional).
+      regionalAreas = tenantId ? await fetchPublishedServiceAreas(supabase, tenantId) : [];
+      if (tenantId && !regionalAreas.length) {
+        warnings.push('Nenhuma service_area publicada para o tenant; nenhuma página regional gerada.');
+      }
+      const semConteudo = regionalAreas.filter((a) => !a.description).length;
+      if (semConteudo > 0) {
+        warnings.push(`${semConteudo} service_area(s) publicada(s) sem descrição regional; excluídas do sitemap/CSV até o CMS preencher o conteúdo.`);
+      }
+    } catch (e) {
+      const message = `Service areas fetch failed: ${e.message}`;
+      warnings.push(message);
+      dynamicFetchFailures.push(message);
+    }
   } else {
     warnings.push('Supabase credentials missing; dynamic job/service URLs omitted (static pages only).');
   }
 
+  if (
+    shouldAbortGeneratedSeoWrite({
+      hasSupabaseConfig: Boolean(SUPABASE_URL && SUPABASE_KEY),
+      dynamicFetchFailures,
+    })
+  ) {
+    throw new Error(
+      `Supabase configurado, mas fonte dinâmica indisponível; nenhum artefato SEO foi sobrescrito: ${dynamicFetchFailures.join(' | ')}`,
+    );
+  }
+
   const staticItems = buildStaticPages();
-  const jobItems = jobs.map(j => ({ path: `/vagas/${canonicalJobSlug(j.slug)}`, lastmod: toDate(j.updated_at || j.published_at || j.created_at) || fallbackDate }));
+  // Imagem da vaga: mídia editorial do CMS (metadata.imagem_url) quando
+  // não é arte promocional do anunciante; senão o banner social já
+  // aprovado no prerender. Sem imagem real aprovada, sem <image:loc>.
+  const jobItems = jobs.map(j => {
+    const slug = canonicalJobSlug(j.slug);
+    const imagemUrl = isSourceArtMetadata(j.metadata)
+      ? ''
+      : (typeof j.metadata?.imagem_url === 'string' ? j.metadata.imagem_url.trim() : '');
+    const image = imagemUrl || JOB_SOCIAL_IMAGE[slug] || null;
+    return {
+      path: `/vagas/${slug}`,
+      lastmod: toDate(j.updated_at || j.published_at || j.created_at) || fallbackDate,
+      ...(image ? { image } : {}),
+    };
+  });
   // `public_services_v1` não expõe `updated_at`: a data de publicação é a única
   // data real disponível e é a usada como `lastmod`.
-  const serviceItems = services.map(s => ({ path: `/servicos/${s.slug}`, lastmod: toDate(s.published_at) || null }));
+  const serviceItems = services.map(s => {
+    const image = s.hero_image_url || s.card_image_url || null;
+    return {
+      path: `/servicos/${s.slug}`,
+      lastmod: toDate(s.published_at) || null,
+      ...(image ? { image } : {}),
+    };
+  });
 
   // Blog: catálogo local é a fonte autoritativa. Publicações de blog_posts só
   // entram quando o slug não conflita com um artigo local (evita duas URLs para
@@ -342,21 +681,56 @@ async function main() {
   for (const a of blogArticles) {
     if (localSlugs.has(a?.slug)) warnings.push(`Slug de blog já publicado localmente; fonte local usada: ${a.slug}`);
   }
-  const localBlogItems = localArticles.map(a => ({ path: `/blog/${a.slug}`, lastmod: toDate(a.updatedDate) || toDate(a.date) || fallbackDate }));
-  const remoteBlogItems = remoteBlog.map(b => ({ path: `/blog/${b.slug}`, lastmod: toDate(b.updated_at || b.published_at || b.created_at) || fallbackDate }));
+  const localBlogItems = localArticles.map(a => {
+    const imageBlock = (a.blocks || []).find(b => b && b.type === 'image' && typeof b.src === 'string');
+    // Imagem do sitemap = hero visível da página (arte sem texto), não a capa
+    // com título impresso usada como imagem social.
+    const image = a.cardImage || a.coverImage || a.cover_image || imageBlock?.src || null;
+    return {
+      path: `/blog/${a.slug}`,
+      lastmod: toDate(a.updatedDate) || toDate(a.date) || fallbackDate,
+      ...(image ? { image } : {}),
+    };
+  });
+  const remoteBlogItems = remoteBlog.map(b => ({
+    path: `/blog/${b.slug}`,
+    lastmod: toDate(b.updated_at || b.published_at || b.created_at) || fallbackDate,
+    ...(b.cover_image_url ? { image: b.cover_image_url } : {}),
+  }));
   const blogItems = [...localBlogItems, ...remoteBlogItems];
+
+  // Cursos: somente registros publicados em `courses`, fora dos slugs de
+  // conceito (preview `noindex`). Sem data real na allow-list pública, o
+  // `lastmod` é omitido em vez de ser inventado.
+  const conceitoSlugs = loadCourseConceitoSlugs();
+  for (const nome of courses) {
+    if (conceitoSlugs.has(String(nome.slug).trim())) {
+      warnings.push(`Curso publicado com slug de conceito; conceito mantido como fonte da URL: ${nome.slug}`);
+    }
+  }
+  const courseItems = courses
+    .filter((c) => !conceitoSlugs.has(String(c.slug).trim()))
+    .map((c) => ({ path: `/cursos/${String(c.slug).trim()}`, lastmod: null }));
+
+  const regionalItems = buildRegionalItems(services, regionalAreas);
 
   const pageFiles = makeSitemapFiles('sitemap-pages', 'Páginas públicas', staticItems, fallbackDate, issues);
   const jobFiles = makeSitemapFiles('sitemap-vagas', `Vagas publicadas (tenant: ${TENANT_SLUG})`, jobItems, fallbackDate, issues);
   const serviceFiles = makeSitemapFiles('sitemap-servicos', `Serviços publicados (tenant: ${TENANT_SLUG})`, serviceItems, fallbackDate, issues);
   const blogFiles = makeSitemapFiles('sitemap-blog', `Artigos publicados (tenant: ${TENANT_SLUG})`, blogItems, fallbackDate, issues);
+  const regionalFiles = makeSitemapFiles('sitemap-regional', `Serviços regionais publicados (tenant: ${TENANT_SLUG})`, regionalItems, fallbackDate, issues);
+  // Sem curso publicado, nenhum sitemap de cursos é referenciado no índice
+  // (arquivo vazio só geraria ruído no Search Console).
+  const courseFiles = courseItems.length
+    ? makeSitemapFiles('sitemap-cursos', 'Cursos publicados', courseItems, fallbackDate, issues)
+    : [];
 
   // Sitemap principal = SITEMAPINDEX (decisão aprovada no gate 15/11/2026).
 // `sitemap.xml` aponta para os sitemaps especializados em vez de repetir todas
 // as URLs num único urlset: evita duplicação de conteúdo entre sitemap raiz e
 // filhos e mantém a arquitetura upstream. O `lastmod` de cada especializado
 // continua vindo da fonte real (não da data de geração).
-  const categoryFiles = [...pageFiles, ...jobFiles, ...serviceFiles, ...blogFiles];
+  const categoryFiles = [...pageFiles, ...jobFiles, ...serviceFiles, ...blogFiles, ...regionalFiles, ...courseFiles];
   const indexItems = categoryFiles.map(f => ({ loc: f.loc, lastmod: f.lastmod }));
   const indexXml = wrapIndex(indexItems);
   write('sitemap.xml', indexXml);
@@ -370,16 +744,38 @@ async function main() {
   // para nunca divergir do sitemap canônico `sitemap-pages.xml`.
   const paginasAlias = pageFiles
     .flatMap(f => f.entries ?? [])
-    .map(e => urlEntry(e.loc, e.lastmod))
+    .map(e => urlEntry(e.loc, e.lastmod, e.images))
     .join('\n\n');
   write(
     'sitemap-paginas.xml',
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <!-- Alias de compatibilidade de sitemap-pages.xml (mesma fonte gerada) -->\n\n${paginasAlias}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <!-- Alias de compatibilidade de sitemap-pages.xml (mesma fonte gerada) -->\n\n${paginasAlias}\n</urlset>\n`,
   );
 
   write('robots.txt', buildRobots());
 
-  const allUrls = [...pageFiles, ...jobFiles, ...serviceFiles, ...blogFiles].flatMap(f => f.urls);
+  // Inventário CSV servido — derivado das MESMAS entries publicadas acima
+  // (nunca de uma segunda contagem), para sitemap e CSV não divergirem.
+  const regionalRegionByLoc = new Map(
+    regionalItems.map((i) => [normalizeLoc(`${SITE_URL}${i.path}`), i.region]),
+  );
+  const inventoryGroups = [
+    { type: 'page', entries: pageFiles.flatMap((f) => f.entries || []) },
+    { type: 'job', entries: jobFiles.flatMap((f) => f.entries || []) },
+    { type: 'service', entries: serviceFiles.flatMap((f) => f.entries || []) },
+    { type: 'article', entries: blogFiles.flatMap((f) => f.entries || []) },
+    { type: 'course', entries: courseFiles.flatMap((f) => f.entries || []) },
+    {
+      type: 'service-regional',
+      entries: regionalFiles.flatMap((f) => (f.entries || []).map((e) => ({
+        ...e,
+        region: regionalRegionByLoc.get(e.loc) || '',
+      }))),
+    },
+  ];
+  const generatedAt = new Date().toISOString();
+  write('seo-inventory.csv', buildSeoInventoryCsv(inventoryGroups, generatedAt));
+
+  const allUrls = [...pageFiles, ...jobFiles, ...serviceFiles, ...blogFiles, ...regionalFiles, ...courseFiles].flatMap(f => f.urls);
   const unique = new Set(allUrls);
   if (unique.size !== allUrls.length) issues.push(`Duplicatas canônicas detectadas entre sitemaps: ${allUrls.length - unique.size}`);
   for (const u of allUrls) {
@@ -390,7 +786,7 @@ async function main() {
     tenant: TENANT_SLUG,
     site: SITE_URL,
     generatedAt: new Date().toISOString(),
-    counts: { pages: staticItems.length, jobs: jobItems.length, services: serviceItems.length, blog: blogItems.length, blogLocal: localBlogItems.length, blogRemote: remoteBlogItems.length, regional: regionalPages.length, sitemapFiles: indexItems.length, urlsUnique: unique.size },
+    counts: { pages: staticItems.length, jobs: jobItems.length, services: serviceItems.length, blog: blogItems.length, blogLocal: localBlogItems.length, blogRemote: remoteBlogItems.length, courses: courseItems.length, regional: regionalItems.length, regionalAreas: regionalAreas.length, sitemapFiles: indexItems.length, urlsUnique: unique.size },
     warnings,
     issues,
   };
@@ -406,4 +802,4 @@ if (isDirect) {
   main().catch(e => { console.error(e); process.exit(1); });
 }
 
-export { main, buildStaticPages, fetchPublishedJobs, fetchPublishedServices, fetchPublishedBlogPosts, loadLocalBlogArticles, resolveTenantId, loadDotEnv, SITE_URL, TENANT_SLUG, OUT_DIR };
+export { main, buildStaticPages, fetchPublishedJobs, fetchPublishedServices, fetchPublishedBlogPosts, fetchPublishedCourses, loadCourseConceitoSlugs, fetchPublishedServiceAreas, buildRegionalItems, parseServiceArea, slugifyGeo, buildSeoInventoryCsv, loadLocalBlogArticles, resolveTenantId, loadDotEnv, normalizeLoc, urlEntry, toSitemapImageUrl, isSourceArtMetadata, SITE_URL, TENANT_SLUG, OUT_DIR };
