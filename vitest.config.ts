@@ -15,9 +15,15 @@ export default defineConfig({
     // runner `node --test` de cada pasta.
     exclude: [
       '**/node_modules/**',
+      '**/node_modules.broken-backup/**',
       '**/dist/**',
       '**/e2e/**',
       '**/.kilo/**',
+      '**/.kilo2/**',
+      '**/.backup/**',
+      '**/.backups/**',
+      '**/backups/**',
+      '**/extracted_zips/**',
       '**/supabase/**',
       '**/audit/**',
       '**/_work/**',
