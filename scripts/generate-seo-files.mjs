@@ -1,12 +1,18 @@
 ﻿import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import path from 'node:path';
+import { normalizeSitemapUrl as normalizeLoc } from '../src/utils/canonical-url.mjs';
+import { selectPublishedBlogPosts } from '../src/content/cms-blog-content.mjs';
+import { isRegionalEditorialIndexable } from '../src/utils/regional-editorial.mjs';
 
 const SITE_URL = 'https://jsempregos.com.br';
 const TENANT_SLUG = 'js-empregos';
 const OUT_DIR = path.join(process.cwd(), 'public');
 const MAX_URLS_PER_SITEMAP = 50000;
 const MAX_BYTES_PER_SITEMAP = 50 * 1024 * 1024;
+function validSlug(slug) {
+  return typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.trim());
+}
 function canonicalJobSlug(slug) {
   return slug;
 }
@@ -19,13 +25,10 @@ function loadSeoRegistry() {
 }
 
 /**
- * Catálogo editorial local do blog (src/content/blog-posts.json).
- *
- * É a fonte publicada de /blog: cada slug gera card, página HTML individual,
- * canonical própria e entrada de sitemap — mesmo sem registros em blog_posts e
- * mesmo sem credenciais do Supabase. Por isso a leitura é obrigatória: se o
- * catálogo sumir, o pipeline falha em vez de publicar um blog sem artigos.
- * As datas vêm como 'YYYY-MM-DD' (sem timezone) e são usadas como estão.
+ * Catálogo editorial local real, mantido como fallback offline/transição.
+ * Quando blog_posts ou categorias ativas no tenant confirmam a inicialização
+ * do CMS, somente os registros CMS publicados alimentam sitemap e prerender.
+ * As datas locais vêm como 'YYYY-MM-DD' (sem timezone) e são usadas como estão.
  */
 function loadLocalBlogArticles() {
   const p = path.join(process.cwd(), 'src', 'content', 'blog-posts.json');
@@ -141,24 +144,6 @@ function esc(s) {
     .replace(/'/g, '&apos;');
 }
 
-function normalizeLoc(loc) {
-  try {
-    const u = new URL(loc);
-    if (u.protocol !== 'https:') throw new Error('URL não-HTTPS');
-    u.hash = '';
-    let p = u.pathname || '/';
-    // HTML routes follow the public server's trailing-slash policy. Static
-    // files (XML, TXT, assets, APIs) keep their exact file path.
-    const lastSegment = p.split('/').pop() || '';
-    const isStaticFile = /\.[a-z0-9]+$/i.test(lastSegment);
-    if (!isStaticFile && p !== '/') p = `${p.replace(/\/+$/, '')}/`;
-    u.pathname = p;
-    return u.toString();
-  } catch {
-    throw new Error(`URL inválida/não canônica no sitemap: ${loc}`);
-  }
-}
-
 function encodeAssetPath(p) {
   return String(p).split('/').map((seg) => {
     try { return encodeURIComponent(decodeURIComponent(seg)); }
@@ -260,19 +245,28 @@ const JOB_SOCIAL_IMAGE = {
 };
 
 async function fetchPublishedJobs(supabase, tenantId) {
-  const select = 'slug,published_at,updated_at,created_at,expires_at,status,metadata';
+  const select = 'id,slug,published_at,updated_at,created_at,expires_at,status,metadata,city,state';
   let q = supabase.from('jobs').select(select).eq('status', 'published').not('slug', 'is', null);
   if (tenantId) q = q.eq('tenant_id', tenantId);
   const { data, error } = await q;
   if (error) throw error;
-  const now = new Date();
   return (data || [])
     .filter(r => typeof r.slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.slug.trim()))
-    .filter(r => !r.expires_at || new Date(r.expires_at) > now);
+    .filter(r => !isPublishedJobExpired(r));
+}
+
+function isPublishedJobExpired(job, now = Date.now()) {
+  const metadata = job?.metadata && typeof job.metadata === 'object' ? job.metadata : {};
+  const expiresAt = job?.expires_at || metadata.expires_at || metadata.expiresAt;
+  if (!expiresAt) return false;
+  const expiresAtMs = new Date(expiresAt).getTime();
+  // Match the public UI contract: an invalid date is not silently treated as
+  // an expired vacancy; valid dates at/before now are not current opportunities.
+  return Number.isFinite(expiresAtMs) && expiresAtMs <= now;
 }
 
 async function fetchPublishedServices(supabase) {
-  const { data, error } = await supabase.from('public_services_v1').select('id,slug,published_at,status,hero_image_url,card_image_url');
+  const { data, error } = await supabase.from('public_services_v1').select('id,slug,published_at,status,hero_image_url,card_image_url,description,short_description');
   if (error) throw error;
   return (data || [])
     .filter(r => typeof r.slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.slug.trim()))
@@ -320,22 +314,28 @@ function parseServiceArea(row) {
     region: `${city}/${uf}`,
     slug: `${municipioSlug}-${uf.toLowerCase()}`,
     publishedAt: row.published_at || null,
+    isHeadquarters: row.is_headquarters === true,
     headline: typeof row.headline === 'string' && row.headline.trim() ? row.headline.trim() : null,
     description: typeof row.description === 'string' && row.description.trim() ? row.description.trim() : null,
+    seoTitle: typeof row.seo_title === 'string' && row.seo_title.trim() ? row.seo_title.trim() : null,
+    seoDescription: typeof row.seo_description === 'string' && row.seo_description.trim() ? row.seo_description.trim() : null,
   };
 }
 
 async function fetchPublishedServiceAreas(supabase, tenantId) {
+  if (!tenantId) return [];
   const { data, error } = await supabase
-    .from('service_areas')
-    .select('id,tenant_id,service_id,city,uf,status,published_at,headline,description')
-    .eq('tenant_id', tenantId)
-    .eq('status', 'published');
+    .from('public_regional_coverage_v1')
+    .select('area_id,municipality_id,service_id,city,uf,slug,is_headquarters,published_at,headline,description,seo_title,seo_description');
   if (error) throw error;
   const seen = new Set();
   const areas = [];
   for (const row of data || []) {
-    const area = parseServiceArea(row);
+    // The public view is already scoped to the canonical tenant and applies
+    // publication-date, active-tenant, service, municipality, and description
+    // gates. Add the normalized status expected by the shared parser without
+    // trusting any client-supplied status field.
+    const area = parseServiceArea({ ...row, status: 'published' });
     if (!area) continue;
     const key = `${area.serviceId}|${area.slug}`;
     if (seen.has(key)) continue;
@@ -351,7 +351,18 @@ async function fetchPublishedServiceAreas(supabase, tenantId) {
  * /servicos/:slug/:municipio já existe no app (ServicoRegional) e resolve o
  * serviço pelo slug na mesma view pública.
  */
-function buildRegionalItems(services, areas) {
+function normalizeRegionalUf(value) {
+  const normalized = slugifyGeo(value);
+  return normalized === 'sao-paulo' ? 'SP' : String(value || '').trim().toUpperCase();
+}
+
+function regionalLocationSlug(city, uf) {
+  const citySlug = slugifyGeo(city);
+  const state = normalizeRegionalUf(uf);
+  return citySlug && /^[A-Z]{2}$/.test(state) ? `${citySlug}-${state.toLowerCase()}` : '';
+}
+
+function buildRegionalItems(services, areas, jobs = []) {
   const items = [];
   const publishedById = new Map();
   for (const svc of services || []) {
@@ -362,15 +373,49 @@ function buildRegionalItems(services, areas) {
     if (typeof svc.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(svc.slug.trim())) continue;
     publishedById.set(svc.id, svc);
   }
-  for (const area of areas || []) {
+  const validAreas = (areas || []).filter((area) =>
+    area && typeof area.serviceId === 'string' && typeof area.slug === 'string' && area.slug,
+  );
+  const areasByRegion = new Map();
+  for (const area of validAreas) {
+    const key = area.slug.toLowerCase();
+    const group = areasByRegion.get(key) || [];
+    group.push(area);
+    areasByRegion.set(key, group);
+  }
+  const jobIdsByRegion = new Map();
+  for (const job of jobs || []) {
+    if (!job || String(job.status || '').toLowerCase() !== 'published') continue;
+    if (typeof job.city !== 'string' || !job.city.trim()) continue;
+    const regionSlug = regionalLocationSlug(job.city, job.state);
+    const jobId = typeof job.id === 'string' && job.id.trim()
+      ? job.id.trim()
+      : (typeof job.slug === 'string' ? job.slug.trim() : '');
+    if (!regionSlug || !jobId || isPublishedJobExpired(job)) continue;
+    const current = jobIdsByRegion.get(regionSlug) || [];
+    current.push(jobId);
+    jobIdsByRegion.set(regionSlug, current);
+  }
+
+  const seenPaths = new Set();
+  for (const area of validAreas) {
     if (!area || typeof area.serviceId !== 'string' || typeof area.slug !== 'string' || !area.slug) continue;
-    // Elegibilidade editorial: título+cidade sem conteúdo regional próprio
-    // não gera página indexável. A exclusão é contada como warning no main.
-    if (typeof area.description !== 'string' || !area.description.trim()) continue;
     const svc = publishedById.get(area.serviceId);
     if (!svc) continue;
+    const regionalAreas = areasByRegion.get(area.slug.toLowerCase()) || [];
+    const relatedServiceIds = [...new Set(regionalAreas
+      .map((regionalArea) => regionalArea.serviceId)
+      .filter((serviceId) => publishedById.has(serviceId)))];
+    const context = {
+      relatedServiceIds,
+      publishedJobIds: jobIdsByRegion.get(area.slug.toLowerCase()) || [],
+    };
+    if (!isRegionalEditorialIndexable(area, svc, context)) continue;
+    const pagePath = `/servicos/${svc.slug.trim()}/${area.slug}`;
+    if (seenPaths.has(pagePath)) continue;
+    seenPaths.add(pagePath);
     items.push({
-      path: `/servicos/${svc.slug.trim()}/${area.slug}`,
+      path: pagePath,
       lastmod: toDate(area.publishedAt || svc.published_at) || null,
       region: area.region,
       serviceSlug: svc.slug.trim(),
@@ -379,6 +424,22 @@ function buildRegionalItems(services, areas) {
   }
   items.sort((a, b) => a.path.localeCompare(b.path));
   return items.filter((item, idx) => idx === 0 || item.path !== items[idx - 1].path);
+}
+
+function countRegionalEditorialBlocked(services, areas, jobs = []) {
+  const publishedById = new Map();
+  for (const service of services || []) {
+    if (!service || typeof service.id !== 'string' || !service.id) continue;
+    if (service.status && String(service.status) !== 'published') continue;
+    if (typeof service.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(service.slug.trim())) continue;
+    publishedById.set(service.id, service);
+  }
+  const candidates = new Set((areas || [])
+    .filter((area) => area && typeof area.serviceId === 'string' && typeof area.slug === 'string' && area.slug)
+    .filter((area) => publishedById.has(area.serviceId))
+    .map((area) => `/servicos/${publishedById.get(area.serviceId).slug.trim()}/${area.slug}`));
+  const eligible = new Set(buildRegionalItems(services, areas, jobs).map((item) => item.path));
+  return Math.max(0, candidates.size - eligible.size);
 }
 
 function csvEscape(value) {
@@ -424,19 +485,32 @@ function buildSeoInventoryCsv(groups, generatedAt) {
  * artigo de outro tenant no sitemap público.
  */
 async function fetchPublishedBlogPosts(supabase, tenantId) {
-  const { data, error } = await supabase
+  const baseQuery = (select) => supabase
     .from('blog_posts')
-    .select('slug,tenant_id,published_at,updated_at,created_at,status,cover_image_url')
-    .eq('status', 'published')
+    .select(select)
+    .eq('status', 'PUBLISHED')
     .not('slug', 'is', null);
+  let { data, error } = await baseQuery('slug,tenant_id,published_at,updated_at,created_at,status,cover_image_url,content_kind');
+  if (error && /content_kind/i.test(error.message || '')) {
+    const fallback = await baseQuery('slug,tenant_id,published_at,updated_at,created_at,status,cover_image_url');
+    data = (fallback.data || []).map((row) => ({ ...row, content_kind: 'ARTICLE' }));
+    error = fallback.error;
+  }
   if (error) throw error;
   return (data || []).filter(r => {
     if (typeof r.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.slug.trim())) return false;
-    // Sem tenant resolvido não é possível escopar com segurança: nesse caso o
-    // artigo remoto é omitido (o catálogo local continua público).
+    // Sem tenant resolvido não é possível escopar com segurança.
     if (tenantId && r.tenant_id !== tenantId) return false;
+    if (!['ARTICLE', 'NEWS'].includes(String(r.content_kind || '').toUpperCase())) return false;
     return true;
   });
+}
+
+function editorialPath(post) {
+  const slug = String(post?.slug || '').trim();
+  return String(post?.content_kind || 'ARTICLE').toUpperCase() === 'NEWS'
+    ? `/noticias/${slug}`
+    : `/blog/${slug}`;
 }
 
 async function resolveTenantId(supabase) {
@@ -574,6 +648,7 @@ async function main() {
   let jobs = [];
   let services = [];
   let blogArticles = [];
+  let blogSourceAvailable = false;
   let courses = [];
   const warnings = [];
   const issues = [];
@@ -600,7 +675,21 @@ async function main() {
       dynamicFetchFailures.push(message);
     }
     try {
-      blogArticles = await fetchPublishedBlogPosts(supabase, tenantId);
+      if (tenantId) {
+        blogArticles = await fetchPublishedBlogPosts(supabase, tenantId);
+        if (blogArticles.length > 0) {
+          blogSourceAvailable = true;
+        } else {
+          const { data: categories, error: categoryError } = await supabase
+            .from('blog_categories')
+            .select('id')
+            .eq('tenant_id', tenantId)
+            .eq('active', true)
+            .limit(1);
+          if (categoryError) throw categoryError;
+          blogSourceAvailable = Array.isArray(categories) && categories.length > 0;
+        }
+      }
     } catch (e) {
       const message = `Blog fetch failed: ${e.message}`;
       warnings.push(message);
@@ -621,9 +710,9 @@ async function main() {
       if (tenantId && !regionalAreas.length) {
         warnings.push('Nenhuma service_area publicada para o tenant; nenhuma página regional gerada.');
       }
-      const semConteudo = regionalAreas.filter((a) => !a.description).length;
-      if (semConteudo > 0) {
-        warnings.push(`${semConteudo} service_area(s) publicada(s) sem descrição regional; excluídas do sitemap/CSV até o CMS preencher o conteúdo.`);
+      const semEditorialPronto = countRegionalEditorialBlocked(services, regionalAreas, jobs);
+      if (semEditorialPronto > 0) {
+        warnings.push(`${semEditorialPronto} página(s) regional(is) sem descrição e contexto factual complementar da localidade; a cobertura e os links comerciais permanecem disponíveis, mas as URLs ficam fora do sitemap e do CSV.`);
       }
     } catch (e) {
       const message = `Service areas fetch failed: ${e.message}`;
@@ -672,16 +761,12 @@ async function main() {
     };
   });
 
-  // Blog: catálogo local é a fonte autoritativa. Publicações de blog_posts só
-  // entram quando o slug não conflita com um artigo local (evita duas URLs para
-  // o mesmo conteúdo) e nunca são a única fonte de /blog.
-  const localArticles = loadLocalBlogArticles();
-  const localSlugs = new Set(localArticles.map(a => a.slug));
-  const remoteBlog = blogArticles.filter(a => a?.slug && !localSlugs.has(a.slug));
-  for (const a of blogArticles) {
-    if (localSlugs.has(a?.slug)) warnings.push(`Slug de blog já publicado localmente; fonte local usada: ${a.slug}`);
-  }
-  const localBlogItems = localArticles.map(a => {
+  // O CMS é autoritativo quando a consulta publicada termina com sucesso;
+  // conteúdo local real fica como fallback somente quando a fonte não está disponível.
+  const localArticles = blogSourceAvailable ? [] : loadLocalBlogArticles();
+  const selectedBlogPosts = selectPublishedBlogPosts(localArticles, blogArticles, blogSourceAvailable)
+    .filter((post) => validSlug(post.slug));
+  const localBlogItems = selectedBlogPosts.filter((post) => !blogSourceAvailable).map(a => {
     const imageBlock = (a.blocks || []).find(b => b && b.type === 'image' && typeof b.src === 'string');
     // Imagem do sitemap = hero visível da página (arte sem texto), não a capa
     // com título impresso usada como imagem social.
@@ -692,12 +777,12 @@ async function main() {
       ...(image ? { image } : {}),
     };
   });
-  const remoteBlogItems = remoteBlog.map(b => ({
-    path: `/blog/${b.slug}`,
+  const remoteBlogItems = selectedBlogPosts.filter((post) => blogSourceAvailable).map(b => ({
+    path: editorialPath(b),
     lastmod: toDate(b.updated_at || b.published_at || b.created_at) || fallbackDate,
     ...(b.cover_image_url ? { image: b.cover_image_url } : {}),
   }));
-  const blogItems = [...localBlogItems, ...remoteBlogItems];
+  const blogItems = blogSourceAvailable ? remoteBlogItems : localBlogItems;
 
   // Cursos: somente registros publicados em `courses`, fora dos slugs de
   // conceito (preview `noindex`). Sem data real na allow-list pública, o
@@ -712,13 +797,20 @@ async function main() {
     .filter((c) => !conceitoSlugs.has(String(c.slug).trim()))
     .map((c) => ({ path: `/cursos/${String(c.slug).trim()}`, lastmod: null }));
 
-  const regionalItems = buildRegionalItems(services, regionalAreas);
+  const regionalItems = buildRegionalItems(services, regionalAreas, jobs);
 
   const pageFiles = makeSitemapFiles('sitemap-pages', 'Páginas públicas', staticItems, fallbackDate, issues);
   const jobFiles = makeSitemapFiles('sitemap-vagas', `Vagas publicadas (tenant: ${TENANT_SLUG})`, jobItems, fallbackDate, issues);
   const serviceFiles = makeSitemapFiles('sitemap-servicos', `Serviços publicados (tenant: ${TENANT_SLUG})`, serviceItems, fallbackDate, issues);
   const blogFiles = makeSitemapFiles('sitemap-blog', `Artigos publicados (tenant: ${TENANT_SLUG})`, blogItems, fallbackDate, issues);
-  const regionalFiles = makeSitemapFiles('sitemap-regional', `Serviços regionais publicados (tenant: ${TENANT_SLUG})`, regionalItems, fallbackDate, issues);
+  const regionalFiles = regionalItems.length
+    ? makeSitemapFiles('sitemap-regional', `Serviços regionais publicados (tenant: ${TENANT_SLUG})`, regionalItems, fallbackDate, issues)
+    : [];
+  if (!regionalItems.length) {
+    for (const staleRegionalFile of fs.readdirSync(OUT_DIR).filter((name) => /^sitemap-regional(?:-\d+)?\.xml$/.test(name))) {
+      fs.unlinkSync(path.join(OUT_DIR, staleRegionalFile));
+    }
+  }
   // Sem curso publicado, nenhum sitemap de cursos é referenciado no índice
   // (arquivo vazio só geraria ruído no Search Console).
   const courseFiles = courseItems.length
@@ -786,7 +878,8 @@ async function main() {
     tenant: TENANT_SLUG,
     site: SITE_URL,
     generatedAt: new Date().toISOString(),
-    counts: { pages: staticItems.length, jobs: jobItems.length, services: serviceItems.length, blog: blogItems.length, blogLocal: localBlogItems.length, blogRemote: remoteBlogItems.length, courses: courseItems.length, regional: regionalItems.length, regionalAreas: regionalAreas.length, sitemapFiles: indexItems.length, urlsUnique: unique.size },
+    counts: { pages: staticItems.length, jobs: jobItems.length, services: serviceItems.length, blog: blogItems.length, blogLocal: blogSourceAvailable ? 0 : localBlogItems.length, blogRemote: blogSourceAvailable ? remoteBlogItems.length : 0, courses: courseItems.length, regional: regionalItems.length, regionalAreas: regionalAreas.length, regionalEditorialBlocked: countRegionalEditorialBlocked(services, regionalAreas, jobs), sitemapFiles: indexItems.length, urlsUnique: unique.size },
+    blogSource: blogSourceAvailable ? 'supabase-cms' : 'local-fallback',
     warnings,
     issues,
   };
@@ -802,4 +895,4 @@ if (isDirect) {
   main().catch(e => { console.error(e); process.exit(1); });
 }
 
-export { main, buildStaticPages, fetchPublishedJobs, fetchPublishedServices, fetchPublishedBlogPosts, fetchPublishedCourses, loadCourseConceitoSlugs, fetchPublishedServiceAreas, buildRegionalItems, parseServiceArea, slugifyGeo, buildSeoInventoryCsv, loadLocalBlogArticles, resolveTenantId, loadDotEnv, normalizeLoc, urlEntry, toSitemapImageUrl, isSourceArtMetadata, SITE_URL, TENANT_SLUG, OUT_DIR };
+export { main, buildStaticPages, fetchPublishedJobs, fetchPublishedServices, fetchPublishedBlogPosts, editorialPath, fetchPublishedCourses, loadCourseConceitoSlugs, fetchPublishedServiceAreas, buildRegionalItems, countRegionalEditorialBlocked, parseServiceArea, slugifyGeo, buildSeoInventoryCsv, loadLocalBlogArticles, resolveTenantId, loadDotEnv, normalizeLoc, urlEntry, toSitemapImageUrl, isSourceArtMetadata, SITE_URL, TENANT_SLUG, OUT_DIR };

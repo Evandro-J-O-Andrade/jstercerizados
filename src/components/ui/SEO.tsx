@@ -13,6 +13,7 @@ import {
 } from '@/utils/schema';
 import type { BreadcrumbItem } from '@/types/seo';
 import type { FaqSchemaItem } from '@/utils/schema';
+import { buildCanonicalUrl } from '@/utils/canonical-url';
 
 export interface ServiceSchemaInput {
   name: string;
@@ -20,6 +21,7 @@ export interface ServiceSchemaInput {
   slug?: string;
   image?: string;
   providerName?: string;
+  areaServed?: { '@type': 'City'; name: string };
 }
 
 /**
@@ -122,8 +124,7 @@ export function SEO({
   const location = useLocation();
   const baseUrl = APP_CONFIG.url.replace(/\/$/, '');
   const pathname = location.pathname || '/';
-  const canonicalPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-  const url = `${baseUrl}${canonicalPath}`;
+  const url = buildCanonicalUrl(pathname, baseUrl);
   const pageTitle = title ?? SEO_CONFIG.title;
   const pageDesc = description ?? SEO_CONFIG.description;
   const pageKeywords = keywords ?? SEO_CONFIG.keywords;
@@ -211,6 +212,7 @@ export function SEO({
       provider: { '@id': SITE_URL + '/#organization' },
     };
     if (service.image) svc.image = service.image;
+    if (service.areaServed) svc.areaServed = service.areaServed;
     graph.push(svc);
   }
 

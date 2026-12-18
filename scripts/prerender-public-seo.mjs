@@ -4,7 +4,16 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildJobMeta } from '../src/seo/job-seo.mjs';
-import { normalizeLoc } from './generate-seo-files.mjs';
+import {
+  normalizeInternalHtmlHref,
+  normalizeSitemapUrl as normalizeLoc,
+} from '../src/utils/canonical-url.mjs';
+import {
+  decodeCmsBlogArticle,
+  isCmsBlogArticleEnvelope,
+  selectPublishedBlogPosts,
+} from '../src/content/cms-blog-content.mjs';
+import { isRegionalEditorialIndexable } from '../src/utils/regional-editorial.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,11 +29,7 @@ function loadSeoRegistry() {
   return JSON.parse(raw);
 }
 
-/**
- * Catálogo editorial local (src/content/blog-posts.json) — mesma fonte usada por
- * Blog.tsx/BlogPost.tsx. O pipeline de SEO precisa dela para que sitemap, /blog e
- * o HTML individual de cada artigo não divirjam do que o site publica.
- */
+/** Catálogo editorial real usado somente como fallback enquanto o CMS não está ativo. */
 const BLOG_POSTS_FILE = path.join(ROOT, 'src', 'content', 'blog-posts.json');
 
 /**
@@ -136,6 +141,13 @@ function trimDesc(s, max = 160) {
 // evita que o cross-check trate `/rota` e `/rota/` como recursos diferentes.
 function absUrl(p) { return normalizeLoc(SITE_URL + (p === '/' ? '/' : p)); }
 function isAbsUrl(v) { return /^https?:\/\//i.test(String(v || '')); }
+
+export function canonicalizePublishedInternalLinks(html, knownHtmlPaths = []) {
+  return String(html).replace(/\bhref=(["'])(\/[^"']*)\1/gi, (match, quote, href) => {
+    const canonical = normalizeInternalHtmlHref(href, knownHtmlPaths, SITE_URL);
+    return `href=${quote}${canonical}${quote}`;
+  });
+}
 /**
  * Assets reais possuem espaços no nome (ex.: "Abarca Moveis.jpg"). Um espaço
  * cru em og:image/JSON-LD é URL inválida para crawlers e para o WhatsApp,
@@ -176,8 +188,30 @@ const JOB_SOCIAL_IMAGE = {
   'auxiliar-de-laminacao-poa-2026-11': '/images/vagas/auxiliar-de-laminacao/og-auxiliar-de-laminacao.jpg',
 };
 function validSlug(s) { return typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.trim()); }
-function jsonLd(obj) { return JSON.stringify(obj).replace(/</g, '\\u003c'); }
+function jsonLd(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError('JSON-LD root must be an object');
+  }
+  const serialized = JSON.stringify(value);
+  if (serialized.length > 1024 * 1024) {
+    throw new RangeError('JSON-LD exceeds the 1 MiB limit');
+  }
+  return serialized.replace(/[<>&\u2028\u2029]/gu, (char) => ({
+    '<': '\\u003c',
+    '>': '\\u003e',
+    '&': '\\u0026',
+    '\u2028': '\\u2028',
+    '\u2029': '\\u2029',
+  })[char]);
+}
 function toDate(v) { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10); }
+function isPublishedJobExpired(job, now = Date.now()) {
+  const metadata = job?.metadata && typeof job.metadata === 'object' ? job.metadata : {};
+  const expiresAt = job?.expires_at || metadata.expires_at || metadata.expiresAt;
+  if (!expiresAt) return false;
+  const expiresAtMs = new Date(expiresAt).getTime();
+  return Number.isFinite(expiresAtMs) && expiresAtMs <= now;
+}
 
 const STATIC_META = Object.fromEntries(
   (REGISTRY.staticPages || []).filter(p => p && p.indexable && p.sitemap === 'pages').map(p => [
@@ -214,6 +248,17 @@ async function fetchAll(supabase, table, select, build) {
   return out;
 }
 
+async function hasActiveBlogCategories(supabase, tenantId) {
+  const { data, error } = await supabase
+    .from('blog_categories')
+    .select('id')
+    .eq('tenant_id', tenantId)
+    .eq('active', true)
+    .limit(1);
+  if (error) throw new Error(`blog_categories: ${error.message}`);
+  return Array.isArray(data) && data.length > 0;
+}
+
 function buildStaticEntries() {
   return STATIC_PATHS.map(p => { const m = STATIC_META[p]; return { kind: 'static', path: p, name: m.h1, title: m.title, description: trimDesc(m.description), h1: m.h1, intro: m.intro, image: '/images/brand/og-image.jpg', source: null }; });
 }
@@ -243,6 +288,12 @@ const GEO_ACCENT_MAP = { á: 'a', à: 'a', ã: 'a', â: 'a', ä: 'a', é: 'e', �
 function slugifyGeo(text) {
   return String(text || '').split('').map((ch) => GEO_ACCENT_MAP[ch.toLowerCase()] || ch.toLowerCase()).join('').trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
 }
+function regionalLocationSlug(city, state) {
+  const stateSlug = slugifyGeo(state);
+  const uf = stateSlug === 'sao-paulo' ? 'sp' : (/^[a-z]{2}$/.test(stateSlug) ? stateSlug : '');
+  const citySlug = slugifyGeo(city);
+  return citySlug && uf ? `${citySlug}-${uf}` : '';
+}
 function parseServiceArea(row) {
   if (!row || typeof row !== 'object') return null;
   const serviceId = typeof row.service_id === 'string' ? row.service_id.trim() : '';
@@ -254,13 +305,14 @@ function parseServiceArea(row) {
   if (!municipioSlug) return null;
   return {
     serviceId, city, uf, region: `${city}/${uf}`, slug: `${municipioSlug}-${uf.toLowerCase()}`, publishedAt: row.published_at || null,
+    isHeadquarters: row.is_headquarters === true,
     headline: typeof row.headline === 'string' && row.headline.trim() ? row.headline.trim() : null,
     description: typeof row.description === 'string' && row.description.trim() ? row.description.trim() : null,
     seoTitle: typeof row.seo_title === 'string' && row.seo_title.trim() ? row.seo_title.trim() : null,
     seoDescription: typeof row.seo_description === 'string' && row.seo_description.trim() ? row.seo_description.trim() : null,
   };
 }
-function buildRegionalServiceEntry(svc, area) {
+export function buildRegionalServiceEntry(svc, area, context = {}) {
   const base = buildServiceEntry(svc);
   // Conteúdo regional do CMS quando publicado; sem ele, deriva do serviço —
   // nunca inventar presença física nem LocalBusiness por município.
@@ -272,14 +324,92 @@ function buildRegionalServiceEntry(svc, area) {
     description: area.seoDescription ? trimDesc(area.seoDescription, 220) : base.description,
     h1: area.headline || `${base.name} em ${area.region}`,
     intro: trimDesc(area.description || `${base.name} para empresas em ${area.region}. ${base.intro}`, 220),
+    imageAlt: `Imagem ilustrativa do serviço ${base.name}; cobertura comercial publicada em ${area.region}.`,
+    regional: {
+      city: area.city,
+      uf: area.uf,
+      region: area.region,
+      isHeadquarters: area.isHeadquarters === true,
+      description: area.description || '',
+      servicePath: `/servicos/${svc.slug}`,
+      relatedServices: Array.isArray(context.relatedServices) ? context.relatedServices : [],
+      jobs: Array.isArray(context.jobs) ? context.jobs : [],
+      faqItems: Array.isArray(context.faqItems) ? context.faqItems : [],
+    },
   };
 }
-function buildBlogEntry(post) {
+
+export function buildRegionalServiceContext(area, regionalAreas = [], services = [], jobs = []) {
+  const eligibleById = new Map((services || []).map((service) => [service.id, service]));
+  const sameRegion = (regionalAreas || []).filter((candidate) => candidate.slug === area.slug);
+  const relatedAreaRows = sameRegion.filter((candidate) =>
+    candidate.serviceId !== area.serviceId && eligibleById.has(candidate.serviceId),
+  );
+  const relatedServices = relatedAreaRows.map((relatedArea) => {
+    const relatedService = eligibleById.get(relatedArea.serviceId);
+    const entry = buildServiceEntry(relatedService);
+    return {
+      id: relatedService.id,
+      name: safeText(relatedService.name),
+      path: `/servicos/${relatedService.slug}/${area.slug}`,
+      description: trimDesc(relatedService.short_description || relatedService.description, 180),
+      image: entry.image,
+    };
+  });
+  const localJobs = (jobs || []).filter((job) =>
+    String(job.status || '').toLowerCase() === 'published' &&
+    !isPublishedJobExpired(job) &&
+    regionalLocationSlug(job.city, job.state) === area.slug,
+  );
+  const serviceName = safeText(eligibleById.get(area.serviceId)?.name);
+  return {
+    relatedServiceIds: [...new Set(sameRegion
+      .map((candidate) => candidate.serviceId)
+      .filter((serviceId) => eligibleById.has(serviceId)))],
+    publishedJobIds: localJobs.map((job) => String(job.id || job.slug || '')).filter(Boolean),
+    city: area.city,
+    uf: area.uf,
+    isHeadquarters: area.isHeadquarters === true,
+    description: area.description || '',
+    servicePath: `/servicos/${eligibleById.get(area.serviceId)?.slug || ''}`,
+    serviceName,
+    relatedServices,
+    jobs: localJobs,
+    faqItems: [
+      {
+        question: `Quais outros serviços têm cobertura publicada em ${area.city}?`,
+        answer: relatedServices.length
+          ? `Além de ${serviceName}, a cobertura publicada inclui ${relatedServices.map((item) => item.name).join(', ')}.`
+          : `A associação publicada confirma a cobertura de ${serviceName} em ${area.city}/${area.uf}.`,
+      },
+      {
+        question: `Há vagas publicadas em ${area.city}?`,
+        answer: localJobs.length
+          ? `A consulta pública encontrou ${localJobs.length} vaga(s) publicada(s) em ${area.city}, incluindo ${localJobs.slice(0, 3).map((job) => safeText(job.title)).join(', ')}.`
+          : `A consulta pública não encontrou vagas publicadas em ${area.city} neste momento.`,
+      },
+      {
+        question: `Como solicitar orçamento de ${serviceName} em ${area.city}?`,
+        answer: `Use o formulário da página regional para revisar o serviço e município antes de continuar o atendimento.`,
+      },
+    ],
+  };
+}
+
+export function buildBlogEntry(post) {
   const name = safeText(post.title);
+  const isNews = String(post.content_kind || '').toUpperCase() === 'NEWS';
   const title = `${safeText(post.seo_title) || name} | ${BRAND}`;
-  const desc = trimDesc(post.seo_description || post.excerpt || post.meta_description || `Leia "${name}" no blog da J&S Empregos.`);
+  const desc = trimDesc(post.seo_description || post.excerpt || post.meta_description || `Leia "${name}" ${isNews ? 'no Jornal' : 'no blog'} da J&S Empregos.`);
   const image = toPublicImageUrl(post.cover_image_url || '/images/brand/og-image.jpg');
-  return { kind: 'blog', path: `/blog/${post.slug}`, name, title, description: desc, h1: name, intro: trimDesc(post.excerpt || post.meta_description || desc, 220), image, source: post, lastmod: toDate(post.updated_at || post.published_at || post.created_at) };
+  const article = decodeCmsBlogArticle(post.content, post.slug);
+  const heroImage = toPublicImageUrl(article?.cardImage || article?.coverImage || post.cover_image_url || '/images/brand/og-image.jpg');
+  const source = article ? { ...post, localArticle: article } : post;
+  return { kind: isNews ? 'news' : 'blog', path: isNews ? `/noticias/${post.slug}` : `/blog/${post.slug}`, name, title, description: desc, h1: name, intro: trimDesc(post.excerpt || post.meta_description || desc, 220), image, heroImage, source, lastmod: toDate(post.updated_at || post.published_at || post.created_at) };
+}
+
+export function selectPrerenderBlogPosts(localPosts, remotePosts, remoteSourceAvailable) {
+  return selectPublishedBlogPosts(localPosts, remotePosts, remoteSourceAvailable);
 }
 /**
  * Converte um artigo do catálogo editorial local no mesmo formato de entrada
@@ -403,7 +533,11 @@ function breadcrumbs(entry) {
   const items = [{ name: 'Início', item: absUrl('/') }];
   if (entry.kind === 'job') items.push({ name: 'Vagas', item: absUrl('/vagas') });
   if (entry.kind === 'service') items.push({ name: 'Serviços', item: absUrl('/servicos') });
+  if (entry.kind === 'service' && entry.regional?.servicePath) {
+    items.push({ name: entry.regional.serviceName || entry.name.split(' em ')[0], item: absUrl(entry.regional.servicePath) });
+  }
   if (entry.kind === 'blog') items.push({ name: 'Blog', item: absUrl('/blog') });
+  if (entry.kind === 'news') items.push({ name: 'Notícias', item: absUrl('/noticias') });
   if (entry.kind === 'course') items.push({ name: 'Cursos', item: absUrl('/cursos') });
   if (entry.path !== '/') items.push({ name: entry.name, item: absUrl(entry.path) });
   return { '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.item })) };
@@ -416,8 +550,12 @@ function pageSchema(entry) {
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: entry.title, description: entry.description, inLanguage: 'pt-BR', isPartOf: { '@id': SITE_URL + '/#website' } },
   ];
   if (entry.path !== '/') graph.push(breadcrumbs(entry));
-  if (entry.kind === 'service') graph.push({ '@type': 'Service', name: entry.name, description: entry.description, url, image: entry.image, provider: { '@id': SITE_URL + '/#organization' } });
-  if (entry.kind === 'blog') {
+  if (entry.kind === 'service') {
+    const service = { '@type': 'Service', name: entry.name, description: entry.description, url, image: entry.image, provider: { '@id': SITE_URL + '/#organization' } };
+    if (entry.regional?.city) service.areaServed = { '@type': 'City', name: entry.regional.city };
+    graph.push(service);
+  }
+  if (entry.kind === 'blog' || entry.kind === 'news') {
     const p = entry.source || {};
     // Artigos locais trazem `localArticle` com datas 'YYYY-MM-DD' puras; os
     // remotos usam os campos de timestamp do Supabase. A precedência do campo
@@ -426,7 +564,7 @@ function pageSchema(entry) {
     const published = isoDateOnly(article_.date) || p.published_at || p.created_at;
     const modified = isoDateOnly(article_.updatedDate) || isoDateOnly(article_.date) || p.updated_at || published;
     const authorName = article_.authorName || p.author_name;
-    const article = { '@type': 'BlogPosting', headline: entry.name, description: entry.description, url, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, publisher: { '@id': SITE_URL + '/#organization' } };
+    const article = { '@type': entry.kind === 'news' ? 'NewsArticle' : 'BlogPosting', headline: entry.name, description: entry.description, url, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, publisher: { '@id': SITE_URL + '/#organization' } };
     if (published) article.datePublished = published;
     if (modified) article.dateModified = modified;
     if (entry.image) article.image = [entry.image];
@@ -561,13 +699,18 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
   if (entry.kind === 'job') nav += ` / <a href="/vagas">Vagas</a>`;
   if (entry.kind === 'service') nav += ` / <a href="/servicos">Serviços</a>`;
   if (entry.kind === 'blog') nav += ` / <a href="/blog">Blog</a>`;
+  if (entry.kind === 'news') nav += ` / <a href="/noticias">Notícias</a>`;
   if (entry.kind === 'course') nav += ` / <a href="/cursos">Cursos</a>`;
   if (entry.path !== '/') nav += ` / <span>${t(entry.name)}</span>`;
   nav += `</nav>`;
 
   let inner = `${nav}<article>`;
-  if (entry.kind === 'blog' && (entry.heroImage || entry.image)) inner += `<figure><img src="${h(entry.heroImage || entry.image)}" alt="${t(entry.name)}" loading="eager" style="max-width:100%;height:auto" /></figure>`;
-  inner += `<h1>${t(entry.h1 || entry.name)}</h1><p>${t(entry.intro || entry.description)}</p>`;
+    if ((entry.kind === 'blog' || entry.kind === 'news') && (entry.heroImage || entry.image)) {
+      const editorialAlt = entry.source?.localArticle?.imageAlt || entry.name;
+      inner += `<figure><img src="${h(entry.heroImage || entry.image)}" alt="${t(editorialAlt)}" loading="eager" style="max-width:100%;height:auto" /></figure>`;
+    }
+  const intro = entry.regional?.description || entry.intro || entry.description;
+  inner += `<h1>${t(entry.h1 || entry.name)}</h1><p>${t(intro)}</p>`;
 
   if (entry.kind === 'job') {
     const j = entry.source || {};
@@ -581,13 +724,44 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
     inner += `<p><a href="/vagas">Ver todas as vagas</a> · <a href="/candidatos">Área do candidato</a> · <a href="/contato">Contato</a></p>`;
   } else if (entry.kind === 'service') {
     const s = entry.source || {};
-    if (entry.image) inner += `<figure><img src="${h(entry.image)}" alt="${t(entry.name)}" loading="lazy" style="max-width:100%;height:auto" /></figure>`;
-    if (safeText(s.short_description)) inner += `<p><strong>${t(s.short_description)}</strong></p>`;
-    if (safeText(s.description)) inner += `<section><h2>Sobre o serviço</h2><p>${t(s.description)}</p></section>`;
+    if (entry.image) inner += `<figure><img src="${h(entry.image)}" alt="${t(entry.imageAlt || entry.name)}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></figure>`;
+    if (!entry.regional && safeText(s.short_description)) inner += `<p><strong>${t(s.short_description)}</strong></p>`;
+    if (!entry.regional && safeText(s.description)) inner += `<section><h2>Sobre o serviço</h2><p>${t(s.description)}</p></section>`;
     const benefits = Array.isArray(s.benefits) ? s.benefits.filter(x => safeText(x)) : (typeof s.benefits === 'string' && safeText(s.benefits) ? [s.benefits] : []);
     if (benefits.length) inner += `<section><h2>Benefícios</h2><ul>${benefits.map(b => `<li>${t(b)}</li>`).join('')}</ul></section>`;
+    if (entry.regional) {
+      const regional = entry.regional;
+      inner += `<section><h2>Cobertura comercial publicada</h2><p>Esta página corresponde à cobertura publicada de ${t(entry.name)} para ${t(regional.city)}/${t(regional.uf)}.</p>`;
+      if (regional.isHeadquarters) inner += `<p><strong>Sede da J&amp;S Empregos</strong> — ${t(regional.city)}/${t(regional.uf)}</p>`;
+      inner += `</section>`;
+
+      const related = Array.isArray(regional.relatedServices) ? regional.relatedServices : [];
+      inner += `<section><h2>Serviços relacionados na região</h2>`;
+      inner += related.length
+        ? `<ul>${related.map((relatedService) => `<li>${relatedService.image ? `<img src="${h(relatedService.image)}" alt="Imagem do serviço ${t(relatedService.name)} da J&amp;S Empregos" loading="lazy" decoding="async" style="max-width:100%;height:auto" />` : ''}<a href="${h(relatedService.path)}">${t(relatedService.name)}</a>${relatedService.description ? ` — ${t(relatedService.description)}` : ''}</li>`).join('')}</ul>`
+        : `<p>Nenhum outro serviço relacionado está publicado para este município no momento.</p>`;
+      inner += `</section>`;
+
+      const regionalJobs = Array.isArray(regional.jobs) ? regional.jobs : [];
+      inner += `<section><h2>Oportunidades em ${t(regional.city)}</h2>`;
+      inner += regionalJobs.length
+        ? `<ul>${regionalJobs.slice(0, 6).map((job) => {
+          const approvedImage = job.metadata?.approved_for_publication !== false && !isSourceArtMetadata(job.metadata)
+            ? safeText(job.imagem_url)
+            : '';
+          return `<li>${approvedImage ? `<img src="${h(approvedImage)}" alt="Imagem editorial da oportunidade ${t(job.title)} em ${t(regional.city)}" loading="lazy" decoding="async" style="max-width:100%;height:auto" />` : ''}<a href="/vagas/${h(job.slug)}">${t(job.title)}</a> — ${t(job.city)} / ${t(job.state)}</li>`;
+        }).join('')}</ul>`
+        : `<p>Nenhuma vaga publicada em ${t(regional.city)} neste momento.</p>`;
+      inner += `<p><a href="/vagas">Ver todas as vagas</a></p></section>`;
+
+      const faq = Array.isArray(regional.faqItems) ? regional.faqItems : [];
+      if (faq.length) {
+        inner += `<section><h2>Perguntas sobre ${t(entry.name)}</h2><dl>${faq.map((item) => `<dt>${t(item.question)}</dt><dd>${t(item.answer)}</dd>`).join('')}</dl></section>`;
+      }
+      inner += `<p><a href="${h(regional.servicePath)}">Conhecer o serviço completo</a> · <a href="/contato">Consultar atendimento</a></p>`;
+    }
     inner += `<p><a href="/servicos">Ver todos os serviços</a> · <a href="/empresas">Soluções para empresas</a> · <a href="/contato">Solicitar contato</a></p>`;
-  } else if (entry.kind === 'blog') {
+  } else if (entry.kind === 'blog' || entry.kind === 'news') {
     const p = entry.source || {};
     const local = p.localArticle || null;
     if (local) {
@@ -617,9 +791,9 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
     } else {
       if (safeText(p.category)) inner += `<p><strong>Categoria:</strong> ${t(p.category)}</p>`;
       if (safeText(p.published_at || p.created_at)) inner += `<p><strong>Publicado em:</strong> ${t((p.published_at || p.created_at || '').toString().slice(0,10))}</p>`;
-      if (safeText(p.content)) inner += `<section><h2>Conteúdo</h2><p>${t(p.content)}</p></section>`;
+      if (safeText(p.content) && !isCmsBlogArticleEnvelope(p.content)) inner += `<section><h2>Conteúdo</h2><p>${t(p.content)}</p></section>`;
       if (safeText(p.excerpt) && safeText(p.excerpt) !== safeText(p.content)) inner += `<section><h2>Resumo</h2><p>${t(p.excerpt)}</p></section>`;
-      inner += `<p><a href="/blog">Voltar ao blog</a> · <a href="/contato">Contato</a></p>`;
+      inner += `<p><a href="${entry.kind === 'news' ? '/noticias' : '/blog'}">Voltar ao ${entry.kind === 'news' ? 'Jornal' : 'blog'}</a> · <a href="/contato">Contato</a></p>`;
     }
   } else if (entry.kind === 'course') {
     const c = entry.source || {};
@@ -630,15 +804,19 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
   } else if (entry.path === '/servicos') {
     inner += `<section><h2>Serviços disponíveis</h2><ul>${allServices.slice(0, 80).map(s => `<li><a href="/servicos/${h(s.slug)}">${t(s.name)}</a></li>`).join('')}</ul></section>`;
   } else if (entry.path === '/blog') {
-    if (allBlogPosts.length) {
-      inner += `<section><h2>Artigos publicados</h2><ul>${allBlogPosts.slice(0, 80).map(p => `<li><a href="/blog/${h(p.slug)}">${t(p.title)}</a>${p.excerpt ? ` — ${t(p.excerpt)}` : ''}</li>`).join('')}</ul></section>`;
+    const articles = allBlogPosts.filter((p) => String(p.content_kind || 'ARTICLE').toUpperCase() !== 'NEWS');
+    if (articles.length) {
+      inner += `<section><h2>Artigos publicados</h2><ul>${articles.slice(0, 80).map(p => `<li><a href="/blog/${h(p.slug)}">${t(p.title)}</a>${p.excerpt ? ` — ${t(p.excerpt)}` : ''}</li>`).join('')}</ul></section>`;
     } else {
       inner += `<section><h2>Artigos publicados</h2><p>Novos conteúdos serão publicados em breve.</p></section>`;
     }
   } else if (entry.path === '/noticias') {
     // Jornal: sem matéria publicada e aprovada, o HTML inicial declara o estado
     // vazio e descreve as editorias cobertas. Manchete fictícia nunca é gerada.
-    inner += `<section><h2>Últimas notícias</h2><p>Nenhuma notícia publicada no momento. O Jornal está em estruturação editorial: as matérias entram aqui depois de apuradas e aprovadas, com fonte e data identificadas.</p></section>`;
+    const news = allBlogPosts.filter((p) => String(p.content_kind || '').toUpperCase() === 'NEWS');
+    inner += news.length
+      ? `<section><h2>Notícias publicadas</h2><ul>${news.slice(0, 80).map(p => `<li><a href="/noticias/${h(p.slug)}">${t(p.title)}</a>${p.excerpt ? ` — ${t(p.excerpt)}` : ''}</li>`).join('')}</ul></section>`
+      : `<section><h2>Últimas notícias</h2><p>Nenhuma notícia publicada no momento. O Jornal está em estruturação editorial: as matérias entram aqui depois de apuradas e aprovadas, com fonte e data identificadas.</p></section>`;
     inner += `<section><h2>Editorias</h2><ul>${['Notícias de Emprego', 'Empresas & Negócios', 'Recursos Humanos', 'Facilities', 'Tendências', 'Cursos & Carreira'].map(e => `<li>${t(e)}</li>`).join('')}</ul></section>`;
     inner += `<p><a href="/vagas">Vagas publicadas</a> · <a href="/servicos">Serviços para empresas</a> · <a href="/cursos">Cursos</a> · <a href="/blog">Guias e artigos</a></p>`;
   } else if (entry.path === '/empresas/conteudos') {
@@ -706,17 +884,19 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
   return `<main id="seo-prerendered" data-prerendered="true" lang="pt-BR" style="max-width:1100px;margin:0 auto;padding:2rem 1rem;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6">${inner}</main>`;
 }
 
-export function injectHtml(template, entry, allServices, allJobs, allBlogPosts) {
+export function injectHtml(template, entry, allServices, allJobs, allBlogPosts, knownHtmlPaths = []) {
   const url = absUrl(entry.path); const title = escHtml(entry.title); const desc = escHtml(entry.description);
   const image = toPublicImageUrl(entry.image);
-  const ogType = (entry.kind === 'job' || entry.kind === 'blog') ? 'article' : 'website';
+  const ogType = (entry.kind === 'job' || entry.kind === 'blog' || entry.kind === 'news') ? 'article' : 'website';
   const head = [
     `<title data-seo="1">${title}</title>`, `<meta data-seo="1" name="description" content="${desc}">`,
     `<meta data-seo="1" name="robots" content="index, follow">`, `<link data-seo="1" rel="canonical" href="${escHtml(url)}">`,
     `<meta data-seo="1" property="og:title" content="${title}">`, `<meta data-seo="1" property="og:description" content="${desc}">`,
     `<meta data-seo="1" property="og:url" content="${escHtml(url)}">`, `<meta data-seo="1" property="og:type" content="${ogType}">`,
     `<meta data-seo="1" property="og:site_name" content="J&S Empregos">`, `<meta data-seo="1" property="og:locale" content="pt_BR">`,
-    `<meta data-seo="1" property="og:image" content="${escHtml(image)}">`, `<meta data-seo="1" name="twitter:card" content="summary_large_image">`,
+    `<meta data-seo="1" property="og:image" content="${escHtml(image)}">`,
+    `<meta data-seo="1" property="og:image:alt" content="${escHtml(entry.imageAlt || entry.name)}">`,
+    `<meta data-seo="1" name="twitter:card" content="summary_large_image">`,
     `<meta data-seo="1" name="twitter:title" content="${title}">`, `<meta data-seo="1" name="twitter:description" content="${desc}">`,
     `<meta data-seo="1" name="twitter:image" content="${escHtml(image)}">`,
     `<script data-seo="1" type="application/ld+json">${jsonLd(pageSchema(entry))}</script>`,
@@ -800,7 +980,7 @@ export function injectHtml(template, entry, allServices, allJobs, allBlogPosts) 
   if (!html.includes('<div id="root" class="no-js">') || !html.includes('</main></div>')) {
     throw new Error(`Injeção falhou para ${entry.path}`);
   }
-  return html;
+  return canonicalizePublishedInternalLinks(html, knownHtmlPaths);
 }
 
 async function writeRouteHtml(entry, html) {
@@ -839,11 +1019,23 @@ async function main() {
   // `public_services_v1` não expõe updated_at; usar published_at para lastmod.
   const services = await fetchAll(supabase, 'public_services_v1', 'id,slug,name,short_description,description,seo_title,seo_description,hero_image_url,card_image_url,published_at,status,benefits', q => q.order('slug', { ascending: true }));
   let blogPosts = [];
+  let blogSourceAvailable = false;
   try {
     // Colunas reais de blog_posts: não existem author_name, category nem tags.
-    blogPosts = await fetchAll(supabase, 'blog_posts', 'slug,title,excerpt,content,cover_image_url,seo_title,seo_description,published_at,updated_at,created_at,status,tenant_id', q => q.eq('status', 'published').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
+    blogPosts = await fetchAll(supabase, 'blog_posts', 'slug,title,excerpt,content,cover_image_url,seo_title,seo_description,published_at,updated_at,created_at,status,tenant_id,content_kind', q => q.eq('status', 'PUBLISHED').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
+    blogSourceAvailable = blogPosts.length > 0 || await hasActiveBlogCategories(supabase, tenantId);
   } catch (e) {
-    console.warn('[prerender] blog_posts indisponível, seguindo sem blog dinâmico:', e.message);
+    if (/content_kind/i.test(e?.message || '')) {
+      try {
+        blogPosts = await fetchAll(supabase, 'blog_posts', 'slug,title,excerpt,content,cover_image_url,seo_title,seo_description,published_at,updated_at,created_at,status,tenant_id', q => q.eq('status', 'PUBLISHED').eq('tenant_id', tenantId).not('slug', 'is', null).order('published_at', { ascending: false }));
+        blogPosts = blogPosts.map((post) => ({ ...post, content_kind: 'ARTICLE' }));
+        blogSourceAvailable = blogPosts.length > 0 || await hasActiveBlogCategories(supabase, tenantId);
+      } catch (fallbackError) {
+        console.warn('[prerender] blog_posts indisponível, seguindo sem blog dinâmico:', fallbackError.message);
+      }
+    } else {
+      console.warn('[prerender] blog_posts indisponível, seguindo sem blog dinâmico:', e.message);
+    }
   }
   let publishedCourses = [];
   try {
@@ -857,22 +1049,16 @@ async function main() {
     console.warn('[prerender] courses indisponível, seguindo sem cursos publicados:', e.message);
   }
 
-  const now = new Date();
   const eligibleJobs = jobs
-    .filter(j => validSlug(j.slug) && (!j.expires_at || new Date(j.expires_at) > now))
+    .filter(j => validSlug(j.slug) && !isPublishedJobExpired(j))
     .map(j => ({ ...j, slug: canonicalJobSlug(j.slug) }));
   const eligibleServices = services.filter(s => validSlug(s.slug) && String(s.status || 'published') === 'published');
-  // Artigos locais (repositório) têm precedência sobre a tabela para o mesmo slug:
-  // são a fonte editorial versionada e revisada. Publicações do banco entram
-  // apenas quando não colidem com um slug local.
-  const localBlogPosts = loadLocalBlogPosts();
-  const localBlogSlugs = new Set(localBlogPosts.map((p) => p.slug));
-  const remoteBlogPosts = (blogPosts || []).filter((p) => p?.slug && !localBlogSlugs.has(p.slug));
-  // Inventário editorial do blog (usado na listagem /blog e no sitemap-blog.xml).
-  const eligibleBlog = [
-    ...localBlogPosts.map((p) => ({ ...p, status: 'published' })),
-    ...remoteBlogPosts.filter((p) => validSlug(p.slug) && String(p.status || 'published') === 'published'),
-  ];
+  // O CMS é a fonte de verdade quando a leitura publicada está disponível;
+  // o catálogo versionado é fallback local apenas quando a fonte remota falha.
+  const localBlogPosts = blogSourceAvailable ? [] : loadLocalBlogPosts();
+  const selectedBlogPosts = selectPrerenderBlogPosts(localBlogPosts, blogPosts || [], blogSourceAvailable)
+    .filter((post) => validSlug(post.slug));
+  const eligibleBlog = selectedBlogPosts;
 
   // Cobertura regional aprovada (mesma fonte do gerador). Única exceção
   // tolerada: tabela ainda não aplicada no ambiente (PGRST205) => zero
@@ -880,17 +1066,17 @@ async function main() {
   // migration, mas nada regional é publicado). Qualquer outro erro lança.
   let areaRows = [];
   try {
-    areaRows = await fetchAll(supabase, 'service_areas', 'id,tenant_id,service_id,city,uf,status,published_at,headline,description,seo_title,seo_description', q => q.eq('status', 'published').eq('tenant_id', tenantId));
+    areaRows = await fetchAll(supabase, 'public_regional_coverage_v1', 'area_id,municipality_id,service_id,city,uf,is_headquarters,published_at,headline,description,seo_title,seo_description', q => q);
   } catch (e) {
     const msg = String(e?.message || e);
-    const tableMissing = msg.includes('service_areas') && (msg.includes('PGRST205') || msg.includes('find the table') || msg.includes('does not exist') || msg.includes('42P01'));
+    const tableMissing = msg.includes('public_regional_coverage_v1') && (msg.includes('PGRST205') || msg.includes('find the table') || msg.includes('does not exist') || msg.includes('42P01'));
     if (!tableMissing) throw e;
     console.warn(`[prerender] AVISO: service_areas ausente neste ambiente (${msg.slice(0, 120)}); zero páginas regionais geradas.`);
   }
   const regionalAreas = (() => {
     const seen = new Set(); const out = [];
     for (const row of areaRows) {
-      const area = parseServiceArea(row);
+      const area = parseServiceArea({ ...row, status: 'published' });
       if (!area) continue;
       const key = `${area.serviceId}|${area.slug}`;
       if (seen.has(key)) continue;
@@ -904,16 +1090,21 @@ async function main() {
   const jobEntries = eligibleJobs.map(buildJobEntry);
   const serviceEntries = eligibleServices.map(buildServiceEntry);
   const eligibleById = new Map(eligibleServices.map((svc) => [svc.id, svc]));
-  // Mesma elegibilidade do gerador: publicada + serviço publicado + conteúdo.
+  const regionalContextFor = (area) => buildRegionalServiceContext(area, regionalAreas, eligibleServices, eligibleJobs);
+
+  // Eligibility is shared with the sitemap generator and combines the
+  // published area description with verified local relationships/jobs.
   const regionalEntries = regionalAreas.flatMap((area) => {
-    if (typeof area.description !== 'string' || !area.description.trim()) return [];
     const svc = eligibleById.get(area.serviceId);
-    return svc ? [buildRegionalServiceEntry(svc, area)] : [];
+    if (!svc) return [];
+    const regionalContext = regionalContextFor(area);
+    return isRegionalEditorialIndexable(area, svc, regionalContext)
+      ? [buildRegionalServiceEntry(svc, area, regionalContext)]
+      : [];
   });
-  const blogEntries = [
-    ...localBlogPosts.map(buildLocalBlogEntry),
-    ...remoteBlogPosts.filter((p) => validSlug(p.slug)).map(buildBlogEntry),
-  ];
+  const blogEntries = blogSourceAvailable
+    ? selectedBlogPosts.map(buildBlogEntry)
+    : selectedBlogPosts.map(buildLocalBlogEntry);
   const conceitoSlugs = new Set(readCursoConceitos().map((c) => c.slug));
   const courseEntries = (publishedCourses || [])
     .filter((c) => validSlug(c.slug) && safeText(c.title) && !conceitoSlugs.has(String(c.slug).trim()))
@@ -924,7 +1115,14 @@ async function main() {
   for (const e of allEntries) { if (seen.has(e.path)) throw new Error(`Duplicata: ${e.path}`); seen.add(e.path); }
 
   for (const entry of allEntries) {
-    const html = injectHtml(template, entry, eligibleServices, eligibleJobs, eligibleBlog);
+    const html = injectHtml(
+      template,
+      entry,
+      eligibleServices,
+      eligibleJobs,
+      eligibleBlog,
+      allEntries.map((candidate) => candidate.path),
+    );
     await writeRouteHtml(entry, html);
   }
 
@@ -968,6 +1166,11 @@ async function main() {
     const p = path.join(DIST, 'sitemap-cursos.xml');
     try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch { /* ignore */ }
   }
+  if (!seoPublicados.has('sitemap-regional.xml')) {
+    for (const nome of fs.readdirSync(DIST).filter((file) => /^sitemap-regional(?:-\d+)?\.xml$/.test(file))) {
+      try { fs.unlinkSync(path.join(DIST, nome)); } catch { /* ignore */ }
+    }
+  }
 
   // Cruzamento A (elegíveis), B (sitemaps realmente publicados), C (prerenderizados)
   const setA = new Set(allEntries.map(e => absUrl(e.path)));
@@ -1000,7 +1203,7 @@ async function main() {
 
   const report = {
     generatedAt: new Date().toISOString(),
-    counts: { static: staticEntries.length, jobs: jobEntries.length, services: serviceEntries.length, regional: regionalEntries.length, blog: blogEntries.length, total: allEntries.length },
+    counts: { static: staticEntries.length, jobs: jobEntries.length, services: serviceEntries.length, regional: regionalEntries.length, regionalEditorialBlocked: regionalAreas.filter((area) => { const service = eligibleById.get(area.serviceId); return service && !isRegionalEditorialIndexable(area, service, regionalContextFor(area)); }).length, blog: blogEntries.length, total: allEntries.length },
     required: Object.fromEntries(requiredPaths.map(p => [p, setA.has(absUrl(p))])),
     crossCheck: { eligibleA: setA.size, sitemapB: urlsB.size, prerenderedC: setC.size, missingInSitemap: missingInB, orphanInSitemap: orphanInB, missingInPrerender: missingInC },
     seoIssues,
@@ -1015,5 +1218,7 @@ async function main() {
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   main().catch(e => { console.error('PRERENDER FALHOU:', e.message); process.exit(1); });
 }
+
+export { jsonLd };
 
 
