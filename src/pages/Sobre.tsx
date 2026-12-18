@@ -6,27 +6,47 @@ import {
   Target,
   Briefcase,
   CheckCircle,
-  Calendar,
   Globe,
   Phone,
   MapPin,
 } from 'lucide-react';
 import { Section } from '@/components/sections/Section';
+import GoogleReputation from '@/components/sections/GoogleReputation';
 import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { PageTemplateBanner } from '@/components/common/PageTemplateBanner';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { PremiumCard, SectionReveal } from '@/components/ui';
-import { COMPANY_TIMELINE } from '@/mock/company';
 import { COMPANY } from '@/config';
 import { IMAGES } from '@/config';
 import { HERO_ASSETS, SERVICE_IMAGES } from '@/content/assets';
+import { resolveServiceCover } from '@/lib/images/image-resolver';
 import { revealUp, revealLeft, revealRight } from '@/animations/scroll';
+import { usePublicServiceAreas, usePublicServices } from '@/hooks/useServices';
+import { isPubliclyExpired, usePublicJobs } from '@/hooks/useJobs';
+import { normalizeHtmlPath } from '@/utils/canonical-url';
+import { canonicalizePublicJobSlug } from '@/utils/job-slug-alias';
+import { editorialJobImagePurpose } from '@/utils/job-media';
+import { generateServiceRegionalSlug } from '@/utils/geo-slug';
+import { resolveVacancyMedia } from '@/components/vagas/vacancyVisual';
 
 import { useRef, useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 const MotionLink = motion.create(Link);
+
+const normalizeRegionalLabel = (value: string | null | undefined) =>
+  (value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+const normalizeRegionalUf = (value: string | null | undefined) => {
+  const normalized = normalizeRegionalLabel(value);
+  return normalized === 'sao paulo' ? 'sp' : normalized;
+};
 
 const valores = [
   {
@@ -112,6 +132,39 @@ const servicos = [
   },
 ];
 
+const comoTrabalhamos = [
+  {
+    title: 'Entendimento das necessidades',
+    description:
+      'Conhecemos a operação e o perfil necessário para cada contratação ou posto de serviço.',
+  },
+  {
+    title: 'Divulgação das oportunidades',
+    description:
+      'Divulgamos as vagas e demandas pelos canais da J&S Empregos para alcançar profissionais qualificados.',
+  },
+  {
+    title: 'Triagem de currículos',
+    description:
+      'Selecionamos currículos alinhados aos requisitos definidos pela empresa contratante.',
+  },
+  {
+    title: 'Entrevistas e avaliações',
+    description:
+      'Conduzimos entrevistas e avaliações para confirmar perfil, experiência e disponibilidade.',
+  },
+  {
+    title: 'Apresentação dos profissionais',
+    description:
+      'Apresentamos os profissionais aprovados para decisão da empresa contratante.',
+  },
+  {
+    title: 'Acompanhamento do processo',
+    description:
+      'Acompanhamos o início e a continuidade do serviço, com atendimento próximo ao cliente.',
+  },
+];
+
 const qualityPolicies = [
   {
     label: '01',
@@ -158,66 +211,34 @@ type Chapter = {
 
 const chapters: Chapter[] = [
   {
-    id: 'origem',
-    label: '01 — ORIGEM',
-    year: '2011',
-    title: 'Tudo começou aqui.',
+    id: 'recrutamento',
+    label: '01 — RECRUTAMENTO E SELEÇÃO',
+    year: 'PESSOAS',
+    title: 'Pessoas certas para cada vaga.',
     description:
-      'Início das operações como uma agência focada em recrutamento e seleção de profissionais qualificados.',
+      'Recrutamento e seleção de mão de obra temporária e efetiva, conectando empresas e profissionais com o perfil adequado para cada oportunidade.',
     image: HERO_ASSETS.bannerjs,
     layout: 'hero',
-    quote: '2011',
   },
   {
-    id: 'primeiros-passos',
-    label: '02 — PRIMEIROS PASSOS',
-    year: '2015',
-    title: 'Primeiros Passos',
+    id: 'facilities',
+    label: '02 — TERCEIRIZAÇÃO E FACILITIES',
+    year: 'OPERAÇÃO',
+    title: 'Suporte operacional completo.',
     description:
-      'Iniciamos os serviços complementares de zeladoria, limpeza e segurança, ampliando nossa atuação em RH.',
+      'Terceirização de serviços e facilities — limpeza, portaria, jardinagem, zeladoria e suporte operacional — com gestão próxima e contínua.',
     image: SERVICE_IMAGES.facilities,
     layout: 'split-left',
   },
   {
-    id: 'evolucao',
-    label: '03 — EVOLUÇÃO',
-    year: '2018',
-    title: 'Evolução',
-    description:
-      'Implementamos sistemas de monitoramento e controle de acesso, integrando tecnologia aos nossos processos.',
-    image: SERVICE_IMAGES.controleAcesso,
-    layout: 'manga-right',
-  },
-  {
-    id: 'expansao',
-    label: '04 — EXPANSÃO',
-    year: '2020',
-    title: '200 Clientes',
-    description:
-      'Atingimos a marca de 200 clientes empresariais satisfeitos com nossas soluções de RH.',
-    image: HERO_ASSETS.suporte,
-    layout: 'full-bleed',
-    quote: 'NOVOS DESAFIOS.\nNOVAS SOLUÇÕES.',
-  },
-  {
-    id: 'plataforma',
-    label: '05 — J&S HOJE',
-    year: '2022',
-    title: 'Plataforma Digital J&S',
-    description:
-      'Lançamento da plataforma digital para otimizar a gestão de vagas, candidatos e processos seletivos.',
-    image: SERVICE_IMAGES.servicosReal,
-    layout: 'split-right',
-  },
-  {
     id: 'cobertura',
-    label: '06 — O FUTURO',
-    year: '2024',
-    title: '50 Cidades',
+    label: '03 — COBERTURA REGIONAL',
+    year: 'REGIÃO',
+    title: 'Atendimento regional aprovado.',
     description:
-      'Expandimos nossa cobertura para 50 cidades do Brasil. A história ainda está sendo escrita.',
+      'Atendemos Poá e os municípios da região conforme as áreas de atendimento aprovadas e publicadas pela J&S Empregos.',
     image: HERO_ASSETS.trabalheConosco,
-    layout: 'manga-left',
+    layout: 'split-right',
   },
 ];
 
@@ -579,6 +600,112 @@ const NightSky = ({
 };
 
 export default function Sobre() {
+  const {
+    municipalities,
+    areas,
+    catalogStatus,
+    coverageStatus,
+    catalogError,
+    coverageError,
+    refetch: refetchRegionalData,
+  } = usePublicServiceAreas();
+  const {
+    services: publicServices,
+    isLoading: isLoadingServices,
+    error: servicesError,
+  } = usePublicServices();
+  const [selectedCity, setSelectedCity] = useState('');
+  const [municipalityQuery, setMunicipalityQuery] = useState('');
+
+  const municipalityBySlug = useMemo(
+    () =>
+      new Map(
+        municipalities.map((municipality) => [municipality.slug, municipality]),
+      ),
+    [municipalities],
+  );
+  const defaultMunicipality = useMemo(
+    () =>
+      municipalities.find((municipality) => municipality.isHeadquarters) ??
+      municipalities[0] ??
+      null,
+    [municipalities],
+  );
+  const selectedMunicipality = selectedCity
+    ? (municipalityBySlug.get(selectedCity) ?? null)
+    : null;
+  const filteredMunicipalities = useMemo(() => {
+    const query = municipalityQuery.trim().toLocaleLowerCase('pt-BR');
+    if (!query) return municipalities;
+    return municipalities.filter((municipality) =>
+      `${municipality.city} ${municipality.uf}`
+        .toLocaleLowerCase('pt-BR')
+        .includes(query),
+    );
+  }, [municipalities, municipalityQuery]);
+
+  useEffect(() => {
+    if (!selectedCity && defaultMunicipality)
+      setSelectedCity(defaultMunicipality.slug);
+  }, [defaultMunicipality, selectedCity]);
+
+  const areasForSelectedCity = useMemo(() => {
+    if (!selectedCity) return areas;
+    const municipality = municipalityBySlug.get(selectedCity);
+    if (!municipality) return [];
+    const municipalityCity = normalizeRegionalLabel(municipality.city);
+    const municipalityUf = normalizeRegionalUf(municipality.uf);
+    const uniqueByService = new Map<string, (typeof areas)[number]>();
+    for (const area of areas) {
+      if (
+        normalizeRegionalLabel(area.city) === municipalityCity &&
+        normalizeRegionalUf(area.uf) === municipalityUf &&
+        !uniqueByService.has(area.serviceId)
+      ) {
+        uniqueByService.set(area.serviceId, area);
+      }
+    }
+    return [...uniqueByService.values()].sort((a, b) =>
+      a.serviceName.localeCompare(b.serviceName, 'pt-BR'),
+    );
+  }, [areas, municipalityBySlug, selectedCity]);
+  const {
+    jobs: publicJobs,
+    isLoading: isLoadingJobs,
+    error: jobsError,
+  } = usePublicJobs();
+  const activePublishedJobs = useMemo(
+    () => publicJobs.filter((job) => !isPubliclyExpired(job)),
+    [publicJobs],
+  );
+  const servicesBySlug = useMemo(
+    () => new Map(publicServices.map((service) => [service.slug, service])),
+    [publicServices],
+  );
+  const municipalitiesWithCoverage = useMemo(() => {
+    const keys = new Set<string>();
+    for (const area of areas) {
+      keys.add(
+        `${normalizeRegionalLabel(area.city)}|${normalizeRegionalUf(area.uf)}`,
+      );
+    }
+    return keys.size;
+  }, [areas]);
+  const jobsForSelectedCity = useMemo(() => {
+    if (!selectedMunicipality) return [];
+    const city = normalizeRegionalLabel(selectedMunicipality.city);
+    const uf = normalizeRegionalUf(selectedMunicipality.uf);
+    return activePublishedJobs
+      .filter(
+        (job) =>
+          normalizeRegionalLabel(job.city) === city &&
+          normalizeRegionalUf(job.state) === uf,
+      )
+      .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+  }, [activePublishedJobs, selectedMunicipality]);
+
+  const headquartersMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${COMPANY.address.street}, ${COMPANY.address.number} - ${COMPANY.address.neighborhood}, ${COMPANY.address.city} - ${COMPANY.address.state}, ${COMPANY.address.zip}, ${COMPANY.address.country}`)}`;
+
   return (
     <NightSky>
       <div className="pt-20">
@@ -589,14 +716,13 @@ export default function Sobre() {
           ]}
           title={`Sobre a J&S Empregos | Assessoria em RH, Terceirização e Facilities`}
           description={
-            'Conheça a J&S Empregos LTDA: 15+ anos conectando talentos e empresas. ' +
+            'Conheça a J&S Empregos LTDA: conectando talentos e empresas. ' +
             'Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, ' +
             'terceirização de serviços e facilities (limpeza, portaria, jardinagem, zeladoria). ' +
-            'Atendemos empresas, condomínios, indústrias, hospitais, escolas e comércio em 50 cidades.'
+            'Atendemos empresas conforme os serviços e as áreas regionais aprovados no CMS.'
           }
           keywords={[
             'J&S Empregos',
-            'J&S Terceirizados',
             'assessoria em RH',
             'recrutamento e seleção',
             'mão de obra temporária',
@@ -671,7 +797,7 @@ export default function Sobre() {
                     variants={revealUp}
                     className="text-foreground mt-2 text-3xl font-bold sm:text-4xl lg:text-5xl"
                   >
-                    Conectando pessoas e oportunidades desde 2011
+                    Conectando pessoas e oportunidades
                   </motion.h2>
                 </SectionReveal>
               </div>
@@ -729,11 +855,65 @@ export default function Sobre() {
                     className="text-muted-foreground text-lg leading-relaxed"
                   >
                     Aprimoramos os principais processos de suporte à corporação,
-                    garantindo assim a satisfação total de nossos clientes que
-                    passam a ter mais tempo para as atividades finais de suas
-                    empresas.
+                    para que nossos clientes tenham mais tempo para as
+                    atividades finais de suas empresas.
                   </motion.p>
                 </div>
+                {/* Legacy coverage controls are kept out of the render; the canonical block is below.
+                {false && <div className="mt-6 space-y-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="text-foreground text-sm font-medium">
+                      Município
+                      <select
+                        value={selectedCity}
+                        onChange={(event) => setSelectedCity(event.target.value)}
+                        className="border-border bg-background text-foreground mt-2 w-full rounded-xl border px-3 py-2"
+                      >
+                        <option value="all">Todos os municípios do catálogo</option>
+                        {municipalities.map((municipality) => (
+                          <option key={municipality.id} value={municipality.slug}>
+                            {municipality.city} — {municipality.uf}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="text-foreground text-sm font-medium">
+                      Serviço
+                      <select
+                        value={selectedService}
+                        onChange={(event) => setSelectedService(event.target.value)}
+                        className="border-border bg-background text-foreground mt-2 w-full rounded-xl border px-3 py-2"
+                      >
+                        <option value="all">Todos os serviços publicados</option>
+                        {services.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                  {coverageStatus === 'loading' && <p className="text-muted-foreground text-sm">Carregando associações publicadas…</p>}
+                  {catalogStatus === 'unavailable' && <p role="status" className="text-muted-foreground text-sm">O catálogo regional ainda não está instalado neste ambiente.</p>}
+                  {catalogStatus === 'error' && <p role="alert" className="text-muted-foreground text-sm">{catalogError ?? 'Não foi possível carregar o catálogo regional.'} <button type="button" onClick={() => void refetchRegionalData()} className="text-primary underline">Tentar novamente</button></p>}
+                  {catalogStatus === 'ready' && municipalities.length === 0 && <p role="status" className="text-muted-foreground text-sm">Nenhum município foi publicado no catálogo regional.</p>}
+                  {coverageStatus === 'unavailable' && <p role="status" className="text-muted-foreground text-sm">A view pública de cobertura ainda não está instalada neste ambiente.</p>}
+                  {coverageStatus === 'error' && <p role="alert" className="text-muted-foreground text-sm">{coverageError ?? 'Não foi possível carregar as associações publicadas.'} <button type="button" onClick={() => void refetchRegionalData()} className="text-primary underline">Tentar novamente</button></p>}
+                  {coverageStatus === 'ready' && areas.length === 0 && <p role="status" className="text-muted-foreground text-sm">Não há associações de serviço publicadas. A presença de um município no catálogo não confirma disponibilidade de atendimento.</p>}
+                  {coverageStatus === 'ready' && areas.length > 0 && filteredAreas.length === 0 && <p role="status" className="text-muted-foreground text-sm">Nenhum serviço publicado e aprovado corresponde aos filtros.</p>}
+                  {coverageStatus === 'ready' && filteredAreas.length > 0 && (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {filteredAreas.map((area) => (
+                        <Link
+                          key={area.id}
+                          to={`/servicos/${area.serviceSlug}/${area.city.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')}-${area.uf.toLowerCase()}`}
+                          className="border-border hover:border-primary/60 rounded-2xl border p-4 transition-colors"
+                        >
+                          <span className="text-foreground block font-semibold">{area.city} — {area.uf}</span>
+                          <span className="text-primary mt-1 block text-sm">{area.serviceName}</span>
+                          {area.description && <span className="text-muted-foreground mt-2 block text-sm leading-relaxed">{area.description}</span>}
+                          <span className="text-primary mt-3 block text-sm font-medium">Ver atendimento regional</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>} */}
               </motion.div>
 
               <motion.div variants={revealRight}>
@@ -946,41 +1126,6 @@ export default function Sobre() {
                   esse cuidado se reflete em cada serviço prestado, em cada
                   parceria construída e em cada cliente satisfeito.
                 </motion.p>
-
-                <motion.div
-                  variants={revealUp}
-                  className="flex items-center gap-4 pt-4"
-                >
-                  <div className="flex -space-x-2">
-                    <div className="ring-background overflow-hidden rounded-full ring-2">
-                      <SafeImage
-                        src="/images/sobre/equipe/ricardo-santos.svg"
-                        alt="Ricardo Santos"
-                        className="h-10 w-10 rounded-full object-cover"
-                      />
-                    </div>
-                    <div className="ring-background overflow-hidden rounded-full ring-2">
-                      <SafeImage
-                        src="/images/sobre/equipe/fernanda-oliveira.svg"
-                        alt="Fernanda Oliveira"
-                        className="h-10 w-10 rounded-full object-cover"
-                      />
-                    </div>
-                    <div className="ring-background overflow-hidden rounded-full ring-2">
-                      <SafeImage
-                        src="/images/sobre/equipe/thiago-mendes.svg"
-                        alt="Thiago Mendes"
-                        className="h-10 w-10 rounded-full object-cover"
-                      />
-                    </div>
-                  </div>
-                  <motion.span
-                    variants={revealUp}
-                    className="text-muted-foreground text-sm"
-                  >
-                    +500 profissionais
-                  </motion.span>
-                </motion.div>
               </motion.div>
 
               <motion.div variants={revealRight}>
@@ -1070,21 +1215,19 @@ export default function Sobre() {
                 variants={revealUp}
                 className="text-foreground text-3xl font-bold sm:text-4xl"
               >
-                Nossa Trajetória
+                Como Atuamos
               </motion.h2>
               <motion.p
                 variants={revealUp}
                 className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg"
               >
-                Uma história construída com dedicação, inovação e parcerias.
+                Recrutamento, seleção, terceirização e facilities em um só
+                parceiro.
               </motion.p>
             </SectionReveal>
 
             <div className="relative">
-              {COMPANY_TIMELINE.map((_item, index) => {
-                const chapter = chapters[index];
-                if (!chapter) return null;
-
+              {chapters.map((chapter, index) => {
                 return (
                   <div key={chapter.id} className="relative">
                     {index > 0 && <TimelineWebConnector />}
@@ -1093,6 +1236,78 @@ export default function Sobre() {
                 );
               })}
             </div>
+          </Container>
+        </Section>
+
+        <Section>
+          <Container>
+            <SectionReveal staggerDelay={0.2} className="mb-12 text-center">
+              <motion.span
+                variants={revealUp}
+                className="text-primary text-xs font-semibold tracking-widest uppercase"
+              >
+                Metodologia
+              </motion.span>
+              <motion.h2
+                variants={revealUp}
+                className="text-foreground mt-2 text-3xl font-bold sm:text-4xl"
+              >
+                Como Trabalhamos
+              </motion.h2>
+              <motion.p
+                variants={revealUp}
+                className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg"
+              >
+                Seis etapas do entendimento da necessidade ao acompanhamento do
+                processo.
+              </motion.p>
+            </SectionReveal>
+
+            <SectionReveal
+              staggerDelay={0.1}
+              className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {comoTrabalhamos.map((etapa, index) => (
+                <motion.div
+                  key={etapa.title}
+                  variants={revealUp}
+                  className="group/card h-full"
+                >
+                  <PremiumCard
+                    rounded="2xl"
+                    hover
+                    interactable
+                    className="flex h-full flex-col p-8"
+                  >
+                    <span className="text-primary mb-4 text-sm font-bold tracking-widest">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className="text-foreground mb-3 text-lg font-semibold">
+                      {etapa.title}
+                    </h3>
+                    <p className="text-muted-foreground mt-auto text-sm leading-relaxed">
+                      {etapa.description}
+                    </p>
+                  </PremiumCard>
+                </motion.div>
+              ))}
+            </SectionReveal>
+
+            <p className="text-muted-foreground mt-8 text-center text-sm">
+              Conheça os{' '}
+              <Link to="/servicos" className="text-primary font-semibold">
+                serviços para empresas
+              </Link>{' '}
+              e as{' '}
+              <Link to="/vagas" className="text-primary font-semibold">
+                vagas abertas
+              </Link>{' '}
+              ou fale com a nossa equipe pelo{' '}
+              <Link to="/contato" className="text-primary font-semibold">
+                contato
+              </Link>
+              .
+            </p>
           </Container>
         </Section>
 
@@ -1144,7 +1359,7 @@ export default function Sobre() {
                         className="text-primary h-4 w-4"
                         strokeWidth={1.5}
                       />
-                      <span className="text-sm">São Paulo, SP</span>
+                      <span className="text-sm">Poá, SP</span>
                     </div>
                     <div className="flex items-center justify-center gap-2">
                       <Phone
@@ -1172,7 +1387,7 @@ export default function Sobre() {
                     />
                   </div>
                   <h3 className="text-foreground mb-4 text-2xl font-bold">
-                    J&amp;S Tercerizados LTDA
+                    Facilities e Terceirização
                   </h3>
                   <p className="text-muted-foreground mb-6 leading-relaxed">
                     Frente complementar especializada em facilities,
@@ -1185,14 +1400,16 @@ export default function Sobre() {
                         className="text-primary h-4 w-4"
                         strokeWidth={1.5}
                       />
-                      <span className="text-sm">Atuação nacional</span>
+                      <span className="text-sm">
+                        Atuação conforme cobertura aprovada
+                      </span>
                     </div>
                     <div className="flex items-center justify-center gap-2">
-                      <Calendar
+                      <MapPin
                         className="text-primary h-4 w-4"
                         strokeWidth={1.5}
                       />
-                      <span className="text-sm">Ativa desde 2011</span>
+                      <span className="text-sm">Sede em Poá, SP</span>
                     </div>
                   </div>
                 </PremiumCard>
@@ -1255,63 +1472,557 @@ export default function Sobre() {
           </Container>
         </Section>
 
-        <Section className="before:from-surface-alt/20 before:to-surface-alt/20 relative before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-b before:via-transparent">
+        <Section className="before:from-surface-alt/30 relative overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-b before:to-transparent">
           <Container>
             <SectionReveal
-              staggerDelay={0.15}
-              className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2"
+              staggerDelay={0.06}
+              className="mx-auto w-full max-w-7xl"
             >
-              <motion.div variants={revealLeft}>
-                <div className="bg-card shadow-glass border-border/40 relative overflow-hidden rounded-3xl border">
-                  <SafeImage
-                    src={SERVICE_IMAGES.facilities}
-                    fallbackSrc={IMAGES.hero.sobre.fallback}
-                    alt="Cobertura Regional"
-                    className="h-full w-full object-cover opacity-80"
-                  />
-                  <div className="from-background/80 absolute inset-0 bg-gradient-to-t via-transparent to-transparent" />
+              <motion.div
+                variants={revealUp}
+                className="border-border/40 shadow-glass relative isolate mb-8 min-h-[260px] overflow-hidden rounded-[2rem] border sm:min-h-[320px] lg:min-h-[360px]"
+              >
+                <SafeImage
+                  src={SERVICE_IMAGES.facilities}
+                  alt="Equipe e operação de Facilities da J&S Empregos"
+                  className="absolute inset-0 h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div
+                  className="from-background/95 via-background/70 to-background/15 absolute inset-0 bg-gradient-to-r"
+                  aria-hidden="true"
+                />
+                <div className="relative z-10 flex min-h-[260px] flex-col justify-center p-6 sm:min-h-[320px] sm:p-10 lg:min-h-[360px] lg:max-w-3xl lg:p-14">
+                  <p className="text-primary mb-3 text-sm font-semibold tracking-[0.18em] uppercase">
+                    Onde atuamos
+                  </p>
+                  <h2 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+                    Nossa presença regional
+                  </h2>
+                  <p className="text-foreground/85 mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
+                    Conectando empresas, profissionais e oportunidades de
+                    trabalho nos municípios atendidos pela J&amp;S Empregos.
+                  </p>
                 </div>
               </motion.div>
 
-              <motion.div variants={revealRight}>
-                <h2 className="text-foreground mb-6 text-3xl font-bold">
-                  Cobertura Regional
-                </h2>
-                <p className="text-muted-foreground mb-4 leading-relaxed">
-                  Atendemos empresas e candidatos em múltiplas cidades, com
-                  cobertura completa para garantir agilidade e presença onde
-                  você precisa.
-                </p>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Shield
-                      className="text-primary h-5 w-5"
-                      strokeWidth={1.5}
-                    />
-                    <span className="text-foreground font-medium">
-                      Cobertura nacional
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Award className="text-primary h-5 w-5" strokeWidth={1.5} />
-                    <span className="text-foreground font-medium">
-                      Equipe 24/7
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <MapPin
-                      className="text-primary h-5 w-5"
-                      strokeWidth={1.5}
-                    />
-                    <span className="text-foreground font-medium">
-                      {COMPANY.citiesCovered} cidades atendidas
-                    </span>
-                  </div>
+              <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div
+                  role="group"
+                  aria-label="Municípios no catálogo"
+                  className="border-border/70 bg-card/90 rounded-2xl border p-5 shadow-sm sm:p-6"
+                >
+                  <p className="text-primary text-3xl font-bold sm:text-4xl">
+                    {catalogStatus === 'ready' ? municipalities.length : '—'}
+                  </p>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    Municípios no catálogo
+                  </p>
                 </div>
-              </motion.div>
+                <div
+                  role="group"
+                  aria-label="Municípios com cobertura"
+                  className="border-border/70 bg-card/90 rounded-2xl border p-5 shadow-sm sm:p-6"
+                >
+                  <p className="text-primary text-3xl font-bold sm:text-4xl">
+                    {coverageStatus === 'ready'
+                      ? municipalitiesWithCoverage
+                      : '—'}
+                  </p>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    Cidades com cobertura publicada
+                  </p>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Vagas publicadas no total"
+                  className="border-border/70 bg-card/90 rounded-2xl border p-5 shadow-sm sm:p-6"
+                >
+                  <p className="text-primary text-3xl font-bold sm:text-4xl">
+                    {isLoadingJobs || jobsError
+                      ? '—'
+                      : activePublishedJobs.length}
+                  </p>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    Vagas publicadas
+                  </p>
+                </div>
+              </div>
+
+              {catalogStatus === 'loading' && (
+                <p
+                  role="status"
+                  className="text-muted-foreground rounded-xl border p-4 text-sm"
+                >
+                  Carregando catálogo de municípios…
+                </p>
+              )}
+              {catalogStatus === 'unavailable' && (
+                <p
+                  role="status"
+                  className="text-muted-foreground rounded-xl border p-4 text-sm"
+                >
+                  O catálogo regional ainda não está instalado neste ambiente.
+                </p>
+              )}
+              {catalogStatus === 'error' && (
+                <p
+                  role="alert"
+                  className="text-muted-foreground rounded-xl border p-4 text-sm"
+                >
+                  {catalogError ??
+                    'Não foi possível carregar o catálogo regional.'}{' '}
+                  <button
+                    type="button"
+                    onClick={() => void refetchRegionalData()}
+                    className="text-primary font-semibold underline"
+                  >
+                    Tentar novamente
+                  </button>
+                </p>
+              )}
+              {catalogStatus === 'ready' && municipalities.length === 0 && (
+                <p
+                  role="status"
+                  className="text-muted-foreground rounded-xl border p-4 text-sm"
+                >
+                  Nenhum município foi publicado no catálogo regional.
+                </p>
+              )}
+              {catalogStatus === 'ready' &&
+                municipalities.length === 0 &&
+                coverageStatus === 'ready' &&
+                areas.length === 0 && (
+                  <p
+                    role="status"
+                    className="text-muted-foreground rounded-xl border p-4 text-sm"
+                  >
+                    Não há associações de serviço publicadas. A presença no
+                    catálogo regional, por si só, não confirma cobertura
+                    comercial.
+                  </p>
+                )}
+
+              {catalogStatus === 'ready' && municipalities.length > 0 && (
+                <>
+                  <div className="border-border bg-background mb-6 grid gap-4 rounded-2xl border p-4 sm:grid-cols-2 sm:p-5">
+                    <label className="text-foreground text-sm font-medium">
+                      Pesquisar município
+                      <input
+                        type="search"
+                        value={municipalityQuery}
+                        onChange={(event) =>
+                          setMunicipalityQuery(event.target.value)
+                        }
+                        placeholder="Digite uma cidade ou UF"
+                        aria-label="Pesquisar município no catálogo regional"
+                        className="border-border bg-background text-foreground mt-2 w-full rounded-xl border px-3 py-2.5"
+                      />
+                    </label>
+                    <label className="text-foreground text-sm font-medium">
+                      Município selecionado
+                      <select
+                        value={selectedCity}
+                        onChange={(event) =>
+                          setSelectedCity(event.target.value)
+                        }
+                        aria-label="Selecione seu município"
+                        className="border-border bg-background text-foreground mt-2 w-full rounded-xl border px-3 py-2.5"
+                      >
+                        {filteredMunicipalities.length === 0 && (
+                          <option value="">Nenhum município encontrado</option>
+                        )}
+                        {filteredMunicipalities.map((municipality) => (
+                          <option
+                            key={municipality.id}
+                            value={municipality.slug}
+                          >
+                            {municipality.city} — {municipality.uf}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  {selectedMunicipality && (
+                    <section
+                      aria-label={`Cobertura em ${selectedMunicipality.city} — ${selectedMunicipality.uf}`}
+                      className="border-border/70 bg-card rounded-3xl border p-5 shadow-sm sm:p-7 lg:p-9"
+                    >
+                      <header className="border-border/70 mb-6 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="text-muted-foreground text-sm font-medium">
+                            Município selecionado
+                          </p>
+                          <h3 className="text-foreground mt-1 text-2xl font-bold sm:text-3xl">
+                            {selectedMunicipality.city} —{' '}
+                            {selectedMunicipality.uf}
+                          </h3>
+                          {selectedMunicipality.isHeadquarters && (
+                            <p className="text-primary mt-1 text-sm font-medium">
+                              Sede da J&amp;S Empregos
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3">
+                          {selectedMunicipality.isHeadquarters && (
+                            <a
+                              href={headquartersMapsUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="border-border text-foreground hover:bg-muted inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-colors"
+                            >
+                              <MapPin
+                                className="text-primary h-4 w-4"
+                                strokeWidth={1.5}
+                              />
+                              Ver endereço da sede
+                            </a>
+                          )}
+                          <Link
+                            to={normalizeHtmlPath('/contato')}
+                            className="bg-primary text-primary-foreground inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-transform hover:-translate-y-0.5"
+                          >
+                            Consultar atendimento
+                            <span aria-hidden="true">→</span>
+                          </Link>
+                        </div>
+                      </header>
+
+                      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div
+                          role="group"
+                          aria-label="Serviços disponíveis"
+                          className="border-border bg-background rounded-2xl border p-5 sm:p-6"
+                        >
+                          <p className="text-foreground text-3xl font-bold sm:text-4xl">
+                            {coverageStatus === 'ready'
+                              ? areasForSelectedCity.length
+                              : '—'}
+                          </p>
+                          <p className="text-muted-foreground mt-1 text-sm">
+                            Serviços disponíveis
+                          </p>
+                        </div>
+                        <div
+                          role="group"
+                          aria-label="Vagas publicadas"
+                          className="border-border bg-background rounded-2xl border p-5 sm:p-6"
+                        >
+                          <p className="text-foreground text-3xl font-bold sm:text-4xl">
+                            {isLoadingJobs || jobsError
+                              ? '—'
+                              : jobsForSelectedCity.length}
+                          </p>
+                          <p className="text-muted-foreground mt-1 text-sm">
+                            Vagas publicadas
+                          </p>
+                        </div>
+                      </div>
+
+                      <section
+                        aria-labelledby="regional-services-title"
+                        className="mb-9"
+                      >
+                        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                          <div>
+                            <h4
+                              id="regional-services-title"
+                              className="text-foreground text-xl font-bold sm:text-2xl"
+                            >
+                              Conheça nossos serviços na região
+                            </h4>
+                            <p className="text-muted-foreground mt-1 text-sm">
+                              Atendimento comercial conforme as associações
+                              publicadas para este município.
+                            </p>
+                          </div>
+                          {coverageStatus === 'error' && (
+                            <button
+                              type="button"
+                              onClick={() => void refetchRegionalData()}
+                              className="text-primary self-start text-sm font-semibold underline sm:self-auto"
+                            >
+                              Tentar novamente
+                            </button>
+                          )}
+                        </div>
+                        {coverageStatus === 'loading' && (
+                          <p
+                            role="status"
+                            className="text-muted-foreground rounded-xl border p-4 text-sm"
+                          >
+                            Carregando serviços publicados…
+                          </p>
+                        )}
+                        {coverageStatus === 'unavailable' && (
+                          <p
+                            role="status"
+                            className="text-muted-foreground rounded-xl border p-4 text-sm"
+                          >
+                            A view pública de cobertura ainda não está instalada
+                            neste ambiente.
+                          </p>
+                        )}
+                        {coverageStatus === 'error' && (
+                          <p
+                            role="alert"
+                            className="text-muted-foreground rounded-xl border p-4 text-sm"
+                          >
+                            {coverageError ??
+                              'Não foi possível carregar os serviços publicados.'}
+                          </p>
+                        )}
+                        {coverageStatus === 'ready' &&
+                          areasForSelectedCity.length === 0 && (
+                            <div className="border-border bg-background rounded-2xl border p-5">
+                              <p
+                                role="status"
+                                className="text-muted-foreground text-sm"
+                              >
+                                Nenhum serviço publicado para este município.
+                              </p>
+                              <Link
+                                to={normalizeHtmlPath('/contato')}
+                                className="text-primary mt-3 inline-flex text-sm font-semibold"
+                              >
+                                Consultar disponibilidade
+                              </Link>
+                            </div>
+                          )}
+                        {coverageStatus === 'ready' &&
+                          areasForSelectedCity.length > 0 && (
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                              {areasForSelectedCity.map((area) => {
+                                const service = servicesBySlug.get(
+                                  area.serviceSlug,
+                                );
+                                const serviceName =
+                                  service?.title || area.serviceName;
+                                const cover = resolveServiceCover(
+                                  service?.image,
+                                  {
+                                    slug: area.serviceSlug,
+                                    fallbackType: 'servicos',
+                                  },
+                                );
+                                const regionalHref = normalizeHtmlPath(
+                                  generateServiceRegionalSlug(
+                                    area.serviceSlug,
+                                    selectedMunicipality.city,
+                                    selectedMunicipality.uf,
+                                  ),
+                                );
+                                const serviceHref = normalizeHtmlPath(
+                                  `/servicos/${area.serviceSlug}`,
+                                );
+
+                                return (
+                                  <motion.article
+                                    key={area.serviceId}
+                                    variants={revealUp}
+                                    className="h-full"
+                                  >
+                                    <PremiumCard
+                                      rounded="2xl"
+                                      hover
+                                      interactable
+                                      className="group/card flex h-full flex-col overflow-hidden p-0"
+                                    >
+                                      <div className="bg-surface-alt relative aspect-[16/10] overflow-hidden">
+                                        <SafeImage
+                                          src={cover}
+                                          alt={`Imagem do serviço ${serviceName} da J&S Empregos`}
+                                          className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-[1.03]"
+                                          loading="lazy"
+                                          decoding="async"
+                                        />
+                                      </div>
+                                      <div className="flex h-full flex-col p-5">
+                                        <h5 className="text-foreground text-lg font-semibold">
+                                          {serviceName}
+                                        </h5>
+                                        {service?.shortDescription && (
+                                          <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                                            {service.shortDescription}
+                                          </p>
+                                        )}
+                                        {isLoadingServices && (
+                                          <p
+                                            role="status"
+                                            className="text-muted-foreground mt-2 text-xs"
+                                          >
+                                            Carregando detalhes do serviço…
+                                          </p>
+                                        )}
+                                        {servicesError && !service && (
+                                          <p
+                                            role="status"
+                                            className="text-muted-foreground mt-2 text-xs"
+                                          >
+                                            Descrição indisponível neste
+                                            momento.
+                                          </p>
+                                        )}
+                                        <div className="mt-auto flex flex-col gap-2 pt-5">
+                                          <Link
+                                            to={regionalHref}
+                                            aria-label={`Conhecer atendimento em ${selectedMunicipality.city}: ${serviceName}`}
+                                            className="bg-primary text-primary-foreground inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
+                                          >
+                                            Conhecer atendimento
+                                          </Link>
+                                          <Link
+                                            to={serviceHref}
+                                            aria-label={`Conhecer serviço completo: ${serviceName}`}
+                                            className="text-primary inline-flex min-h-10 items-center justify-center rounded-xl px-3 py-2 text-sm font-semibold hover:underline"
+                                          >
+                                            Conhecer serviço completo
+                                          </Link>
+                                        </div>
+                                      </div>
+                                    </PremiumCard>
+                                  </motion.article>
+                                );
+                              })}
+                            </div>
+                          )}
+                      </section>
+
+                      <section aria-labelledby="regional-jobs-title">
+                        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                          <div>
+                            <p className="text-primary text-xs font-semibold tracking-[0.16em] uppercase">
+                              Oportunidades locais
+                            </p>
+                            <h4
+                              id="regional-jobs-title"
+                              className="text-foreground mt-1 text-xl font-bold sm:text-2xl"
+                            >
+                              Oportunidades em {selectedMunicipality.city}
+                            </h4>
+                          </div>
+                          <Link
+                            to={normalizeHtmlPath('/vagas')}
+                            className="text-primary text-sm font-semibold"
+                          >
+                            Ver todas as vagas
+                          </Link>
+                        </div>
+                        {isLoadingJobs && (
+                          <p
+                            role="status"
+                            className="text-muted-foreground rounded-xl border p-4 text-sm"
+                          >
+                            Carregando vagas publicadas…
+                          </p>
+                        )}
+                        {jobsError && (
+                          <p
+                            role="alert"
+                            className="text-muted-foreground rounded-xl border p-4 text-sm"
+                          >
+                            Não foi possível consultar as vagas agora. Você pode
+                            abrir o quadro geral de oportunidades.
+                          </p>
+                        )}
+                        {!isLoadingJobs &&
+                          !jobsError &&
+                          jobsForSelectedCity.length === 0 && (
+                            <p
+                              role="status"
+                              className="text-muted-foreground rounded-xl border p-4 text-sm"
+                            >
+                              Nenhuma vaga publicada neste município no momento.
+                            </p>
+                          )}
+                        {!isLoadingJobs &&
+                          !jobsError &&
+                          jobsForSelectedCity.length > 0 && (
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                              {jobsForSelectedCity.slice(0, 6).map((job) => {
+                                const media = resolveVacancyMedia(
+                                  {
+                                    title: job.title,
+                                    slug: job.slug,
+                                    jobImageUrl: job.imagem_url,
+                                    jobImagePurpose: editorialJobImagePurpose(
+                                      job.metadata,
+                                    ),
+                                    jobImageApprovedForPublication:
+                                      job.metadata?.approved_for_publication !==
+                                      false,
+                                    confidential:
+                                      job.metadata?.confidential === true,
+                                  },
+                                  'card',
+                                );
+                                const jobHref = normalizeHtmlPath(
+                                  `/vagas/${canonicalizePublicJobSlug(job.slug)}`,
+                                );
+
+                                return (
+                                  <article
+                                    key={job.id}
+                                    className="border-border bg-background flex flex-col overflow-hidden rounded-2xl border shadow-sm sm:flex-row"
+                                  >
+                                    {media && (
+                                      <div className="relative aspect-video w-full shrink-0 overflow-hidden sm:aspect-auto sm:h-auto sm:w-28">
+                                        <SafeImage
+                                          src={media.imageUrl}
+                                          alt={media.altText}
+                                          className="h-full w-full object-cover"
+                                          style={{
+                                            objectPosition:
+                                              media.objectPosition,
+                                          }}
+                                          loading="lazy"
+                                          decoding="async"
+                                        />
+                                        {media.illustrative && (
+                                          <span className="bg-background/90 text-foreground absolute right-2 bottom-2 rounded-full px-2 py-1 text-[10px] font-medium">
+                                            Imagem ilustrativa
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
+                                    <div className="flex min-h-36 flex-1 flex-col p-4">
+                                      <h5 className="text-foreground font-semibold">
+                                        {job.title}
+                                      </h5>
+                                      <p className="text-muted-foreground mt-1 text-sm">
+                                        {job.city} — {job.state}
+                                      </p>
+                                      <Link
+                                        to={jobHref}
+                                        aria-label={`Ver oportunidade: ${job.title}`}
+                                        className="text-primary mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold hover:underline"
+                                      >
+                                        Ver oportunidade{' '}
+                                        <span aria-hidden="true">→</span>
+                                      </Link>
+                                    </div>
+                                  </article>
+                                );
+                              })}
+                            </div>
+                          )}
+                      </section>
+                    </section>
+                  )}
+                </>
+              )}
             </SectionReveal>
           </Container>
         </Section>
+
+        <GoogleReputation
+          showReviewActions
+          mode="LINK_ONLY"
+          title="Sua opinião é importante para nós"
+          description="Sua experiência nos ajuda a melhorar nossos serviços de recrutamento, seleção e terceirização. Se você já foi atendido pela J&S, compartilhe sua experiência em nosso perfil oficial no Google."
+        />
 
         <Section className="bg-primary">
           <Container>

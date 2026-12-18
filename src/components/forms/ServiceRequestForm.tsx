@@ -54,7 +54,19 @@ const environmentOptions = [
   { value: 'outro', label: 'Outro' },
 ];
 
-export function ServiceRequestForm({ serviceSlug }: { serviceSlug?: string }) {
+export interface ServiceRequestFormProps {
+  serviceSlug?: string;
+  /** Service label from the currently published public service record. */
+  serviceLabel?: string;
+  /** Optional geographic context for an explicitly regional CTA. */
+  initialCity?: string;
+}
+
+export function ServiceRequestForm({
+  serviceSlug,
+  serviceLabel,
+  initialCity,
+}: ServiceRequestFormProps) {
   /** "Mensagem preparada" ≠ "solicitação enviada": nada é transmitido por aqui. */
   const [prepared, setPrepared] = useState(false);
   const [serviceName, setServiceName] = useState('');
@@ -68,15 +80,35 @@ export function ServiceRequestForm({ serviceSlug }: { serviceSlug?: string }) {
     resolver: zodResolver(serviceRequestSchema),
   });
 
+  const staticService = serviceOptions.find(
+    (service) => service.value === serviceSlug,
+  );
+  const hasDynamicServiceOption = Boolean(
+    serviceSlug && serviceLabel?.trim() && !staticService,
+  );
+  const visibleServiceOptions = serviceOptions.map((option) =>
+    option.value === serviceSlug && serviceLabel?.trim()
+      ? { ...option, label: serviceLabel.trim() }
+      : option,
+  );
+  if (hasDynamicServiceOption && serviceSlug && serviceLabel) {
+    visibleServiceOptions.push({
+      value: serviceSlug,
+      label: serviceLabel.trim(),
+    });
+  }
+
   useEffect(() => {
-    if (serviceSlug) {
-      const service = serviceOptions.find((s) => s.value === serviceSlug);
-      if (service) {
-        setServiceName(service.label);
-        reset({ service: serviceSlug });
-      }
+    const selectedServiceName = serviceLabel?.trim() || staticService?.label;
+    if (selectedServiceName) setServiceName(selectedServiceName);
+
+    if ((serviceSlug && selectedServiceName) || initialCity) {
+      reset({
+        ...(initialCity ? { city: sanitizeText(initialCity) } : {}),
+        ...(serviceSlug && selectedServiceName ? { service: serviceSlug } : {}),
+      });
     }
-  }, [serviceSlug, reset]);
+  }, [serviceSlug, serviceLabel, initialCity, staticService?.label, reset]);
 
   const onSubmit = async (data: ServiceRequestFormData): Promise<void> => {
     const message = buildServiceRequestMessage({
@@ -158,7 +190,7 @@ export function ServiceRequestForm({ serviceSlug }: { serviceSlug?: string }) {
             error={errors.service?.message}
             {...register('service')}
           >
-            {serviceOptions.map((opt) => (
+            {visibleServiceOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
