@@ -8,11 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/__tests__/setup.ts'],
-    // `js-seo-dinamico` e `jse-seo-robusto` são harnesses legados escritos em
-    // `node:test` (não Vitest) e ficam fora do Git. O sufixo `.test.mjs` fazia o
-    // Vitest carregá-los e falhar com "No test suite found in file", mascarando
-    // regressões reais da suíte. Excluídos do glob; continuam rodando pelo
-    // runner `node --test` de cada pasta.
+    // Estes contratos usam `node:test`, não Vitest. O wrapper
+    // `scripts/run-tests.mjs` os executa com `node --test`; excluí-los daqui
+    // evita falsos "No test suite found" sem deixar os testes de fora.
     exclude: [
       '**/node_modules/**',
       '**/node_modules.broken-backup/**',
@@ -29,6 +27,9 @@ export default defineConfig({
       '**/_work/**',
       '**/js-seo-dinamico/**',
       '**/jse-seo-robusto/**',
+      '**/scripts/cms-seo-p0-contract.test.mjs',
+      '**/scripts/prerender-public-seo.test.mjs',
+      '**/scripts/seo-rebuild-auth.test.mjs',
     ],
   },
   resolve: {

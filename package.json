@@ -17,7 +17,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
-    "test:run": "vitest run",
+    "test:run": "node scripts/run-tests.mjs",
     "prepare": "husky",
     "provision:admin": "tsx scripts/provision-admin.ts",
     "provision:client": "tsx scripts/seed-client-users.ts",

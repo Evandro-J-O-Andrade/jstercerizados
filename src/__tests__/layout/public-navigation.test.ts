@@ -59,8 +59,11 @@ const ROTAS_IMPLEMENTADAS = [
   '/servicos/jardinagem',
 ];
 
-/** Remove query string para comparar apenas o caminho. */
-const pathOf = (href: string) => href.split('?')[0];
+/** Compara o caminho da rota sem query/fragmento e sem diferenciar a barra canônica. */
+const pathOf = (href: string) => {
+  const pathname = href.split(/[?#]/, 1)[0] || '/';
+  return pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+};
 
 function todosOsItens() {
   const itens = [
@@ -90,7 +93,7 @@ describe('catálogo único de navegação pública', () => {
   it('menu inferior tem quatro destinos comerciais (o quinto item é o atalho Menu)', () => {
     expect(PUBLIC_BOTTOM_NAV.map((item) => item.href)).toEqual([
       '/',
-      '/vagas',
+      '/vagas/',
       '/servicos',
       '/cursos',
     ]);
@@ -110,7 +113,9 @@ describe('catálogo único de navegação pública', () => {
     const quebrados = todosOsItens().filter(
       (item) => !ROTAS_IMPLEMENTADAS.includes(pathOf(item.href)),
     );
-    expect(quebrados.map((item) => `${item.label} -> ${item.href}`)).toEqual([]);
+    expect(quebrados.map((item) => `${item.label} -> ${item.href}`)).toEqual(
+      [],
+    );
   });
 
   it('links legais permanecem no rodapé', () => {
@@ -126,7 +131,9 @@ describe('catálogo único de navegação pública', () => {
   });
 
   it('os cinco destinos comerciais têm submenu completo', () => {
-    const comSubmenu = PUBLIC_PRIMARY_NAV.filter((item) => item.children?.length);
+    const comSubmenu = PUBLIC_PRIMARY_NAV.filter(
+      (item) => item.children?.length,
+    );
     expect(comSubmenu.map((item) => item.label)).toEqual([
       'Vagas',
       'Serviços',
@@ -139,7 +146,7 @@ describe('catálogo único de navegação pública', () => {
   it('submenu de Vagas leva à candidatura e ao cadastro de currículo', () => {
     const vagas = PUBLIC_PRIMARY_NAV.find((item) => item.label === 'Vagas');
     expect(vagas?.children?.map((item) => item.href)).toEqual([
-      '/vagas',
+      '/vagas/',
       '/candidatos',
       '/trabalhe-conosco',
       '/processo-seletivo',
@@ -147,7 +154,9 @@ describe('catálogo único de navegação pública', () => {
   });
 
   it('submenu de Serviços cobre as linhas de negócio aprovadas', () => {
-    const servicos = PUBLIC_PRIMARY_NAV.find((item) => item.label === 'Serviços');
+    const servicos = PUBLIC_PRIMARY_NAV.find(
+      (item) => item.label === 'Serviços',
+    );
     const hrefs = servicos?.children?.map((item) => item.href) ?? [];
     for (const destino of [
       '/servicos',
@@ -167,9 +176,9 @@ describe('catálogo único de navegação pública', () => {
     // O mesmo destino pode reaparecer no drawer e no rodapé (superfícies de
     // leitura distintas); o que não pode é o visitante achar que são dois
     // lugares diferentes dentro da mesma barra de navegação.
-    const ocorrencias = PUBLIC_PRIMARY_NAV.flatMap((item) => item.children ?? []).filter(
-      (item) => item.href === '/empresas/conteudos',
-    );
+    const ocorrencias = PUBLIC_PRIMARY_NAV.flatMap(
+      (item) => item.children ?? [],
+    ).filter((item) => item.href === '/empresas/conteudos');
     expect(ocorrencias).toHaveLength(1);
   });
 
@@ -195,9 +204,7 @@ describe('catálogo único de navegação pública', () => {
   });
 
   it('nenhum destino usa href vazio ou âncora morta', () => {
-    const vazios = todosOsItens().filter(
-      (item) => !item.href.startsWith('/'),
-    );
+    const vazios = todosOsItens().filter((item) => !item.href.startsWith('/'));
     expect(vazios.map((item) => `${item.label} -> ${item.href}`)).toEqual([]);
   });
 });
@@ -220,7 +227,9 @@ describe('destaque de rota ativa (isActivePath)', () => {
     // permanece aceso para orientar onde o visitante está; o item específico
     // também acende porque é o destino exato.
     expect(isActivePath('/empresas/conteudos', '/empresas')).toBe(true);
-    expect(isActivePath('/empresas/conteudos', '/empresas/conteudos')).toBe(true);
+    expect(isActivePath('/empresas/conteudos', '/empresas/conteudos')).toBe(
+      true,
+    );
   });
 
   it('raiz só fica ativa na raiz', () => {
@@ -231,7 +240,10 @@ describe('destaque de rota ativa (isActivePath)', () => {
   it('destinos com filtro só acendem com o parâmetro presente', () => {
     expect(isActivePath('/blog', '/blog?categoria=RH')).toBe(false);
     expect(
-      isActivePath(`/blog${globalThis.window?.location?.search ?? ''}`, '/blog?categoria=RH'),
+      isActivePath(
+        `/blog${globalThis.window?.location?.search ?? ''}`,
+        '/blog?categoria=RH',
+      ),
     ).toBe(false);
   });
 });

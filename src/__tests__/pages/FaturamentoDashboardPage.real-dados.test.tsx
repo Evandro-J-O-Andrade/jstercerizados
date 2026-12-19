@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { ToastProvider } from '@/components/feedback';
 
 // Repositórios de dados reais (faturamento). Mockados para testar o fluxo da
 // página sem depender do Supabase nem injetar dados fictícios na produção.
@@ -94,6 +95,16 @@ function accountState(overrides: Record<string, unknown> = {}) {
   } as unknown as ReturnType<typeof useAccount>;
 }
 
+function renderDashboard() {
+  return render(
+    <ToastProvider>
+      <MemoryRouter>
+        <FaturamentoDashboardPage />
+      </MemoryRouter>
+    </ToastProvider>,
+  );
+}
+
 describe('FaturamentoDashboardPage - dados reais via repositório', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -107,11 +118,7 @@ describe('FaturamentoDashboardPage - dados reais via repositório', () => {
     mockBillingRepository.findSales.mockResolvedValue([]);
     mockBillingRepository.findQuotes.mockResolvedValue([]);
 
-    render(
-      <MemoryRouter>
-        <FaturamentoDashboardPage />
-      </MemoryRouter>,
-    );
+    renderDashboard();
 
     await waitFor(() => {
       expect(screen.getByText('NF-0001')).toBeInTheDocument();
@@ -126,7 +133,9 @@ describe('FaturamentoDashboardPage - dados reais via repositório', () => {
     expect(mockBillingRepository.findSales).toHaveBeenCalledWith('tenant-1');
     expect(mockBillingRepository.findQuotes).toHaveBeenCalledWith('tenant-1');
     // Após o carregamento, o esqueleto não deve permanecer.
-    expect(screen.queryByTestId('dashboard-skeleton-grid')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('dashboard-skeleton-grid'),
+    ).not.toBeInTheDocument();
   });
 
   it('exibe estado vazio por aba quando não há registros', async () => {
@@ -134,11 +143,7 @@ describe('FaturamentoDashboardPage - dados reais via repositório', () => {
     mockBillingRepository.findSales.mockResolvedValue([]);
     mockBillingRepository.findQuotes.mockResolvedValue([]);
 
-    render(
-      <MemoryRouter>
-        <FaturamentoDashboardPage />
-      </MemoryRouter>,
-    );
+    renderDashboard();
 
     await waitFor(() => {
       expect(screen.getByText('Nenhuma fatura cadastrada')).toBeInTheDocument();
@@ -149,23 +154,25 @@ describe('FaturamentoDashboardPage - dados reais via repositório', () => {
 
   it('expõe o erro real do repositório sem confundir com lista vazia', async () => {
     mockBillingRepository.findInvoices.mockRejectedValue(
-      new Error('Falha ao consultar faturas: verifique sua permissão de leitura.'),
+      new Error(
+        'Falha ao consultar faturas: verifique sua permissão de leitura.',
+      ),
     );
     mockBillingRepository.findSales.mockResolvedValue([]);
     mockBillingRepository.findQuotes.mockResolvedValue([]);
 
-    render(
-      <MemoryRouter>
-        <FaturamentoDashboardPage />
-      </MemoryRouter>,
-    );
+    renderDashboard();
 
     await waitFor(() => {
-      expect(screen.getByText(/Falha ao consultar faturas/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Falha ao consultar faturas/),
+      ).toBeInTheDocument();
     });
     // Erro real deve ser visível e não deve haver estado vazio de fatura.
     expect(screen.getByTestId('error-state')).toBeInTheDocument();
-    expect(screen.queryByText('Nenhuma fatura cadastrada')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Nenhuma fatura cadastrada'),
+    ).not.toBeInTheDocument();
   });
 
   it('exibe esqueleto de carregamento enquanto busca os dados', async () => {
@@ -175,11 +182,7 @@ describe('FaturamentoDashboardPage - dados reais via repositório', () => {
     mockBillingRepository.findSales.mockReturnValue(pending);
     mockBillingRepository.findQuotes.mockReturnValue(pending);
 
-    render(
-      <MemoryRouter>
-        <FaturamentoDashboardPage />
-      </MemoryRouter>,
-    );
+    renderDashboard();
 
     expect(screen.getByTestId('dashboard-skeleton-grid')).toBeInTheDocument();
     expect(screen.queryByText('NF-0001')).not.toBeInTheDocument();
@@ -189,11 +192,7 @@ describe('FaturamentoDashboardPage - dados reais via repositório', () => {
     mockUseAuth.mockReturnValue(authState({ permissions: [] }));
     mockUseAccount.mockReturnValue(accountState({ activePermissions: [] }));
 
-    render(
-      <MemoryRouter>
-        <FaturamentoDashboardPage />
-      </MemoryRouter>,
-    );
+    renderDashboard();
 
     await waitFor(() => {
       expect(screen.getByText('Acesso negado')).toBeInTheDocument();

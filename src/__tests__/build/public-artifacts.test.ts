@@ -35,10 +35,28 @@ function listar(base: string): string[] {
   const pilha = [base];
   while (pilha.length > 0) {
     const atual = pilha.pop()!;
-    for (const entrada of readdirSync(atual)) {
-      const caminho = join(atual, entrada);
-      if (statSync(caminho).isDirectory()) pilha.push(caminho);
-      else arquivos.push(caminho);
+    for (const entrada of readdirSync(atual, { withFileTypes: true })) {
+      const caminho = join(atual, entrada.name);
+      if (entrada.isDirectory()) {
+        pilha.push(caminho);
+        continue;
+      }
+
+      // The gate only needs to inspect archive/document candidates. Dirent
+      // avoids a statSync for every public image and generated asset.
+      if (entrada.isFile() && /\.(zip|pdf|md)$/i.test(entrada.name)) {
+        arquivos.push(caminho);
+        continue;
+      }
+
+      // Preserve coverage for symbolic links while keeping normal files fast.
+      if (entrada.isSymbolicLink()) {
+        const stat = statSync(caminho, { throwIfNoEntry: false });
+        if (stat?.isDirectory()) pilha.push(caminho);
+        else if (stat?.isFile() && /\.(zip|pdf|md)$/i.test(entrada.name)) {
+          arquivos.push(caminho);
+        }
+      }
     }
   }
   return arquivos;
