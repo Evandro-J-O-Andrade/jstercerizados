@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Service } from '@/types/common';
 import { SERVICE_ICONS } from '@/constants/icons';
 import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
+import { normalizeHtmlPath } from '@/utils/canonical-url';
 import {
   resolveServiceCover,
   resolveServiceCoverObjectPosition,
@@ -15,6 +16,10 @@ interface ServiceCardProps {
   index: number;
   imageSlug?: string;
   variant?: 'compact' | 'premium';
+  href?: string;
+  actionLabel?: string;
+  linkLabel?: string;
+  animateOnView?: boolean;
 }
 
 const CATEGORY_LABELS: Record<Service['category'], string> = {
@@ -36,6 +41,10 @@ export function ServiceCard({
   index,
   variant = 'premium',
   imageSlug = service.slug,
+  href = normalizeHtmlPath(`/servicos/${service.slug}`),
+  actionLabel = 'Saiba mais',
+  linkLabel,
+  animateOnView = true,
 }: ServiceCardProps) {
   const Icon: ComponentType<{ className?: string }> =
     SERVICE_ICONS[service.icon] || SERVICE_ICONS.shield;
@@ -50,9 +59,9 @@ export function ServiceCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: isCompact ? 20 : 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
+      initial={animateOnView ? { opacity: 0, y: isCompact ? 20 : 30 } : false}
+      whileInView={animateOnView ? { opacity: 1, y: 0 } : undefined}
+      viewport={animateOnView ? { once: true } : undefined}
       transition={{
         duration: 0.6,
         ease: [0.25, 0.4, 0.25, 1],
@@ -62,7 +71,8 @@ export function ServiceCard({
       className={isCompact ? 'min-h-[260px]' : 'min-h-[320px]'}
     >
       <Link
-        to={`/servicos/${service.slug}`}
+        to={href}
+        aria-label={linkLabel}
         className={`group bg-card border-border hover:border-primary/30 focus-visible:ring-primary relative flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300 focus-visible:ring-2 focus-visible:outline-none ${isCompact ? 'shadow-sm hover:shadow-md' : 'shadow-premium hover:shadow-glow'} `}
       >
         <div className="bg-primary/10 absolute inset-x-0 top-0 h-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -140,7 +150,7 @@ export function ServiceCard({
           <div
             className={`text-primary mt-auto flex items-center font-medium transition-transform duration-300 group-hover:translate-x-1 ${isCompact ? 'text-xs' : 'text-sm'} `}
           >
-            Saiba mais
+            {actionLabel}
             <ArrowRight
               className={isCompact ? 'ml-1 h-3.5 w-3.5' : 'ml-1 h-4 w-4'}
             />

@@ -176,6 +176,60 @@ describe('Sobre regional directory', () => {
     });
   });
 
+  it('links selected Mission and Vision phrases without changing the supplied copy', () => {
+    mockUsePublicServiceAreas.mockReturnValue({
+      municipalities: [],
+      areas: [],
+      isLoading: false,
+      catalogStatus: 'ready',
+      coverageStatus: 'ready',
+      catalogError: null,
+      coverageError: null,
+      isEmpty: true,
+      refetch: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Sobre />
+      </MemoryRouter>,
+    );
+
+    const textOf = (element: HTMLElement) =>
+      (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const mission = screen.getByRole('heading', { name: 'Nossa Missão' })
+      .parentElement as HTMLElement;
+    const vision = screen.getByRole('heading', { name: 'Nossa Visão' })
+      .parentElement as HTMLElement;
+    const missionParagraph = mission.querySelector('p') as HTMLElement;
+    const visionParagraph = vision.querySelector('p') as HTMLElement;
+
+    expect(textOf(missionParagraph)).toBe(
+      'Otimizar a gestão de soluções eficientes na terceirização de recrutamento e seleção e serviços de facilities, proporcionando serviços de alta qualidade e confiança, encontrando e conectando profissionais aptos com oportunidades de trabalho adequadas, alavancando o sucesso de nossos clientes e candidatos ao oferecer mais transparência e resultados.',
+    );
+    expect(textOf(visionParagraph)).toBe(
+      'Ser reconhecida como parceira estratégica no fornecimento de serviços de facilities e terceirização de mão de obra temporária, destacando-nos pela qualidade, confiabilidade e comprometendo-nos com a excelência em tudo o que fazemos.',
+    );
+    expect(
+      within(mission).getByRole('link', { name: 'terceirização' }),
+    ).toHaveAttribute('href', '/servicos/terceirizacao/');
+    expect(
+      within(mission).getByRole('link', { name: 'recrutamento e seleção' }),
+    ).toHaveAttribute('href', '/servicos/recrutamento-selecao/');
+    expect(
+      within(mission).getByRole('link', { name: 'facilities' }),
+    ).toHaveAttribute('href', '/servicos/facilities/');
+    expect(
+      within(mission).getByRole('link', { name: 'oportunidades de trabalho' }),
+    ).toHaveAttribute('href', '/vagas/');
+    expect(
+      within(vision).getByRole('link', { name: 'facilities' }),
+    ).toHaveAttribute('href', '/servicos/facilities/');
+    expect(
+      within(vision).getByRole('link', { name: 'mão de obra temporária' }),
+    ).toHaveAttribute('href', '/servicos/mao-de-obra-temporaria/');
+  });
+
   it('keeps regional service cards visible after selecting a city with no coverage and returning', async () => {
     mockUsePublicServiceAreas.mockReturnValue({
       municipalities: [

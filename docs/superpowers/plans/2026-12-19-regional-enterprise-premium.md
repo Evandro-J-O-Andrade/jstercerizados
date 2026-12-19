@@ -88,3 +88,13 @@
 ## Self-review
 
 O plano altera somente a composição de Sobre/landing regional e reutiliza cards existentes; nenhum dado, regra regional, schema, RLS ou motor SEO é replicado. O worker real será statusado com evidência, não presumido.
+
+## Execution status — 2026-12-19
+
+- Missão/Visão mantêm o texto original, com poucos links internos canônicos.
+- O hero premium compartilhado é usado nas páginas canônica e regional; o card regional desativa a animação de entrada que poderia deixá-lo invisível no retorno de navegação.
+- Cards relacionados usam `ServiceCard`; vagas publicadas e vigentes usam `mapJobListItemToVaga` + `VacancyCard`, incluindo URL de candidatura canônica com `/#candidatura`.
+- Evidências locais: testes focados 11/11; `npm run build:app` concluído; prerender gerou 85 páginas (18 regionais); `npm run seo:validate` passou com 0 erros e 1 aviso sobre validação HTTP/hosting real.
+- O browser confirmou a landing de Poá, os links de serviços, a vaga, o formulário pré-preenchido e a alternância de tema. A checagem mediu largura sem overflow em 390 px, mas a ferramenta não manteve o viewport responsivo durante a captura visual; mobile visual permanece parcialmente pendente.
+- CMS → rebuild SEO automático em produção: **PENDENTE**. O código local não comprova um worker remoto que execute o orquestrador após publicar/despublicar; nenhum evento foi publicado para teste.
+- Sem escrita remota, push ou deploy nesta execução.

@@ -1,7 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  ArrowLeft,
   ArrowRight,
   Building2,
   CheckCircle2,
@@ -9,15 +8,21 @@ import {
   Phone,
 } from 'lucide-react';
 import { PageLoader } from '@/components/ui/PageLoader';
-import { SafeImage } from '@/components/ui/SafeImage';
 import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { Section } from '@/components/sections/Section';
+import { ServiceCard } from '@/components/sections/ServiceCard';
+import { ServiceHeroShell } from '@/components/sections/ServiceHeroShell';
+import { VacancyCard } from '@/components/vagas/VacancyCard';
 import { ErrorState } from '@/components/fallback/ErrorState';
 import { NotFoundState } from '@/components/fallback/NotFoundState';
 import { ServiceRequestForm } from '@/components/forms/ServiceRequestForm';
 import { usePublicServiceBySlug, usePublicServices } from '@/hooks/useServices';
-import { isPubliclyExpired, usePublicJobs } from '@/hooks/useJobs';
+import {
+  isPubliclyExpired,
+  mapJobListItemToVaga,
+  usePublicJobs,
+} from '@/hooks/useJobs';
 import { useEffect, useMemo, useState } from 'react';
 import {
   RegionalViewUnavailableError,
@@ -30,13 +35,12 @@ import {
 } from '@/utils/geo-slug';
 import { normalizeHtmlPath } from '@/utils/canonical-url';
 import { isRegionalEditorialIndexable } from '@/utils/regional-editorial';
-import { editorialJobImagePurpose } from '@/utils/job-media';
-import { canonicalizePublicJobSlug } from '@/utils/job-slug-alias';
 import {
   resolveServiceBanner,
   resolveServiceCover,
+  resolveServiceBannerObjectPosition,
+  resolveServiceCoverObjectPosition,
 } from '@/lib/images/image-resolver';
-import { resolveVacancyMedia } from '@/components/vagas/vacancyVisual';
 import { COMPANY, getWhatsAppUrl } from '@/config';
 import GoogleReputation from '@/components/sections/GoogleReputation';
 
@@ -157,6 +161,10 @@ export default function ServicoRegional() {
         !isPubliclyExpired(job),
     );
   }, [publishedJobs, municipalitySlug]);
+  const localVagas = useMemo(
+    () => localJobs.map(mapJobListItemToVaga),
+    [localJobs],
+  );
   const regionalEditorialIndexable = Boolean(
     service &&
     area &&
@@ -241,6 +249,12 @@ export default function ServicoRegional() {
   const heroImage = resolveServiceBanner(service.heroImage || service.image, {
     slug: service.slug,
     fallbackType: 'servicos',
+  });
+  const heroObjectPosition = resolveServiceBannerObjectPosition({
+    slug: service.slug,
+  });
+  const coverObjectPosition = resolveServiceCoverObjectPosition({
+    slug: service.slug,
   });
   const whatsappMessage =
     'Olá! Gostaria de solicitar um orçamento para ' +
@@ -337,88 +351,68 @@ export default function ServicoRegional() {
         ]}
       />
 
-      <section className="relative isolate overflow-hidden pt-28 pb-14 sm:pt-32 sm:pb-20">
-        <div
-          className="from-primary/10 via-background to-background absolute inset-0 bg-gradient-to-b"
-          aria-hidden="true"
-        />
-        <Container className="relative z-10">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <Link
-                to={serviceUrl}
-                className="text-primary hover:text-primary/80 mb-5 inline-flex items-center gap-2 text-sm font-semibold transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Página completa de {service.title}
-              </Link>
-              <div className="mb-5 flex flex-wrap items-center gap-2">
-                <span className="bg-primary/10 text-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
-                  <MapPin className="h-4 w-4" />
-                  {municipalityName} — {uf}
-                </span>
-                {area.isHeadquarters && (
-                  <span className="border-border bg-card text-foreground inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium">
-                    <Building2 className="h-4 w-4" />
-                    Sede da J&amp;S Empregos
-                  </span>
-                )}
-              </div>
-              <h1 className="text-foreground text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-                {area.headline || service.title + ' em ' + municipalityName}
-              </h1>
-              <p className="text-muted-foreground mt-5 max-w-2xl text-lg leading-relaxed">
-                {metaDescription}
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a
-                  href={getWhatsAppUrl(COMPANY.whatsapp, whatsappMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-primary text-primary-foreground inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold shadow-sm transition-transform hover:-translate-y-0.5"
-                >
-                  <Phone className="h-4 w-4" />
-                  Solicitar orçamento
-                </a>
-                <a
-                  href="#solicitar-atendimento"
-                  className="border-border bg-card text-foreground hover:bg-muted inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-5 py-3 font-semibold transition-colors"
-                >
-                  Consultar atendimento
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="border-border/50 shadow-glass relative mx-auto aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-[2rem] border"
-            >
-              <SafeImage
-                src={heroImage}
-                alt={
-                  'Imagem ilustrativa do serviço ' +
-                  service.title +
-                  ' da J&S Empregos'
-                }
-                className="h-full w-full object-cover"
-                loading="eager"
-                decoding="async"
-              />
-              <div
-                className="from-background/60 absolute inset-0 bg-gradient-to-t via-transparent to-transparent"
-                aria-hidden="true"
-              />
-            </motion.div>
+      <ServiceHeroShell
+        ariaLabel="Apresentação do serviço regional"
+        heroImage={heroImage}
+        heroImageAlt={
+          'Imagem do serviço ' + service.title + ' em ' + municipalityName
+        }
+        heroObjectPosition={heroObjectPosition}
+        coverImage={resolveServiceCover(service.image, { slug: service.slug })}
+        coverImageAlt={
+          'Atendimento de ' + service.title + ' em ' + municipalityName
+        }
+        coverObjectPosition={coverObjectPosition}
+        backHref={serviceUrl}
+        backLabel={'Página completa de ' + service.title}
+        highlightTitle="Cobertura comercial publicada"
+        highlightDescription={
+          service.title + ' em ' + municipalityName + '/' + uf
+        }
+      >
+        <motion.div
+          initial={{ opacity: 0, x: -40 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
+        >
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span className="bg-primary/10 text-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              {municipalityName} — {uf}
+            </span>
+            {area.isHeadquarters && (
+              <span className="border-border bg-card text-foreground inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium">
+                <Building2 className="h-4 w-4" aria-hidden="true" />
+                Sede da J&amp;S Empregos
+              </span>
+            )}
           </div>
-        </Container>
-      </section>
-
+          <h1 className="text-foreground text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            {area.headline || service.title + ' em ' + municipalityName}
+          </h1>
+          <p className="text-muted-foreground mt-5 max-w-2xl text-lg leading-relaxed">
+            {metaDescription}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a
+              href={getWhatsAppUrl(COMPANY.whatsapp, whatsappMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-primary text-primary-foreground inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold shadow-sm transition-transform hover:-translate-y-0.5"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              Solicitar orçamento
+            </a>
+            <a
+              href="#solicitar-atendimento"
+              className="border-border bg-card text-foreground hover:bg-muted inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-5 py-3 font-semibold transition-colors"
+            >
+              Consultar atendimento
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </motion.div>
+      </ServiceHeroShell>
       <Section className="bg-surface-alt">
         <Container>
           <div className="mx-auto mb-9 max-w-3xl text-center">
@@ -529,16 +523,10 @@ export default function ServicoRegional() {
             </h3>
             {relatedAreas.length > 0 ? (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {relatedAreas.map((regionalArea) => {
+                {relatedAreas.map((regionalArea, index) => {
                   const relatedService = servicesBySlug.get(
                     regionalArea.serviceSlug,
                   );
-                  const title =
-                    relatedService?.title || regionalArea.serviceName;
-                  const cover = resolveServiceCover(relatedService?.image, {
-                    slug: regionalArea.serviceSlug,
-                    fallbackType: 'servicos',
-                  });
                   const regionalHref = normalizeHtmlPath(
                     generateServiceRegionalSlug(
                       regionalArea.serviceSlug,
@@ -546,46 +534,50 @@ export default function ServicoRegional() {
                       uf,
                     ),
                   );
-                  return (
-                    <article
-                      key={regionalArea.serviceId}
-                      className="border-border bg-card flex h-full flex-col overflow-hidden rounded-2xl border shadow-sm"
-                    >
-                      <div className="bg-surface-alt aspect-[16/10] overflow-hidden">
-                        <SafeImage
-                          src={cover}
-                          alt={
-                            'Imagem do serviço ' + title + ' da J&S Empregos'
-                          }
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <div className="flex flex-1 flex-col p-5">
+                  if (!relatedService) {
+                    return (
+                      <article
+                        key={regionalArea.serviceId}
+                        className="border-border bg-card flex h-full flex-col rounded-2xl border p-5 shadow-sm"
+                      >
                         <h4 className="text-foreground text-lg font-semibold">
-                          {title}
+                          {regionalArea.serviceName}
                         </h4>
-                        {relatedService?.shortDescription && (
-                          <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                            {relatedService.shortDescription}
-                          </p>
-                        )}
+                        <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                          Atendimento comercial publicado em {municipalityName}.
+                        </p>
                         <Link
                           to={regionalHref}
                           aria-label={
                             'Conhecer atendimento de ' +
-                            title +
+                            regionalArea.serviceName +
                             ' em ' +
                             municipalityName
                           }
                           className="text-primary mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold hover:underline"
                         >
-                          Conhecer atendimento{' '}
+                          Conhecer atendimento
                           <ArrowRight className="h-4 w-4" />
                         </Link>
-                      </div>
-                    </article>
+                      </article>
+                    );
+                  }
+                  return (
+                    <ServiceCard
+                      key={regionalArea.serviceId}
+                      service={relatedService}
+                      index={index}
+                      imageSlug={regionalArea.serviceSlug}
+                      href={regionalHref}
+                      actionLabel="Conhecer atendimento"
+                      linkLabel={
+                        'Conhecer atendimento de ' +
+                        relatedService.title +
+                        ' em ' +
+                        municipalityName
+                      }
+                      animateOnView={false}
+                    />
                   );
                 })}
               </div>
@@ -645,63 +637,15 @@ export default function ServicoRegional() {
             </p>
           )}
           {!jobsLoading && !jobsError && localJobs.length > 0 && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {localJobs.slice(0, 6).map((job) => {
-                const media = resolveVacancyMedia(
-                  {
-                    title: job.title,
-                    slug: job.slug,
-                    jobImageUrl: job.imagem_url,
-                    jobImagePurpose: editorialJobImagePurpose(job.metadata),
-                    jobImageApprovedForPublication:
-                      job.metadata?.approved_for_publication !== false,
-                    confidential: job.metadata?.confidential === true,
-                  },
-                  'card',
-                );
-                const jobUrl = normalizeHtmlPath(
-                  '/vagas/' + canonicalizePublicJobSlug(job.slug),
-                );
-                return (
-                  <article
-                    key={job.id}
-                    className="border-border bg-card flex min-h-40 flex-col overflow-hidden rounded-2xl border shadow-sm sm:flex-row"
-                  >
-                    {media && (
-                      <div className="relative aspect-video w-full shrink-0 overflow-hidden sm:aspect-auto sm:w-28">
-                        <SafeImage
-                          src={media.imageUrl}
-                          alt={media.altText}
-                          className="h-full w-full object-cover"
-                          style={{ objectPosition: media.objectPosition }}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        {media.illustrative && (
-                          <span className="bg-background/90 text-foreground absolute right-2 bottom-2 rounded-full px-2 py-1 text-[10px] font-medium">
-                            Imagem ilustrativa
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className="text-foreground font-semibold">
-                        {job.title}
-                      </h3>
-                      <p className="text-muted-foreground mt-1 text-sm">
-                        {job.city} — {job.state}
-                      </p>
-                      <Link
-                        to={jobUrl}
-                        aria-label={'Ver oportunidade: ' + job.title}
-                        className="text-primary mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold hover:underline"
-                      >
-                        Ver oportunidade <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
+            <div
+              className="jse-vp"
+              style={{ background: 'transparent', padding: 0 }}
+            >
+              <div className="jse-vp__grid">
+                {localVagas.slice(0, 6).map((vaga) => (
+                  <VacancyCard key={vaga.id} vaga={vaga} />
+                ))}
+              </div>
             </div>
           )}
         </Container>

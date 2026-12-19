@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,16 +6,10 @@ vi.mock('@/hooks/useServices', () => ({
   usePublicServiceBySlug: vi.fn(),
   usePublicServices: vi.fn(),
 }));
-vi.mock('@/hooks/useJobs', () => ({
-  usePublicJobs: vi.fn(),
-  isPubliclyExpired: (job: {
-    expires_at?: string | null;
-    metadata?: Record<string, unknown>;
-  }) => {
-    const expiresAt = job.expires_at ?? job.metadata?.expires_at;
-    return typeof expiresAt === 'string' && Date.parse(expiresAt) <= Date.now();
-  },
-}));
+vi.mock('@/hooks/useJobs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/useJobs')>();
+  return { ...actual, usePublicJobs: vi.fn() };
+});
 vi.mock('@/repositories/service-areas.repository', () => ({
   RegionalViewUnavailableError: class RegionalViewUnavailableError extends Error {},
   serviceAreasRepository: {
@@ -197,22 +191,29 @@ describe('regional service landing', () => {
     expect(
       screen.getByText('Acompanhamento de processos de RH'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Facilities')).toBeInTheDocument();
+    expect(screen.getAllByText('Facilities').length).toBeGreaterThan(0);
     expect(
       screen.getByRole('link', { name: /Conhecer o serviço completo/i }),
     ).toHaveAttribute('href', '/servicos/assessoria-rh/');
+    const relatedServiceLink = screen.getByRole('link', {
+      name: /Conhecer atendimento de Facilities em Poá/i,
+    });
+    expect(relatedServiceLink).toHaveAttribute(
+      'href',
+      '/servicos/facilities/poa-sp/',
+    );
+    expect(relatedServiceLink).toBeVisible();
     expect(
-      screen.getByRole('link', {
-        name: /Conhecer atendimento de Facilities em Poá/i,
-      }),
-    ).toHaveAttribute('href', '/servicos/facilities/poa-sp/');
-    expect(
-      screen.getByRole('link', {
-        name: /Ver oportunidade: Auxiliar de Laminação/i,
-      }),
+      screen.getByRole('link', { name: /Ver oportunidade/i }),
     ).toHaveAttribute(
       'href',
       `/vagas/${canonicalizePublicJobSlug('auxiliar-de-laminacao-poa-2026-11')}/`,
+    );
+    expect(
+      screen.getByRole('link', { name: /Candidatar-se/i }),
+    ).toHaveAttribute(
+      'href',
+      `/vagas/${canonicalizePublicJobSlug('auxiliar-de-laminacao-poa-2026-11')}/#candidatura`,
     );
     expect(
       screen
@@ -270,6 +271,26 @@ describe('regional service landing', () => {
       (entry: { '@type': string }) => entry['@type'] === 'Service',
     );
     expect(serviceSchema.areaServed).toEqual({ '@type': 'City', name: 'Poá' });
+  });
+
+  it('uses the canonical hero shell and keeps the municipality context in the hero', async () => {
+    renderRegionalPage();
+
+    const hero = await screen.findByRole('region', {
+      name: 'Apresentação do serviço regional',
+    });
+    expect(hero).toHaveClass('jse-public-hero', 'jse-public-hero--viewport');
+    expect(within(hero).getByText('Poá — SP')).toBeInTheDocument();
+    expect(
+      within(hero).getByRole('img', {
+        name: /Imagem do serviço Assessoria em RH em Poá/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(hero).getByRole('link', {
+        name: /Página completa de Assessoria em RH/i,
+      }),
+    ).toHaveAttribute('href', '/servicos/assessoria-rh/');
   });
 
   it('keeps the published commercial landing accessible but noindex without regional facts', async () => {

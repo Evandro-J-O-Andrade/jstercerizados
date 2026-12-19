@@ -1066,13 +1066,37 @@ export default function Sobre() {
                     Nossa Missão
                   </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    Otimizar a gestão de soluções eficientes na terceirização de
-                    recrutamento e seleção e serviços de facilities,
-                    proporcionando serviços de alta qualidade e confiança,
-                    encontrando e conectando profissionais aptos com
-                    oportunidades de trabalho adequadas, alavancando o sucesso
-                    de nossos clientes e candidatos ao oferecer mais
-                    transparência e resultados.
+                    Otimizar a gestão de soluções eficientes na{' '}
+                    <Link
+                      to={normalizeHtmlPath('/servicos/terceirizacao')}
+                      className={aboutContextualLinkClass}
+                    >
+                      terceirização
+                    </Link>{' '}
+                    de{' '}
+                    <Link
+                      to={normalizeHtmlPath('/servicos/recrutamento-selecao')}
+                      className={aboutContextualLinkClass}
+                    >
+                      recrutamento e seleção
+                    </Link>{' '}
+                    e serviços de{' '}
+                    <Link
+                      to={normalizeHtmlPath('/servicos/facilities')}
+                      className={aboutContextualLinkClass}
+                    >
+                      facilities
+                    </Link>
+                    , proporcionando serviços de alta qualidade e confiança,
+                    encontrando e conectando profissionais aptos com{' '}
+                    <Link
+                      to={normalizeHtmlPath('/vagas')}
+                      className={aboutContextualLinkClass}
+                    >
+                      oportunidades de trabalho
+                    </Link>{' '}
+                    adequadas, alavancando o sucesso de nossos clientes e
+                    candidatos ao oferecer mais transparência e resultados.
                   </p>
                 </motion.div>
 
@@ -1082,8 +1106,21 @@ export default function Sobre() {
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
                     Ser reconhecida como parceira estratégica no fornecimento de
-                    serviços de Facilities e terceirização de mão de obra
-                    temporária, destacando-nos pela qualidade, confiabilidade e
+                    serviços de{' '}
+                    <Link
+                      to={normalizeHtmlPath('/servicos/facilities')}
+                      className={aboutContextualLinkClass}
+                    >
+                      facilities
+                    </Link>{' '}
+                    e terceirização de{' '}
+                    <Link
+                      to={normalizeHtmlPath('/servicos/mao-de-obra-temporaria')}
+                      className={aboutContextualLinkClass}
+                    >
+                      mão de obra temporária
+                    </Link>
+                    , destacando-nos pela qualidade, confiabilidade e
                     comprometendo-nos com a excelência em tudo o que fazemos.
                   </p>
                 </motion.div>
