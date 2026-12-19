@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactElement } from 'react';
+import { ToastProvider } from '@/components/feedback';
 
 global.IntersectionObserver = class IntersectionObserver {
   observe = vi.fn();
@@ -137,7 +138,9 @@ const mockGetSupabaseClient = vi.mocked(getSupabaseClient);
 
 function renderWithRouter(ui: ReactElement, initialEntries?: string[]) {
   return render(
-    <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>,
+    <ToastProvider>
+      <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+    </ToastProvider>,
   );
 }
 
@@ -161,7 +164,11 @@ describe('Public route smoke tests — no crashes', () => {
   it('renders /vagas without crashing', async () => {
     renderWithRouter(<Vagas />);
     await waitFor(() => {
-      expectBodyContains(/Vagas/);
+      expect(
+        screen.getByRole('heading', {
+          name: /Seu talento encontra novas oportunidades/i,
+        }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -203,7 +210,7 @@ describe('Public route smoke tests — no crashes', () => {
   it('renders /servicos without crashing', async () => {
     renderWithRouter(<Servicos />);
     await waitFor(() => {
-      expectBodyContains(/Nossos Serviços/);
+      expect(screen.getByText('Nenhum serviço publicado')).toBeInTheDocument();
     });
   });
 
@@ -283,15 +290,17 @@ describe('Public route smoke tests — no crashes', () => {
 
     renderWithRouter(<Vagas />);
     await waitFor(() => {
-      expectBodyContains(/Vagas/);
+      expect(
+        screen.getByRole('heading', {
+          name: /Seu talento encontra novas oportunidades/i,
+        }),
+      ).toBeInTheDocument();
     });
 
     // Sem cliente Supabase a listagem não pode se passar por "lista vazia":
     // a regra do projeto exige distinguir erro de consulta de resultado vazio.
     await waitFor(() => {
-      expect(
-        screen.queryByText(/Erro ao carregar vagas/i),
-      ).toBeInTheDocument();
+      expect(screen.queryByText(/Erro ao carregar vagas/i)).toBeInTheDocument();
     });
     expect(
       screen.queryByText(/Nenhuma vaga encontrada/i),

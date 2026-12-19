@@ -41,3 +41,7 @@ Evidência focal posterior: `src/utils/__tests__/visual-integrity-gate.test.ts` 
 ## Navbar contract reconciliation
 
 The 8 navbar failures were stale source assertions, not a new runtime regression: the 2026-11-20 tests expected container queries at 772/950 px and another test expected 1280 px, while commit 6e473d45 (2026-12-08) and e2e/navbar.spec.ts establish hamburger through 1366 px and full desktop at 1440/1920 px. The older 2026-11-22 plan's 1280 px wording is recorded as superseded by that newer committed/E2E baseline. The source-contract tests were updated to the 1440 px contract; navbar contract, navbar labels, and public navigation render tests pass 27/27. The full global suite has not been rerun after this rebaseline.
+
+## Offline public smoke follow-up
+
+The smoke suite is now mounted with the actual ToastProvider and asserts each public page's supported unconfigured-data state: published vacancy hero + explicit vacancy error, and the service catalog's published-empty state. smoke-public-routes.test.tsx passes 19/19 in isolation; production queries/data were not mocked or replaced.
