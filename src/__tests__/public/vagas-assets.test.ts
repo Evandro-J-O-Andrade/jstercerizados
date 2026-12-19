@@ -19,7 +19,7 @@ const ROOT = process.cwd();
 
 const PACKAGE_ASSETS = [
   '/images/vagas/institucional/banner-vagas-profissionais-sem-texto.webp',
-  '/images/vagas/auxiliar-de-laminacao/hero-auxiliar-de-laminacao-industria.webp',
+  '/images/vagas/auxiliar-de-laminacao-poa-2026-11/banner-auxiliar-de-laminacao-poa-2026-11.webp',
   '/images/vagas/auxiliar-de-laminacao/card-auxiliar-de-laminacao.webp',
   '/images/vagas/recrutamento-selecao/card-recrutamento-selecao.webp',
   '/images/vagas/facilities-limpeza/card-facilities-limpeza.webp',

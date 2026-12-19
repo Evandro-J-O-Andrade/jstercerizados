@@ -58,3 +58,9 @@ The remaining non-Vagas resolver assertion expected four generic SVG placeholder
 - Node test runner: 12/12 passed.
 - After this run, the service image-resolver test was updated to reflect the existing no-placeholder contract and passes 25/25 in isolation. A new global run after that test-only adjustment has not been done.
 - The remaining 34 vacancy-media failures concern the existing manifest/asset allowlist mismatch and current local job-specific images. No media was changed or staged; visual identity remains pending the exact asset/hash baseline.
+
+## Current Vagas media-manifest test reconciliation
+
+The later committed `VACANCY_MEDIA_MANIFEST` (checkpoint `40b2ec93`) already declares slug-specific assets as approved, while the 2026-11-22 tests still asserted that those slugs were blocked and expected category-only paths. The tests now derive expected URL/ALT/purpose from that explicit manifest, reject preview URL reuse, and verify referenced files exist. Inventory audit: 198 manifest paths exist and are tracked; no image file or production resolver was changed in this test reconciliation. `vacancyMediaManifest.test.ts`, `vacancyVisual.test.ts`, and `vagas-assets.test.ts` pass 60/60.
+
+The media-manifest source and its current approved image paths are the baseline for these assertions; this work did not replace or recrop any media. The last full run (35 failures) predates this test rebaseline; it has not been rerun since.

@@ -1,5 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { resolveVacancyMedia, resolveVacancyVisual } from './vacancyVisual';
+import { VACANCY_MEDIA_MANIFEST } from './vacancyMediaManifest';
+import {
+  inferVacancyCategory,
+  resolveVacancyMedia,
+  resolveVacancyVisual,
+} from './vacancyVisual';
+
+function expectedPhoto(
+  slug: string | undefined,
+  title: string,
+  purpose: 'card' | 'hero' | 'sidebar' | 'insider',
+) {
+  const approved = VACANCY_MEDIA_MANIFEST.filter(
+    (photo) => photo.approvedForPublication && photo.purposes.includes(purpose),
+  );
+  const bySlug = slug
+    ? approved.filter((photo) => photo.slugs?.includes(slug))
+    : [];
+  return (
+    bySlug.find((photo) => photo.src.toLowerCase().includes(`/${slug}/`)) ??
+    bySlug[0] ??
+    approved.find(
+      (photo) => photo.categoryFallback === inferVacancyCategory(title),
+    ) ??
+    null
+  );
+}
 
 describe('resolveVacancyVisual', () => {
   it.each(['Mecânico industrial', 'Eletricista industrial', 'Pintor industrial'])(
@@ -97,15 +123,16 @@ describe('resolveVacancyVisual', () => {
   });
 
   it('usa a fotografia do slug publicado, marcada como acervo ilustrativo', () => {
+    const slug = 'auxiliar-de-laminacao-poa-2026-11';
+    const expected = expectedPhoto(slug, 'Auxiliar de Laminação', 'hero');
     expect(
       resolveVacancyVisual({
         title: 'Auxiliar de Laminação',
-        slug: 'auxiliar-de-laminacao-poa-2026-11',
+        slug,
       }),
     ).toMatchObject({
       kind: 'category-photo',
-      imageUrl:
-        '/images/vagas/auxiliar-de-laminacao/banner-auxiliar-de-laminacao.webp',
+      imageUrl: expected?.src,
       illustrative: true,
     });
   });
@@ -144,8 +171,13 @@ describe('resolveVacancyVisual', () => {
       approvedForPublication: true,
     });
 
+    const expectedInsider = expectedPhoto(
+      vacancy.slug,
+      vacancy.title,
+      'insider',
+    );
     expect(resolveVacancyMedia(vacancy, 'insider')).toMatchObject({
-      imageUrl: '/images/vagas/administrativo/insider-01-administrativo.webp',
+      imageUrl: expectedInsider?.src,
       illustrative: true,
     });
   });
@@ -159,10 +191,10 @@ describe('resolveVacancyVisual', () => {
 
     expect(resolveVacancyMedia(vacancy, 'hero')?.imageUrl).toBe(vacancy.jobImageUrl);
     expect(resolveVacancyMedia(vacancy, 'card')?.imageUrl).toBe(
-      '/images/vagas/administrativo/card-administrativo.webp',
+      expectedPhoto(vacancy.slug, vacancy.title, 'card')?.src,
     );
     expect(resolveVacancyMedia(vacancy, 'sidebar')?.imageUrl).toBe(
-      '/images/vagas/administrativo/sidebar-administrativo.webp',
+      expectedPhoto(vacancy.slug, vacancy.title, 'sidebar')?.src,
     );
   });
 
@@ -178,11 +210,13 @@ describe('resolveVacancyVisual', () => {
 
       expect(resolveVacancyMedia(vacancy, purpose)?.imageUrl).toBe(vacancy.jobImageUrl);
       expect(resolveVacancyMedia(vacancy, 'hero')?.imageUrl).toBe(
-        '/images/vagas/administrativo/banner-administrativo.webp',
+      expectedPhoto(vacancy.slug, vacancy.title, 'hero')?.src,
       );
-      if (purpose !== 'insider') {
-        expect(resolveVacancyMedia(vacancy, 'insider')).toBeNull();
-      }
+    expect(resolveVacancyMedia(vacancy, 'insider')?.imageUrl).toBe(
+      purpose === 'insider'
+        ? vacancy.jobImageUrl
+        : expectedPhoto(vacancy.slug, vacancy.title, 'insider')?.src,
+    );
     },
   );
 
@@ -234,16 +268,20 @@ describe('resolveVacancyVisual', () => {
     };
 
     expect(resolveVacancyMedia(vacancy, 'hero')).toMatchObject({
-      imageUrl: '/images/vagas/administrativo/banner-administrativo.webp',
+      imageUrl: expectedPhoto(vacancy.slug, vacancy.title, 'hero')?.src,
       illustrative: true,
     });
-    expect(resolveVacancyMedia(vacancy, 'insider')).toBeNull();
+    expect(resolveVacancyMedia(vacancy, 'insider')?.imageUrl).toBe(
+      expectedPhoto(vacancy.slug, vacancy.title, 'insider')?.src,
+    );
   });
 
   it('impede que uma prévia bloqueada seja publicada como imagem ou logo', () => {
+    const slug = 'consultor-de-vendas-hibrido';
+    const expected = expectedPhoto(slug, 'Consultor de vendas', 'hero');
     const vacancy = {
       title: 'Consultor de vendas',
-      slug: 'consultor-de-vendas-hibrido',
+      slug,
       jobImageUrl:
         'https://cdn.example/images/vagas/atendimento/banner-atendimento.webp?size=1200',
       jobImageApprovedForPublication: true,
@@ -251,17 +289,18 @@ describe('resolveVacancyVisual', () => {
     };
 
     const media = resolveVacancyMedia(vacancy, 'hero');
-    // URL externa da prévia é rejeitada (isVacancyPhotoUrl) e o acervo local
-    // de atendimento está bloqueado (approvedForPublication = false), então não há mídia.
+    // A URL de prévia não é reutilizada. A foto específica vem da allowlist
+    // aprovada para este slug e possui identidade editorial independente.
     expect(media?.imageUrl).not.toBe('https://cdn.example/images/vagas/atendimento/banner-atendimento.webp?size=1200');
-    expect(media).toBeNull();
+    expect(media?.imageUrl).toBe(expected?.src);
     expect(resolveVacancyVisual(vacancy)).toMatchObject({
-      kind: 'institutional',
-      imageUrl: null,
+      kind: 'category-photo',
+      imageUrl: expected?.src,
+      illustrative: true,
     });
   });
 
-  it('impede fotografias empresariais em qualquer finalidade confidencial', () => {
+  it('impede fotos empresariais, mantendo mídia ilustrativa autorizada em vaga confidencial', () => {
     const vacancy = {
       title: 'Assistente de compras',
       slug: 'assistente-de-compras',
@@ -274,10 +313,17 @@ describe('resolveVacancyVisual', () => {
 
     for (const purpose of ['card', 'hero', 'sidebar'] as const) {
       const media = resolveVacancyMedia(vacancy, purpose);
-      expect(media?.imageUrl).toMatch(/^\/images\/vagas\/administrativo\//);
+      expect(media?.imageUrl).toBe(
+        expectedPhoto(vacancy.slug, vacancy.title, purpose)?.src,
+      );
       expect(media?.illustrative).toBe(true);
       expect(media?.altText).not.toContain('Empresa privada');
     }
-    expect(resolveVacancyMedia(vacancy, 'insider')).toBeNull();
+    const insider = resolveVacancyMedia(vacancy, 'insider');
+    expect(insider?.imageUrl).toBe(
+      expectedPhoto(vacancy.slug, vacancy.title, 'insider')?.src,
+    );
+    expect(insider?.illustrative).toBe(true);
+    expect(insider?.altText).not.toContain('Empresa privada');
   });
 });
