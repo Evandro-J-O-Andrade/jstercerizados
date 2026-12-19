@@ -23,6 +23,29 @@ describe('PageTemplateBanner', () => {
     vi.clearAllMocks();
   });
 
+  it('resolves public About templates without person or tenant context', async () => {
+    mockUseAuth.mockReturnValue({
+      person: { id: '22222222-2222-4222-8222-222222222222' } as never,
+      currentTenantId: '11111111-1111-4111-8111-111111111111',
+      isAdminMaster: false,
+    } as never);
+    mockResolve.mockResolvedValue({
+      found: true,
+      key: 'sobre_greeting',
+      raw: 'Texto institucional',
+      resolved: 'Texto CMS de Sobre',
+      vars: {},
+      missing: [],
+    });
+
+    render(<PageTemplateBanner templateKey="sobre_greeting" scope="public" />);
+
+    await waitFor(() => {
+      expect(mockResolve).toHaveBeenCalledWith('sobre_greeting', null, null);
+    });
+    expect(screen.getByText('Texto CMS de Sobre')).toBeInTheDocument();
+  });
+
   it('mostra estado de loading inicialmente', () => {
     mockUseAuth.mockReturnValue({
       person: null,

@@ -15,6 +15,8 @@ const EMPTY: PageTemplateResolution = {
   error: null,
 };
 
+export type PageTemplateScope = 'public' | 'session';
+
 function normalizeNullableUuid(
   value: string | null | undefined,
 ): string | null {
@@ -26,13 +28,20 @@ function normalizeNullableUuid(
   return uuidPattern.test(normalized) ? normalized : null;
 }
 
-export function usePageTemplate(key: string): {
+export function usePageTemplate(
+  key: string,
+  scope: PageTemplateScope = 'session',
+): {
   data: PageTemplateResolution;
   loading: boolean;
 } {
   const { person, currentTenantId, isAdminMaster } = useAuth();
-  const personId = isAdminMaster ? null : normalizeNullableUuid(person?.id);
-  const tenantId = normalizeNullableUuid(currentTenantId);
+  const personId =
+    scope === 'public' || isAdminMaster
+      ? null
+      : normalizeNullableUuid(person?.id);
+  const tenantId =
+    scope === 'public' ? null : normalizeNullableUuid(currentTenantId);
 
   const [data, setData] = useState<PageTemplateResolution>({ ...EMPTY, key });
   const [loading, setLoading] = useState(true);

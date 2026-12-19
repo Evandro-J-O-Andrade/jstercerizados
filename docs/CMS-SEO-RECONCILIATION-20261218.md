@@ -205,3 +205,47 @@ histórico.
   carregados como suites Vitest; o resultado global permanece **vermelho**.
 - Não houve escrita no Supabase, migration ou alteração em arquivos protegidos
   de Vagas/footer; nenhum push ou deploy foi executado.
+
+## Adendo — saudação CMS do `/sobre` (19/12/2026)
+
+### DOCUMENTO
+
+`docs/database-driven-ui/STAGE02_MATRIZ_PAGINA_SECAO_DADOS.md`,
+`docs/FRONTEND-MOCK-DB-MATRIX.md` e o registro de risco de
+`resolve_page_template` em `docs/check-bouler-24h/STAGE02_14_RECONCILIACAO_EVIDENCIAS_E_PARECERES_P0.md`.
+
+### VERSÃO/CONTEXTO
+
+Investigação read-only da mensagem “Conteúdo personalizado indisponível” no
+banner `sobre_greeting` da página pública `/sobre`.
+
+### DECISÃO
+
+Preservar `page_templates` como fonte do texto, mas resolver a saudação pública
+sem `person_id`/`tenant_id`. O template `sobre_greeting` é global e o registro
+ativo não contém placeholders; o contexto autenticado não é necessário nessa
+superfície pública e pode expor variáveis pessoais.
+
+### CONFLITO
+
+O RPC remoto é `SECURITY INVOKER` e está executável por `anon`, mas a versão
+instalada referencia `tenants.plan`. A tabela remota `tenants` não possui essa
+coluna. Chamadas com contexto de tenant falham com SQLSTATE `42703`; chamadas
+anônimas com IDs nulos resolvem o template. A migration local
+`20260908000000_page_templates.sql` não corresponde ao schema remoto nesse
+campo. Nenhuma migration ou escrita remota foi realizada nesta correção.
+
+### ESTADO ATUAL DO CÓDIGO
+
+- `PageTemplateBanner` aceita escopo `public` ou `session`; `/sobre` usa
+  `public`, enviando IDs nulos à mesma RPC e mantendo o texto vindo do banco.
+- Evidência live: projeto Supabase `ACTIVE_HEALTHY`; `page_templates` e o
+  registro ativo `sobre_greeting` existem; `anon` tem `SELECT` e `EXECUTE`.
+  Executada como papel `anon`, a RPC retornou `found=true`, 187 caracteres e
+  nenhum placeholder.
+- Logs recentes mostram POSTs `/rest/v1/rpc/resolve_page_template` com 200 e
+  400; os 400 correlacionados registram `column t.plan does not exist`.
+- Testes focados: **12/12 aprovados**; `npm.cmd run typecheck`: **exit 0**.
+- O erro do ramo autenticado/tenant-scoped continua no RPC remoto; corrigi
+  apenas o caminho público do `/sobre`. Alterar a função remota requer
+  autorização separada.

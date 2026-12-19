@@ -1,16 +1,21 @@
-import { usePageTemplate } from '@/hooks/usePageTemplate';
+import {
+  usePageTemplate,
+  type PageTemplateScope,
+} from '@/hooks/usePageTemplate';
 import { cn } from '@/utils';
 
 export function PageTemplateBanner({
   templateKey,
   fallback,
   className,
+  scope = 'session',
 }: {
   templateKey: string;
   fallback?: string;
   className?: string;
+  scope?: PageTemplateScope;
 }) {
-  const { data, loading } = usePageTemplate(templateKey);
+  const { data, loading } = usePageTemplate(templateKey, scope);
 
   if (loading) {
     return (

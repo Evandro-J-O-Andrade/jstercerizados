@@ -768,6 +768,7 @@ export default function Sobre() {
                 <PageTemplateBanner
                   templateKey="sobre_greeting"
                   fallback="Bem-vindo a J&amp;S Empregos LTDA."
+                  scope="public"
                 />
               </div>
             </SectionReveal>
