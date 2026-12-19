@@ -37,3 +37,7 @@ Evidência focal posterior: `src/utils/__tests__/visual-integrity-gate.test.ts` 
 - The mobile bottom navigation now contains the four approved destination links plus a button that toggles the shared header drawer.
 - src/**tests**/layout/public-navigation-render.test.tsx passes 14/14 after the fix.
 - This focused result supersedes the original two public-navigation failures; a new full-suite run is still pending.
+
+## Navbar contract reconciliation
+
+The 8 navbar failures were stale source assertions, not a new runtime regression: the 2026-11-20 tests expected container queries at 772/950 px and another test expected 1280 px, while commit 6e473d45 (2026-12-08) and e2e/navbar.spec.ts establish hamburger through 1366 px and full desktop at 1440/1920 px. The older 2026-11-22 plan's 1280 px wording is recorded as superseded by that newer committed/E2E baseline. The source-contract tests were updated to the 1440 px contract; navbar contract, navbar labels, and public navigation render tests pass 27/27. The full global suite has not been rerun after this rebaseline.
