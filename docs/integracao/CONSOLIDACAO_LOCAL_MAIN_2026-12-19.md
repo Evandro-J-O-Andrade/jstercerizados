@@ -120,17 +120,34 @@ preservado e não foi usado `git add -A`.
   executou testes. A mesma bateria focada de Connect passou em pool `threads`,
   um worker: 3 arquivos/9 testes. O hook `lint-staged` executou ESLint e
   Prettier com sucesso; `npm.cmd run typecheck` também passou.
-- A execução global anterior registrada na reconciliação CMS informou 91
-  falhas, 233 aprovações e 5 ignorados. Nesta continuação, uma nova execução
-  global com reporter JSON não concluiu após cerca de nove minutos; foi
-  interrompida sem relatório final. Portanto o total global **atual não está
-  medido** e o projeto não deve ser declarado verde. Os 91 são um resultado
-  histórico; a classificação confiável disponível identifica os 25 casos
-  repetidos do harness Node, o bug de contexto Auth e as duas fixtures/assertões
-  já corrigidas, mas não reconcilia cada uma das 91 falhas históricas por teste.
-- O teste de encoding UTF-8 passou isoladamente; timeouts em execução global
-  permanecem classificados como instabilidade de worker até investigação
-  própria.
+- A execução global histórica registrada na reconciliação CMS informou 91
+  falhas, 233 aprovações e 5 ignorados. Uma execução global posterior, com
+  `--pool=threads --maxWorkers=1 --reporter=json`, terminou antes das correções
+  focadas: 1.829 testes, 1.761 aprovados, 64 falhas e 4 ignorados; 3 arquivos
+  `node:test` também foram reportados incorretamente pelo Vitest como “No test
+  suite found”. O relatório bruto ficou em
+  `.superpowers/sdd/2026-12-10-chat-ia-roteamento-humano-plan/vitest-full-2026-12-19.json`.
+- **Classificação das 64 falhas dessa execução:** 39 pertenciam ao acervo,
+  resolver e gate visual de Vagas (24 `vacancyMediaManifest`, 9 `vacancyVisual`,
+  1 `image-resolver`, 4 `visual-integrity-gate`, 1 `vagas-assets`); nenhuma
+  dessas superfícies foi alterada por causa do congelamento. Treze eram
+  contratos de navegação/navbar (4 navbar-contract, 4 navbar-labels, 2 render e
+  3 expectativas antigas de `/vagas` sem barra); as 3 expectativas canônicas
+  foram corrigidas no commit `4aa052bb`, enquanto os 10 contratos visuais/render
+  restantes continuam pendentes de revisão visual. Quatro eram fixtures de
+  Faturamento sem `ToastProvider` (corrigidas); quatro eram smoke tests de rota
+  pública (dois Vagas, Serviços e Suporte; pendentes); dois eram o ZIP de prompt
+  interno copiado de `public/` para `dist/` (corrigidos); uma era uma regex de
+  loading sensível à formatação (corrigida); uma falha de UTF-8 só ocorreu na
+  execução global, pois o teste isolado passou 3/3. Esses são resultados da
+  execução anterior às correções focadas; o total pós-correções **não foi
+  medido**.
+- Os 4 ignorados eram dois testes antigos de link da sidebar do portal e dois
+  placeholders de navegação de candidato marcados como legacy/removidos.
+- Os três arquivos Node (`cms-seo-p0-contract`, `prerender-public-seo` e
+  `seo-rebuild-auth`) passaram com `node --test`: 12/12. O commit `4aa052bb`
+  exclui-os do runner Vitest, mas os executa pelo wrapper de `npm run test:run`;
+  não foram desabilitados.
 
 ## Chat/Connect — `6678713b`
 
@@ -157,14 +174,40 @@ preservado e não foi usado `git add -A`.
   do módulo protegido de Vagas. O wiring público que permanece modificado na
   worktree não foi incluído.
 
+## Suíte e regressões — `4aa052bb`
+
+- **Commit:** `4aa052bb` — `test: stabilize suite runner and regression fixtures`.
+- **Arquivos:** `package.json` (somente `test:run`), `scripts/run-tests.mjs`,
+  `vitest.config.ts` e testes de artefatos públicos, navegação canônica,
+  Faturamento e loading. A dependência `kilocode` preexistente permaneceu fora
+  do commit.
+- **Correções confirmadas:** o runner chama Vitest e depois `node --test`, sem
+  deixar de executar o segundo runner quando o primeiro falha; a navegação
+  continua canônica com barra final; os fixtures de Faturamento reproduzem o
+  `ToastProvider` real da aplicação; a asserção de loading tolera JSX
+  multiline; a varredura de artefatos usa `Dirent` e mantém cobertura de ZIP,
+  PDF e Markdown sem estourar o timeout.
+- **Validação pós-correção:** `npm.cmd run test:run -- --pool=threads
+--maxWorkers=1` nos cinco arquivos afetados passou com 35/35 testes; o runner
+  Node passou 12/12. Typecheck passou. Verificações isoladas adicionais:
+  Connect 9/9; navegação 17/17; Faturamento 5/5; loading 7/7; UTF-8 3/3;
+  artefatos públicos 3/3.
+- **Artefato interno:** o ZIP ignorado pelo Git
+  `JSE_FALLBACK_CARD_HERO_GALERIA_PROMPT_M1.zip` saiu de `public/images/` e foi
+  preservado em `_work/media-recovery/`, SHA-256
+  `BF4D9FD76B160CE54D77F1C22959E3926C8DE4C2ACDE329A3156F157BFC33CEB`; a cópia
+  gerada correspondente em `dist/` foi removida. Não houve perda de bytes nem
+  arquivo de Vagas alterado.
+
 ## Estado operacional
 
-- No último `git status`, `main` está 73 commits à frente e 1 atrás de
+- Na checagem após `4aa052bb`, `main` estava 75 commits à frente e 1 atrás de
   `origin/main`; não houve fetch/rebase/merge nem push.
 - A migration CMS acima foi registrada, não aplicada pelo agente. A migration
   local `resolve_page_template` também permanece sem aplicação remota.
 - `server.js`/callback SEO, widgets Chat públicos, MIDAS, imagens de Vagas,
-  outras migrations e demais arquivos não rastreados continuam fora dos commits.
+  as migrations locais ainda não reconciliadas individualmente e demais arquivos
+  não rastreados continuam fora dos commits.
   O build regenerou `public/seo-inventory.csv` apenas com novo `generated_at`;
   essa alteração não foi staged. Nada foi apagado ou restaurado.
 - Footer público e arquivos congelados de Vagas não foram alterados nos commits
