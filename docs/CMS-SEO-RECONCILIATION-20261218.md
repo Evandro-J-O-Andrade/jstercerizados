@@ -249,3 +249,43 @@ campo. Nenhuma migration ou escrita remota foi realizada nesta correção.
 - O erro do ramo autenticado/tenant-scoped continua no RPC remoto; corrigi
   apenas o caminho público do `/sobre`. Alterar a função remota requer
   autorização separada.
+
+## Adendo — linkagem contextual e largura da vitrine regional (19/12/2026)
+
+- A introdução institucional de `/sobre` agora liga os seis serviços publicados
+  aos seus slugs canônicos e aponta oportunidades para `/vagas/`. Os destinos
+  foram confirmados no catálogo público; `normalizeHtmlPath` preserva a barra
+  final.
+- O container somente da vitrine regional passou de `max-w-7xl` para
+  `max-w-screen-2xl`; a grade de cards, imagem Facilities, filtros, contadores e
+  estados independentes de serviços/vagas permanecem os mesmos. Não houve
+  mudança nos tokens ativos nem nos arquivos do módulo Vagas.
+- `Sobre.regional.test.tsx`: **5/5 aprovados** após o ajuste; `npm.cmd run
+typecheck`: **exit 0**. `npm.cmd run build`: **exit 0**, com 85 URLs (21
+  estáticas, 20 vagas, 20 serviços, 6 artigos locais e 18 regionais), 18/18
+  regionais elegíveis, zero bloqueadas e zero `seoIssues`.
+- `npm.cmd run seo:validate`: **exit 0**, 85/85 no sitemap/prerender, zero
+  erros e um aviso de que a validação HTTP/visual da hospedagem ainda depende
+  do ambiente publicado. Nenhum push ou deploy foi executado.
+
+## Reconciliação documental — identidade visual (19/12/2026)
+
+DOCUMENTO: `DESIGN_SYSTEM.md`, checkpoint `16f1d20`.
+
+VERSÃO/CONTEXTO: referência visual para o ajuste da vitrine regional em
+`/sobre`; os tokens efetivamente aplicados estão em `src/styles/index.css`.
+
+DECISÃO: preservar os tokens runtime atuais e consumir classes semânticas como
+`text-primary`, `bg-card` e `bg-surface-alt`. O ajuste de largura usa somente
+`max-w-screen-2xl`; não foram alteradas cores, temas ou tokens globais.
+
+CONFLITO: há diferenças entre os valores documentados e o CSS ativo; por
+exemplo, o fundo light documentado é `hsl(215 82% 97%)`, enquanto o runtime usa
+`hsl(215 25% 98%)`; o fundo dark documentado é `hsl(215 35% 10%)`, enquanto o
+runtime usa `hsl(215 40% 6%)`. A primary dark também difere. Não escolhi uma
+paleta nova nem sobrescrevi o sistema ativo.
+
+ESTADO ATUAL DO CÓDIGO: a página regional usa tokens semânticos, mantém as
+imagens aprovadas, banner e CTAs existentes, e amplia apenas o container da
+vitrine. A divergência do documento de design permanece registrada para uma
+reconciliação própria; não afeta esta implementação.
