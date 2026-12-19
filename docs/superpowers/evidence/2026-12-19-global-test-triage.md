@@ -70,3 +70,12 @@ The media-manifest source and its current approved image paths are the baseline 
 A final `npm run test:run -- --maxWorkers=3 --testTimeout=15000` was started after the media/nav/smoke test updates. Vitest emitted worker-termination timeouts and did not produce an aggregate result after more than 20 minutes while forks continued restarting; that invocation was stopped, so it is **incomplete** and cannot be counted as pass or fail. Focused evidence after the fixes: navbar contract + labels + public navigation 27/27; public smoke routes 19/19; Vagas media manifest/visual/assets 60/60; image resolver 25/25; visual gate 4/4; UTF-8 scanners 7/7; Node test runner 12/12 from the last complete global run.
 
 The latest complete global total remains the run before the final test rebaselines (1,791 passed, 35 failed, 4 skipped). Do not present that count as current or claim the full suite is green.
+
+## Git, dependency, and chat preflight
+
+- Refreshed `origin/main`: commit `12e0f4968aa2ed375bdd82a149cd9324ae9bb45e` (`release(seo): entrega contratual Release A - SEO e anti-FOUC`). Local `main` is 90 commits ahead and 1 behind.
+- `git merge-tree --write-tree HEAD origin/main` predicts 19 file conflicts, including index/sitemaps, SEO generators, `Home.tsx`, `main.tsx`, `SEO.tsx`, and cinema/FOUC files. No merge was attempted; the tree has extensive tracked and untracked local work that must be preserved while resolving these conflicts.
+- `gitleaks` and `trufflehog` are not installed. A local heuristic scan of 640,062 added text lines in `origin/main..HEAD` found 0 matches for private-key, GitHub, AWS, Google, JWT, OpenAI/Stripe, Slack, and credential-URL patterns. This is not a complete secret audit (especially for binary/high-entropy secrets); do not treat it as push approval.
+- Read-only `npm audit --omit=dev --audit-level=moderate` found 4 vulnerabilities: `csv-parse@6.2.1` (moderate; fix moves to 7.x), `react-router`/`react-router-dom@7.18.2` (high), and `zod@3.25.76` (high; fix moves to 4.x). No dependency update was applied in this audit.
+- `isJseConnectEnabled()` stays false unless `VITE_JSE_CONNECT_ENABLED=true`; no local `.env*` override was found. Legacy `server.js` and Edge `create-chat-room` still use the old chat column contract and must not be enabled/deployed. The RLS/visitor-token proposal remains local only.
+- CMS publish/despublish to automatic production SEO rebuild remains **PENDENTE** because the remote worker delivery was not proven. No database write, remote migration, push, or deploy was performed.
