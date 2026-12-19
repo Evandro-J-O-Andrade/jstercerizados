@@ -64,3 +64,9 @@ The remaining non-Vagas resolver assertion expected four generic SVG placeholder
 The later committed `VACANCY_MEDIA_MANIFEST` (checkpoint `40b2ec93`) already declares slug-specific assets as approved, while the 2026-11-22 tests still asserted that those slugs were blocked and expected category-only paths. The tests now derive expected URL/ALT/purpose from that explicit manifest, reject preview URL reuse, and verify referenced files exist. Inventory audit: 198 manifest paths exist and are tracked; no image file or production resolver was changed in this test reconciliation. `vacancyMediaManifest.test.ts`, `vacancyVisual.test.ts`, and `vagas-assets.test.ts` pass 60/60.
 
 The media-manifest source and its current approved image paths are the baseline for these assertions; this work did not replace or recrop any media. The last full run (35 failures) predates this test rebaseline; it has not been rerun since.
+
+## Global run after rebaselines
+
+A final `npm run test:run -- --maxWorkers=3 --testTimeout=15000` was started after the media/nav/smoke test updates. Vitest emitted worker-termination timeouts and did not produce an aggregate result after more than 20 minutes while forks continued restarting; that invocation was stopped, so it is **incomplete** and cannot be counted as pass or fail. Focused evidence after the fixes: navbar contract + labels + public navigation 27/27; public smoke routes 19/19; Vagas media manifest/visual/assets 60/60; image resolver 25/25; visual gate 4/4; UTF-8 scanners 7/7; Node test runner 12/12 from the last complete global run.
+
+The latest complete global total remains the run before the final test rebaselines (1,791 passed, 35 failed, 4 skipped). Do not present that count as current or claim the full suite is green.
