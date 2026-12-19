@@ -1,12 +1,29 @@
 import type { ReactElement, ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import {
+  Link,
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ useAccount: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  useAccount: vi.fn(),
+  useAuth: vi.fn(() => ({
+    person: null,
+    currentTenantId: null,
+    isCandidate: true,
+  })),
+}));
 
 vi.mock('@/platform/context', () => ({
   useAccount: mocks.useAccount,
+}));
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: mocks.useAuth,
 }));
 
 vi.mock('@/platform/permissions', () => ({
@@ -76,7 +93,9 @@ describe('ModuleRouter navigation', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByTestId('candidate-dashboard-content')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('candidate-dashboard-content'),
+    ).toBeInTheDocument();
   });
 
   it('renders the candidate root dashboard without the generic empty prompt', () => {
