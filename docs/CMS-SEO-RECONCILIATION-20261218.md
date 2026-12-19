@@ -162,3 +162,46 @@ O endereço canônico para submissão ao Search Console é `https://jsempregos.c
   escrita Supabase, seed, migration, alteração dos arquivos protegidos de
   Vagas, push, deploy ou Search Console mutation. Os commits locais regionais
   são posteriores e não incluem alterações em arquivos protegidos de Vagas.
+
+## Adendo — regressão dos cards ao alternar município (18/12/2026)
+
+### DOCUMENTO
+
+`docs/superpowers/specs/2026-12-18-regional-service-landings-design.md` e
+`docs/superpowers/plans/2026-12-18-regional-service-landings.md`.
+
+### VERSÃO/CONTEXTO
+
+Revisão da vitrine `/sobre` após o relato de que os cards aparecem no primeiro
+carregamento, mas somem ao selecionar outra região e retornar a uma região com
+cobertura.
+
+### DECISÃO
+
+Manter cobertura e seleção derivadas das views/hooks públicos existentes; cada
+card regional atualizado dinamicamente explicita `initial={false}` e
+`animate="visible"`, para não herdar um estado inicial oculto de `SectionReveal`
+após a animação `whileInView` de execução única. Nenhuma consulta, dado,
+regra regional ou comportamento SEO foi alterado.
+
+### CONFLITO
+
+As evidências anteriores neste documento registravam a renderização inicial,
+cliques de CTA e viewports, mas não cobriam a sequência “município com serviços
+→ município sem serviços → retorno”. A aprovação anterior não comprovava esse
+ciclo interativo; este adendo acrescenta o caso de regressão sem apagar o
+histórico.
+
+### ESTADO ATUAL DO CÓDIGO
+
+- `Sobre.regional.test.tsx`: o teste RED confirmou seis cards no DOM com
+  `opacity: 0` após voltar a Poá; após o ajuste, a sequência completa passou.
+- Suíte regional: **4/4 aprovados**. `npm.cmd run typecheck`: **exit 0**.
+- `npm.cmd run build:app`: **exit 0**; permanecem avisos de chunks grandes e
+  imports estáticos/dinâmicos mistos.
+- Suíte Vitest completa: **233 passaram, 91 falharam e 5 foram ignorados**
+  (259 arquivos, 1.812 testes). As falhas abrangem testes fora desta alteração,
+  incluindo contratos de chat/Auth, navegação/footer, imagens e arquivos `.mjs`
+  carregados como suites Vitest; o resultado global permanece **vermelho**.
+- Não houve escrita no Supabase, migration ou alteração em arquivos protegidos
+  de Vagas/footer; nenhum push ou deploy foi executado.

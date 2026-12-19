@@ -1,10 +1,34 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 if (typeof globalThis.IntersectionObserver === 'undefined') {
   globalThis.IntersectionObserver = class {
-    observe() {}
+    private readonly callback: IntersectionObserverCallback;
+
+    constructor(callback: IntersectionObserverCallback) {
+      this.callback = callback;
+    }
+
+    observe(target: Element) {
+      this.callback(
+        [
+          {
+            target,
+            isIntersecting: true,
+            intersectionRatio: 1,
+          } as IntersectionObserverEntry,
+        ],
+        this as unknown as IntersectionObserver,
+      );
+    }
+
     unobserve() {}
     disconnect() {}
     takeRecords() {
@@ -114,7 +138,7 @@ describe('Sobre regional directory', () => {
     });
   });
 
-  it('shows compact selected-city coverage and filters real vacancies independently from services', () => {
+  it('keeps regional service cards visible after selecting a city with no coverage and returning', async () => {
     mockUsePublicServiceAreas.mockReturnValue({
       municipalities: [
         {
@@ -361,6 +385,20 @@ describe('Sobre regional directory', () => {
         name: /Conhecer atendimento em Arujá/i,
       }),
     ).not.toBeInTheDocument();
+
+    fireEvent.change(municipalitySelect, { target: { value: 'poa' } });
+    regionalCoverage = within(
+      screen.getByRole('region', { name: /Cobertura em Poá/ }),
+    );
+    const poaServiceLinks = regionalCoverage.getAllByRole('link', {
+      name: /Conhecer atendimento em Poá/i,
+    });
+    expect(poaServiceLinks).toHaveLength(6);
+    await waitFor(() => {
+      poaServiceLinks.forEach((link) => {
+        expect(link.closest('article')).toHaveStyle({ opacity: '1' });
+      });
+    });
   }, 15_000);
 
   it('shows an explicit unavailable state when the regional catalog view is absent', () => {

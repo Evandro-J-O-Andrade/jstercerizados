@@ -1821,6 +1821,8 @@ export default function Sobre() {
                                 return (
                                   <motion.article
                                     key={area.serviceId}
+                                    initial={false}
+                                    animate="visible"
                                     variants={revealUp}
                                     className="h-full"
                                   >

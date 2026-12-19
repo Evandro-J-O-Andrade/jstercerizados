@@ -77,6 +77,7 @@
 - [x] **Step 3: Implementar banner horizontal e grids responsivos para resumo, serviços e oportunidades, mantendo os filtros/handlers atuais.**
 - [x] **Step 4: Confirmar que CTAs comerciais geram URL regional canônica mesmo para associações `noindex`, sem depender do sitemap.**
 - [x] **Step 5: Rodar testes focados e revisar que valores das fixtures não viraram dados fixos em produção.**
+- [x] **Step 6: Regressão de seleção regional: trocar de Poá para um município sem cobertura e voltar deve restaurar os seis cards visíveis mesmo após a animação de seção ter sido executada.**
 
 ### Task 3: Landing regional premium e formulário contextual
 
