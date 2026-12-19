@@ -10,14 +10,14 @@ export const COMPANY = {
     'Assessoria em Recursos Humanos, recrutamento, mão de obra temporária e efetiva, terceirização e facilities. Mais eficiência em RH, mais agilidade para sua empresa.',
   tagline: 'Mais eficiência em RH. Mais resultados para sua empresa.',
   address: {
-    street: 'Rodovia João Afonso de Souza Castellano',
+    street: 'Rod. João Afonso de Souza Castellano',
     number: '411',
     complement: 'Sala n° 04',
-    neighborhood: 'Poá',
+    neighborhood: 'Vila Lucia',
     city: 'Poá',
     state: 'SP',
     country: 'Brasil',
-    zip: '',
+    zip: '08557-700',
   },
   businessAreas: [
     'Recrutamento e Seleção',

@@ -118,12 +118,16 @@ const contactItems = [
     type: 'map',
     label: 'Ver localização',
     value: `${COMPANY.address.city} - SP`,
-    href: `https://maps.google.com/?q=${encodeURIComponent(`${COMPANY.address.street}, ${COMPANY.address.number}, ${COMPANY.address.city}, ${COMPANY.address.state}`)}`,
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${COMPANY.address.street}, ${COMPANY.address.number} - ${COMPANY.address.neighborhood}, ${COMPANY.address.city} - ${COMPANY.address.state}, ${COMPANY.address.zip}, ${COMPANY.address.country}`)}`,
     icon: Globe,
   },
 ];
 
-type FooterLink = { label: string; href: string; icon?: React.ComponentType<{ className?: string }> };
+type FooterLink = {
+  label: string;
+  href: string;
+  icon?: React.ComponentType<{ className?: string }>;
+};
 
 function MobileAccordion({
   title,
