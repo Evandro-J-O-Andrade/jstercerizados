@@ -19,10 +19,7 @@ import { shouldShowCinema } from '@/components/sections/cinema-gate';
  * incondicional.
  */
 
-const APP = readFileSync(
-  resolve(import.meta.dirname, '../../App.tsx'),
-  'utf8',
-);
+const APP = readFileSync(resolve(import.meta.dirname, '../../App.tsx'), 'utf8');
 const CINEMA = readFileSync(
   resolve(
     import.meta.dirname,
@@ -36,18 +33,22 @@ describe('P0 cinema — primeira pintura', () => {
     // O padrão que causou a regressão: `useState(false)` + `setInteractive(true)`
     // dentro de um `useEffect`. Com isso, o React pintava as rotas (e o loading
     // do Suspense) antes de sobrepor o cinema.
-    expect(APP).not.toMatch(/useState\(\s*false\s*\)[\s\S]{0,200}setInteractive\(\s*true\s*\)/);
+    expect(APP).not.toMatch(
+      /useState\(\s*false\s*\)[\s\S]{0,200}setInteractive\(\s*true\s*\)/,
+    );
     expect(APP).toMatch(/const \[interactive\] = useState\(true\)/);
   });
 
   it('desliga o fallback de rota lazy enquanto o cinema está no ar', () => {
-    expect(APP).toMatch(
-      /<Suspense fallback=\{suppressRouteLoading \? null : <RouteLoadingFallback \/>\}>/,
+    expect(APP.replace(/\s+/g, '')).toContain(
+      '<Suspensefallback={suppressRouteLoading?null:<RouteLoadingFallback/>}>',
     );
   });
 
   it('passa a supressão para a árvore de rotas', () => {
-    expect(APP).toMatch(/<RoutesAndLayout suppressRouteLoading=\{suppressUnderlying\} \/>/);
+    expect(APP).toMatch(
+      /<RoutesAndLayout suppressRouteLoading=\{suppressUnderlying\} \/>/,
+    );
   });
 
   it('mantém a página de destino montada (sem redirecionar para a Home)', () => {
@@ -59,7 +60,9 @@ describe('P0 cinema — primeira pintura', () => {
     // A asserção mira o JSX: comentários citam o defeito antigo de propósito.
     expect(CINEMA).not.toMatch(/<div[^>]*animate-pulse/);
     expect(CINEMA).not.toMatch(/<div[^>]*bg-surface-alt/);
-    expect(CINEMA).toMatch(/<div className="absolute inset-0 bg-black" aria-hidden="true" \/>/);
+    expect(CINEMA).toMatch(
+      /<div className="absolute inset-0 bg-black" aria-hidden="true" \/>/,
+    );
   });
 
   it('preserva o fundo, os tempos e o botão Pular do cinema aprovado', () => {
@@ -80,11 +83,15 @@ describe('P0 cinema — gate de entrada', () => {
       '/servicos/processo-de-rh',
       '/blog/como-conseguir-emprego',
     ]) {
-      expect(shouldShowCinema({ pathname: path, introComplete: false })).toBe(true);
+      expect(shouldShowCinema({ pathname: path, introComplete: false })).toBe(
+        true,
+      );
     }
   });
 
   it('não repete o cinema depois de concluído na sessão', () => {
-    expect(shouldShowCinema({ pathname: '/', introComplete: true })).toBe(false);
+    expect(shouldShowCinema({ pathname: '/', introComplete: true })).toBe(
+      false,
+    );
   });
 });
