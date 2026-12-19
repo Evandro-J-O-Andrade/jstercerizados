@@ -45,3 +45,16 @@ The 8 navbar failures were stale source assertions, not a new runtime regression
 ## Offline public smoke follow-up
 
 The smoke suite is now mounted with the actual ToastProvider and asserts each public page's supported unconfigured-data state: published vacancy hero + explicit vacancy error, and the service catalog's published-empty state. smoke-public-routes.test.tsx passes 19/19 in isolation; production queries/data were not mocked or replaced.
+
+## Media resolver follow-up
+
+The remaining non-Vagas resolver assertion expected four generic SVG placeholders although the current resolver intentionally exposes no gallery when there are no real/approved images. The test now asserts an empty gallery (no synthetic media); image-resolver.test.ts passes 25/25. No service or vacancy image asset was changed.
+
+## Second global run after focused fixes
+
+- Command: `npm run test:run -- --maxWorkers=3 --testTimeout=15000` (15 s is only a runner timeout allowance; no tests were skipped or disabled).
+- Vitest: 260 files; 1,791 passed, 35 failed, 4 skipped. The 35 failures were confined to `vacancyMediaManifest.test.ts` (24), `vacancyVisual.test.ts` (9), `vagas-assets.test.ts` (1), and `image-resolver.test.ts` (1).
+- The bottom-nav, navbar contract, smoke-route, and visual-integrity failures from the first run did not recur. The two UTF-8 scanners also did not time out in this run.
+- Node test runner: 12/12 passed.
+- After this run, the service image-resolver test was updated to reflect the existing no-placeholder contract and passes 25/25 in isolation. A new global run after that test-only adjustment has not been done.
+- The remaining 34 vacancy-media failures concern the existing manifest/asset allowlist mismatch and current local job-specific images. No media was changed or staged; visual identity remains pending the exact asset/hash baseline.

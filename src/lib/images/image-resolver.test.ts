@@ -104,7 +104,6 @@ describe('image-resolver', () => {
 
   it('galeria vazia e ausência de imagens reais', () => {
     const gallery = resolveServiceGallery([], { slug: 'slug-inexistente' });
-    expect(gallery).toHaveLength(4);
-    expect(gallery[0]).toContain('gallery-01.svg');
+    expect(gallery).toEqual([]);
   });
 });
