@@ -1,0 +1,33 @@
+# Global test triage — 2026-12-19
+
+## Execução observada
+
+- Comando: `npm run test:run`.
+- Vitest: 260 arquivos; 1.774 testes passaram, 55 falharam e 4 foram ignorados.
+- Node test runner: 12/12 passaram, incluindo contratos CMS/SEO, prerender regional/canonical e autenticação do rebuild.
+- O run global ocorreu antes da correção do contrato do Visual Integrity Gate. Portanto, seus 55 failures são a baseline observada, não o resultado final após essa correção.
+
+## Classificação por domínio
+
+| Grupo                           | Falhas observadas | Evidência / classificação                                                                                                                                               | Próxima ação segura                                                                                                                                                                          |
+| ------------------------------- | ----------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visual Integrity Gate           |                 4 | Contrato de pares baseline/atual não era aceito pela implementação; não era falha de mídia visual.                                                                      | Corrigido depois do run global; teste focal agora passa 4/4. Reexecutar a suíte global ao concluir as demais correções.                                                                      |
+| Navegação pública compartilhada |                 2 | Testes do drawer inferior e da lista de destinos falharam no contrato de renderização.                                                                                  | Inspecionar provider e reconciliar o contrato de topo/rodapé sem alterar conteúdo do footer.                                                                                                 |
+| Navbar — contrato responsivo    |                 8 | Expectativas divergentes: um teste exige container queries 772/950 px, outro 1230/1280 px; CSS atual usa viewport e breakpoint 1440 px.                                 | Conflito documental. Manter pendente até comparar as medições/screenshot homologadas e decidir qual baseline prevalece.                                                                      |
+| Vagas — visual e media manifest |                34 | 1 teste espera um asset legado de laminação; 9 verificam resolução/propósito visual; 24 verificam a allowlist/manifest de mídia.                                        | Não substituir imagens nem atualizar expectativas às cegas. Exigir identidade, URL/hash, layout e alvo de candidatura da baseline visual; classificação `PENDENTE/NO-GO` até essa evidência. |
+| Smoke de rotas públicas         |                 4 | Falhas em `/vagas`, `/servicos`, `/suporte` e fallback de `/vagas`; evidência inclui provider `ToastProvider` ausente e Supabase deliberadamente indisponível no teste. | Auditar montagem do shell e contratos de loading/erro em teste; não inserir dados mockados em produção.                                                                                      |
+| Image resolver                  |                 1 | Caso de galeria vazia diverge da resolução observada no estado local.                                                                                                   | Revisar a alteração local do resolver e o contrato de finalidade de imagem antes de mudar a expectativa.                                                                                     |
+| Scanners UTF-8                  |                 2 | Os testes excederam 5 s sob a carga do run completo; não houve assertion de arquivo corrompido.                                                                         | Reexecutados isoladamente após o run: P0 UTF-8 4/4 e scanner de origem 3/3 passaram. Aumentar o timeout ou reduzir o custo do scanner só se continuar reproduzível sob carga.                |
+
+## Gate visual corrigido depois do run
+
+`validateVisualIntegrity` agora aceita tanto o contrato de alteração SEO existente quanto o par baseline/atual usado pelo gate de publicação. O par verifica entidade, identidade/URL/hash de mídia, fingerprint de layout e destino de candidatura; URLs com anotação `seo` podem ser comparadas sem tratar isso como troca de asset. Ausência de identidade de mídia falha fechada; baseline incompleta de layout/âncora fica pendente.
+
+Evidência focal posterior: `src/utils/__tests__/visual-integrity-gate.test.ts` — 4/4 passou; `npx tsc -b --pretty false --incremental` — sucesso.
+
+## Estado de publicação
+
+- Não houve escrita remota, migration, push ou deploy.
+- Inbox fica desativado por padrão; `isJseConnectEnabled()` só liga com `VITE_JSE_CONNECT_ENABLED=true` e não há override dessa flag nos `.env*` locais verificados.
+- O fluxo legado `/api/create-chat-room` e `supabase/functions/create-chat-room` ainda gravam/selecionam colunas do contrato antigo (`visitor_id`, `subject`, `area`, `assigned_to`); não habilitar nem implantar esse fluxo. A proposta RLS canônica e as Edge Functions de visitante/token seguem sem homologação remota.
+- O próximo run global precisa ocorrer após reconciliar a navbar e os contratos de mídia, sem desabilitar testes para forçar resultado verde.

@@ -11,7 +11,18 @@
  * Regra: SEO evolui. Identidade visual permanece.
  */
 
-export type VisualIntegrityStatus = 'PASS' | 'FAIL' | 'PENDENTE' | 'NO_GO';
+export type VisualIntegrityStatus =
+  'PASS' | 'FAIL' | 'ERROR' | 'PENDENTE' | 'NO_GO';
+
+/** Stable visual baseline used by the pre-publication integrity gate. */
+export interface VisualIntegrityBaseline {
+  entityId: string;
+  mediaAssetId?: string;
+  mediaUrl?: string;
+  mediaHash?: string;
+  layoutFingerprint?: string;
+  applicationTarget?: string;
+}
 
 export interface MediaReference {
   uuid?: string;
@@ -75,7 +86,23 @@ export interface VisualIntegrityReport {
  */
 export function validateVisualIntegrity(
   input: VisualIntegrityInput,
+): VisualIntegrityReport;
+export function validateVisualIntegrity(
+  baseline: VisualIntegrityBaseline,
+  current: VisualIntegrityBaseline,
+): VisualIntegrityReport;
+export function validateVisualIntegrity(
+  inputOrBaseline: VisualIntegrityInput | VisualIntegrityBaseline,
+  currentBaseline?: VisualIntegrityBaseline,
 ): VisualIntegrityReport {
+  if (currentBaseline) {
+    return validateBaselinePair(
+      inputOrBaseline as VisualIntegrityBaseline,
+      currentBaseline,
+    );
+  }
+
+  const input = inputOrBaseline as VisualIntegrityInput;
   const issues: VisualIntegrityIssue[] = [];
   let mediaPreserved = true;
   let fingerprintPreserved = true;
@@ -259,6 +286,109 @@ export function validateVisualIntegrity(
 
   return {
     overall,
+    issues,
+    mediaPreserved,
+    fingerprintPreserved,
+  };
+}
+
+function normalizeMediaIdentityUrl(
+  url: string | undefined,
+): string | undefined {
+  if (!url) return undefined;
+  const resource = url.split('#', 1)[0];
+  const queryIndex = resource.indexOf('?');
+  if (queryIndex < 0) return resource;
+
+  const pathname = resource.slice(0, queryIndex);
+  const query = new URLSearchParams(resource.slice(queryIndex + 1));
+  // SEO-only cache annotations do not change which media asset is displayed.
+  query.delete('seo');
+  query.sort();
+  const remainingQuery = query.toString();
+  return remainingQuery ? `${pathname}?${remainingQuery}` : pathname;
+}
+
+function validateBaselinePair(
+  baseline: VisualIntegrityBaseline,
+  current: VisualIntegrityBaseline,
+): VisualIntegrityReport {
+  const issues: VisualIntegrityIssue[] = [];
+  let mediaPreserved = true;
+  let fingerprintPreserved = true;
+
+  if (baseline.entityId !== current.entityId) {
+    issues.push({
+      field: 'entityIdentity',
+      status: 'FAIL',
+      message: 'A entidade visual mudou entre baseline e versão atual.',
+    });
+    mediaPreserved = false;
+    fingerprintPreserved = false;
+  }
+
+  const baselineUrl = normalizeMediaIdentityUrl(baseline.mediaUrl);
+  const currentUrl = normalizeMediaIdentityUrl(current.mediaUrl);
+  const hasStableMediaIdentity = Boolean(
+    baseline.mediaAssetId || baselineUrl || baseline.mediaHash,
+  );
+  const mediaIdentityChanged =
+    (baseline.mediaAssetId && baseline.mediaAssetId !== current.mediaAssetId) ||
+    (baselineUrl && baselineUrl !== currentUrl) ||
+    (baseline.mediaHash && baseline.mediaHash !== current.mediaHash);
+
+  if (!hasStableMediaIdentity) {
+    issues.push({
+      field: 'mediaIdentity',
+      status: 'FAIL',
+      message: 'Baseline sem UUID, URL ou hash estável de mídia.',
+    });
+    mediaPreserved = false;
+  } else if (mediaIdentityChanged) {
+    issues.push({
+      field: 'mediaIdentity',
+      status: 'FAIL',
+      message: 'Identidade da mídia mudou entre baseline e versão atual.',
+    });
+    mediaPreserved = false;
+  }
+
+  if (!baseline.layoutFingerprint || !current.layoutFingerprint) {
+    issues.push({
+      field: 'layoutFingerprint',
+      status: 'PENDENTE',
+      message: 'Fingerprint do layout ausente em uma das versões.',
+    });
+    fingerprintPreserved = false;
+  } else if (baseline.layoutFingerprint !== current.layoutFingerprint) {
+    issues.push({
+      field: 'layoutFingerprint',
+      status: 'FAIL',
+      message: 'Fingerprint do layout mudou entre baseline e versão atual.',
+    });
+    fingerprintPreserved = false;
+  }
+
+  if (!baseline.applicationTarget || !current.applicationTarget) {
+    issues.push({
+      field: 'applicationTarget',
+      status: 'PENDENTE',
+      message: 'Destino/âncora de candidatura ausente em uma das versões.',
+    });
+    fingerprintPreserved = false;
+  } else if (baseline.applicationTarget !== current.applicationTarget) {
+    issues.push({
+      field: 'applicationTarget',
+      status: 'FAIL',
+      message: 'Destino/âncora de candidatura mudou entre as versões.',
+    });
+    fingerprintPreserved = false;
+  }
+
+  const hasFailure = issues.some((issue) => issue.status === 'FAIL');
+  const hasPending = issues.some((issue) => issue.status === 'PENDENTE');
+  return {
+    overall: hasFailure ? 'ERROR' : hasPending ? 'PENDENTE' : 'PASS',
     issues,
     mediaPreserved,
     fingerprintPreserved,
