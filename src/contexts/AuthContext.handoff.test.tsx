@@ -133,10 +133,17 @@ describe('AUTH-HANDOFF: AuthContext post-login state machine', () => {
     });
 
     const mockTenantsChain = createChain();
-    mockTenantsChain.in.mockResolvedValue({
-      data: [{ id: 'tenant-1', name: 'Tenant 1' }],
-      error: null,
-    });
+    mockTenantsChain.in.mockImplementation(
+      (_column: string, tenantIds: string[]) =>
+        Promise.resolve({
+          data: tenantIds.map((id) => ({
+            id,
+            name: `Tenant ${id}`,
+            status: 'active',
+          })),
+          error: null,
+        }),
+    );
 
     const mockRoleAssignmentChain = createChain();
     mockRoleAssignmentChain.eq.mockResolvedValue({
@@ -249,6 +256,7 @@ describe('AUTH-HANDOFF: AuthContext post-login state machine', () => {
     expect(result.current.isAuthenticated).toBe(true);
     expect(result.current.person?.full_name).toBe('Evandro');
     expect(result.current.tenantMemberships).toHaveLength(1);
+    expect(sessionStorage.getItem('jst_selected_tenant:user-1')).toBeNull();
     expect(result.current.currentTenantId).toBeNull();
     expect(result.current.roles).toHaveLength(1);
     expect(
@@ -278,7 +286,7 @@ describe('AUTH-HANDOFF: AuthContext post-login state machine', () => {
       ),
     ).toBe(true);
     expect(sessionStorage.getItem('jst_selected_tenant:user-1')).toBe(
-      'tenant-1',
+      'explicit:tenant-1',
     );
 
     await act(async () => {
@@ -287,7 +295,7 @@ describe('AUTH-HANDOFF: AuthContext post-login state machine', () => {
 
     expect(result.current.currentTenantId).toBe('tenant-1');
     expect(sessionStorage.getItem('jst_selected_tenant:user-1')).toBe(
-      'tenant-1',
+      'explicit:tenant-1',
     );
 
     const tenantTwoMembership = {
@@ -338,7 +346,7 @@ describe('AUTH-HANDOFF: AuthContext post-login state machine', () => {
 
     expect(result.current.currentTenantId).toBe('tenant-2');
     expect(sessionStorage.getItem('jst_selected_tenant:user-1')).toBe(
-      'tenant-2',
+      'explicit:tenant-2',
     );
 
     mockMembershipChain.order.mockResolvedValue({

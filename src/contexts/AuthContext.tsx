@@ -112,6 +112,13 @@ interface AuthContextType {
 
 const SESSION_PERSIST_KEY = 'jst_session_persist';
 const TENANT_SELECTION_STORAGE_PREFIX = 'jst_selected_tenant:';
+const EXPLICIT_TENANT_SELECTION_PREFIX = 'explicit:';
+
+interface PersistedTenantSelection {
+  tenantId: string | null;
+  isExplicit: boolean;
+  isLegacy: boolean;
+}
 
 interface AuthDataLoadResult {
   operationId: number;
@@ -122,17 +129,35 @@ function getTenantSelectionStorageKey(authUserId: string): string {
   return `${TENANT_SELECTION_STORAGE_PREFIX}${authUserId}`;
 }
 
-function readTenantSelection(authUserId?: string): string | null {
-  if (!authUserId) return null;
+function readTenantSelection(authUserId?: string): PersistedTenantSelection {
+  if (!authUserId) {
+    return { tenantId: null, isExplicit: false, isLegacy: false };
+  }
 
   try {
-    return sessionStorage.getItem(getTenantSelectionStorageKey(authUserId));
+    const storedValue = sessionStorage.getItem(
+      getTenantSelectionStorageKey(authUserId),
+    );
+    if (!storedValue) {
+      return { tenantId: null, isExplicit: false, isLegacy: false };
+    }
+
+    if (storedValue.startsWith(EXPLICIT_TENANT_SELECTION_PREFIX)) {
+      const tenantId = storedValue.slice(
+        EXPLICIT_TENANT_SELECTION_PREFIX.length,
+      );
+      return tenantId
+        ? { tenantId, isExplicit: true, isLegacy: false }
+        : { tenantId: null, isExplicit: false, isLegacy: false };
+    }
+
+    return { tenantId: storedValue, isExplicit: false, isLegacy: true };
   } catch (error) {
     console.warn(
       '[AUTH:tenant] Não foi possível ler a preferência de tenant da sessão.',
       error,
     );
-    return null;
+    return { tenantId: null, isExplicit: false, isLegacy: false };
   }
 }
 
@@ -143,7 +168,10 @@ function persistTenantSelection(
   try {
     const key = getTenantSelectionStorageKey(authUserId);
     if (tenantId) {
-      sessionStorage.setItem(key, tenantId);
+      sessionStorage.setItem(
+        key,
+        `${EXPLICIT_TENANT_SELECTION_PREFIX}${tenantId}`,
+      );
     } else {
       sessionStorage.removeItem(key);
     }
@@ -203,9 +231,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ): Promise<AuthDataLoadResult> => {
       const currentOperationId = ++loadOperationIdRef.current;
       const hasExplicitTenantRequest = explicitTenantId !== undefined;
+      const persistedTenantSelection = hasExplicitTenantRequest
+        ? { tenantId: null, isExplicit: false, isLegacy: false }
+        : readTenantSelection(authUserId);
       const requestedTenantId =
         explicitTenantId === undefined
-          ? readTenantSelection(authUserId)
+          ? persistedTenantSelection.tenantId
           : explicitTenantId;
 
       try {
@@ -295,18 +326,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           activeTenantIds.length === 1
             ? activeTenantIds[0]
             : null;
-        const validatedTenantId =
+        let validatedTenantId =
           requestedTenantId && activeTenantIds.includes(requestedTenantId)
             ? requestedTenantId
             : autoSelectedTenantId;
 
-        if (
-          validatedTenantId &&
-          !hasExplicitTenantRequest &&
-          !requestedTenantId
-        ) {
-          persistTenantSelection(authUserId, validatedTenantId);
-        } else if (requestedTenantId && !validatedTenantId) {
+        if (requestedTenantId && !validatedTenantId) {
           persistTenantSelection(authUserId, null);
         }
 
@@ -330,7 +355,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Filter assignments to global roles and the explicitly validated tenant.
         const now = new Date().toISOString();
-        const validAssignments = (roleAssignmentData || []).filter(
+        let validAssignments = (roleAssignmentData || []).filter(
           (ra: RoleAssignment) => {
             if (ra.expires_at && ra.expires_at < now) {
               return false;
@@ -374,14 +399,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const tenantRoleIds = new Set(tenantRoles.map((role) => role.id));
 
-        const validTenantAssignments = validAssignments.filter(
+        let validTenantAssignments = validAssignments.filter(
           (assignment) =>
             assignment.tenant_id === validatedTenantId &&
             tenantRoleIds.has(assignment.role_id),
         );
 
         // Combine validated role IDs
-        const validatedRoleIds = Array.from(
+        let validatedRoleIds = Array.from(
           new Set([
             ...validGlobalAssignments.map((assignment) => assignment.role_id),
             ...validTenantAssignments.map((assignment) => assignment.role_id),
@@ -389,7 +414,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ).filter((id): id is string => Boolean(id));
 
         // Re-filter rolesData to only validated roles
-        const validatedRoles = (rolesData || []).filter((role) =>
+        let validatedRoles = (rolesData || []).filter((role) =>
           validatedRoleIds.includes(role.id),
         );
 
@@ -398,6 +423,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             role.scope === 'global' &&
             (role.name === 'admin_master' || role.slug === 'admin_master'),
         );
+
+        const legacyTenantChoiceIsExplicit =
+          persistedTenantSelection.isLegacy && activeTenantIds.length > 1;
+        const hasExplicitTenantSelection =
+          hasExplicitTenantRequest ||
+          persistedTenantSelection.isExplicit ||
+          legacyTenantChoiceIsExplicit;
+
+        // Admin Master starts in the global context. A legacy value with one
+        // membership may have been auto-persisted, so require a fresh explicit
+        // selection before loading tenant-scoped roles for that context.
+        if (adminMaster && !hasExplicitTenantSelection) {
+          persistTenantSelection(authUserId, null);
+          if (validatedTenantId) {
+            validatedTenantId = null;
+            validAssignments = validAssignments.filter(
+              (assignment) => assignment.tenant_id === null,
+            );
+            validTenantAssignments = [];
+            validatedRoleIds = Array.from(
+              new Set(
+                validGlobalAssignments.map((assignment) => assignment.role_id),
+              ),
+            ).filter((id): id is string => Boolean(id));
+            validatedRoles = globalRoles.filter((role) =>
+              validatedRoleIds.includes(role.id),
+            );
+          }
+        }
 
         console.log('[AUTH:IDENTITY] roles loaded', {
           count: validatedRoles.length,
