@@ -113,8 +113,10 @@
 
 ### Google Places API
 
-- **Status:** BLOCKED
-- **Bloqueador:** Place ID, credenciais, faturamento
+- **Status:** BLOCKED para consulta Places API; perfil público do Maps confirmado.
+- **Bloqueador:** credencial de API restrita e faturamento ainda não confirmados.
+- **Perfil confirmado pelo proprietário:** [J&S EMPREGOS no Google Maps](https://www.google.com/maps?cid=1433346103258921310). A URL usa um CID público, não um Place ID da Places API.
+- **Fallback local:** os botões da página Sobre abrem esse perfil; a nota e a contagem só aparecem se vierem da resposta validada da Places API.
 - **Evidência necessária:** Primeira consulta autorizada
 
 ### Google Search Console API

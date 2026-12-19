@@ -188,3 +188,58 @@ Uma correção só é “aprovada” quando houver, no escopo autorizado:
 ---
 
 **Status 02.13:** matriz de regressão e inventário complementar consolidados (docs-only). **Nenhuma alteração remota/código/commit/push realizada nesta etapa.**
+
+## 02.13.6 — Evidência 13/12/2026: manifest público de mídia fail-closed por publicação
+
+Registro Kilo (somente leitura remota; nenhuma escrita/commit/push/deploy):
+
+- **Reconciliador** `scripts/media-reconciler.mjs`: verifica SHA-256 dos bytes reais das 26 mídias (26/26 conferem, 0 ausentes/divergentes) e classifica integridade sem alterar banco/Storage.
+- **Manifest v2** `public/media-manifest.json`: inclui exclusivamente mídia selecionada pelas views públicas instaladas do tenant `js-empregos` (serviço publicado; logo/hero de empresa pública active+não-teste; logo via vaga publicada), com objeto existente e hash verificado. Sem `id` da mídia, `tenant_id`, `storedHash` ou metadados internos. Escrita recusada (fail-closed) quando elegibilidade/hash/bytes não são comprováveis.
+- **Resultado real:** 2 assets elegíveis (`company-logo` ×2); 23 mídias de empresa não selecionadas por view pública e 1 mídia de vaga (sem exposição em view pública) excluídas; 0 entradas privadas; idempotência provada por hash do arquivo.
+- **Realtime:** proposta isolada `supabase/proposals/20261213000002_media_assets_realtime.sql` revisada (necessidade de `REPLICA IDENTITY FULL` para UPDATE/DELETE sob RLS, guarda de RLS ligada, provas anon/tenant A/tenant B obrigatórias). **Não aplicada.**
+- **Preservação:** lotes A (`20261212000002`, SHA-256 `78DC89FA…CCEDBA3`) e B (`20261213000001`, SHA-256 `07C699E9…2594CC494`) inalterados; Vagas congelada, footer e identidade `J&S Empregos LTDA` intocados.
+- **Testes (run própria):** reconciliador 18/18; suíte focada mídia+regional+repository+seo-safety 34/34; `typecheck` limpo.
+
+## 02.13.7 — Correções 13/12/2026 (rodada corretiva): vaga, metadados SEO, Realtime, view de empresas
+
+Supersede parcialmente a leitura de 02.13.6 apenas onde indicado; hashes e lotes preservados.
+
+- **Mídia de vaga:** a única mídia `entity_type='job'` é referenciada por `jobs.metadata.imagem_url` de vaga publicada, mas o job carrega `source='banner_fornecido_pelo_proprietario'` — arte promocional que o gate editorial público (`editorialJobImage`) descarta por contrato. Canal `job-image-published` implementado e provado em teste para vagas aprovadas; a mídia atual fica fora com razão `job-image-editorial-gate-denied` (evidência, não tipo de entidade). Manifest permanece com 2 assets elegíveis.
+- **Metadados SEO:** `media_assets.title/.description` existem no remoto (tipos locais desatualizados) e passam a ser lidos e incluídos nos assets elegíveis do manifest; fonte continua completa no banco. Classes separadas no resumo: privadas × bucket público não elegível × elegíveis × estruturais (`codeOnlyFiles`).
+- **Realtime v2:** `REPLICA IDENTITY FULL` removido do executável — sob RLS ele não expõe a linha antiga completa nem resolve isolamento de DELETE (docs Supabase). Contrato: Postgres Changes só como hint de invalidação (INSERT/UPDATE visíveis), DELETE por reconciliação (refetch+diff), payload nunca renderizado, refetch em reconexão. Broadcast privado por tenant avaliado como fase 2 (publisher server-side pós-commit). Proposta segue **não aplicada**.
+- **Isolamento — `public_companies_by_type`:** anon retorna 7 linhas hoje (6 com logo, 1 com imagem), mas o SQL instalado (Bloco 8) não filtra tenant/slug — empresa active de tenant futuro pode vazar para a view pública. Manifest já restringe ao tenant `js-empregos`; correção da view (filtro por slug, como `public_services_v1`) é migration futura sob autorização específica. Nada aplicado remotamente.
+- **Testes (run própria):** reconciliador 19/19; suíte focada mídia+regional+repository+seo-safety 35/35; `typecheck` limpo; manifest idempotente (2 assets); lotes A `78DC89FA…CCEDBA3` / B `07C699E9…2594CC494` inalterados.
+
+## 02.13.8 — Correções 14/12/2026 (pós-revisão independente): normalização, Realtime anon, fallback, isolamento empresas
+
+- **Gate editorial de vagas (normalização canônica):** `jobImageGatePasses` alinhado a `src/utils/job-media.ts::readString` (trim em `source`, `image_kind`, `media_purpose`). Teste comprova que `banner_fornecido_pelo_proprietario` com espaços produz mesma decisão editorial. **20/20 testes** do reconciliador.
+- **Confrontação manifest vs views reais (anon/privilegiado):** manifest seleciona 2 logos (empresas elegíveis per contrato: active + not-test + active relationship). View `public_companies_by_type` anon retorna 7 empresas; manifest é intencionalmente restritivo (fail-closed) e **correto** — nenhuma alteração.
+- **Realtime:** testes/proposta atualizados para aceitar que anon recebe hints de INSERT/UPDATE de mídias de SERVIÇOS PUBLICADOS (visíveis em `public_services_v1`); DELETE permanece por reconciliação (refetch+diff), payload nunca renderizado. Proposta v2 **não aplicada**.
+- **Fallback Storage:** removida afirmação de "disponibilidade garantida com Storage fora". Manifest é catálogo de referência (URLs apontam para Storage); recuperação real exige cópia estática/CDN versionada separada.
+- **Isolamento `public_companies_by_type`:** proposta `20261214000001_public_companies_by_type_isolation.sql` preparada (filtro explícito por slug `js-empregos`, espelhando `public_services_v1`). **Não aplicada** — aguarda autorização específica.
+- **Testes (run própria):** reconciliador 20/20; suíte focada mídia+regional+repository+seo-safety **36/36**; `typecheck` limpo; manifest idempotente (2 assets); lotes A `78DC89FA…CCEDBA3` / B `07C699E9…2594CC494` inalterados.
+
+## 02.13.9 — Fechamento Realtime 14/12/2026 (divergência Kilo × Codex encerrada)
+
+- **Conferência do conteúdo atual** de `supabase/proposals/20261213000002_media_assets_realtime.sql`: o contrato já aceitava anon em mídia de serviço publicado; ainda assim, uma frase isolada (“Anon NÃO recebe”) podia ser lida fora do escopo restrito. Correção mínima de redação para critério por RLS: anon recebe hints **somente** das linhas cuja leitura pública a RLS autoriza (contrato atual: serviço publicado); hints de linhas restritas ao tenant não são entregues a outro tenant nem a anon; DELETE por refetch autorizado + diff, payload nunca usado. Executável SQL inalterado; proposta segue **não aplicada**.
+- **Anti-regressão executável:** suíte de mídia lê a proposta e trava o contrato (4 testes). Run própria: reconciliador **24/24**; suíte focada combinada **40/40**; `typecheck` limpo.
+- **Preservado:** manifest v2 com 2 assets (`company-logo`), gate editorial normalizado, 26 hashes, metadados SEO na fonte (alt/title/description dos 2 assets seguem pendência editorial do CMS, sem inventário de conteúdo), lotes A/B com hashes inalterados, proposta de isolamento da view de empresas (`20261214000001`, não aplicada).
+
+## 02.13.10 — Continuidade pública e SEO (14/12/2026)
+
+- **Endereço institucional:** `src/config/company.ts` já contém Rod. João Afonso de Souza Castellano, 411, Vila Lucia, Poá/SP, CEP 08557-700. Nenhuma reconstrução de Footer nesta execução.
+- **Fallback do manifest:** `EmpresaDetalhe` mantém `company.logo_url` como origem primária e consulta o manifest v2 somente como fallback de logo da empresa. A seleção exige tenant `js-empregos`, `entityType=company`, UUID exato, `channel=company-logo`, bucket/caminho público compatíveis, URL HTTPS do projeto, MIME PNG/JPEG/WebP e SHA-256 em formato válido. Nenhuma mídia existente foi substituída; manifest continua com dois assets.
+- **Sitemaps/inventário:** regenerados pelas fontes publicadas atuais: 21 páginas estáticas, 20 vagas, 20 serviços, 6 artigos, 0 regionais — 67 URLs únicas. Vagas e serviços seguem a política canônica com barra final. `seo-inventory.csv` contém as mesmas 67 URLs publicadas.
+- **Regional:** zero páginas geradas porque `public.service_areas` não existe no schema cache remoto; aviso registrado, sem inferir cobertura de `company_locations` e sem alterar schema remoto.
+- **Prerender/SEO:** 67 elegíveis = 67 URLs em sitemap = 67 HTML prerenderizados; sem ausentes, órfãos ou `seoIssues`. Rotas obrigatórias de serviço e vaga presentes. Sobre, Contato, serviço e vaga verificados com title, description, canonical, Open Graph e JSON-LD.
+- **Sitemap de imagens:** nenhum `<image:loc>` existe nos sitemaps atuais; esta execução não removeu URLs de imagem existentes nem criou um novo contrato de sitemap. Os dois assets continuam sem `altText`, `title` e `description`; pendência editorial do CMS, sem texto inventado.
+- **Validação:** fallback do manifest 10/10; canonical + regional + contrato Realtime 35/35; `npm run build:app` concluído; prerender 67/67. O build emitiu aviso não bloqueante de chunk maior que 500 kB.
+- **Limites:** nenhuma migration, escrita remota, commit, push ou deploy; arquivos e componentes congelados de Vagas não foram alterados.
+
+## 02.13.11 — Integração database-driven da cobertura regional (14/12/2026)
+
+- **Catálogo e associações separados:** `/sobre` carrega `public_regional_municipalities_v1` para listar municípios independentemente de vínculos; filtros e links regionais usam somente `public_regional_coverage_v1`, que retorna associação publicada com serviço publicado e descrição. Nenhum produto cartesiano ou dado regional hardcoded.
+- **Página regional e SEO:** `ServicoRegional` consulta a mesma view pública tenant-scoped. JSON-LD `Service.areaServed` recebe apenas o município retornado pela associação publicada; serviços sem contexto regional não recebem `areaServed`.
+- **Estados visíveis:** catálogo indisponível, erro de consulta e catálogo vazio são distintos; ausência de associação não é tratada como município inexistente e oferece contato para confirmar disponibilidade.
+- **Evidência:** testes regionais de repositório, `/sobre`, JSON-LD e pipeline SEO **20/20**; `npm run typecheck`, ESLint focalizado e `npm run build:app` aprovados. Build mantém aviso não bloqueante do chunk principal acima de 500 kB.
+- **Limite operacional:** as views e o catálogo dependem das migrations/seed locais já preparados e ainda não aplicados ao Supabase remoto. Nenhuma associação serviço × município foi criada; até aplicação autorizada e publicação explícita de associações, a listagem real e páginas regionais permanecem indisponíveis e o sitemap regional continua sem URLs. Nenhuma escrita remota, migration, commit, push ou deploy nesta etapa.
