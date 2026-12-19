@@ -3,6 +3,7 @@ import { Clock, FileText, Heart, Bell, ArrowRight, Plus } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { useCandidato } from '@/modules/candidato/CandidatoContext';
 import { cn } from '@/utils';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 
 const FREQUENCY_LABELS: Record<string, string> = {
   instant: 'Imediato',
@@ -87,7 +88,7 @@ export function RecentActivity() {
       title: `Favoritou: ${fav.job?.title || 'Vaga'}`,
       description: location,
       timestamp: fav.created_at,
-      href: `/vagas/${fav.job?.slug}`,
+      href: fav.job?.slug ? buildPublicJobPath(fav.job.slug) : '/vagas/',
       icon: Heart,
       iconColor: 'bg-pink/10 text-pink-600',
     });

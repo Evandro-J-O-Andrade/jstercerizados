@@ -22,6 +22,7 @@ import { COMPANY } from '@/config';
 import { MatchScoreBadge } from '@/modules/candidato/components/candidate/MatchScoreBadge';
 import { MatchBreakdown } from '@/modules/candidato/components/candidate/MatchBreakdown';
 import type { MatchReason } from '@/types/domain/matching';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 
 const CANDIDATO_HOME = '/dashboard/candidato';
 
@@ -63,8 +64,14 @@ function formatSalaryRange(
 }
 
 export default function CandidateVagas() {
-const { matchResults, favoriteIds, isLoading, error, toggleFavorite, refetch } =
-    useCandidato();
+  const {
+    matchResults,
+    favoriteIds,
+    isLoading,
+    error,
+    toggleFavorite,
+    refetch,
+  } = useCandidato();
   const { addToast } = useToast();
   const [search, setSearch] = useState('');
   const [expandedMatchId, setExpandedMatchId] = useState<string | null>(null);
@@ -215,7 +222,7 @@ const { matchResults, favoriteIds, isLoading, error, toggleFavorite, refetch } =
                   }
                 />
               </Button>
-              <Link to={`/vagas/${job.slug}`}>
+              <Link to={buildPublicJobPath(job.slug)}>
                 <Button variant="primary" size="sm">
                   <ExternalLink className="mr-1 h-4 w-4" />
                   Ver
@@ -286,7 +293,13 @@ const { matchResults, favoriteIds, isLoading, error, toggleFavorite, refetch } =
 
         <ContentBoundary
           status={
-            isLoading ? 'loading' : error ? 'error' : matchResults.length === 0 ? 'empty' : 'success'
+            isLoading
+              ? 'loading'
+              : error
+                ? 'error'
+                : matchResults.length === 0
+                  ? 'empty'
+                  : 'success'
           }
           error={error}
           onRetry={() => void refetch()}
@@ -336,4 +349,3 @@ const { matchResults, favoriteIds, isLoading, error, toggleFavorite, refetch } =
     </>
   );
 }
-

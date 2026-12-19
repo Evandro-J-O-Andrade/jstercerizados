@@ -197,6 +197,11 @@ describe('CandidateFavoritas', () => {
 
     expect(screen.getByText('Zelador')).toBeInTheDocument();
     expect(screen.getByText('Campinas/SP')).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole('link', { name: 'Ver' })
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/vagas/vaga-1/', '/vagas/vaga-2/']);
   });
 
   it('renders "Explorar mais vagas" link when favorites exist', () => {
@@ -278,4 +283,3 @@ describe('CandidateFavoritas', () => {
     expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
   });
 });
-

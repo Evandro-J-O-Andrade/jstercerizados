@@ -79,7 +79,7 @@ export default function Candidatos() {
               <p className="text-muted-foreground mb-4 text-sm">
                 Encontre oportunidades alinhadas ao seu perfil profissional.
               </p>
-              <Link to="/vagas">
+              <Link to="/vagas/">
                 <Button variant="outline" size="sm">
                   Acessar
                 </Button>

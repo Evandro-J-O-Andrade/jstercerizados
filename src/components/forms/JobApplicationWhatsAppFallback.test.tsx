@@ -90,7 +90,7 @@ describe('JobApplicationWhatsAppFallback', () => {
     expect(decodeURIComponent(url)).toContain('ana@example.com');
     expect(decodeURIComponent(url)).toContain('Auxiliar de Laminação');
     expect(decodeURIComponent(url)).toContain(
-      '/vagas/auxiliar-de-laminacao-poa-2026-11',
+      '/vagas/auxiliar-de-laminacao-poa/',
     );
   });
 });

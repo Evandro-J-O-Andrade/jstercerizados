@@ -31,9 +31,9 @@ export const HERO_SLIDES: HeroSlideData[] = [
     },
     secondaryCta: {
       label: 'Quero uma Vaga',
-      href: '/vagas',
+      href: '/vagas/',
     },
-    candidateCta: { label: 'Ver vagas', href: '/vagas' },
+    candidateCta: { label: 'Ver vagas', href: '/vagas/' },
   },
   {
     id: 'facilities',
@@ -52,7 +52,7 @@ export const HERO_SLIDES: HeroSlideData[] = [
       label: 'Solicitar orçamento',
       href: '/contato?assunto=facilities',
     },
-    candidateCta: { label: 'Ver vagas', href: '/vagas' },
+    candidateCta: { label: 'Ver vagas', href: '/vagas/' },
   },
   {
     id: 'limpeza',
@@ -71,7 +71,7 @@ export const HERO_SLIDES: HeroSlideData[] = [
       label: 'Conhecer mais',
       href: '/servicos/facilities',
     },
-    candidateCta: { label: 'Ver vagas', href: '/vagas' },
+    candidateCta: { label: 'Ver vagas', href: '/vagas/' },
   },
   {
     id: 'mao-de-obra',
@@ -86,7 +86,7 @@ export const HERO_SLIDES: HeroSlideData[] = [
       label: 'Contratar profissionais',
       href: '/servicos/mao-de-obra-temporaria',
     },
-    secondaryCta: { label: 'Ver vagas', href: '/vagas' },
+    secondaryCta: { label: 'Ver vagas', href: '/vagas/' },
     candidateCta: { label: 'Candidatar-se', href: '/trabalhe-conosco' },
   },
   {
@@ -107,6 +107,6 @@ export const HERO_SLIDES: HeroSlideData[] = [
       label: 'Solicitar orçamento',
       href: '/contato?assunto=jardinagem',
     },
-    candidateCta: { label: 'Ver vagas', href: '/vagas' },
+    candidateCta: { label: 'Ver vagas', href: '/vagas/' },
   },
 ];

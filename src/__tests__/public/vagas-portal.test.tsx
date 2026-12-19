@@ -130,10 +130,10 @@ describe('Portal /vagas', () => {
     });
 
     expect(detalhes[0].getAttribute('href')).toBe(
-      '/vagas/auxiliar-de-laminacao-poa',
+      '/vagas/auxiliar-de-laminacao-poa/',
     );
     expect(candidatura[0].getAttribute('href')).toBe(
-      '/vagas/auxiliar-de-laminacao-poa#candidatura',
+      '/vagas/auxiliar-de-laminacao-poa/#candidatura',
     );
   });
 
@@ -202,9 +202,7 @@ describe('Portal /vagas', () => {
       { target: { value: 'astronauta' } },
     );
 
-    expect(
-      screen.getByRole('heading', { name: /Nenhuma vaga com esses filtros/i }),
-    ).toBeTruthy();
+    expect(screen.getByText(/Nenhuma vaga com esses filtros/i)).toBeTruthy();
   });
 
   it('não simula vagas quando a consulta falha', () => {

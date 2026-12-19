@@ -30,6 +30,7 @@ import type {
   JobListItem,
   JobStatus,
 } from '@/modules/recrutamento/types';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 
 const PAGE_SIZE = 15;
 
@@ -375,9 +376,7 @@ export default function RHVagasConsultaPage() {
                           </Button>
                           {canOpenPublic(item) ? (
                             <Button asChild size="sm" variant="secondary">
-                              <Link
-                                to={`/vagas/${encodeURIComponent(item.slug)}`}
-                              >
+                              <Link to={buildPublicJobPath(item.slug)}>
                                 <Globe2 className="mr-1.5 h-4 w-4" />
                                 Ver no site
                               </Link>

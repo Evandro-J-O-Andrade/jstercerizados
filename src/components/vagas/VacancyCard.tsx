@@ -14,6 +14,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { Vaga } from '@/types/common';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 import { resolveVacancyVisual, type VacancyCategory } from './vacancyVisual';
 import './vacancy-portal.css';
 
@@ -155,14 +156,14 @@ export function VacancyCard({ vaga }: { vaga: Vaga }) {
         <div className="jse-vp__card-actions">
           <Link
             className="jse-vp__button jse-vp__button--outline"
-            to={`/vagas/${vaga.slug}`}
+            to={buildPublicJobPath(vaga.slug)}
           >
             Ver oportunidade
             <ArrowRight aria-hidden="true" size={14} />
           </Link>
           <Link
             className="jse-vp__card-apply"
-            to={`/vagas/${vaga.slug}#candidatura`}
+            to={buildPublicJobPath(vaga.slug, '#candidatura')}
           >
             Candidatar-se
           </Link>

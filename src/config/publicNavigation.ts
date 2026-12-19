@@ -65,13 +65,21 @@ export const PUBLIC_PRIMARY_NAV: PublicNavItem[] = [
   { label: 'Início', href: '/', icon: Home },
   {
     label: 'Vagas',
-    href: '/vagas',
+    href: '/vagas/',
     icon: BriefcaseBusiness,
     children: [
-      { label: 'Vagas', href: '/vagas', icon: BriefcaseBusiness },
+      { label: 'Vagas', href: '/vagas/', icon: BriefcaseBusiness },
       { label: 'Candidatos', href: '/candidatos', icon: Users },
-      { label: 'Cadastrar Currículo', href: '/trabalhe-conosco', icon: FileText },
-      { label: 'Processo Seletivo', href: '/processo-seletivo', icon: BookOpen },
+      {
+        label: 'Cadastrar Currículo',
+        href: '/trabalhe-conosco',
+        icon: FileText,
+      },
+      {
+        label: 'Processo Seletivo',
+        href: '/processo-seletivo',
+        icon: BookOpen,
+      },
     ],
   },
   {
@@ -80,14 +88,34 @@ export const PUBLIC_PRIMARY_NAV: PublicNavItem[] = [
     icon: Wrench,
     children: [
       { label: 'Todos os Serviços', href: '/servicos', icon: Wrench },
-      { label: 'Assessoria em RH', href: '/servicos/assessoria-rh', icon: Users },
-      { label: 'Recrutamento e Seleção', href: '/servicos/recrutamento-selecao', icon: BriefcaseBusiness },
-      { label: 'Mão de Obra Temporária', href: '/servicos/mao-de-obra-temporaria', icon: Clock3 },
-      { label: 'Mão de Obra Efetiva', href: '/servicos/mao-de-obra-efetiva', icon: UserCheck },
+      {
+        label: 'Assessoria em RH',
+        href: '/servicos/assessoria-rh',
+        icon: Users,
+      },
+      {
+        label: 'Recrutamento e Seleção',
+        href: '/servicos/recrutamento-selecao',
+        icon: BriefcaseBusiness,
+      },
+      {
+        label: 'Mão de Obra Temporária',
+        href: '/servicos/mao-de-obra-temporaria',
+        icon: Clock3,
+      },
+      {
+        label: 'Mão de Obra Efetiva',
+        href: '/servicos/mao-de-obra-efetiva',
+        icon: UserCheck,
+      },
       { label: 'Facilities', href: '/servicos/facilities', icon: Building2 },
       { label: 'Limpeza', href: '/servicos/facilities', icon: Sparkles },
       { label: 'Jardinagem', href: '/servicos/jardinagem', icon: Leaf },
-      { label: 'Terceirização', href: '/servicos/terceirizacao', icon: Package },
+      {
+        label: 'Terceirização',
+        href: '/servicos/terceirizacao',
+        icon: Package,
+      },
     ],
   },
   {
@@ -96,14 +124,22 @@ export const PUBLIC_PRIMARY_NAV: PublicNavItem[] = [
     icon: Building2,
     children: [
       { label: 'Soluções para Empresas', href: '/empresas', icon: Building2 },
-      { label: 'Divulgar Vaga', href: '/empresas/divulgar-vaga', icon: BriefcaseBusiness },
+      {
+        label: 'Divulgar Vaga',
+        href: '/empresas/divulgar-vaga',
+        icon: BriefcaseBusiness,
+      },
       { label: 'Sobre Nós', href: '/sobre', icon: Home },
       { label: 'Clientes', href: '/clientes', icon: Handshake },
       { label: 'Parceiros', href: '/parceiros', icon: Handshake },
       { label: 'Fornecedores', href: '/fornecedores', icon: Package },
       // "Conteúdos para Empresas" aparece só aqui: repeti-lo no submenu
       // Conteúdos criaria dois caminhos de menu para o mesmo destino.
-      { label: 'Conteúdos para Empresas', href: '/empresas/conteudos', icon: FileText },
+      {
+        label: 'Conteúdos para Empresas',
+        href: '/empresas/conteudos',
+        icon: FileText,
+      },
     ],
   },
   { label: 'Cursos', href: '/cursos', icon: GraduationCap },
@@ -115,7 +151,11 @@ export const PUBLIC_PRIMARY_NAV: PublicNavItem[] = [
       { label: 'Jornal J&S', href: '/noticias', icon: Rss },
       { label: 'Blog', href: '/blog', icon: Newspaper },
       { label: 'RH e Gestão', href: '/blog?categoria=RH', icon: Users },
-      { label: 'Tendências', href: '/blog?categoria=Tend%C3%AAncias', icon: TrendingUp },
+      {
+        label: 'Tendências',
+        href: '/blog?categoria=Tend%C3%AAncias',
+        icon: TrendingUp,
+      },
     ],
   },
   {
@@ -139,7 +179,7 @@ export const PUBLIC_PRIMARY_NAV: PublicNavItem[] = [
  */
 export const PUBLIC_BOTTOM_NAV: PublicNavItem[] = [
   { label: 'Início', href: '/', icon: Home },
-  { label: 'Vagas', href: '/vagas', icon: BriefcaseBusiness },
+  { label: 'Vagas', href: '/vagas/', icon: BriefcaseBusiness },
   { label: 'Serviços', href: '/servicos', icon: Wrench },
   { label: 'Cursos', href: '/cursos', icon: GraduationCap },
 ];
@@ -155,16 +195,32 @@ export const PUBLIC_DRAWER_SECTIONS: PublicNavSection[] = [
     title: 'Empresas',
     items: [
       { label: 'Soluções para Empresas', href: '/empresas', icon: Building2 },
-      { label: 'Divulgar Vaga', href: '/empresas/divulgar-vaga', icon: BriefcaseBusiness },
-      { label: 'Conteúdos para Empresas', href: '/empresas/conteudos', icon: FileText },
+      {
+        label: 'Divulgar Vaga',
+        href: '/empresas/divulgar-vaga',
+        icon: BriefcaseBusiness,
+      },
+      {
+        label: 'Conteúdos para Empresas',
+        href: '/empresas/conteudos',
+        icon: FileText,
+      },
     ],
   },
   {
     title: 'Candidatos',
     items: [
       { label: 'Candidatos', href: '/candidatos', icon: Users },
-      { label: 'Cadastrar Currículo', href: '/trabalhe-conosco', icon: FileText },
-      { label: 'Processo Seletivo', href: '/processo-seletivo', icon: BookOpen },
+      {
+        label: 'Cadastrar Currículo',
+        href: '/trabalhe-conosco',
+        icon: FileText,
+      },
+      {
+        label: 'Processo Seletivo',
+        href: '/processo-seletivo',
+        icon: BookOpen,
+      },
     ],
   },
   {
@@ -215,34 +271,70 @@ export const PUBLIC_FOOTER_COLUMNS: PublicFooterColumn[] = [
       { label: 'Clientes', href: '/clientes', icon: Handshake },
       { label: 'Parceiros', href: '/parceiros', icon: Handshake },
       { label: 'Fornecedores', href: '/fornecedores', icon: Package },
-      { label: 'Conteúdos para Empresas', href: '/empresas/conteudos', icon: FileText },
+      {
+        label: 'Conteúdos para Empresas',
+        href: '/empresas/conteudos',
+        icon: FileText,
+      },
     ],
   },
   {
     title: 'Soluções',
     items: [
       { label: 'Serviços', href: '/servicos', icon: Wrench },
-      { label: 'Assessoria em RH', href: '/servicos/assessoria-rh', icon: Users },
-      { label: 'Recrutamento e Seleção', href: '/servicos/recrutamento-selecao', icon: BriefcaseBusiness },
-      { label: 'Mão de Obra Temporária', href: '/servicos/mao-de-obra-temporaria', icon: Clock3 },
-      { label: 'Mão de Obra Efetiva', href: '/servicos/mao-de-obra-efetiva', icon: UserCheck },
+      {
+        label: 'Assessoria em RH',
+        href: '/servicos/assessoria-rh',
+        icon: Users,
+      },
+      {
+        label: 'Recrutamento e Seleção',
+        href: '/servicos/recrutamento-selecao',
+        icon: BriefcaseBusiness,
+      },
+      {
+        label: 'Mão de Obra Temporária',
+        href: '/servicos/mao-de-obra-temporaria',
+        icon: Clock3,
+      },
+      {
+        label: 'Mão de Obra Efetiva',
+        href: '/servicos/mao-de-obra-efetiva',
+        icon: UserCheck,
+      },
       { label: 'Facilities', href: '/servicos/facilities', icon: Building2 },
       // "Limpeza" usa o destino real do catálogo (`/servicos/facilities`),
       // o mesmo que o rodapé antigo usava. Não existe slug `/servicos/limpeza`;
       // criá-lo aqui produziria um link 404 dentro do rodapé.
       { label: 'Limpeza', href: '/servicos/facilities', icon: Sparkles },
       { label: 'Jardinagem', href: '/servicos/jardinagem', icon: Leaf },
-      { label: 'Terceirização', href: '/servicos/terceirizacao', icon: Package },
-      { label: 'Divulgar Vaga', href: '/empresas/divulgar-vaga', icon: BriefcaseBusiness },
+      {
+        label: 'Terceirização',
+        href: '/servicos/terceirizacao',
+        icon: Package,
+      },
+      {
+        label: 'Divulgar Vaga',
+        href: '/empresas/divulgar-vaga',
+        icon: BriefcaseBusiness,
+      },
     ],
   },
   {
     title: 'Carreira',
     items: [
-      { label: 'Vagas', href: '/vagas', icon: BriefcaseBusiness },
+      { label: 'Vagas', href: '/vagas/', icon: BriefcaseBusiness },
       { label: 'Candidatos', href: '/candidatos', icon: Users },
-      { label: 'Cadastrar Currículo', href: '/trabalhe-conosco', icon: FileText },
-      { label: 'Processo Seletivo', href: '/processo-seletivo', icon: BookOpen },
+      {
+        label: 'Cadastrar Currículo',
+        href: '/trabalhe-conosco',
+        icon: FileText,
+      },
+      {
+        label: 'Processo Seletivo',
+        href: '/processo-seletivo',
+        icon: BookOpen,
+      },
       { label: 'Cursos', href: '/cursos', icon: GraduationCap },
     ],
   },
@@ -252,7 +344,11 @@ export const PUBLIC_FOOTER_COLUMNS: PublicFooterColumn[] = [
       { label: 'Jornal J&S', href: '/noticias', icon: Rss },
       { label: 'Blog', href: '/blog', icon: Newspaper },
       { label: 'RH e Gestão', href: '/blog?categoria=RH', icon: BookOpen },
-      { label: 'Tendências', href: '/blog?categoria=Tend%C3%AAncias', icon: Newspaper },
+      {
+        label: 'Tendências',
+        href: '/blog?categoria=Tend%C3%AAncias',
+        icon: Newspaper,
+      },
     ],
   },
   {
@@ -301,7 +397,8 @@ export function isActivePath(pathname: string, href: string): boolean {
     if (pathname !== path) return false;
     const params = new URLSearchParams(query);
     for (const [key, value] of params) {
-      if (new URLSearchParams(window.location.search).get(key) !== value) return false;
+      if (new URLSearchParams(window.location.search).get(key) !== value)
+        return false;
     }
     return true;
   }

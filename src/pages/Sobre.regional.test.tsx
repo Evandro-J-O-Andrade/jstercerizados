@@ -348,7 +348,7 @@ describe('Sobre regional directory', () => {
       regionalCoverage.getByRole('link', {
         name: /Ver oportunidade.*Auxiliar de Laminação/i,
       }),
-    ).toHaveAttribute('href', '/vagas/auxiliar-de-laminacao-poa-2026-11/');
+    ).toHaveAttribute('href', '/vagas/auxiliar-de-laminacao-poa/');
     expect(
       regionalCoverage
         .getAllByRole('img')

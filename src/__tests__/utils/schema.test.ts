@@ -32,13 +32,13 @@ describe('buildBreadcrumbSchema', () => {
       '@type': 'ListItem',
       position: 2,
       name: 'Vagas',
-      item: `${SITE_URL}/vagas`,
+      item: `${SITE_URL}/vagas/`,
     });
     expect(schema.itemListElement[2]).toEqual({
       '@type': 'ListItem',
       position: 3,
       name: 'Analista RH',
-      item: `${SITE_URL}/vagas/analista-rh`,
+      item: `${SITE_URL}/vagas/analista-rh/`,
     });
   });
 
@@ -117,7 +117,21 @@ describe('buildJobPostingSchema', () => {
     expect(schema!.title).toBe('Analista de RH');
     expect(schema!.description).toBe('Vaga para analista de RH');
     expect(schema!.datePosted).toBe('2026-08-01');
-    expect(schema!.url).toBe(`${SITE_URL}/vagas/analista-rh`);
+    expect(schema!.url).toBe(`${SITE_URL}/vagas/analista-rh/`);
+  });
+
+  it('resolves a legacy public slug to its stable canonical JobPosting URL', () => {
+    const schema = buildJobPostingSchema({
+      ...validParams,
+      slug: 'auxiliar-de-laminacao-poa-2026-11',
+      title: 'Auxiliar de Laminação',
+      city: 'Poá',
+      state: 'SP',
+    });
+
+    expect(schema?.url).toBe(
+      `${SITE_URL}/vagas/auxiliar-de-laminacao-poa/`,
+    );
   });
 
   it('marks hiring organization as confidential when no real authorized employer is provided', () => {

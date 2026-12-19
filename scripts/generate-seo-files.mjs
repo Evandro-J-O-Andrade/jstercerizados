@@ -1,7 +1,11 @@
 ﻿import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import path from 'node:path';
-import { normalizeSitemapUrl as normalizeLoc } from '../src/utils/canonical-url.mjs';
+import publicJobSlugAliases from '../src/config/public-job-slug-aliases.json' with { type: 'json' };
+import {
+  normalizeHtmlPath,
+  normalizeSitemapUrl as normalizeLoc,
+} from '../src/utils/canonical-url.mjs';
 import { selectPublishedBlogPosts } from '../src/content/cms-blog-content.mjs';
 import { isRegionalEditorialIndexable } from '../src/utils/regional-editorial.mjs';
 
@@ -14,7 +18,7 @@ function validSlug(slug) {
   return typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.trim());
 }
 function canonicalJobSlug(slug) {
-  return slug;
+  return publicJobSlugAliases[slug] ?? slug;
 }
 
 function loadSeoRegistry() {
@@ -743,9 +747,9 @@ async function main() {
     const imagemUrl = isSourceArtMetadata(j.metadata)
       ? ''
       : (typeof j.metadata?.imagem_url === 'string' ? j.metadata.imagem_url.trim() : '');
-    const image = imagemUrl || JOB_SOCIAL_IMAGE[slug] || null;
+    const image = imagemUrl || JOB_SOCIAL_IMAGE[j.slug] || JOB_SOCIAL_IMAGE[slug] || null;
     return {
-      path: `/vagas/${slug}`,
+      path: normalizeHtmlPath(`/vagas/${slug}`),
       lastmod: toDate(j.updated_at || j.published_at || j.created_at) || fallbackDate,
       ...(image ? { image } : {}),
     };

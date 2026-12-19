@@ -30,7 +30,7 @@ export function registerPublicWebMcpTools(): void {
         { title: 'Página inicial', url: '/' },
         { title: 'Sobre a J&S Empregos', url: '/sobre' },
         { title: 'Serviços', url: '/servicos' },
-        { title: 'Vagas', url: '/vagas' },
+        { title: 'Vagas', url: '/vagas/' },
         { title: 'Trabalhe Conosco', url: '/trabalhe-conosco' },
         { title: 'Onde Atuamos', url: '/onde-atuamos' },
         { title: 'Perguntas frequentes', url: '/faq' },

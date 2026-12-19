@@ -53,7 +53,10 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     title: 'Currículo Profissional',
     description: 'Como montar, atualizar e destacar seu perfil.',
     icon: 'career',
-    intent: { kind: 'article', slug: 'como-fazer-um-curriculo-que-se-destaque' },
+    intent: {
+      kind: 'article',
+      slug: 'como-fazer-um-curriculo-que-se-destaque',
+    },
     mediaSrc: '/images/blog/curriculo/card-sem-texto.webp',
     mediaAlt: 'Currículo profissional',
   },
@@ -145,7 +148,7 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     title: 'Vagas e Oportunidades',
     description: 'Busca e candidatura com orientação.',
     icon: 'jobs',
-    intent: { kind: 'route', href: '/vagas' },
+    intent: { kind: 'route', href: '/vagas/' },
     mediaSrc: '/images/blog/mercado-de-trabalho/card-sem-texto.webp',
     mediaAlt: 'Vagas e oportunidades',
   },
@@ -161,7 +164,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
   },
 ];
 
-export function resolveEditorialTopic(id: EditorialTopicId): EditorialTopicResolution {
+export function resolveEditorialTopic(
+  id: EditorialTopicId,
+): EditorialTopicResolution {
   const def = TOPIC_DEFS.find((d) => d.id === id);
   if (!def) return { kind: 'route', href: '/blog' };
 
@@ -172,14 +177,23 @@ export function resolveEditorialTopic(id: EditorialTopicId): EditorialTopicResol
   if (def.intent.kind === 'article') {
     const article = bySlug.get(def.intent.slug);
     if (article) {
-      return { kind: 'article', href: `/blog/${article.slug}`, slug: article.slug, category: article.category };
+      return {
+        kind: 'article',
+        href: `/blog/${article.slug}`,
+        slug: article.slug,
+        category: article.category,
+      };
     }
     // Artigo não publicado: fallback honesto por filtro (estado vazio), sem promover draft nem usar assunto não relacionado
     return { kind: 'filter', href: `/blog?categoria=Blog`, category: 'Blog' };
   }
 
   // filter explícito: categoria honesta (pode não ter publicados)
-  return { kind: 'filter', href: `/blog?categoria=${encodeURIComponent(def.intent.category)}`, category: def.intent.category };
+  return {
+    kind: 'filter',
+    href: `/blog?categoria=${encodeURIComponent(def.intent.category)}`,
+    category: def.intent.category,
+  };
 }
 
 export const BLOG_EDITORIAL_TOPICS: JSETopic[] = TOPIC_DEFS.map((def) => {
@@ -199,7 +213,9 @@ export const BLOG_EDITORIAL_TOPICS: JSETopic[] = TOPIC_DEFS.map((def) => {
   return topic;
 });
 
-export const CANONICAL_BLOG_TOPIC_IDS: EditorialTopicId[] = TOPIC_DEFS.map((d) => d.id);
+export const CANONICAL_BLOG_TOPIC_IDS: EditorialTopicId[] = TOPIC_DEFS.map(
+  (d) => d.id,
+);
 
 export function getEditorialTopicDef(id: EditorialTopicId) {
   return TOPIC_DEFS.find((d) => d.id === id);

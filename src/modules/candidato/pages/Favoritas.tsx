@@ -15,6 +15,7 @@ import { useToast } from '@/components/feedback/ToastContext';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { SEO } from '@/components/ui/SEO';
 import { COMPANY } from '@/config';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 
 const CANDIDATO_HOME = '/dashboard/candidato';
 
@@ -34,7 +35,7 @@ const WORK_MODE_LABELS: Record<string, string> = {
 };
 
 export default function CandidateFavoritas() {
-const { favorites, isLoading, error, toggleFavorite, refetchFavorites } =
+  const { favorites, isLoading, error, toggleFavorite, refetchFavorites } =
     useCandidato();
   const { addToast } = useToast();
   const navigate = useNavigate();
@@ -121,7 +122,7 @@ const { favorites, isLoading, error, toggleFavorite, refetchFavorites } =
                         >
                           <Heart className="fill-destructive text-destructive h-5 w-5" />
                         </Button>
-                        <Link to={`/vagas/${job.slug}`}>
+                        <Link to={buildPublicJobPath(job.slug)}>
                           <Button variant="primary" size="sm">
                             <ExternalLink className="mr-1 h-4 w-4" />
                             Ver
@@ -167,4 +168,3 @@ const { favorites, isLoading, error, toggleFavorite, refetchFavorites } =
     </>
   );
 }
-

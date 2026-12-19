@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -39,7 +39,8 @@ import {
 } from '@/components/vagas/vacancyVisual';
 import { BLOG_ARTICLES } from '@/content/blog-posts';
 import { buildJobWhatsAppShareUrl } from '@/utils/job-whatsapp';
-import { canonicalizePublicJobSlug } from '@/utils/job-slug-alias';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
+import { buildCanonicalUrl } from '@/utils/canonical-url';
 import '@/components/editorial/jse-editorial-portal.css';
 import '@/components/vagas/vacancy-portal.css';
 
@@ -91,6 +92,7 @@ function formatCurrency(value: number): string {
 
 export default function VagaDetalhe() {
   const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
   const navigate = useNavigate();
   const {
     job: vaga,
@@ -104,11 +106,15 @@ export default function VagaDetalhe() {
 
   useEffect(() => {
     if (!slug) return;
-    const canonicalSlug = canonicalizePublicJobSlug(slug);
-    if (canonicalSlug !== slug) {
-      navigate(`/vagas/${canonicalSlug}`, { replace: true });
+    const canonicalPath = buildPublicJobPath(
+      slug,
+      `${location.search}${location.hash}`,
+    );
+    const currentPath = `${location.pathname}${location.search}${location.hash}`;
+    if (canonicalPath !== currentPath) {
+      navigate(canonicalPath, { replace: true });
     }
-  }, [navigate, slug]);
+  }, [location.hash, location.pathname, location.search, navigate, slug]);
 
   // Redireciona slugs antigos para o novo endereço da vaga
   useEffect(() => {
@@ -129,7 +135,13 @@ export default function VagaDetalhe() {
         if (cancelled) return;
 
         if (!error && data?.new_slug) {
-          navigate(`/vagas/${data.new_slug}`, { replace: true });
+          navigate(
+            buildPublicJobPath(
+              data.new_slug,
+              `${location.search}${location.hash}`,
+            ),
+            { replace: true },
+          );
         }
       } catch {
         // Não bloqueia o fluxo se a consulta falhar
@@ -139,7 +151,7 @@ export default function VagaDetalhe() {
     return () => {
       cancelled = true;
     };
-  }, [slug, isNotFound, isLoading, navigate]);
+  }, [slug, isNotFound, isLoading, navigate, location.hash, location.search]);
 
   const relatedJobs = useMemo(() => {
     if (!vaga) return [];
@@ -212,7 +224,7 @@ export default function VagaDetalhe() {
                   </button>
                   <Link
                     className="jse-vp__button jse-vp__button--outline"
-                    to="/vagas"
+                    to="/vagas/"
                   >
                     Ver todas as vagas
                   </Link>
@@ -232,7 +244,7 @@ export default function VagaDetalhe() {
               title="Vaga não encontrada"
               message="A vaga que você está procurando não existe, foi preenchida ou encerrou o prazo de candidatura."
               backLabel="Ver todas as vagas"
-              onBack={() => navigate('/vagas')}
+              onBack={() => navigate('/vagas/')}
             />
           </Container>
         </Section>
@@ -302,17 +314,17 @@ export default function VagaDetalhe() {
     brand: COMPANY.name,
   });
 
-  const shareUrl =
-    typeof window !== 'undefined'
-      ? window.location.href
-      : `https://jsempregos.com.br/vagas/${vaga.slug}`;
+  const canonicalJobPath = buildPublicJobPath(vaga.slug);
+  const canonicalJobUrl = buildCanonicalUrl(canonicalJobPath, APP_CONFIG.url);
+  const candidaturePath = buildPublicJobPath(vaga.slug, '#candidatura');
+  const shareUrl = canonicalJobUrl;
   const companyWhatsAppUrl = buildJobWhatsAppShareUrl({
     phone: vaga.empresaWhatsapp,
     title: vaga.titulo,
     company: vaga.empresa,
     city: vaga.cidade,
     state: vaga.estado,
-    canonicalUrl: `${APP_CONFIG.url}/vagas/${encodeURIComponent(vaga.slug)}`,
+    canonicalUrl: canonicalJobUrl,
   });
 
   const copyLink = async () => {
@@ -346,10 +358,11 @@ export default function VagaDetalhe() {
         ].filter(Boolean)}
         type="Article"
         image={visual.imageUrl ?? undefined}
+        canonicalPath={canonicalJobPath}
         breadcrumbs={[
           { label: 'Home', href: '/' },
-          { label: 'Vagas', href: '/vagas' },
-          { label: vaga.titulo, href: `/vagas/${vaga.slug}` },
+          { label: 'Vagas', href: '/vagas/' },
+          { label: vaga.titulo, href: canonicalJobPath },
         ]}
         jobPosting={{
           title: vaga.titulo,
@@ -385,7 +398,7 @@ export default function VagaDetalhe() {
       <Section className="pt-3 pb-0 sm:pt-4 sm:pb-0 lg:pt-4 lg:pb-0">
         <Container>
           <Link
-            to="/vagas"
+            to="/vagas/"
             className="text-muted-foreground hover:text-primary mb-4 inline-flex items-center gap-2 text-sm font-semibold transition-colors"
           >
             <ArrowLeft aria-hidden="true" size={16} />
@@ -419,7 +432,7 @@ export default function VagaDetalhe() {
               <nav className="jse-vp__crumbs" aria-label="Você está aqui">
                 <Link to="/">Home</Link>
                 <span aria-hidden="true">/</span>
-                <Link to="/vagas">Vagas</Link>
+                <Link to="/vagas/">Vagas</Link>
                 <span aria-hidden="true">/</span>
                 <span aria-current="page">{vaga.titulo}</span>
               </nav>
@@ -531,7 +544,7 @@ export default function VagaDetalhe() {
             </div>
 
             <aside className="jse-vp__apply" aria-label="Resumo e candidatura">
-              <a className="jse-vp__button jse-vp__button--primary w-full" href="#candidatura">
+              <a className="jse-vp__button jse-vp__button--primary w-full" href={candidaturePath}>
                 Candidatar-se &#224; vaga
                 <ArrowRight aria-hidden="true" size={15} />
               </a>
@@ -592,7 +605,7 @@ export default function VagaDetalhe() {
                 </ul>
                 <a
                   className="jse-vp__button jse-vp__button--primary mt-4 w-full"
-                  href="#candidatura"
+                  href={candidaturePath}
                 >
                   Ir para a candidatura
                   <ArrowRight aria-hidden="true" size={15} />
@@ -730,7 +743,7 @@ export default function VagaDetalhe() {
                   <Briefcase aria-hidden="true" />
                   Outras oportunidades
                 </h2>
-                <Link to="/vagas">Ver todas</Link>
+                <Link to="/vagas/">Ver todas</Link>
               </div>
               <div className="jse-vp__grid">
                 {relatedJobs.map((job) => (
@@ -753,7 +766,7 @@ export default function VagaDetalhe() {
                       <div className="jse-vp__card-actions">
                         <Link
                           className="jse-vp__button jse-vp__button--outline"
-                          to={`/vagas/${job.slug}`}
+                          to={buildPublicJobPath(job.slug)}
                         >
                           Ver oportunidade
                           <ArrowRight aria-hidden="true" size={14} />

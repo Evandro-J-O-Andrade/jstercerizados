@@ -5,6 +5,8 @@ import type {
   JobPostingSchema,
   WebSiteSchema,
 } from '@/types/seo';
+import { buildCanonicalUrl } from '@/utils/canonical-url';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 
 const SITE_URL = 'https://jsempregos.com.br';
 const BRAND_ALIASES = ['J&S Empregos', 'JS Empregos', 'JSEmpregos'];
@@ -30,6 +32,10 @@ function toAbsUrl(href: string): string {
   return `${SITE_URL}${encodeAssetPath(href.startsWith('/') ? href : `/${href}`)}`;
 }
 
+function toCanonicalRoute(pathname: string): string {
+  return buildCanonicalUrl(pathname, SITE_URL);
+}
+
 export function buildBreadcrumbSchema(
   items: BreadcrumbItem[],
 ): BreadcrumbListSchema {
@@ -40,7 +46,9 @@ export function buildBreadcrumbSchema(
       '@type': 'ListItem',
       position: index + 1,
       name: item.label,
-      item: toAbsUrl(item.href),
+      item: /^https?:\/\//i.test(item.href)
+        ? toAbsUrl(item.href)
+        : toCanonicalRoute(item.href),
     })),
   };
 }
@@ -73,7 +81,7 @@ export function buildServiceSchema(params: {
     '@type': 'Service',
     name: params.name,
     description: params.description,
-    url: `${SITE_URL}/servicos/${params.slug}`,
+    url: toCanonicalRoute(`/servicos/${params.slug}`),
     provider: {
       '@type': 'Organization',
       name: params.providerName ?? COMPANY.name,
@@ -140,7 +148,7 @@ export function buildJobPostingSchema(params: {
           : {}),
       ...(params.hiringOrgLogo ? { logo: toAbsUrl(params.hiringOrgLogo) } : {}),
     },
-    url: `${SITE_URL}/vagas/${params.slug}`,
+    url: toCanonicalRoute(buildPublicJobPath(params.slug)),
   };
 
   if (params.validThrough) schema.validThrough = params.validThrough;

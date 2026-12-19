@@ -8,6 +8,8 @@
  * Utilizado por Vagas, Serviços, Banco de Talentos e Onde Atuamos.
  */
 
+import { buildPublicJobPath } from './job-slug-alias';
+
 const ACCENT_MAP: Record<string, string> = {
   á: 'a',
   à: 'a',
@@ -99,8 +101,8 @@ export function generateJobGeoSlug(input: GeoSlugInput): GeoSlugResult {
   const uf = input.uf.toLowerCase().trim();
 
   const slug = `${cargoSlug}-${municipioSlug}-${uf}`;
-  const canonicalUrl = `/vagas/${slug}`;
-  const candidateUrl = `${canonicalUrl}#candidatura`;
+  const canonicalUrl = buildPublicJobPath(slug);
+  const candidateUrl = buildPublicJobPath(slug, '#candidatura');
 
   return { slug, canonicalUrl, candidateUrl };
 }

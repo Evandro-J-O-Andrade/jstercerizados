@@ -84,6 +84,8 @@ interface SEOProps {
     image?: string;
     slug: string;
   };
+  /** Preferred canonical path when the rendered route differs by an alias. */
+  canonicalPath?: string;
 }
 
 /** Codifica cada segmento sem duplicar escapes já existentes (assets com espaço). */
@@ -120,11 +122,12 @@ export function SEO({
   article,
   faqItems,
   suppressJsonLd = false,
+  canonicalPath,
 }: SEOProps) {
   const location = useLocation();
   const baseUrl = APP_CONFIG.url.replace(/\/$/, '');
   const pathname = location.pathname || '/';
-  const url = buildCanonicalUrl(pathname, baseUrl);
+  const url = buildCanonicalUrl(canonicalPath ?? pathname, baseUrl);
   const pageTitle = title ?? SEO_CONFIG.title;
   const pageDesc = description ?? SEO_CONFIG.description;
   const pageKeywords = keywords ?? SEO_CONFIG.keywords;

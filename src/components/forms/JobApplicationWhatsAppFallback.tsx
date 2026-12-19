@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Button } from '@/components/ui/Button';
 import { COMPANY, CONTACTS, getWhatsAppUrl } from '@/config';
 import { buildJobApplicationMessage } from '@/utils/message-builder';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 
 const guestApplicationSchema = z.object({
   name: z.string().trim().min(2, 'Informe seu nome completo.'),
@@ -89,7 +90,7 @@ export function JobApplicationWhatsAppFallback({
 
   const onSubmit = (data: GuestApplicationData) => {
     const canonicalUrl = slug
-      ? `${window.location.origin}/vagas/${slug}`
+      ? `${window.location.origin}${buildPublicJobPath(slug)}`
       : window.location.href;
     const message = [
       buildJobApplicationMessage({

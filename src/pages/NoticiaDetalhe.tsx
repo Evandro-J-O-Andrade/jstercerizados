@@ -62,7 +62,8 @@ export default function NoticiaDetalhe() {
                 Notícia não encontrada
               </h1>
               <p className="text-muted-foreground mt-4 leading-relaxed">
-                A matéria pode ter sido despublicada ou o endereço está incorreto.
+                A matéria pode ter sido despublicada ou o endereço está
+                incorreto.
               </p>
               <Link to="/noticias" className="mt-8 inline-block">
                 <Button>
@@ -149,9 +150,12 @@ export default function NoticiaDetalhe() {
                   <Calendar className="h-4 w-4" />
                   {formatIsoDate(noticia.publishedAt)}
                 </span>
-                {noticia.updatedAt && noticia.updatedAt !== noticia.publishedAt && (
-                  <span>atualizada em {formatIsoDate(noticia.updatedAt)}</span>
-                )}
+                {noticia.updatedAt &&
+                  noticia.updatedAt !== noticia.publishedAt && (
+                    <span>
+                      atualizada em {formatIsoDate(noticia.updatedAt)}
+                    </span>
+                  )}
                 {noticia.regiao && <span>{noticia.regiao}</span>}
                 <span>{noticia.authorName || COMPANY.name}</span>
               </p>
@@ -163,7 +167,10 @@ export default function NoticiaDetalhe() {
                   </p>
                 ) : (
                   paragrafos.map((paragrafo, index) => (
-                    <p key={index} className="text-foreground/90 mt-4 text-base leading-relaxed">
+                    <p
+                      key={index}
+                      className="text-foreground/90 mt-4 text-base leading-relaxed"
+                    >
                       {paragrafo}
                     </p>
                   ))
@@ -172,7 +179,9 @@ export default function NoticiaDetalhe() {
 
               {noticia.fonteNome && (
                 <div className="card-base card-border-refined mt-10 rounded-2xl p-5">
-                  <h2 className="text-foreground text-sm font-semibold">Fonte</h2>
+                  <h2 className="text-foreground text-sm font-semibold">
+                    Fonte
+                  </h2>
                   <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                     {noticia.fonteNome}
                     {noticia.fonteUrl && (
@@ -194,36 +203,112 @@ export default function NoticiaDetalhe() {
               )}
 
               <div className="mt-10">
-                <p className="text-muted-foreground mb-2 text-xs font-semibold">Compartilhar</p>
+                <p className="text-muted-foreground mb-2 text-xs font-semibold">
+                  Compartilhar
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  <a href={`https://wa.me/?text=${encodeURIComponent(noticia.title + ' ' + shareUrl)}`} target="_blank" rel="noopener noreferrer" className="border-border hover:border-primary rounded-lg border px-3 py-1.5 text-xs font-semibold">WhatsApp</a>
-                  <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="border-border hover:border-primary rounded-lg border px-3 py-1.5 text-xs font-semibold">LinkedIn</a>
-                  <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(noticia.title)}`} target="_blank" rel="noopener noreferrer" className="border-border hover:border-primary rounded-lg border px-3 py-1.5 text-xs font-semibold">X</a>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(noticia.title + ' ' + shareUrl)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-border hover:border-primary rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                  >
+                    WhatsApp
+                  </a>
+                  <a
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-border hover:border-primary rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(noticia.title)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-border hover:border-primary rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                  >
+                    X
+                  </a>
                 </div>
               </div>
 
               <div className="mt-10 flex flex-wrap gap-3">
-                <Link to="/vagas"><Button variant="secondary">Ver vagas <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
-                <Link to="/cursos"><Button variant="secondary">Cursos <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
-                <Link to="/noticias"><Button>Todas as notícias <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+                <Link to="/vagas/">
+                  <Button variant="secondary">
+                    Ver vagas <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link to="/cursos">
+                  <Button variant="secondary">
+                    Cursos <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link to="/noticias">
+                  <Button>
+                    Todas as notícias <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
             </article>
 
             <aside className="hidden lg:block">
               <div className="sticky top-24 space-y-6">
                 <div className="border-border bg-card rounded-2xl border p-5">
-                  <h2 className="text-foreground text-sm font-semibold">Navegação</h2>
+                  <h2 className="text-foreground text-sm font-semibold">
+                    Navegação
+                  </h2>
                   <ul className="mt-3 space-y-2 text-sm">
-                    <li><Link to="/noticias" className="text-primary hover:underline">Jornal J&amp;S</Link></li>
-                    <li><Link to="/blog" className="text-primary hover:underline">Blog e guias</Link></li>
-                    <li><Link to="/vagas" className="text-primary hover:underline">Vagas</Link></li>
-                    <li><Link to="/cursos" className="text-primary hover:underline">Cursos</Link></li>
-                    <li><Link to="/empresas/conteudos" className="text-primary hover:underline">Conteúdos para empresas</Link></li>
+                    <li>
+                      <Link
+                        to="/noticias"
+                        className="text-primary hover:underline"
+                      >
+                        Jornal J&amp;S
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/blog" className="text-primary hover:underline">
+                        Blog e guias
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/vagas/"
+                        className="text-primary hover:underline"
+                      >
+                        Vagas
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/cursos"
+                        className="text-primary hover:underline"
+                      >
+                        Cursos
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/empresas/conteudos"
+                        className="text-primary hover:underline"
+                      >
+                        Conteúdos para empresas
+                      </Link>
+                    </li>
                   </ul>
                 </div>
                 <div className="border-border bg-card rounded-2xl border p-5">
-                  <h2 className="text-foreground text-sm font-semibold">Siga a J&amp;S</h2>
-                  <a href="https://www.instagram.com/jsempregos_/" target="_blank" rel="noopener noreferrer" className="text-primary mt-2 inline-block text-sm font-medium hover:underline">
+                  <h2 className="text-foreground text-sm font-semibold">
+                    Siga a J&amp;S
+                  </h2>
+                  <a
+                    href="https://www.instagram.com/jsempregos_/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary mt-2 inline-block text-sm font-medium hover:underline"
+                  >
                     Instagram @jsempregos_
                   </a>
                 </div>

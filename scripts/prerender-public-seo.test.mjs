@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildBlogEntry,
+  buildJobEntry,
   buildRegionalServiceContext,
   buildRegionalServiceEntry,
   canonicalizePublishedInternalLinks,
@@ -70,14 +71,14 @@ test('regional service prerender carries local coverage, related services, real 
     [service, { ...context.relatedServices[0], slug: 'facilities', short_description: context.relatedServices[0].description }],
     context.jobs,
     [],
-    [entry.path, '/servicos/assessoria-rh', '/servicos/facilities/poa-sp', '/vagas/auxiliar-de-laminacao-poa-2026-11'],
+    [entry.path, '/servicos/assessoria-rh', '/servicos/facilities/poa-sp', '/vagas/auxiliar-de-laminacao-poa/'],
   );
 
   assert.equal(entry.path, '/servicos/assessoria-rh/poa-sp');
   assert.match(html, /rel="canonical" href="https:\/\/jsempregos\.com\.br\/servicos\/assessoria-rh\/poa-sp\/"/);
   assert.match(html, /href="\/servicos\/assessoria-rh\/"/);
   assert.match(html, /href="\/servicos\/facilities\/poa-sp\/"/);
-  assert.match(html, /href="\/vagas\/auxiliar-de-laminacao-poa-2026-11\/"/);
+  assert.match(html, /href="\/vagas\/auxiliar-de-laminacao-poa\/"/);
   assert.match(html, /<h2>Serviços relacionados na região<\/h2>/);
   assert.match(html, /Soluções de apoio e gestão operacional\./);
   assert.match(html, /Oportunidades em Poá/);
@@ -95,6 +96,42 @@ test('regional service prerender carries local coverage, related services, real 
   assert.deepEqual(serviceSchema.areaServed, { '@type': 'City', name: 'Poá' });
   const breadcrumb = graph.find((item) => item['@type'] === 'BreadcrumbList');
   assert.ok(breadcrumb.itemListElement.some((item) => item.item.endsWith('/servicos/assessoria-rh/')));
+});
+
+test('vacancy prerender canonicalizes the alias across route, canonical, Open Graph, and JobPosting', () => {
+  const job = {
+    slug: 'auxiliar-de-laminacao-poa-2026-11',
+    title: 'Auxiliar de Laminação',
+    city: 'Poá',
+    state: 'SP',
+    description: 'Oportunidade publicada pela J&S Empregos.',
+    published_at: '2026-11-01T00:00:00.000Z',
+  };
+  const entry = buildJobEntry(job);
+  const html = injectHtml(
+    '<!doctype html><html><head></head><body><div id="root"></div></body></html>',
+    entry,
+    [],
+    [job],
+    [],
+    ['/vagas/', entry.path],
+  );
+  const canonicalUrl =
+    'https://jsempregos.com.br/vagas/auxiliar-de-laminacao-poa/';
+
+  assert.equal(entry.path, '/vagas/auxiliar-de-laminacao-poa/');
+  assert.match(html, new RegExp(`rel="canonical" href="${canonicalUrl}"`));
+  assert.match(html, new RegExp(`property="og:url" content="${canonicalUrl}"`));
+
+  const jsonLdMatch = html.match(
+    /<script data-seo="1" type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  );
+  assert.ok(jsonLdMatch);
+  const graph = JSON.parse(jsonLdMatch[1])['@graph'];
+  assert.equal(
+    graph.find((item) => item['@type'] === 'JobPosting').url,
+    canonicalUrl,
+  );
 });
 
 test('regional prerender context includes only published service relationships and current local vacancies', () => {
@@ -152,6 +189,18 @@ test('prerender canonicalizes only links to known public HTML routes', () => {
   );
 });
 
+test('prerender canonicalizes vacancy aliases and keeps query/fragment order', () => {
+  const html = canonicalizePublishedInternalLinks(
+    '<a href="/vagas/auxiliar-de-laminacao-poa-2026-11?origem=blog#candidatura">Candidate-se</a>',
+    ['/vagas/auxiliar-de-laminacao-poa/'],
+  );
+
+  assert.equal(
+    html,
+    '<a href="/vagas/auxiliar-de-laminacao-poa/?origem=blog#candidatura">Candidate-se</a>',
+  );
+});
+
 test('CMS blog envelopes prerender the original editorial blocks and ALT instead of raw JSON', () => {
   const article = {
     slug: 'artigo-cms-real',
@@ -184,12 +233,15 @@ test('CMS blog envelopes prerender the original editorial blocks and ALT instead
     updated_at: '2026-12-18T12:00:00.000Z',
   };
 
-  const html = renderBody(buildBlogEntry(post), [], [], []);
+  const html = canonicalizePublishedInternalLinks(
+    renderBody(buildBlogEntry(post), [], [], []),
+    ['/vagas/'],
+  );
 
   assert.match(html, /Corpo integral vindo do CMS\./);
   assert.match(html, /alt="ALT da capa original"/);
   assert.match(html, /alt="ALT original CMS"/);
-  assert.match(html, /href="\/vagas"/);
+  assert.match(html, /href="\/vagas\/"/);
   assert.match(html, /J&amp;S Empregos LTDA/);
   assert.doesNotMatch(html, /jse-blog-article|"format"\s*:/);
 });
@@ -263,7 +315,7 @@ test('prerendered /vagas keeps real listing content in #root without locking bod
   assert.match(html, /<div id="root" class="no-js"><main id="seo-prerendered"/);
   assert.match(html, /<h1>Vagas de emprego<\/h1>/);
   assert.match(html, /<h2>Oportunidades publicadas<\/h2>/);
-  assert.match(html, /href="\/vagas\/assistente-administrativo-poa"/);
+  assert.match(html, /href="\/vagas\/assistente-administrativo-poa\/"/);
   assert.doesNotMatch(html, /<body[^>]*overflow:\s*hidden/);
   assert.doesNotMatch(html, /<div id="root"[^>]*>\s*<div class="fixed inset-0/);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);

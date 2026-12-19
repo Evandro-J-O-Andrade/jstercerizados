@@ -75,7 +75,7 @@ describe('RH vagas (own pages)', () => {
       '/dashboard/rh/vagas/550e8400-e29b-41d4-a716-446655440000',
     );
     const publicLink = screen.getByRole('link', { name: /Ver no site/i });
-    expect(publicLink.getAttribute('href')).toBe('/vagas/analista-rh');
+    expect(publicLink.getAttribute('href')).toBe('/vagas/analista-rh/');
     expect(publicLink).not.toHaveAttribute('target');
     expect(
       screen.queryByRole('link', { name: /Ver no site/i, hidden: false }),
@@ -133,7 +133,7 @@ describe('RH vagas (own pages)', () => {
     );
     expect(await screen.findByText(/Descrição real/i)).toBeInTheDocument();
     const publicLink = screen.getByRole('link', { name: /Ver vaga no site/i });
-    expect(publicLink.getAttribute('href')).toBe('/vagas/analista-rh');
+    expect(publicLink.getAttribute('href')).toBe('/vagas/analista-rh/');
     expect(publicLink).not.toHaveAttribute('target');
     expect(
       screen.getAllByRole('link', { name: /Voltar/i })[0].getAttribute('href'),

@@ -3,9 +3,11 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import publicJobSlugAliases from '../src/config/public-job-slug-aliases.json' with { type: 'json' };
 import { buildJobMeta } from '../src/seo/job-seo.mjs';
 import {
   normalizeInternalHtmlHref,
+  normalizeHtmlPath,
   normalizeSitemapUrl as normalizeLoc,
 } from '../src/utils/canonical-url.mjs';
 import {
@@ -20,7 +22,32 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const PUBLIC_DIR = path.join(ROOT, 'public');
-function canonicalJobSlug(slug) { return slug; }
+function canonicalJobSlug(slug) { return publicJobSlugAliases[slug] ?? slug; }
+function canonicalJobPath(slug) {
+  return normalizeHtmlPath(`/vagas/${canonicalJobSlug(slug)}`);
+}
+function canonicalizePublicJobHref(href, knownHtmlPaths = []) {
+  if (!String(href).startsWith('/vagas')) return null;
+  const suffixAt = href.search(/[?#]/);
+  const pathname = suffixAt < 0 ? href : href.slice(0, suffixAt);
+  const suffix = suffixAt < 0 ? '' : href.slice(suffixAt);
+  if (pathname === '/vagas' || pathname === '/vagas/') {
+    return `${normalizeHtmlPath(`/vagas${suffix}`)}`;
+  }
+  if (!pathname.startsWith('/vagas/')) return null;
+
+  const encodedSlug = pathname.slice('/vagas/'.length).replace(/\/+$/, '');
+  if (!encodedSlug) return `${normalizeHtmlPath(`/vagas${suffix}`)}`;
+  let slug;
+  try { slug = decodeURIComponent(encodedSlug); } catch { return null; }
+  const canonicalSlug = canonicalJobSlug(slug);
+  const canonicalPath = canonicalJobPath(slug);
+  const known = new Set((knownHtmlPaths || []).map(normalizeHtmlPath));
+  if (canonicalSlug !== slug || known.has(canonicalPath)) {
+    return `${canonicalPath}${suffix}`;
+  }
+  return null;
+}
 
 function loadSeoRegistry() {
   const p = path.join(ROOT, 'src', 'seo', 'public-seo-registry.json');
@@ -144,7 +171,8 @@ function isAbsUrl(v) { return /^https?:\/\//i.test(String(v || '')); }
 
 export function canonicalizePublishedInternalLinks(html, knownHtmlPaths = []) {
   return String(html).replace(/\bhref=(["'])(\/[^"']*)\1/gi, (match, quote, href) => {
-    const canonical = normalizeInternalHtmlHref(href, knownHtmlPaths, SITE_URL);
+    const canonical = canonicalizePublicJobHref(href, knownHtmlPaths)
+      ?? normalizeInternalHtmlHref(href, knownHtmlPaths, SITE_URL);
     return `href=${quote}${canonical}${quote}`;
   });
 }
@@ -262,16 +290,16 @@ async function hasActiveBlogCategories(supabase, tenantId) {
 function buildStaticEntries() {
   return STATIC_PATHS.map(p => { const m = STATIC_META[p]; return { kind: 'static', path: p, name: m.h1, title: m.title, description: trimDesc(m.description), h1: m.h1, intro: m.intro, image: '/images/brand/og-image.jpg', source: null }; });
 }
-function buildJobEntry(job) {
+export function buildJobEntry(job) {
   const name = safeText(job.title);
   const { title, description: desc } = buildJobMeta({ title: name, city: safeText(job.city), state: safeText(job.state), brand: BRAND });
   // Imagem própria da vaga (CMS) → banner social gerado da fotografia editorial
   // → marca institucional. Arte promocional com texto (cartaz) já foi
   // descartada no flatten dos metadados, nunca chega aqui.
   const image = toPublicImageUrl(
-    job.imagem_url || JOB_SOCIAL_IMAGE[job.slug] || '/images/brand/og-image.jpg',
+    job.imagem_url || JOB_SOCIAL_IMAGE[job.slug] || JOB_SOCIAL_IMAGE[canonicalJobSlug(job.slug)] || '/images/brand/og-image.jpg',
   );
-  return { kind: 'job', path: `/vagas/${job.slug}`, name, title, description: desc, h1: name, intro: desc, image, source: job, lastmod: toDate(job.updated_at || job.published_at || job.created_at) };
+  return { kind: 'job', path: canonicalJobPath(job.slug), name, title, description: desc, h1: name, intro: desc, image, source: job, lastmod: toDate(job.updated_at || job.published_at || job.created_at) };
 }
 function buildServiceEntry(svc) {
   const name = safeText(svc.name);
@@ -648,7 +676,7 @@ function renderFooter() {
       ['Jardinagem', '/servicos/jardinagem'],
     ]),
     col('Para Candidatos', [
-      ['Vagas', '/vagas'],
+      ['Vagas', '/vagas/'],
       ['Cadastrar Currículo', '/trabalhe-conosco'],
       ['Processo Seletivo', '/processo-seletivo'],
     ]),
@@ -696,7 +724,7 @@ function readCursoConceitos() {
 export function renderBody(entry, allServices, allJobs, allBlogPosts) {
   const h = escHtml; const t = (v) => h(safeText(v));
   let nav = `<nav aria-label="Navegação"><a href="/">Início</a>`;
-  if (entry.kind === 'job') nav += ` / <a href="/vagas">Vagas</a>`;
+  if (entry.kind === 'job') nav += ` / <a href="/vagas/">Vagas</a>`;
   if (entry.kind === 'service') nav += ` / <a href="/servicos">Serviços</a>`;
   if (entry.kind === 'blog') nav += ` / <a href="/blog">Blog</a>`;
   if (entry.kind === 'news') nav += ` / <a href="/noticias">Notícias</a>`;
@@ -721,7 +749,7 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
     if (safeText(j.responsibilities)) inner += `<section><h2>Responsabilidades</h2><p>${t(j.responsibilities)}</p></section>`;
     if (safeText(j.requirements)) inner += `<section><h2>Requisitos</h2><p>${t(j.requirements)}</p></section>`;
     if (safeText(j.benefits)) inner += `<section><h2>Benefícios</h2><p>${t(j.benefits)}</p></section>`;
-    inner += `<p><a href="/vagas">Ver todas as vagas</a> · <a href="/candidatos">Área do candidato</a> · <a href="/contato">Contato</a></p>`;
+    inner += `<p><a href="/vagas/">Ver todas as vagas</a> · <a href="/candidatos">Área do candidato</a> · <a href="/contato">Contato</a></p>`;
   } else if (entry.kind === 'service') {
     const s = entry.source || {};
     if (entry.image) inner += `<figure><img src="${h(entry.image)}" alt="${t(entry.imageAlt || entry.name)}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></figure>`;
@@ -749,10 +777,10 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
           const approvedImage = job.metadata?.approved_for_publication !== false && !isSourceArtMetadata(job.metadata)
             ? safeText(job.imagem_url)
             : '';
-          return `<li>${approvedImage ? `<img src="${h(approvedImage)}" alt="Imagem editorial da oportunidade ${t(job.title)} em ${t(regional.city)}" loading="lazy" decoding="async" style="max-width:100%;height:auto" />` : ''}<a href="/vagas/${h(job.slug)}">${t(job.title)}</a> — ${t(job.city)} / ${t(job.state)}</li>`;
+          return `<li>${approvedImage ? `<img src="${h(approvedImage)}" alt="Imagem editorial da oportunidade ${t(job.title)} em ${t(regional.city)}" loading="lazy" decoding="async" style="max-width:100%;height:auto" />` : ''}<a href="${h(canonicalJobPath(job.slug))}">${t(job.title)}</a> — ${t(job.city)} / ${t(job.state)}</li>`;
         }).join('')}</ul>`
         : `<p>Nenhuma vaga publicada em ${t(regional.city)} neste momento.</p>`;
-      inner += `<p><a href="/vagas">Ver todas as vagas</a></p></section>`;
+      inner += `<p><a href="/vagas/">Ver todas as vagas</a></p></section>`;
 
       const faq = Array.isArray(regional.faqItems) ? regional.faqItems : [];
       if (faq.length) {
@@ -787,7 +815,7 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
           )
           .join('')}</div></section>`;
       }
-      inner += `<p><a href="/blog">Voltar ao blog</a> · <a href="/vagas">Vagas</a> · <a href="/contato">Contato</a></p>`;
+    inner += `<p><a href="/blog">Voltar ao blog</a> · <a href="/vagas/">Vagas</a> · <a href="/contato">Contato</a></p>`;
     } else {
       if (safeText(p.category)) inner += `<p><strong>Categoria:</strong> ${t(p.category)}</p>`;
       if (safeText(p.published_at || p.created_at)) inner += `<p><strong>Publicado em:</strong> ${t((p.published_at || p.created_at || '').toString().slice(0,10))}</p>`;
@@ -798,9 +826,9 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
   } else if (entry.kind === 'course') {
     const c = entry.source || {};
     if (safeText(c.summary)) inner += `<section><h2>Sobre o curso</h2><p>${t(c.summary)}</p></section>`;
-    inner += `<p><a href="/cursos">Todos os cursos</a> · <a href="/contato">Falar com a J&amp;S</a> · <a href="/vagas">Vagas abertas</a></p>`;
+    inner += `<p><a href="/cursos">Todos os cursos</a> · <a href="/contato">Falar com a J&amp;S</a> · <a href="/vagas/">Vagas abertas</a></p>`;
   } else if (entry.path === '/vagas') {
-    inner += `<section><h2>Oportunidades publicadas</h2><ul>${allJobs.slice(0, 80).map(j => `<li><a href="/vagas/${h(j.slug)}">${t(j.title)}</a></li>`).join('')}</ul></section>`;
+    inner += `<section><h2>Oportunidades publicadas</h2><ul>${allJobs.slice(0, 80).map(j => `<li><a href="${h(canonicalJobPath(j.slug))}">${t(j.title)}</a></li>`).join('')}</ul></section>`;
   } else if (entry.path === '/servicos') {
     inner += `<section><h2>Serviços disponíveis</h2><ul>${allServices.slice(0, 80).map(s => `<li><a href="/servicos/${h(s.slug)}">${t(s.name)}</a></li>`).join('')}</ul></section>`;
   } else if (entry.path === '/blog') {
@@ -818,7 +846,7 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
       ? `<section><h2>Notícias publicadas</h2><ul>${news.slice(0, 80).map(p => `<li><a href="/noticias/${h(p.slug)}">${t(p.title)}</a>${p.excerpt ? ` — ${t(p.excerpt)}` : ''}</li>`).join('')}</ul></section>`
       : `<section><h2>Últimas notícias</h2><p>Nenhuma notícia publicada no momento. O Jornal está em estruturação editorial: as matérias entram aqui depois de apuradas e aprovadas, com fonte e data identificadas.</p></section>`;
     inner += `<section><h2>Editorias</h2><ul>${['Notícias de Emprego', 'Empresas & Negócios', 'Recursos Humanos', 'Facilities', 'Tendências', 'Cursos & Carreira'].map(e => `<li>${t(e)}</li>`).join('')}</ul></section>`;
-    inner += `<p><a href="/vagas">Vagas publicadas</a> · <a href="/servicos">Serviços para empresas</a> · <a href="/cursos">Cursos</a> · <a href="/blog">Guias e artigos</a></p>`;
+    inner += `<p><a href="/vagas/">Vagas publicadas</a> · <a href="/servicos">Serviços para empresas</a> · <a href="/cursos">Cursos</a> · <a href="/blog">Guias e artigos</a></p>`;
   } else if (entry.path === '/empresas/conteudos') {
     // Conteúdos para Empresas: os cartões e os três recortes de leitura existem
     // no HTML inicial, com destino real (artigo publicado, filtro do Blog ou
@@ -850,12 +878,12 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
     if (conceitos.length) {
       inner += `<section><h2>Em preparação</h2><p>Temas em desenvolvimento editorial. As páginas existem para apresentar o conteúdo previsto e não representam turma aberta, matrícula ou certificação.</p><ul>${conceitos.map(c => `<li><a href="/cursos/${h(c.slug)}">${t(c.title)}</a> — ${t(c.summary)}</li>`).join('')}</ul></section>`;
     }
-    inner += `<p><a href="/vagas">Vagas abertas</a> · <a href="/contato">Falar com a J&amp;S</a></p>`;
+    inner += `<p><a href="/vagas/">Vagas abertas</a> · <a href="/contato">Falar com a J&amp;S</a></p>`;
   } else if (entry.path === '/sobre') {
     const placeMapsUrl = 'https://www.google.com/maps?cid=1433346103258921310';
     inner += `<section><h2>Quem Somos</h2><p>A J&amp;S Empregos LTDA conecta empresas e profissionais, oferecendo recrutamento, seleção, mão de obra temporária e efetiva e serviços de facilities, com atendimento próximo, responsabilidade, transparência e acompanhamento.</p></section>`;
     inner += `<section><h2>Palavra do CEO</h2><figure><img src="/images/sobre/ceo.png" alt="José — CEO" loading="lazy" decoding="async" /></figure><p><strong>José</strong> — CEO — J&amp;S Empregos LTDA</p><blockquote><p>Com a implementação de uma metodologia de trabalho, inovação tecnológica, software em gestão, treinamento e desenvolvimento dos colaboradores, recrutamento e seleção assertivos, a J&amp;S Empregos LTDA é capaz de proporcionar um serviço de Facilities que oferece boas práticas aos nossos clientes.</p></blockquote></section>`;
-    inner += `<section><h2>Como Trabalhamos</h2><ol><li>Entendimento das necessidades</li><li>Divulgação das oportunidades</li><li>Triagem de currículos</li><li>Entrevistas e avaliações</li><li>Apresentação dos profissionais</li><li>Acompanhamento do processo</li></ol><p><a href="/servicos">Serviços para empresas</a> · <a href="/vagas">Vagas abertas</a> · <a href="/contato">Contato</a></p></section>`;
+    inner += `<section><h2>Como Trabalhamos</h2><ol><li>Entendimento das necessidades</li><li>Divulgação das oportunidades</li><li>Triagem de currículos</li><li>Entrevistas e avaliações</li><li>Apresentação dos profissionais</li><li>Acompanhamento do processo</li></ol><p><a href="/servicos">Serviços para empresas</a> · <a href="/vagas/">Vagas abertas</a> · <a href="/contato">Contato</a></p></section>`;
     inner += `<section><h2>Cobertura Regional</h2><p>Sede em Poá/SP. Atendemos empresas e candidatos na região conforme as áreas de atendimento aprovadas e publicadas pela J&amp;S Empregos LTDA. Consulte a disponibilidade do serviço desejado para o seu município.</p><p><a href="/contato">Consultar disponibilidade</a> · <a href="/servicos">Ver serviços</a></p></section>`;
     inner += `<section aria-labelledby="google-reputation-title" class="py-12">
       <div class="mx-auto max-w-4xl px-4">
@@ -874,10 +902,10 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
       </div>
     </section>`;
   } else if (entry.path === '/') {
-    inner += `<section><h2>Vagas em destaque</h2><ul>${allJobs.slice(0, 10).map(j => `<li><a href="/vagas/${h(j.slug)}">${t(j.title)}</a></li>`).join('')}</ul><p><a href="/vagas">Ver todas as vagas</a></p></section>`;
+    inner += `<section><h2>Vagas em destaque</h2><ul>${allJobs.slice(0, 10).map(j => `<li><a href="${h(canonicalJobPath(j.slug))}">${t(j.title)}</a></li>`).join('')}</ul><p><a href="/vagas/">Ver todas as vagas</a></p></section>`;
     inner += `<section><h2>Serviços</h2><ul>${allServices.slice(0, 10).map(s => `<li><a href="/servicos/${h(s.slug)}">${t(s.name)}</a></li>`).join('')}</ul><p><a href="/servicos">Ver todos os serviços</a></p></section>`;
   } else {
-    inner += `<p><a href="/vagas">Vagas</a> · <a href="/servicos">Serviços</a> · <a href="/blog">Blog</a> · <a href="/contato">Contato</a></p>`;
+    inner += `<p><a href="/vagas/">Vagas</a> · <a href="/servicos">Serviços</a> · <a href="/blog">Blog</a> · <a href="/contato">Contato</a></p>`;
   }
 
   inner += `</article>${renderFooter()}`;
@@ -1050,8 +1078,7 @@ async function main() {
   }
 
   const eligibleJobs = jobs
-    .filter(j => validSlug(j.slug) && !isPublishedJobExpired(j))
-    .map(j => ({ ...j, slug: canonicalJobSlug(j.slug) }));
+    .filter(j => validSlug(j.slug) && !isPublishedJobExpired(j));
   const eligibleServices = services.filter(s => validSlug(s.slug) && String(s.status || 'published') === 'published');
   // O CMS é a fonte de verdade quando a leitura publicada está disponível;
   // o catálogo versionado é fallback local apenas quando a fonte remota falha.

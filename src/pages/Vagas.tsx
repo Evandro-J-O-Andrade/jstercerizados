@@ -201,7 +201,7 @@ export default function Vagas() {
             image={VACANCY_PORTAL_BANNER}
             breadcrumbs={[
               { label: 'Home', href: '/' },
-              { label: 'Vagas', href: '/vagas' },
+              { label: 'Vagas', href: '/vagas/' },
             ]}
             type="WebPage"
           />
@@ -423,7 +423,7 @@ export default function Vagas() {
                   title="Erro ao carregar vagas"
                   message={error}
                   onRetry={refetch}
-                  onBack={() => navigate('/vagas')}
+                  onBack={() => navigate('/vagas/')}
                 />
               ) : vagas.length === 0 ? (
                 <EmptyState

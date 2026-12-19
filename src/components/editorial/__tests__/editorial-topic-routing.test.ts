@@ -112,7 +112,7 @@ describe('editorial topic routing (12 cards)', () => {
     });
     expect(resolveEditorialTopic('vagas')).toMatchObject({
       kind: 'route',
-      href: '/vagas',
+      href: '/vagas/',
     });
     expect(resolveEditorialTopic('facilities')).toMatchObject({
       kind: 'route',

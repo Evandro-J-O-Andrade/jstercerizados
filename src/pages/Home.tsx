@@ -575,7 +575,7 @@ export default function Home() {
               </motion.p>
             </motion.div>
 
-            <Link to="/vagas">
+            <Link to="/vagas/">
               <Button variant="outline" size="sm">
                 Ver todas as vagas
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -935,7 +935,7 @@ export default function Home() {
               </p>
 
               <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Link to="/vagas">
+                <Link to="/vagas/">
                   <Button variant="secondary" size="lg" className="w-full">
                     Está procurando uma nova oportunidade?
                     <ArrowRight className="ml-2 h-5 w-5" />

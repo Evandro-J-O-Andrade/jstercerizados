@@ -18,6 +18,7 @@ import {
   type SubmitOwnJobApplicationResult,
 } from '@/services/job-application.service';
 import { JobApplicationWhatsAppFallback } from './JobApplicationWhatsAppFallback';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 
 interface JobApplicationFormProps {
   job: {
@@ -47,7 +48,7 @@ export function JobApplicationForm({
     null,
   );
   const [error, setError] = useState<string | null>(null);
-  const returnPath = `/vagas/${job.slug ?? ''}`.replace(/\/$/, '');
+  const returnPath = job.slug ? buildPublicJobPath(job.slug) : '/vagas/';
 
   if (isLoading) {
     return (

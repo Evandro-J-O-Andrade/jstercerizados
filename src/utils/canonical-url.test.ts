@@ -11,6 +11,9 @@ describe('canonical URL policy', () => {
     expect(normalizeHtmlPath('/')).toBe('/');
     expect(normalizeHtmlPath('/blog/artigo')).toBe('/blog/artigo/');
     expect(normalizeHtmlPath('/blog/artigo///')).toBe('/blog/artigo/');
+    expect(normalizeHtmlPath('/vagas/auxiliar?origem=sobre#candidatura')).toBe(
+      '/vagas/auxiliar/?origem=sobre#candidatura',
+    );
   });
 
   it('builds the preferred host and route', () => {

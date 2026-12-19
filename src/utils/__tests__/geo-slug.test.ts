@@ -36,10 +36,10 @@ describe('geo-slug', () => {
       });
       expect(result.slug).toBe('analista-de-recursos-humanos-aruja-sp');
       expect(result.canonicalUrl).toBe(
-        '/vagas/analista-de-recursos-humanos-aruja-sp',
+        '/vagas/analista-de-recursos-humanos-aruja-sp/',
       );
       expect(result.candidateUrl).toBe(
-        '/vagas/analista-de-recursos-humanos-aruja-sp#candidatura',
+        '/vagas/analista-de-recursos-humanos-aruja-sp/#candidatura',
       );
     });
 

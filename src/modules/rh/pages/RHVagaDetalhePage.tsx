@@ -32,6 +32,7 @@ import { WORK_MODE_LABELS } from '@/modules/recrutamento/constants/workMode';
 import { SENIORITY_LABELS } from '@/modules/recrutamento/constants/seniority';
 import type { ApplicationListItem, Job } from '@/modules/recrutamento/types';
 import { classifyUuidRouteParam } from '@/utils/uuid';
+import { buildPublicJobPath } from '@/utils/job-slug-alias';
 
 function statusVariant(status: string) {
   if (status === 'published') return 'success' as const;
@@ -211,7 +212,7 @@ export default function RHVagaDetalhePage() {
           </Button>
           {job && canOpenPublic(job) ? (
             <Button asChild size="sm">
-              <Link to={`/vagas/${encodeURIComponent(job.slug)}`}>
+              <Link to={buildPublicJobPath(job.slug)}>
                 <Globe2 className="mr-1.5 h-4 w-4" />
                 Ver vaga no site
               </Link>

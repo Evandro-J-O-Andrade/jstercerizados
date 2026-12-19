@@ -174,7 +174,7 @@ export default function ProcessoSeletivo() {
             }}
             className="mb-8 flex justify-center"
           >
-            <Link to="/vagas">
+            <Link to="/vagas/">
               <Button variant="primary" size="lg">
                 Ver todas as vagas
                 <ArrowRight className="ml-2 h-5 w-5" />

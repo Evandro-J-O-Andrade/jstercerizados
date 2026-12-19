@@ -20,7 +20,7 @@ const WIDTHS = [1920, 1440, 1366, 1280, 1024, 768, 390];
 
 const PAGES = [
   { name: 'vagas', url: '/vagas' },
-  { name: 'slug', url: `/vagas/${SLUG}` },
+  { name: 'slug', url: `/vagas/${SLUG}/` },
 ];
 
 const measureInPage = () => {

@@ -2,3 +2,22 @@
 dist
 node_modules
 public/images/**/*.webp
+
+# Módulo público de Vagas homologado: canonicalização não autoriza reformatar.
+src/pages/Vagas.tsx
+src/pages/VagaDetalhe.tsx
+src/components/vagas/**
+src/components/forms/JobApplicationForm.tsx
+src/components/forms/JobApplicationForm.test.tsx
+src/components/forms/JobApplicationWhatsAppFallback.tsx
+src/components/forms/JobApplicationWhatsAppFallback.test.tsx
+src/config/public-job-slug-aliases.json
+src/utils/job-slug-alias.ts
+src/utils/job-slug-alias.test.ts
+src/utils/geo-slug.ts
+src/utils/__tests__/geo-slug.test.ts
+src/utils/canonical-url.test.ts
+src/utils/schema.ts
+src/__tests__/public/vagas-portal.test.tsx
+src/__tests__/seo/job-slug-permanent-redirect.test.ts
+src/__tests__/utils/schema.test.ts

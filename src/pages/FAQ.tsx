@@ -282,7 +282,7 @@ export default function FAQ() {
               inscrição por newsletter ainda não está disponível neste site.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/vagas">
+              <Link to="/vagas/">
                 <Button variant="primary" size="lg">
                   Ver vagas
                 </Button>

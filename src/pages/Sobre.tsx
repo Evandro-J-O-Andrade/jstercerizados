@@ -1350,7 +1350,7 @@ export default function Sobre() {
                 serviços para empresas
               </Link>{' '}
               e as{' '}
-              <Link to="/vagas" className="text-primary font-semibold">
+              <Link to="/vagas/" className="text-primary font-semibold">
                 vagas abertas
               </Link>{' '}
               ou fale com a nossa equipe pelo{' '}
@@ -2109,7 +2109,7 @@ export default function Sobre() {
                   Fale conosco
                 </MotionLink>
                 <MotionLink
-                  to="/vagas"
+                  to="/vagas/"
                   whileHover={{
                     scale: 1.05,
                     boxShadow: '0 0 20px hsla(43, 74%, 40%, 0.3)',

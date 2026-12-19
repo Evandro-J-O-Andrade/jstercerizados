@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { submitOwnJobApplication } from '@/services/job-application.service';
 import { JobApplicationForm } from '@/components/forms/JobApplicationForm';
@@ -26,6 +26,11 @@ function renderForm() {
       <JobApplicationForm job={job} />
     </MemoryRouter>,
   );
+}
+
+function LoginStateProbe() {
+  const location = useLocation();
+  return <output data-testid="login-state">{JSON.stringify(location.state)}</output>;
 }
 
 describe('JobApplicationForm', () => {
@@ -55,6 +60,32 @@ describe('JobApplicationForm', () => {
         name: /enviar apresentação e anexar currículo no whatsapp/i,
       }),
     ).toBeInTheDocument();
+  });
+
+  it('retorna da autenticação à rota canônica da vaga', () => {
+    vi.mocked(useAuth).mockReturnValue({
+      isAuthenticated: false,
+      isLoading: false,
+      person: null,
+      currentTenantId: null,
+    } as ReturnType<typeof useAuth>);
+
+    render(
+      <MemoryRouter initialEntries={[`/vagas/${job.slug}`]}>
+        <Routes>
+          <Route path="/vagas/:slug" element={<JobApplicationForm job={job} />} />
+          <Route path="/login" element={<LoginStateProbe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('link', { name: /entrar para se candidatar/i }),
+    );
+
+    expect(screen.getByTestId('login-state')).toHaveTextContent(
+      '"pathname":"/vagas/auxiliar-de-laminacao-poa/"',
+    );
   });
 
   it('só confirma depois que o serviço devolve a candidatura persistida', async () => {
