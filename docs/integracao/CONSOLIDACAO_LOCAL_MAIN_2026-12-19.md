@@ -174,6 +174,24 @@ preservado e não foi usado `git add -A`.
   do módulo protegido de Vagas. O wiring público que permanece modificado na
   worktree não foi incluído.
 
+## Migrations aplicadas — snapshots reconciliados
+
+- `55bb718f` registra 42 snapshots de hardening/segurança; `27086b59` registra
+  10 snapshots de Chat, serviços, cursos e municípios. As 52 versões aparecem
+  no registro remoto e os conteúdos locais foram comparados individualmente
+  com `supabase_migrations.schema_migrations` (44 igualdade MD5 bruta, 8
+  igualdade MD5 após normalização da lista remota de statements).
+- `48277497` alinhou o snapshot já aplicado de `legal_acceptances` à fonte
+  remota, removendo somente uma linha em branco. A cópia duplicada da raiz foi
+  preservada. O CMS `20261218060158` segue rastreado em `eb1a3b9e` com SHA-256
+  confirmado no registro CMS.
+- Permanecem fora dos commits as migrations locais sem versão aplicada
+  (`20261113000002_rh_3_1_schema_alignment` e
+  `20261213000001_admin_tenant_management`) e a exclusão preexistente de
+  `20261113000001_rh_3_1_schema_alignment`; nenhuma foi executada ou restaurada.
+  O inventário individual e as evidências estão em
+  [AUDITORIA_MIGRATIONS_2026-12-19.md](./AUDITORIA_MIGRATIONS_2026-12-19.md).
+
 ## Suíte e regressões — `4aa052bb`
 
 - **Commit:** `4aa052bb` — `test: stabilize suite runner and regression fixtures`.
@@ -201,13 +219,14 @@ preservado e não foi usado `git add -A`.
 
 ## Estado operacional
 
-- Na checagem após `4aa052bb`, `main` estava 75 commits à frente e 1 atrás de
-  `origin/main`; não houve fetch/rebase/merge nem push.
-- A migration CMS acima foi registrada, não aplicada pelo agente. A migration
-  local `resolve_page_template` também permanece sem aplicação remota.
+- Na checagem após `48277497` e antes deste registro, `main` estava 79 commits à
+  frente e 1 atrás de `origin/main`; não houve fetch/rebase/merge nem push.
+- A migration CMS acima foi registrada localmente; ela já constava como aplicada
+  remotamente por ação externa (o agente não executou SQL). A migration local
+  `resolve_page_template` também permanece sem aplicação remota.
 - `server.js`/callback SEO, widgets Chat públicos, MIDAS, imagens de Vagas,
-  as migrations locais ainda não reconciliadas individualmente e demais arquivos
-  não rastreados continuam fora dos commits.
+  as duas migrations sem status aplicado e demais arquivos não rastreados
+  continuam fora dos commits.
   O build regenerou `public/seo-inventory.csv` apenas com novo `generated_at`;
   essa alteração não foi staged. Nada foi apagado ou restaurado.
 - Footer público e arquivos congelados de Vagas não foram alterados nos commits
