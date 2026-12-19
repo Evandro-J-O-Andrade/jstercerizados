@@ -79,3 +79,7 @@ The latest complete global total remains the run before the final test rebaselin
 - Read-only `npm audit --omit=dev --audit-level=moderate` found 4 vulnerabilities: `csv-parse@6.2.1` (moderate; fix moves to 7.x), `react-router`/`react-router-dom@7.18.2` (high), and `zod@3.25.76` (high; fix moves to 4.x). No dependency update was applied in this audit.
 - `isJseConnectEnabled()` stays false unless `VITE_JSE_CONNECT_ENABLED=true`; no local `.env*` override was found. Legacy `server.js` and Edge `create-chat-room` still use the old chat column contract and must not be enabled/deployed. The RLS/visitor-token proposal remains local only.
 - CMS publish/despublish to automatic production SEO rebuild remains **PENDENTE** because the remote worker delivery was not proven. No database write, remote migration, push, or deploy was performed.
+
+## UTF-8 scanner performance follow-up
+
+`p0-utf8-encoding-regression.test.ts` now reads each source file once and checks all four invariants over the same bytes; test coverage is unchanged, and the scan has a 60 s setup allowance for a large Windows source tree. Isolated evidence after the optimization: 4/4 passed (17.26 s in the current loaded environment). The full global suite remains unverified after the final changes because the previous final invocation did not return an aggregate result.

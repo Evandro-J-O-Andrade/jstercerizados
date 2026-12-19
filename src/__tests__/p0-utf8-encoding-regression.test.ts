@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
@@ -55,58 +55,45 @@ function hasMojibake(text: string): boolean {
   return MOJIBAKE_PATTERNS.some((pattern) => pattern.test(text));
 }
 
-function readTextSafe(filePath: string): string {
-  const buffer = fs.readFileSync(filePath);
-  // Tenta decodificar como UTF-8 estrito; falha indica bytes inválidos.
-  return buffer.toString('utf8');
-}
-
 describe('P0 UTF-8 encoding regression', () => {
   const files = collectFiles(SRC);
+  const findings = {
+    replacement: [] as string[],
+    mojibake: [] as string[],
+    c1: [] as string[],
+    invalidUtf8: [] as string[],
+  };
 
-  it('does not contain replacement characters', () => {
-    const findings: string[] = [];
+  // Read the large source tree once; each assertion consumes the same full scan.
+  beforeAll(() => {
+    const decoder = new TextDecoder('utf-8', { fatal: true });
     for (const file of files) {
-      const text = readTextSafe(file);
-      if (REPLACEMENT_CHAR.test(text)) {
-        findings.push(`${file}: replacement-char`);
+      const buffer = fs.readFileSync(file);
+      const text = buffer.toString('utf8');
+      if (REPLACEMENT_CHAR.test(text)) findings.replacement.push(file);
+      if (hasMojibake(text)) findings.mojibake.push(file);
+      if (C1_CONTROL.test(text)) findings.c1.push(file);
+      try {
+        decoder.decode(buffer);
+      } catch {
+        findings.invalidUtf8.push(file);
       }
     }
-    expect(findings).toEqual([]);
+  }, 60_000);
+
+  it('does not contain replacement characters', () => {
+    expect(findings.replacement).toEqual([]);
   });
 
   it('does not contain mojibake sequences', () => {
-    const findings: string[] = [];
-    for (const file of files) {
-      const text = readTextSafe(file);
-      if (hasMojibake(text)) {
-        findings.push(`${file}: mojibake`);
-      }
-    }
-    expect(findings).toEqual([]);
+    expect(findings.mojibake).toEqual([]);
   });
 
   it('does not contain stray C1 control characters', () => {
-    const findings: string[] = [];
-    for (const file of files) {
-      const text = readTextSafe(file);
-      if (C1_CONTROL.test(text)) {
-        findings.push(`${file}: c1-control`);
-      }
-    }
-    expect(findings).toEqual([]);
+    expect(findings.c1).toEqual([]);
   });
 
   it('source files are valid UTF-8', () => {
-    const findings: string[] = [];
-    for (const file of files) {
-      const buffer = fs.readFileSync(file);
-      try {
-        buffer.toString('utf8');
-      } catch {
-        findings.push(`${file}: invalid-utf8`);
-      }
-    }
-    expect(findings).toEqual([]);
+    expect(findings.invalidUtf8).toEqual([]);
   });
 });
