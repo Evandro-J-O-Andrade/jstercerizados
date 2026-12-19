@@ -22,6 +22,10 @@ import {
   type NoticiasResultado,
   type Noticia,
 } from '@/content/noticias';
+import {
+  listarNoticiasExternas,
+  type NoticiaExterna,
+} from '@/content/noticias-externas';
 
 /**
  * Portal do Jornal J&S — notícias e insights do mercado de trabalho.
@@ -30,10 +34,11 @@ import {
  * classificação editorial do conteúdo. Sem notícia publicada, a página mostra
  * estado vazio honesto — nunca manchete fictícia.
  *
- * Seção "Notícias de outras fontes": preparada para integração com Agência Brasil
- * (RSS) e GDELT DOC 2.0 (fontes gratuitas), com coleta/cache/deduplicação em
- * backend/Edge Function autorizada. Nenhum conteúdo externo é inventado ou
- * republicado; quando não houver feed integrado disponível, exibe estado honesto.
+ * Seção "Notícias de outras fontes": adaptador real (`noticias-externas.ts`)
+ * de Agência Brasil (RSS) e GDELT DOC 2.0 (gratuitos, sem chave), com timeout,
+ * cache em memória, deduplicação e sanitização. Nenhum conteúdo externo é
+ * inventado ou republicado integralmente; sem fonte disponível, exibe estado
+ * honesto e o conteúdo próprio continua acessível.
  */
 export default function Noticias() {
   const [estado, setEstado] = useState<NoticiasResultado>({
@@ -43,6 +48,8 @@ export default function Noticias() {
   const [editoria, setEditoria] = useState<string>('todas');
   const [regiao, setRegiao] = useState<string>('todas');
   const [busca, setBusca] = useState('');
+  const [externas, setExternas] = useState<NoticiaExterna[]>([]);
+  const [carregandoExternas, setCarregandoExternas] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,6 +57,23 @@ export default function Noticias() {
       const resultado = await listarNoticias();
       if (!cancelled) setEstado(resultado);
     })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    listarNoticiasExternas()
+      .then((itens) => {
+        if (!cancelled) setExternas(itens);
+      })
+      .catch(() => {
+        if (!cancelled) setExternas([]);
+      })
+      .finally(() => {
+        if (!cancelled) setCarregandoExternas(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -212,7 +236,7 @@ export default function Noticias() {
                     carreira já disponíveis.
                   </p>
                   <div className="mt-5 flex flex-wrap justify-center gap-3">
-                    <Link to="/vagas">
+                    <Link to="/vagas/">
                       <Button size="sm">Ver vagas</Button>
                     </Link>
                     <Link to="/blog">
@@ -351,55 +375,121 @@ export default function Noticias() {
                       Notícias de outras fontes
                     </h2>
                     <p className="text-muted-foreground mt-2 max-w-3xl text-sm leading-relaxed">
-                      Espaço editorial reservado para informações externas sobre
-                      mercado de trabalho, emprego, economia e qualificação,
-                      sempre com identificação do veículo original e link para
-                      leitura na origem. Fontes planejadas (gratuitas):{' '}
+                      Curadoria automática de publicações externas sobre mercado
+                      de trabalho, emprego, economia e qualificação — sempre com
+                      identificação do veículo original e link para leitura na
+                      origem. Fontes (gratuitas, sem chave):{' '}
                       <strong>Agência Brasil (RSS)</strong> e{' '}
-                      <strong>GDELT DOC 2.0</strong>.
+                      <strong>GDELT DOC 2.0</strong>. Nada aqui é autoria da
+                      J&amp;S: são notícias de terceiros, creditadas e linkadas.
                     </p>
                   </div>
                 </div>
 
-                <div className="border-border/70 bg-background/60 mt-6 rounded-2xl border p-5">
-                  <h3 className="text-foreground font-semibold">
-                    Nenhuma notícia externa disponível no momento
-                  </h3>
-                  <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                    A integração de coleta, normalização, cache e deduplicação
-                    (via backend/Edge Function autorizada) ainda não está ativa
-                    neste ambiente. Quando houver itens realmente obtidos, cada
-                    card exibirá título, fonte original, data, resumo permitido,
-                    categoria e o botão
-                    <span className="text-foreground font-medium">
-                      {' '}
-                      “Ler notícia na origem”
-                    </span>
-                    . Não republicamos artigos completos nem imagens de
-                    terceiros sem autorização.
+                {carregandoExternas ? (
+                  <p
+                    className="text-muted-foreground mt-6 text-sm"
+                    role="status"
+                  >
+                    Buscando notícias em outras fontes…
                   </p>
-                  <ul className="text-muted-foreground mt-4 list-disc space-y-1 pl-5 text-sm">
-                    <li>
-                      Conteúdo próprio do Jornal J&amp;S permanece separado das
-                      fontes externas.
-                    </li>
-                    <li>Sem links, resumos ou fontes inventadas.</li>
-                  </ul>
-                </div>
+                ) : externas.length > 0 ? (
+                  <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {externas.map((item) => (
+                      <article
+                        key={item.id}
+                        className="border-border bg-background/60 flex min-w-0 flex-col rounded-2xl border p-5"
+                      >
+                        <p className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="bg-primary/10 text-primary rounded-full px-2.5 py-1 font-medium">
+                            {item.category}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {item.provider}
+                          </span>
+                        </p>
+                        <h3 className="text-foreground mt-3 text-base leading-snug font-bold">
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-primary transition-colors"
+                          >
+                            {item.title}
+                          </a>
+                        </h3>
+                        {item.summary && (
+                          <p className="text-muted-foreground mt-2 line-clamp-3 text-sm leading-relaxed">
+                            {item.summary}
+                          </p>
+                        )}
+                        <p className="text-muted-foreground mt-4 flex flex-wrap items-center gap-2 text-xs">
+                          {item.publishedAt && (
+                            <>
+                              <Calendar className="h-3.5 w-3.5" />
+                              {formatIsoDate(item.publishedAt)}
+                              <span aria-hidden="true">·</span>
+                            </>
+                          )}
+                          <span>
+                            Fonte: {item.sourceName} ({item.sourceDomain})
+                          </span>
+                        </p>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary mt-4 inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
+                        >
+                          Ler notícia na origem
+                          <ExternalLink
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="border-border/70 bg-background/60 mt-6 rounded-2xl border p-5">
+                    <h3 className="text-foreground font-semibold">
+                      Nenhuma notícia externa disponível no momento
+                    </h3>
+                    <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                      As fontes externas não responderam agora ou não trouxeram
+                      itens recentes sobre mercado de trabalho. Nenhuma manchete
+                      é inventada: quando houver itens realmente obtidos, cada
+                      card mostrará título, fonte original, data, resumo
+                      permitido e o link
+                      <span className="text-foreground font-medium">
+                        {' '}
+                        “Ler notícia na origem”
+                      </span>
+                      . Não republicamos artigos completos nem imagens de
+                      terceiros sem autorização.
+                    </p>
+                    <ul className="text-muted-foreground mt-4 list-disc space-y-1 pl-5 text-sm">
+                      <li>
+                        Conteúdo próprio do Jornal J&amp;S permanece separado
+                        das fontes externas.
+                      </li>
+                      <li>Sem links, resumos ou fontes inventadas.</li>
+                    </ul>
+                  </div>
+                )}
 
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <a
-                    href="#noticias-externas"
-                    className="bg-primary text-primary-foreground inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold hover:opacity-90"
-                  >
-                    Explorar mais notícias{' '}
-                    <ExternalLink className="ml-2 h-4 w-4" />
-                  </a>
                   <Link
                     to="/blog"
                     className="border-border hover:border-primary inline-flex items-center rounded-lg border px-4 py-2 text-sm font-semibold"
                   >
                     Ler guias no Blog
+                  </Link>
+                  <Link
+                    to="/vagas/"
+                    className="border-border hover:border-primary inline-flex items-center rounded-lg border px-4 py-2 text-sm font-semibold"
+                  >
+                    Ver vagas publicadas
                   </Link>
                 </div>
               </section>
@@ -412,7 +502,7 @@ export default function Noticias() {
                 </h2>
                 <ul className="text-muted-foreground mt-4 space-y-2 text-sm">
                   <li>
-                    <Link to="/vagas" className="text-primary hover:underline">
+                    <Link to="/vagas/" className="text-primary hover:underline">
                       Vagas publicadas
                     </Link>
                   </li>

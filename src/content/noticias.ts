@@ -95,7 +95,7 @@ export const DEFAULT_CONTENT_KIND: ContentKind = 'ARTICLE';
 // leitura no projeto Supabase da J&S). Não enviamos uma consulta inválida na
 // primeira visita; a classificação NEWS só pode ser habilitada após a coluna
 // existir no banco e a aplicação ser atualizada com esse contrato.
-let contentKindDisponivel = false;
+let contentKindDisponivel: boolean | null = null;
 
 /**
  * Colunas públicas mínimas — não selecionar `select('*')`.
@@ -113,7 +113,7 @@ let contentKindDisponivel = false;
  * matérias legadas como se fossem notícias (o que duplicaria a URL canônica).
  */
 const COLUNAS =
-  'slug,title,excerpt,content,cover_image_url,published_at,updated_at';
+  'slug,title,excerpt,content,cover_image_url,published_at,updated_at,content_kind';
 
 /**
  * Fallback ainda menor, para o caso de a coluna `content` (corpo integral) não
@@ -121,7 +121,7 @@ const COLUNAS =
  * completo.
  */
 const COLUNAS_MINIMAS =
-  'slug,title,excerpt,cover_image_url,published_at,updated_at';
+  'slug,title,excerpt,cover_image_url,published_at,updated_at,content_kind';
 
 type LinhaBlogPost = {
   slug?: string | null;
@@ -132,6 +132,7 @@ type LinhaBlogPost = {
   category?: string | null;
   published_at?: string | null;
   updated_at?: string | null;
+  content_kind?: ContentKind | null;
   author_name?: string | null;
   source_name?: string | null;
   source_url?: string | null;
@@ -187,7 +188,7 @@ export async function listarNoticias(): Promise<NoticiasResultado> {
   // A classificação editorial não existe no banco remoto: responder sem consultar
   // evita o 400 repetido. Publicar as linhas legadas aqui criaria a mesma
   // matéria em duas URLs canônicas (/blog/... e /noticias/...).
-  if (!contentKindDisponivel) {
+  if (contentKindDisponivel === false) {
     return {
       status: 'vazio',
       noticias: [],
@@ -255,6 +256,8 @@ export async function listarNoticias(): Promise<NoticiasResultado> {
       return { status: 'indisponivel', noticias: [], reason: error.message };
     }
 
+    contentKindDisponivel = true;
+
     const noticias = (Array.isArray(data) ? (data as LinhaBlogPost[]) : [])
       .map(mapear)
       .filter((n): n is Noticia => !!n);
@@ -279,7 +282,7 @@ export async function getNoticiaBySlug(slug: string): Promise<Noticia | null> {
     // legado acessado por /noticias/:slug retorna 404 amigável, não uma segunda
     // URL canônica para o mesmo conteúdo. Se a coluna já se provou ausente,
     // responde sem consultar (evita o 400 repetido em cada visita ao artigo).
-    if (!contentKindDisponivel) return null;
+    if (contentKindDisponivel === false) return null;
 
     const { data, error } = await supabase
       .from('blog_posts')
@@ -293,6 +296,7 @@ export async function getNoticiaBySlug(slug: string): Promise<Noticia | null> {
       if (/content_kind/i.test(error.message)) contentKindDisponivel = false;
       return null;
     }
+    contentKindDisponivel = true;
     return data ? mapear(data as LinhaBlogPost) : null;
   } catch {
     return null;

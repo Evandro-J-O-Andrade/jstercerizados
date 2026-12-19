@@ -106,39 +106,11 @@ function validateSitemaps(snap) {
   return { urls, unique: seen.size, issues, duplicates: dups };
 }
 
-/**
- * Slugs do catálogo editorial local (src/content/blog-posts.json) — mesma fonte
- * usada por generate-seo-files.mjs e prerender-public-seo.mjs. Cada slug precisa
- * ter HTML próprio em dist e entrada de sitemap: é o contrato de publicação do
- * blog (um card -> uma página individual -> uma URL canônica).
- */
-function loadLocalBlogSlugs() {
-  const p = path.join(ROOT, 'src', 'content', 'blog-posts.json');
-  if (!fs.existsSync(p)) throw new Error(`Catálogo editorial do blog ausente: ${p}`);
-  let parsed;
-  try {
-    parsed = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
-  } catch (e) {
-    throw new Error(`Catálogo editorial do blog inválido: ${e.message}`);
-  }
-  if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error('Catálogo editorial do blog deve ser um array não vazio.');
-  }
-  const slugs = [];
-  for (const item of parsed) {
-    const slug = typeof item?.slug === 'string' ? item.slug.trim() : '';
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      throw new Error(`Slug editorial inválido no catálogo do blog: ${JSON.stringify(item?.slug)}`);
-    }
-    if (slugs.includes(slug)) throw new Error(`Slug editorial duplicado no catálogo do blog: ${slug}`);
-    slugs.push(slug);
-  }
-  return slugs;
-}
-
 function validateDistHtml(distSnapUrls, distDir) {
   const issues = [];
-  const required = ['/', '/vagas', '/servicos', '/servicos/processo-de-rh', '/servicos/mao-de-obra-temporaria', '/vagas/consultor-de-vendas-hibrido', '/blog', ...loadLocalBlogSlugs().map((slug) => `/blog/${slug}`)];
+  // The live sitemap/prerender cross-check below owns dynamic editorial URLs.
+  // A local article catalog must not force a CMS-unpublished slug back online.
+  const required = ['/', '/vagas', '/servicos', '/servicos/processo-de-rh', '/servicos/mao-de-obra-temporaria', '/vagas/consultor-de-vendas-hibrido', '/blog'];
   const all = new Set();
   if (fs.existsSync(path.join(distDir, 'index.html'))) all.add(SITE_URL + '/');
   for (const rel of fileSet(distDir)) {
@@ -210,7 +182,7 @@ function mdReport(report) {
 
 async function main() {
   const args = parseArgs(process.argv);
-  const report = { generatedAt: new Date().toISOString(), mode: args.mode, dryRun: args.dryRun, commands: [], errors: [], warnings: [], ok: false, coverage: {}, required: {}, divergences: {} };
+  const report = { generatedAt: new Date().toISOString(), mode: args.mode, dryRun: args.dryRun, triggerEventId: process.env.SEO_REBUILD_EVENT_ID || null, commands: [], errors: [], warnings: [], ok: false, coverage: {}, required: {}, divergences: {} };
 
   const beforePublic = await snapshotSeoFiles(PUBLIC_DIR, 'public-before');
   await fsp.writeFile(SNAPSHOT, JSON.stringify(beforePublic, null, 2), 'utf8');

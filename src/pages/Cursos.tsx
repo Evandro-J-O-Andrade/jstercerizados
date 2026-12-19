@@ -92,7 +92,7 @@ export default function Cursos() {
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
-                    to="/vagas"
+                    to="/vagas/"
                     className="bg-primary text-primary-foreground inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold hover:opacity-90"
                   >
                     Ver vagas <ArrowRight className="ml-1 h-4 w-4" />
@@ -208,9 +208,9 @@ export default function Cursos() {
                         <ResponsiveMedia
                           src={curso.cardImage}
                           alt={curso.imageAlt}
-                          ratio="card"
+                          ratio="banner"
                           fit="cover"
-                          className="aspect-[4/3] w-full"
+                          className="aspect-video w-full"
                           loading="lazy"
                           decoding="async"
                         />
@@ -236,7 +236,7 @@ export default function Cursos() {
               </section>
 
               <div className="mt-14 flex flex-wrap gap-4">
-                <Link to="/vagas">
+                <Link to="/vagas/">
                   <Button variant="secondary" size="lg">
                     <Wrench className="mr-2 h-5 w-5" />
                     Ver vagas abertas
@@ -274,7 +274,7 @@ export default function Cursos() {
                     </Link>
                   </li>
                   <li>
-                    <Link to="/vagas" className="text-primary hover:underline">
+                    <Link to="/vagas/" className="text-primary hover:underline">
                       Vagas
                     </Link>
                   </li>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FileSpreadsheet,
   FileJson,
@@ -39,9 +39,81 @@ interface ManifestArtifact {
   checksum: string;
   autoGenerate: boolean;
   schedule?: string;
+  path: string;
 }
 
-const mockArtifacts: ManifestArtifact[] = [
+const ARTIFACT_PATHS: ReadonlyArray<
+  Pick<ManifestArtifact, 'name' | 'type' | 'path' | 'description'>
+> = [
+  {
+    name: 'sitemap.xml',
+    type: 'xml',
+    path: '/sitemap.xml',
+    description: 'Índice principal de sitemaps publicado.',
+  },
+  {
+    name: 'sitemap-index.xml',
+    type: 'xml',
+    path: '/sitemap-index.xml',
+    description: 'Índice alternativo publicado.',
+  },
+  {
+    name: 'sitemap-pages.xml',
+    type: 'xml',
+    path: '/sitemap-pages.xml',
+    description: 'Sitemap de páginas públicas.',
+  },
+  {
+    name: 'sitemap-servicos.xml',
+    type: 'xml',
+    path: '/sitemap-servicos.xml',
+    description: 'Sitemap de serviços.',
+  },
+  {
+    name: 'sitemap-vagas.xml',
+    type: 'xml',
+    path: '/sitemap-vagas.xml',
+    description: 'Sitemap de vagas.',
+  },
+  {
+    name: 'sitemap-blog.xml',
+    type: 'xml',
+    path: '/sitemap-blog.xml',
+    description: 'Sitemap editorial.',
+  },
+  {
+    name: 'sitemap-regional.xml',
+    type: 'xml',
+    path: '/sitemap-regional.xml',
+    description: 'Sitemap de serviços regionais publicados.',
+  },
+  {
+    name: 'seo-inventory.csv',
+    type: 'csv',
+    path: '/seo-inventory.csv',
+    description: 'Inventário SEO gerado na mesma fonte dos sitemaps.',
+  },
+  {
+    name: 'robots.txt',
+    type: 'txt',
+    path: '/robots.txt',
+    description: 'Diretrizes públicas de rastreamento.',
+  },
+  {
+    name: 'manifest.webmanifest',
+    type: 'webmanifest',
+    path: '/manifest.webmanifest',
+    description: 'Manifesto PWA publicado.',
+  },
+  {
+    name: 'llms.txt',
+    type: 'txt',
+    path: '/llms.txt',
+    description: 'Índice público para agentes.',
+  },
+];
+
+/*
   {
     id: '1',
     name: 'seo-inventory.csv',
@@ -197,6 +269,7 @@ const mockArtifacts: ManifestArtifact[] = [
     schedule: 'Diário 06:00',
   },
 ];
+*/
 
 const typeIcons = {
   csv: FileSpreadsheet,
@@ -222,8 +295,67 @@ export default function ManifestPage() {
   const [filterType, setFilterType] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [activeTab, setActiveTab] = useState('artifacts');
+  const [artifacts, setArtifacts] = useState<ManifestArtifact[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const filtered = mockArtifacts.filter((a) => {
+  const loadArtifacts = async () => {
+    setLoadError(null);
+    const loaded = await Promise.all(
+      ARTIFACT_PATHS.map(async (definition) => {
+        try {
+          const response = await fetch(definition.path, { cache: 'no-store' });
+          const body = await response.text();
+          const records =
+            (body.match(/<url>/g) ?? []).length ||
+            (body.match(/\n/g) ?? []).length;
+          return {
+            ...definition,
+            id: definition.path,
+            records,
+            size: `${new Blob([body]).size.toLocaleString()} B`,
+            status: response.ok ? 'valid' : 'error',
+            lastGenerated: new Date().toISOString(),
+            version: response.headers.get('etag') ?? 'runtime',
+            checksum: 'unavailable',
+            autoGenerate: false,
+          } satisfies ManifestArtifact;
+        } catch {
+          return {
+            ...definition,
+            id: definition.path,
+            records: 0,
+            size: 'indisponível',
+            status: 'error',
+            lastGenerated: '',
+            version: 'runtime',
+            checksum: 'unavailable',
+            autoGenerate: false,
+          } satisfies ManifestArtifact;
+        }
+      }),
+    );
+    if (loaded.every((item) => item.status === 'error')) {
+      setLoadError('Nenhum artefato público respondeu com sucesso.');
+    }
+    setArtifacts(loaded);
+  };
+
+  useEffect(() => {
+    void loadArtifacts();
+  }, []);
+
+  const downloadArtifact = async (artifact: ManifestArtifact) => {
+    const response = await fetch(artifact.path, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Falha HTTP ${response.status}`);
+    const url = URL.createObjectURL(await response.blob());
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = artifact.name;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const filtered = artifacts.filter((a) => {
     const matchesSearch =
       a.name.toLowerCase().includes(search.toLowerCase()) ||
       a.description.toLowerCase().includes(search.toLowerCase());
@@ -232,11 +364,9 @@ export default function ManifestPage() {
     return matchesSearch && matchesType && matchesStatus;
   });
 
-  const validCount = mockArtifacts.filter((a) => a.status === 'valid').length;
-  const warningCount = mockArtifacts.filter(
-    (a) => a.status === 'warning',
-  ).length;
-  const totalRecords = mockArtifacts.reduce((a, b) => a + b.records, 0);
+  const validCount = artifacts.filter((a) => a.status === 'valid').length;
+  const warningCount = artifacts.filter((a) => a.status === 'warning').length;
+  const totalRecords = artifacts.reduce((a, b) => a + b.records, 0);
 
   return (
     <div className="bg-background min-h-screen">
@@ -256,7 +386,11 @@ export default function ManifestPage() {
                 <Upload className="mr-2 h-4 w-4" />
                 Importar
               </Button>
-              <Button variant="outline" size="sm">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void loadArtifacts()}
+              >
                 <RefreshCw className="mr-2 h-4 w-4" />
                 Regenerar Tudo
               </Button>
@@ -267,6 +401,15 @@ export default function ManifestPage() {
             </div>
           </div>
 
+          {loadError && (
+            <p
+              role="alert"
+              className="mb-6 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-700"
+            >
+              {loadError}
+            </p>
+          )}
+
           {/* KPI Cards */}
           <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             <Card className="p-4">
@@ -276,7 +419,7 @@ export default function ManifestPage() {
                     Artefatos Válidos
                   </p>
                   <p className="text-3xl font-bold text-emerald-600">
-                    {validCount}/{mockArtifacts.length}
+                    {validCount}/{artifacts.length}
                   </p>
                 </div>
                 <CheckCircle2 className="h-8 w-8 text-emerald-500/30" />
@@ -322,7 +465,7 @@ export default function ManifestPage() {
           <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="artifacts">
-                Artefatos ({mockArtifacts.length})
+                Artefatos ({artifacts.length})
               </TabsTrigger>
               <TabsTrigger value="csv">CSV Inventory</TabsTrigger>
               <TabsTrigger value="config">Configuração</TabsTrigger>
@@ -419,6 +562,13 @@ export default function ManifestPage() {
                             size="sm"
                             className="h-8 w-8 p-0"
                             title="Visualizar"
+                            onClick={() =>
+                              window.open(
+                                artifact.path,
+                                '_blank',
+                                'noopener,noreferrer',
+                              )
+                            }
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
@@ -435,6 +585,16 @@ export default function ManifestPage() {
                             size="sm"
                             className="h-8 w-8 p-0"
                             title="Baixar"
+                            onClick={() =>
+                              void downloadArtifact(artifact).catch(
+                                (error: unknown) =>
+                                  setLoadError(
+                                    error instanceof Error
+                                      ? error.message
+                                      : 'Falha ao baixar artefato.',
+                                  ),
+                              )
+                            }
                           >
                             <Download className="h-4 w-4" />
                           </Button>
@@ -944,7 +1104,7 @@ export default function ManifestPage() {
                     Geração Automática
                   </h3>
                   <div className="space-y-4">
-                    {mockArtifacts
+                    {artifacts
                       .filter((a) => a.autoGenerate)
                       .map((artifact) => (
                         <div

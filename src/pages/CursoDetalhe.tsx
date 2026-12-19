@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Info } from 'lucide-react';
 import { Section } from '@/components/sections/Section';
@@ -6,7 +7,11 @@ import { SEO } from '@/components/ui/SEO';
 import { Button } from '@/components/ui/Button';
 import { COMPANY } from '@/config';
 import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
-import { getCursoConceito } from '@/content/cursos';
+import {
+  getCursoConceito,
+  getCursoPublicadoBySlug,
+  type CursoPublicado,
+} from '@/content/cursos';
 
 /**
  * Detalhe de curso (conceito editorial / preview).
@@ -18,6 +23,136 @@ import { getCursoConceito } from '@/content/cursos';
 export default function CursoDetalhe() {
   const { slug } = useParams<{ slug: string }>();
   const curso = getCursoConceito(slug);
+  const [publicado, setPublicado] = useState<CursoPublicado | null>(null);
+  const [carregandoPublicado, setCarregandoPublicado] = useState(!curso);
+
+  useEffect(() => {
+    if (curso) return;
+    let cancelled = false;
+    setCarregandoPublicado(true);
+    getCursoPublicadoBySlug(slug)
+      .then((resultado) => {
+        if (!cancelled) {
+          setPublicado(resultado);
+          setCarregandoPublicado(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCarregandoPublicado(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, curso]);
+
+  if (publicado) {
+    return (
+      <div className="min-h-screen">
+        <SEO
+          title={`${publicado.title} — ${COMPANY.name}`}
+          description={publicado.summary || publicado.title}
+          keywords={[
+            publicado.title,
+            'qualificação profissional',
+            COMPANY.name,
+          ]}
+          type="WebPage"
+          breadcrumbs={[
+            { label: 'Home', href: '/' },
+            { label: 'Cursos', href: '/cursos' },
+            { label: publicado.title, href: `/cursos/${publicado.slug}` },
+          ]}
+        />
+        <Section className="pt-24 md:pt-32">
+          <Container>
+            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+              <article className="min-w-0">
+                <Link
+                  to="/cursos"
+                  className="text-muted-foreground hover:text-primary mb-6 inline-flex items-center gap-2 text-sm font-medium transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4" /> Voltar para cursos
+                </Link>
+                <h1 className="text-foreground text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl">
+                  {publicado.title}
+                </h1>
+                {publicado.summary && (
+                  <p className="text-muted-foreground mt-4 text-lg leading-relaxed">
+                    {publicado.summary}
+                  </p>
+                )}
+                {/* Sem schema Course: o registro público expõe apenas
+                    slug/título/resumo; modalidade, carga horária ou
+                    certificado só entram quando existirem no cadastro real. */}
+                <div className="mt-12 flex flex-wrap gap-3">
+                  <Link to="/cursos">
+                    <Button variant="secondary">
+                      Ver todas as áreas <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link to="/contato">
+                    <Button>
+                      Falar com a J&amp;S{' '}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
+                </div>
+              </article>
+              <aside className="hidden lg:block">
+                <div className="sticky top-24 space-y-6">
+                  <div className="border-border bg-card rounded-2xl border p-5">
+                    <h2 className="text-foreground text-sm font-semibold">
+                      Conteúdos relacionados
+                    </h2>
+                    <ul className="mt-3 space-y-2 text-sm">
+                      <li>
+                        <Link
+                          to="/blog"
+                          className="text-primary hover:underline"
+                        >
+                          Blog
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          to="/vagas/"
+                          className="text-primary hover:underline"
+                        >
+                          Vagas
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </Container>
+        </Section>
+      </div>
+    );
+  }
+
+  if (!curso && carregandoPublicado) {
+    return (
+      <div className="min-h-screen">
+        <SEO
+          title={`Cursos — ${COMPANY.name}`}
+          description="Carregando curso publicado."
+          noindex
+        />
+        <Section className="pt-32 pb-24">
+          <Container>
+            <p
+              className="text-muted-foreground text-center text-sm"
+              role="status"
+            >
+              Carregando curso…
+            </p>
+          </Container>
+        </Section>
+      </div>
+    );
+  }
 
   if (!curso) {
     return (
@@ -142,7 +277,7 @@ export default function CursoDetalhe() {
                     Ver todas as áreas <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
-                <Link to="/vagas">
+                <Link to="/vagas/">
                   <Button variant="secondary">
                     Vagas relacionadas <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
@@ -177,7 +312,7 @@ export default function CursoDetalhe() {
                     </li>
                     <li>
                       <Link
-                        to="/vagas"
+                        to="/vagas/"
                         className="text-primary hover:underline"
                       >
                         Vagas

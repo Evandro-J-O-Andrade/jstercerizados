@@ -1,4 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  cmsContentRepository,
+  type CmsContentRecord,
+} from '../services/cms-content.repository';
 import {
   LayoutDashboard,
   FileText,
@@ -16,18 +21,21 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
+import { HelpTrigger } from '@/components/help';
 
 interface ContentItem {
   id: string;
   title: string;
   type: 'page' | 'service' | 'article' | 'course' | 'banner' | 'category';
-  status: 'draft' | 'published' | 'archived';
+  status: CmsContentRecord['status'];
   slug: string;
   updatedAt: string;
   seoScore?: number;
 }
 
-const mockContent: ContentItem[] = [
+type CmsContentItem = ContentItem & Pick<CmsContentRecord, 'kind'>;
+
+/*
   {
     id: '1',
     title: 'Terceirização de Limpeza em Arujá',
@@ -82,9 +90,11 @@ const mockContent: ContentItem[] = [
     seoScore: 71,
   },
 ];
+*/
 
 const statusLabels: Record<ContentItem['status'], string> = {
   draft: 'Rascunho',
+  scheduled: 'Agendado',
   published: 'Publicado',
   archived: 'Arquivado',
 };
@@ -94,6 +104,7 @@ const statusColors: Record<
   'default' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline'
 > = {
   draft: 'warning',
+  scheduled: 'secondary',
   published: 'success',
   archived: 'default',
 };
@@ -108,13 +119,135 @@ const typeIcons = {
 };
 
 export default function CmsPage() {
+  const { currentTenantId } = useAuth();
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState('content');
+  const [content, setContent] = useState<CmsContentItem[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [isImportingBlog, setIsImportingBlog] = useState(false);
+  const [seoRebuildPending, setSeoRebuildPending] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  const filteredContent = mockContent.filter((item) => {
+  useEffect(() => {
+    let active = true;
+    setLoadError(null);
+    if (!currentTenantId) {
+      setContent([]);
+      return () => {
+        active = false;
+      };
+    }
+    cmsContentRepository
+      .listByTenant(currentTenantId)
+      .then((records) => {
+        if (!active) return;
+        setContent(
+          records.map((record) => ({
+            id: record.id,
+            title: record.title,
+            type:
+              record.kind === 'service'
+                ? 'service'
+                : record.kind === 'course'
+                  ? 'course'
+                  : record.kind === 'faq'
+                    ? 'category'
+                    : record.kind === 'blog' || record.kind === 'news'
+                      ? 'article'
+                      : 'page',
+            status: record.status,
+            slug: record.slug,
+            updatedAt: record.updatedAt,
+            seoScore: record.seoScore,
+            kind: record.kind,
+          })),
+        );
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setContent([]);
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : 'Falha ao carregar conteúdo.',
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentTenantId, refreshVersion]);
+
+  const importApprovedBlogCatalog = async () => {
+    if (!currentTenantId) {
+      setActionError('Não há tenant ativo para executar esta operação.');
+      return;
+    }
+    setActionError(null);
+    setImportNotice(null);
+    setIsImportingBlog(true);
+    try {
+      const result =
+        await cmsContentRepository.importApprovedBlogCatalog(currentTenantId);
+      const totalPublished = result.articlesImported + result.draftsPublished;
+      setImportNotice(
+        `CMS confirmou: ${totalPublished} artigo(s) publicado(s), ${result.articlesAlreadyPublished} já publicados e ${result.categoriesCreated} categoria(s) criada(s).`,
+      );
+      setSeoRebuildPending(true);
+      setRefreshVersion((version) => version + 1);
+    } catch (error: unknown) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Falha ao importar artigos aprovados.',
+      );
+    } finally {
+      setIsImportingBlog(false);
+    }
+  };
+
+  const togglePublication = async (item: CmsContentItem) => {
+    if (!currentTenantId) {
+      setActionError('Não há tenant ativo para executar esta operação.');
+      return;
+    }
+    setActionError(null);
+    setImportNotice(null);
+    setBusyId(item.id);
+    const nextStatus = item.status === 'published' ? 'draft' : 'published';
+    try {
+      const confirmedStatus = await cmsContentRepository.updateStatus(
+        currentTenantId,
+        item,
+        nextStatus,
+      );
+      setContent((previous) =>
+        previous.map((entry) =>
+          entry.id === item.id ? { ...entry, status: confirmedStatus } : entry,
+        ),
+      );
+
+      // The database confirms the CMS change, but the external outbox worker
+      // does not yet confirm a real SEO rebuild or artifact publication.
+      setSeoRebuildPending(true);
+    } catch (error: unknown) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Falha ao atualizar publicação.',
+      );
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const filteredContent = content.filter((item) => {
     const matchesSearch =
       item.title.toLowerCase().includes(search.toLowerCase()) ||
       item.slug.toLowerCase().includes(search.toLowerCase());
@@ -151,7 +284,26 @@ export default function CmsPage() {
                 Gestão unificada de conteúdo, mídia, SEO e publicação
               </p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void importApprovedBlogCatalog()}
+                disabled={isImportingBlog || !currentTenantId}
+                title="Importa os seis artigos originais do catálogo aprovado, sem sobrescrever slugs existentes."
+              >
+                {isImportingBlog
+                  ? 'Importando artigos…'
+                  : 'Importar 6 artigos aprovados'}
+              </Button>
+              <HelpTrigger
+                target={{
+                  cellId: 'media',
+                  routePattern: '/dashboard/media',
+                  actionKey: 'import-blog-catalog',
+                }}
+                label="Ajuda sobre importação editorial"
+              />
               <Button variant="outline" size="sm">
                 <Plus className="mr-2 h-4 w-4" />
                 Novo Conteúdo
@@ -167,23 +319,56 @@ export default function CmsPage() {
             </div>
           </div>
 
+          {loadError && (
+            <p
+              role="alert"
+              className="mb-6 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-700"
+            >
+              Não foi possível carregar o conteúdo real: {loadError}
+            </p>
+          )}
+          {actionError && (
+            <p
+              role="alert"
+              className="mb-6 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-700"
+            >
+              Operação não concluída: {actionError}
+            </p>
+          )}
+          {importNotice && (
+            <p
+              role="status"
+              className="mb-6 rounded-lg border border-emerald-600/30 bg-emerald-600/10 p-4 text-sm text-emerald-800"
+            >
+              {importNotice}
+            </p>
+          )}
+          {seoRebuildPending && (
+            <p
+              role="status"
+              className="mb-6 rounded-lg border border-amber-600/30 bg-amber-600/10 p-4 text-sm text-amber-900"
+            >
+              A alteração do CMS foi confirmada; rebuild SEO não. O dispatcher
+              remoto atual registra `sent` sem executar o pipeline, portanto
+              sitemap, CSV e HTML prerender permanecem pendentes de uma entrega
+              real.
+            </p>
+          )}
+
           <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="content">
                 Conteúdo (
-                {mockContent.filter((c) => c.status === 'published').length}{' '}
+                {content.filter((c) => c.status === 'published').length}{' '}
                 publicados)
               </TabsTrigger>
               <TabsTrigger value="media">
-                Mídia ({mockContent.filter((c) => c.type === 'banner').length}{' '}
+                Mídia ({content.filter((c) => c.type === 'banner').length}{' '}
                 banners)
               </TabsTrigger>
               <TabsTrigger value="seo">
                 SEO (
-                {
-                  mockContent.filter((c) => c.seoScore && c.seoScore >= 80)
-                    .length
-                }{' '}
+                {content.filter((c) => c.seoScore && c.seoScore >= 80).length}{' '}
                 otimizados)
               </TabsTrigger>
               <TabsTrigger value="audit">Auditoria</TabsTrigger>
@@ -220,6 +405,7 @@ export default function CmsPage() {
                     >
                       <option value="all">Todos os status</option>
                       <option value="published">Publicado</option>
+                      <option value="scheduled">Agendado</option>
                       <option value="draft">Rascunho</option>
                       <option value="archived">Arquivado</option>
                     </Select>
@@ -335,6 +521,8 @@ export default function CmsPage() {
                                   size="sm"
                                   className="h-8 w-8 p-0"
                                   title="Publicar/Despublicar"
+                                  onClick={() => void togglePublication(item)}
+                                  disabled={busyId === item.id}
                                 >
                                   {item.status === 'published' ? (
                                     <svg
@@ -394,7 +582,7 @@ export default function CmsPage() {
 
                 <div className="border-border flex items-center justify-between border-t p-4">
                   <span className="text-muted-foreground text-sm">
-                    {filteredContent.length} de {mockContent.length} itens
+                    {filteredContent.length} de {content.length} itens
                     {selectedItems.length > 0 && (
                       <span className="text-primary ml-2 font-medium">
                         ({selectedItems.length} selecionados)

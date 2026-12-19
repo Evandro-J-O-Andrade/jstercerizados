@@ -29,7 +29,6 @@ export interface CursoConceito {
   cardImage: string;
   imageAlt: string;
 }
-
 export interface CursoPublicado {
   slug: string;
   title: string;
@@ -62,7 +61,9 @@ export const CURSOS_CONCEITOS: CursoConceito[] = (
     Array.isArray(curso.program),
 );
 
-export function getCursoConceito(slug: string | undefined): CursoConceito | null {
+export function getCursoConceito(
+  slug: string | undefined,
+): CursoConceito | null {
   if (!slug) return null;
   return CURSOS_CONCEITOS.find((curso) => curso.slug === slug) ?? null;
 }
@@ -85,7 +86,11 @@ export function getCursoConceito(slug: string | undefined): CursoConceito | null
 export async function listarCursosPublicados(): Promise<CatalogoResultado> {
   const supabase = getSupabaseClient();
   if (!supabase) {
-    return { status: 'indisponivel', cursos: [], reason: 'cliente Supabase ausente' };
+    return {
+      status: 'indisponivel',
+      cursos: [],
+      reason: 'cliente Supabase ausente',
+    };
   }
 
   try {
@@ -118,5 +123,42 @@ export async function listarCursosPublicados(): Promise<CatalogoResultado> {
       cursos: [],
       reason: error instanceof Error ? error.message : 'falha desconhecida',
     };
+  }
+}
+
+/**
+ * Curso efetivamente publicado pelo slug (detalhe público).
+ *
+ * Antes, `/cursos/:slug` só resolvia conceitos editoriais: um curso real
+ * publicado em `courses` era listado em `/cursos` mas o link caía no
+ * "Conteúdo não encontrado". A consulta usa a mesma allow-list mínima
+ * (`slug,title,summary`) e o mesmo filtro `status = 'published'` da
+ * listagem; qualquer erro (permissão, rede) devolve null — a página
+ * mostra o estado não-encontrado honesto, nunca conteúdo inventado.
+ */
+export async function getCursoPublicadoBySlug(
+  slug: string | undefined,
+): Promise<CursoPublicado | null> {
+  if (!slug) return null;
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+
+  try {
+    const { data, error } = await supabase
+      .from('courses')
+      .select('slug,title,summary')
+      .eq('status', 'published')
+      .eq('slug', slug)
+      .maybeSingle();
+
+    if (error || !data?.slug || !data?.title) return null;
+    return {
+      slug: String(data.slug),
+      title: String(data.title),
+      summary: String(data.summary || ''),
+      coverImage: undefined,
+    };
+  } catch {
+    return null;
   }
 }

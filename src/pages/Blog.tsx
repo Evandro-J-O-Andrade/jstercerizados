@@ -3,11 +3,12 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { SEO } from '@/components/ui/SEO';
 import { COMPANY } from '@/config';
 import { getSupabaseClient } from '@/lib/supabase';
+import { BLOG_ARTICLES, BLOG_DRAFTS_PUBLIC_META } from '@/content/blog-posts';
 import {
-  BLOG_ARTICLES,
-  BLOG_DRAFTS_PUBLIC_META,
-  estimateReadTime,
-} from '@/content/blog-posts';
+  buildBlogCards,
+  type BlogArticleCard as BlogCard,
+  type CmsBlogCardSource,
+} from '@/content/blog-cards';
 import BlogPostPage from '@/pages/BlogPost';
 import JSEEditorialPortal, {
   type JSEArticle,
@@ -16,26 +17,7 @@ import JSEEditorialPortal, {
 import { BLOG_EDITORIAL_TOPICS } from '@/components/editorial/editorial-topics';
 
 /** Registro editorial vindo do banco (complementar ao catálogo local). */
-type BlogListItem = {
-  slug: string;
-  title: string;
-  excerpt?: string | null;
-  cover_image_url?: string | null;
-  published_at?: string | null;
-  created_at?: string | null;
-  content?: string | null;
-};
-
-type BlogCard = {
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  date: string;
-  readTime: string;
-  image?: string;
-  imageAlt?: string;
-};
+type BlogListItem = CmsBlogCardSource;
 
 function toImage(image?: string | null): string | undefined {
   if (!image) return undefined;
@@ -55,31 +37,70 @@ export default function Blog() {
   const requestedCategory = searchParams.get('categoria') || 'all';
   const [remotePosts, setRemotePosts] = useState<BlogListItem[]>([]);
   const [loadingRemote, setLoadingRemote] = useState(false);
+  const [remoteSourceAvailable, setRemoteSourceAvailable] = useState(false);
 
   useEffect(() => {
     if (slug) return;
     let cancelled = false;
     (async () => {
       setLoadingRemote(true);
+      setRemoteSourceAvailable(false);
       try {
         const supabase = getSupabaseClient();
         if (!supabase) {
-          if (!cancelled) setRemotePosts([]);
+          if (!cancelled) {
+            setRemotePosts([]);
+            setRemoteSourceAvailable(false);
+          }
           return;
         }
-        const { data } = await supabase
+        const query = supabase
           .from('blog_posts')
           .select(
-            'slug,title,excerpt,cover_image_url,published_at,created_at,content',
+            'slug,title,excerpt,cover_image_url,published_at,created_at,content,content_kind',
           )
-          .eq('status', 'published')
+          .eq('status', 'PUBLISHED')
           .order('published_at', { ascending: false })
           .order('created_at', { ascending: false });
+        let { data, error } = await query;
+        if (error && /content_kind/i.test(error.message || '')) {
+          const fallback = await supabase
+            .from('blog_posts')
+            .select(
+              'slug,title,excerpt,cover_image_url,published_at,created_at,content',
+            )
+            .eq('status', 'PUBLISHED')
+            .order('published_at', { ascending: false })
+            .order('created_at', { ascending: false });
+          data = (fallback.data || []).map((post) => ({
+            ...post,
+            content_kind: 'ARTICLE',
+          }));
+          error = fallback.error;
+        }
+        if (error) throw error;
+        const { data: categoryRows, error: categoryError } = await supabase
+          .from('blog_categories')
+          .select('id')
+          .eq('active', true)
+          .limit(1);
         if (!cancelled) {
           setRemotePosts(Array.isArray(data) ? (data as BlogListItem[]) : []);
+          // Before the first CMS import, the genuine local catalogue remains
+          // the source. Active CMS categories mark that editorial migration as
+          // initialized, so an empty published result then stays empty.
+          setRemoteSourceAvailable(
+            (Array.isArray(data) && data.length > 0) ||
+              (!categoryError &&
+                Array.isArray(categoryRows) &&
+                categoryRows.length > 0),
+          );
         }
       } catch {
-        if (!cancelled) setRemotePosts([]);
+        if (!cancelled) {
+          setRemotePosts([]);
+          setRemoteSourceAvailable(false);
+        }
       } finally {
         if (!cancelled) setLoadingRemote(false);
       }
@@ -90,35 +111,10 @@ export default function Blog() {
   }, [slug]);
 
   const cards = useMemo<BlogCard[]>(() => {
-    const localSlugs = new Set(BLOG_ARTICLES.map((article) => article.slug));
-
-    const localCards: BlogCard[] = BLOG_ARTICLES.map((article) => ({
-      slug: article.slug,
-      title: article.title,
-      excerpt: article.excerpt,
-      category: article.category,
-      date: article.date,
-      readTime: article.readTime,
-      image: toImage(article.cardImage || article.coverImage),
-      imageAlt: article.imageAlt,
-    }));
-
-    const remoteCards: BlogCard[] = remotePosts
-      .filter((post) => post?.slug && !localSlugs.has(post.slug))
-      .map((post) => ({
-        slug: post.slug,
-        title: post.title,
-        excerpt: post.excerpt || '',
-        category: 'Blog',
-        date: String(post.published_at || post.created_at || '').slice(0, 10),
-        readTime: estimateReadTime(post.content || post.excerpt),
-        image: toImage(post.cover_image_url),
-      }));
-
-    return [...localCards, ...remoteCards].sort((a, b) =>
-      a.date < b.date ? 1 : a.date > b.date ? -1 : 0,
-    );
-  }, [remotePosts]);
+    return buildBlogCards(BLOG_ARTICLES, remotePosts, remoteSourceAvailable)
+      .map((card) => ({ ...card, image: toImage(card.image) }))
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  }, [remotePosts, remoteSourceAvailable]);
 
   const articles: JSEArticle[] = useMemo(
     () =>
@@ -174,7 +170,7 @@ export default function Blog() {
             alt: 'Profissionais em ambiente corporativo',
             objectPosition: 'center 35%',
           },
-          action: { label: 'Ver oportunidades', href: '/vagas' },
+          action: { label: 'Ver oportunidades', href: '/vagas/' },
         }}
         journal={{
           eyebrow: 'Jornal J&S',

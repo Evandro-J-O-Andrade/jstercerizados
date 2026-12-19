@@ -11,7 +11,21 @@ describe('consulta pública do Jornal', () => {
     fromMock.mockReset();
   });
 
-  it('não envia content_kind enquanto a coluna não existir no schema publicado', async () => {
+  it('descobre a coluna e permanece fail-closed quando ela ainda não existe', async () => {
+    const query = {
+      select: vi.fn(() => query),
+      eq: vi.fn(() => query),
+      not: vi.fn(() => query),
+      order: vi.fn(() => query),
+      limit: vi.fn(() => query),
+      then: (resolve: (value: unknown) => unknown) =>
+        Promise.resolve({
+          data: null,
+          error: { message: 'column blog_posts.content_kind does not exist' },
+        }).then(resolve),
+    };
+    fromMock.mockReturnValue(query);
+
     const { listarNoticias } = await import('@/content/noticias');
 
     const resultado = await listarNoticias();
@@ -21,6 +35,9 @@ describe('consulta pública do Jornal', () => {
       noticias: [],
       reason: 'classificacao_editorial_indisponivel',
     });
-    expect(fromMock).not.toHaveBeenCalled();
+    expect(fromMock).toHaveBeenCalledWith('blog_posts');
+    expect(query.select).toHaveBeenCalledWith(
+      expect.stringContaining('content_kind'),
+    );
   });
 });

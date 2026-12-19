@@ -6,6 +6,7 @@ import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { NotFoundState } from '@/components/fallback/NotFoundState';
 import { COMPANY } from '@/config';
+import { canonicalizePublicJobHref } from '@/utils/job-slug-alias';
 import { getSupabaseClient } from '@/lib/supabase';
 import {
   BLOG_ARTICLES,
@@ -16,6 +17,10 @@ import {
   getBlogArticleBySlug,
   type BlogArticleBlock,
 } from '@/content/blog-posts';
+import {
+  decodeCmsBlogArticle,
+  isCmsBlogArticleEnvelope,
+} from '@/content/cms-blog-content';
 
 type BlogPostRow = {
   id?: string;
@@ -31,7 +36,10 @@ type BlogPostRow = {
   updated_at?: string | null;
   created_at?: string | null;
   status?: string | null;
+  content_kind?: 'ARTICLE' | 'NEWS' | null;
 };
+
+type RemoteLookupStatus = 'pending' | 'available' | 'unavailable';
 
 function toAbsoluteImageUrl(image?: string | null): string | undefined {
   if (!image) return undefined;
@@ -40,11 +48,7 @@ function toAbsoluteImageUrl(image?: string | null): string | undefined {
 }
 
 /** Renderiza os blocos editoriais do artigo local. */
-function ArticleBlocks({
-  blocks,
-}: {
-  blocks: BlogArticleBlock[];
-}) {
+function ArticleBlocks({ blocks }: { blocks: BlogArticleBlock[] }) {
   let headingIndex = -1;
 
   return (
@@ -78,7 +82,7 @@ function ArticleBlocks({
           return (
             <p key={index} className="mt-10">
               <Link
-                to={block.href}
+                to={canonicalizePublicJobHref(block.href)}
                 className="bg-primary text-primary-foreground inline-flex items-center rounded-xl px-6 py-3 text-sm font-semibold"
               >
                 {block.label}
@@ -234,8 +238,11 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
       label: 'LinkedIn',
       href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
     },
-    { label: 'X', href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}` },
-      {
+    {
+      label: 'X',
+      href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+    },
+    {
       label: 'Facebook',
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
     },
@@ -243,7 +250,9 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-muted-foreground text-xs font-semibold">Compartilhar</span>
+      <span className="text-muted-foreground text-xs font-semibold">
+        Compartilhar
+      </span>
       {links.map((link) => (
         <a
           key={link.label}
@@ -261,53 +270,98 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
 
 export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
-  const localArticle = useMemo(() => getBlogArticleBySlug(slug), [slug]);
+  const fallbackArticle = useMemo(() => getBlogArticleBySlug(slug), [slug]);
 
   const [post, setPost] = useState<BlogPostRow | null>(null);
   const [loadingRemote, setLoadingRemote] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [remoteLookupStatus, setRemoteLookupStatus] =
+    useState<RemoteLookupStatus>('pending');
 
-  // Só consulta o banco quando o slug não pertence ao catálogo editorial local:
-  // assim os artigos locais são renderizados sem depender de rede/RLS.
   useEffect(() => {
-    if (localArticle) {
-      setPost(null);
-      setNotFound(false);
-      setLoadingRemote(false);
-      return;
-    }
     if (!slug) {
+      setPost(null);
       setNotFound(true);
+      setRemoteLookupStatus('unavailable');
       setLoadingRemote(false);
       return;
     }
 
     let cancelled = false;
     (async () => {
+      setPost(null);
+      setNotFound(false);
+      setRemoteLookupStatus('pending');
       setLoadingRemote(true);
       try {
         const supabase = getSupabaseClient();
         if (!supabase) {
-          if (!cancelled) setNotFound(true);
+          if (!cancelled) {
+            setNotFound(true);
+            setRemoteLookupStatus('unavailable');
+          }
           return;
         }
         // Colunas reais de blog_posts: category não existe no schema.
-        const { data, error } = await supabase
+        const query = supabase
           .from('blog_posts')
           .select(
-            'id,slug,title,excerpt,content,cover_image_url,seo_title,seo_description,published_at,updated_at,created_at,status',
+            'id,slug,title,excerpt,content,cover_image_url,seo_title,seo_description,published_at,updated_at,created_at,status,content_kind',
           )
           .eq('slug', slug)
-          .eq('status', 'published')
+          .eq('status', 'PUBLISHED')
           .maybeSingle();
+        let { data, error } = await query;
+        if (error && /content_kind/i.test(error.message || '')) {
+          const fallback = await supabase
+            .from('blog_posts')
+            .select(
+              'id,slug,title,excerpt,content,cover_image_url,seo_title,seo_description,published_at,updated_at,created_at,status',
+            )
+            .eq('slug', slug)
+            .eq('status', 'PUBLISHED')
+            .maybeSingle();
+          data = fallback.data
+            ? { ...fallback.data, content_kind: 'ARTICLE' }
+            : fallback.data;
+          error = fallback.error;
+        }
+        const isNews =
+          !error && data && (data as BlogPostRow).content_kind === 'NEWS';
+        if (isNews) data = null;
         if (cancelled) return;
-        if (error || !data) {
+        if (error) {
+          setRemoteLookupStatus('unavailable');
           setNotFound(true);
           return;
         }
+        if (isNews) {
+          setRemoteLookupStatus('available');
+          setNotFound(true);
+          return;
+        }
+        if (!data) {
+          const { data: categories, error: categoryError } = await supabase
+            .from('blog_categories')
+            .select('id')
+            .eq('active', true)
+            .limit(1);
+          if (cancelled) return;
+          setRemoteLookupStatus(
+            !categoryError && Array.isArray(categories) && categories.length > 0
+              ? 'available'
+              : 'unavailable',
+          );
+          setNotFound(true);
+          return;
+        }
+        setRemoteLookupStatus('available');
         setPost(data as BlogPostRow);
       } catch {
-        if (!cancelled) setNotFound(true);
+        if (!cancelled) {
+          setNotFound(true);
+          setRemoteLookupStatus('unavailable');
+        }
       } finally {
         if (!cancelled) setLoadingRemote(false);
       }
@@ -316,18 +370,25 @@ export default function BlogPostPage() {
     return () => {
       cancelled = true;
     };
-  }, [slug, localArticle]);
+  }, [slug]);
+
+  const cmsArticle = useMemo(
+    () => decodeCmsBlogArticle(post?.content, post?.slug),
+    [post?.content, post?.slug],
+  );
+  const articleToRender =
+    cmsArticle ?? (remoteLookupStatus === 'available' ? null : fallbackArticle);
 
   const remoteParagraphs = useMemo(() => {
     const text = (post?.content || '').trim();
-    if (!text) return [] as string[];
+    if (!text || isCmsBlogArticleEnvelope(text)) return [] as string[];
     return text
       .split(/\n{2,}/)
       .map((paragraph) => paragraph.trim())
       .filter(Boolean);
   }, [post?.content]);
 
-  if (loadingRemote) {
+  if (loadingRemote && !articleToRender) {
     return (
       <div className="flex min-h-[60dvh] items-center justify-center">
         <p className="text-muted-foreground">Carregando artigo...</p>
@@ -335,9 +396,17 @@ export default function BlogPostPage() {
     );
   }
 
-  if (localArticle) {
+  if (articleToRender) {
+    // O CMS é a fonte primária quando o envelope estruturado está íntegro;
+    // o catálogo local permanece como fallback offline para o mesmo slug.
+    const localArticle = articleToRender;
     const title = localArticle.title;
     const description = localArticle.excerpt;
+    // Hero editorial: prefere a arte SEM texto impresso (`cardImage`, 800×450).
+    // A `coverImage` de alguns artigos é uma capa com o título gravado na
+    // própria imagem; desenhá-la sob o H1 duplicava o título e prejudicava a
+    // leitura. O H1 fica fora/sob a imagem, como texto semântico real.
+    const heroImage = localArticle.cardImage || localArticle.coverImage;
     const published = localArticle.date;
     const modified = localArticle.updatedDate || published;
     const related = getAdjacentBlogArticles(localArticle.slug);
@@ -385,11 +454,12 @@ export default function BlogPostPage() {
 
         <Section className="pt-24 md:pt-32">
           <Container>
-            <div className="mx-auto max-w-6xl">
+            <div className="w-full min-w-0">
               {localArticle.status === 'rascunho' && (
                 <p className="bg-muted text-foreground mb-6 rounded-xl px-4 py-3 text-sm leading-relaxed">
                   <strong className="font-semibold">Rascunho editorial.</strong>{' '}
-                  Conteúdo em revisão, ainda não publicado. Esta página existe para preview e não é indexada.
+                  Conteúdo em revisão, ainda não publicado. Esta página existe
+                  para preview e não é indexada.
                 </p>
               )}
               <Link
@@ -399,39 +469,26 @@ export default function BlogPostPage() {
                 <ArrowLeft className="h-4 w-4" /> Voltar ao blog
               </Link>
 
-              {localArticle.coverImage && (
-                <section className="border-border bg-card overflow-hidden rounded-3xl border shadow-sm">
-                  <div className="relative">
-                    <img
-                      src={localArticle.coverImage}
-                      alt={localArticle.imageAlt || title}
-                      className="h-[220px] w-full object-cover object-[center_30%] sm:h-[300px] lg:h-[360px]"
-                      loading="eager"
-                      decoding="async"
-                      width={1200}
-                      height={630}
-                    />
-                    <div className="from-background/95 via-background/50 absolute inset-0 bg-gradient-to-t to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                      <span className="bg-primary/90 text-primary-foreground inline-flex rounded-full px-3 py-1 text-xs font-semibold">
-                        {localArticle.category}
-                      </span>
-                      <h1 className="text-foreground mt-3 max-w-4xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-                        {title}
-                      </h1>
-                    </div>
-                  </div>
-                </section>
+              {heroImage && (
+                <figure className="border-border bg-card w-full max-w-6xl overflow-hidden rounded-3xl border shadow-sm">
+                  <img
+                    src={heroImage}
+                    alt={localArticle.imageAlt || title}
+                    className="aspect-video w-full object-cover object-[center_30%]"
+                    loading="eager"
+                    decoding="async"
+                    width={800}
+                    height={450}
+                  />
+                </figure>
               )}
 
-              {!localArticle.coverImage && (
-                <>
-                  <p className="text-primary mb-3 text-sm font-medium">{localArticle.category}</p>
-                  <h1 className="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl">
-                    {title}
-                  </h1>
-                </>
-              )}
+              <p className="text-primary mt-8 mb-3 text-sm font-medium">
+                {localArticle.category}
+              </p>
+              <h1 className="text-foreground max-w-4xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+                {title}
+              </h1>
 
               <div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-4 text-sm">
                 <span className="inline-flex items-center gap-1">
@@ -446,7 +503,8 @@ export default function BlogPostPage() {
                 )}
                 <span className="inline-flex items-center gap-1">
                   <Clock className="h-4 w-4" />
-                  {localArticle.readTime || estimateReadTime(blogArticlePlainText(localArticle))}
+                  {localArticle.readTime ||
+                    estimateReadTime(blogArticlePlainText(localArticle))}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <User className="h-4 w-4" />
@@ -462,15 +520,17 @@ export default function BlogPostPage() {
                 <TocMobile items={tocItems} />
               </div>
 
-              <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+              <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-14">
                 <article className="min-w-0">
-                  <div className="max-w-none">
+                  <div className="max-w-[48rem]">
                     <ArticleBlocks blocks={localArticle.blocks} />
                   </div>
 
                   {localArticle.gallery && localArticle.gallery.length > 0 && (
                     <section aria-label="Galeria do artigo" className="mt-12">
-                      <h2 className="text-foreground text-xl font-bold">Galeria</h2>
+                      <h2 className="text-foreground text-xl font-bold">
+                        Galeria
+                      </h2>
                       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {localArticle.gallery.map((image) => (
                           <figure key={image}>
@@ -502,7 +562,7 @@ export default function BlogPostPage() {
 
                   <div className="mt-8 flex flex-wrap gap-3">
                     <Link
-                      to="/vagas"
+                      to="/vagas/"
                       className="bg-primary text-primary-foreground inline-flex items-center gap-1 rounded-lg px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90"
                     >
                       Ver vagas <ArrowRight className="h-4 w-4" />
@@ -527,7 +587,10 @@ export default function BlogPostPage() {
                     <div className="border-border bg-card rounded-2xl border p-4">
                       <TocDesktop items={tocItems} />
                     </div>
-                    <nav aria-label="Outros artigos" className="border-border bg-card rounded-2xl border p-4 text-sm">
+                    <nav
+                      aria-label="Outros artigos"
+                      className="border-border bg-card rounded-2xl border p-4 text-sm"
+                    >
                       <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
                         Conteúdos relacionados
                       </p>
@@ -553,14 +616,19 @@ export default function BlogPostPage() {
                           </li>
                         )}
                         <li>
-                          <Link to="/noticias" className="text-primary font-medium hover:underline">
+                          <Link
+                            to="/noticias"
+                            className="text-primary font-medium hover:underline"
+                          >
                             Jornal J&amp;S
                           </Link>
                         </li>
                       </ul>
                     </nav>
                     <div className="border-border bg-card rounded-2xl border p-4">
-                      <p className="text-foreground text-sm font-semibold">Siga a J&amp;S</p>
+                      <p className="text-foreground text-sm font-semibold">
+                        Siga a J&amp;S
+                      </p>
                       <a
                         href="https://www.instagram.com/jsempregos_/"
                         target="_blank"
@@ -584,8 +652,12 @@ export default function BlogPostPage() {
                   to={`/blog/${related.previous.slug}`}
                   className="card-base card-hover rounded-2xl p-5"
                 >
-                  <span className="text-muted-foreground text-xs">Artigo anterior</span>
-                  <p className="text-foreground mt-2 font-semibold">{related.previous.title}</p>
+                  <span className="text-muted-foreground text-xs">
+                    Artigo anterior
+                  </span>
+                  <p className="text-foreground mt-2 font-semibold">
+                    {related.previous.title}
+                  </p>
                 </Link>
               )}
               {related.next && (
@@ -593,8 +665,12 @@ export default function BlogPostPage() {
                   to={`/blog/${related.next.slug}`}
                   className="card-base card-hover rounded-2xl p-5 sm:text-right"
                 >
-                  <span className="text-muted-foreground text-xs">Próximo artigo</span>
-                  <p className="text-foreground mt-2 font-semibold">{related.next.title}</p>
+                  <span className="text-muted-foreground text-xs">
+                    Próximo artigo
+                  </span>
+                  <p className="text-foreground mt-2 font-semibold">
+                    {related.next.title}
+                  </p>
                 </Link>
               )}
             </nav>
@@ -671,7 +747,7 @@ export default function BlogPostPage() {
       />
       <Section className="pt-24 md:pt-32">
         <Container>
-          <article className="mx-auto max-w-3xl">
+          <article className="mx-auto w-full max-w-4xl">
             <Link
               to="/blog"
               className="text-muted-foreground hover:text-primary mb-6 inline-flex items-center gap-2 text-sm font-medium transition-colors"
@@ -733,7 +809,7 @@ export default function BlogPostPage() {
           </article>
 
           {relatedPosts.length > 0 && (
-            <section className="mx-auto mt-16 max-w-5xl">
+            <section className="mt-16 w-full">
               <h2 className="text-foreground mb-6 text-2xl font-bold">
                 Artigos relacionados
               </h2>

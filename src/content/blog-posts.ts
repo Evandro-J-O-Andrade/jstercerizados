@@ -48,11 +48,11 @@ export interface BlogArticle {
 }
 
 /**
- * Catálogo editorial público — FONTE ÚNICA no bundle cliente.
+ * Catálogo editorial real, preservado para fallback offline/migração.
  *
- * Os artigos publicados vivem em `blog-posts.json` porque o pipeline de SEO
- * (`scripts/prerender-public-seo.mjs`) precisa da mesma lista em tempo de build,
- * sem depender do bundle React.
+ * Quando o CMS público está inicializado, `blog_posts` é a fonte autoritativa;
+ * este JSON só é usado quando a fonte remota não está disponível/ativada.
+ * O prerender lê o mesmo envelope versionado quando o artigo já foi importado.
  *
  * IMPORTANTE (segurança editorial): rascunhos NÃO são importados aqui. O arquivo
  * completo `blog-posts-rascunhos.json` permanece como fonte editorial preservada

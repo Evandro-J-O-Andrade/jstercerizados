@@ -1,4 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  cmsContentRepository,
+  type CmsContentRecord,
+} from '../services/cms-content.repository';
 import {
   Search,
   Target,
@@ -35,7 +40,74 @@ interface SEOEntity {
   indexable: boolean;
 }
 
-const mockEntities: SEOEntity[] = [
+function toSeoEntity(record: CmsContentRecord): SEOEntity {
+  const entityType: SEOEntity['entityType'] =
+    record.kind === 'job'
+      ? 'job'
+      : record.kind === 'service'
+        ? 'service'
+        : record.kind === 'course'
+          ? 'course'
+          : record.kind === 'blog' || record.kind === 'news'
+            ? 'article'
+            : record.kind === 'faq'
+              ? 'category'
+              : 'page';
+  const score = record.seoScore ?? 0;
+  return {
+    id: record.id,
+    entityType,
+    title: record.title,
+    slug: record.slug,
+    seoTitle: record.seoTitle,
+    metaDescription: record.metaDescription,
+    canonicalUrl: record.canonicalUrl,
+    primaryKeyword: record.primaryKeyword,
+    schemaType: record.schemaType,
+    score,
+    issues: score > 0 ? [] : ['Não auditado'],
+    lastAudit: record.updatedAt,
+    indexable: record.status === 'published' && Boolean(record.slug),
+  };
+}
+
+interface SeoArtifact {
+  name: string;
+  type: string;
+  urls: number;
+  status: 'ok' | 'warning';
+  updated: string;
+}
+
+// Artefatos efetivamente servidos em / (gerados por scripts/generate-seo-files.mjs
+// e copiados ao dist pelo prerender). Contagens vêm do corpo HTTP real.
+const SEO_ARTIFACT_PATHS: ReadonlyArray<{
+  name: string;
+  type: string;
+  path: string;
+}> = [
+  { name: 'sitemap.xml', type: 'XML', path: '/sitemap.xml' },
+  { name: 'sitemap-pages.xml', type: 'XML', path: '/sitemap-pages.xml' },
+  { name: 'sitemap-vagas.xml', type: 'XML', path: '/sitemap-vagas.xml' },
+  { name: 'sitemap-servicos.xml', type: 'XML', path: '/sitemap-servicos.xml' },
+  { name: 'sitemap-blog.xml', type: 'XML', path: '/sitemap-blog.xml' },
+  { name: 'sitemap-regional.xml', type: 'XML', path: '/sitemap-regional.xml' },
+  { name: 'seo-inventory.csv', type: 'CSV', path: '/seo-inventory.csv' },
+  { name: 'robots.txt', type: 'TXT', path: '/robots.txt' },
+  { name: 'manifest.webmanifest', type: 'JSON', path: '/manifest.webmanifest' },
+];
+
+function countArtifactRecords(name: string, body: string): number {
+  if (name.endsWith('.csv')) {
+    return Math.max(0, body.split(/\r?\n/).filter((l) => l.trim()).length - 1);
+  }
+  return (
+    (body.match(/<url>/g) ?? []).length ||
+    (body.match(/<sitemap>/g) ?? []).length
+  );
+}
+
+/*
   {
     id: '1',
     entityType: 'service',
@@ -140,6 +212,7 @@ const mockEntities: SEOEntity[] = [
     indexable: true,
   },
 ];
+*/
 
 const scoreColor = (score: number) => {
   if (score >= 90) return 'bg-emerald-500';
@@ -163,12 +236,71 @@ const typeIcons = {
 };
 
 export default function SeoPage() {
+  const { currentTenantId } = useAuth();
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
   const [filterScore, setFilterScore] = useState<string>('all');
   const [activeTab, setActiveTab] = useState('entities');
+  const [entities, setEntities] = useState<SEOEntity[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [artifacts, setArtifacts] = useState<SeoArtifact[]>([]);
 
-  const filtered = mockEntities.filter((e) => {
+  const loadArtifacts = async () => {
+    const loaded = await Promise.all(
+      SEO_ARTIFACT_PATHS.map(async (def) => {
+        try {
+          const response = await fetch(def.path, { cache: 'no-store' });
+          const body = response.ok ? await response.text() : '';
+          const lastModified = response.headers.get('last-modified');
+          const parsed = lastModified ? new Date(lastModified) : null;
+          return {
+            name: def.name,
+            type: def.type,
+            urls: response.ok ? countArtifactRecords(def.name, body) : 0,
+            status: response.ok ? ('ok' as const) : ('warning' as const),
+            updated:
+              parsed && !Number.isNaN(parsed.getTime())
+                ? parsed.toLocaleString('pt-BR')
+                : '—',
+          } satisfies SeoArtifact;
+        } catch {
+          return {
+            name: def.name,
+            type: def.type,
+            urls: 0,
+            status: 'warning' as const,
+            updated: '—',
+          } satisfies SeoArtifact;
+        }
+      }),
+    );
+    setArtifacts(loaded);
+  };
+
+  useEffect(() => {
+    void loadArtifacts();
+  }, []);
+
+  useEffect(() => {
+    setLoadError(null);
+    if (!currentTenantId) {
+      setEntities([]);
+      return;
+    }
+    cmsContentRepository
+      .listByTenant(currentTenantId)
+      .then((records) => setEntities(records.map(toSeoEntity)))
+      .catch((error: unknown) => {
+        setEntities([]);
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : 'Falha ao carregar entidades SEO.',
+        );
+      });
+  }, [currentTenantId]);
+
+  const filtered = entities.filter((e) => {
     const matchesSearch =
       e.title.toLowerCase().includes(search.toLowerCase()) ||
       e.slug.toLowerCase().includes(search.toLowerCase()) ||
@@ -182,11 +314,12 @@ export default function SeoPage() {
     return matchesSearch && matchesType && matchesScore;
   });
 
-  const avgScore =
-    mockEntities.reduce((a, b) => a + b.score, 0) / mockEntities.length;
-  const excellentCount = mockEntities.filter((e) => e.score >= 90).length;
-  const attentionCount = mockEntities.filter((e) => e.score < 75).length;
-  const totalIssues = mockEntities.reduce((a, b) => a + b.issues.length, 0);
+  const avgScore = entities.length
+    ? entities.reduce((a, b) => a + b.score, 0) / entities.length
+    : 0;
+  const excellentCount = entities.filter((e) => e.score >= 90).length;
+  const attentionCount = entities.filter((e) => e.score < 75).length;
+  const totalIssues = entities.reduce((a, b) => a + b.issues.length, 0);
 
   return (
     <div className="bg-background min-h-screen">
@@ -206,6 +339,15 @@ export default function SeoPage() {
               Re-auditar tudo
             </Button>
           </div>
+
+          {loadError && (
+            <p
+              role="alert"
+              className="mb-6 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-700"
+            >
+              Não foi possível carregar os dados SEO reais: {loadError}
+            </p>
+          )}
 
           {/* KPI Cards */}
           <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -264,7 +406,7 @@ export default function SeoPage() {
           <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="entities">
-                Entidades ({mockEntities.length})
+                Entidades ({entities.length})
               </TabsTrigger>
               <TabsTrigger value="keywords">Palavras-chave</TabsTrigger>
               <TabsTrigger value="artifacts">Artefatos</TabsTrigger>
@@ -566,84 +708,22 @@ export default function SeoPage() {
                   <h2 className="text-lg font-semibold">
                     Artefatos SEO Gerados
                   </h2>
-                  <Button variant="outline" size="sm">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void loadArtifacts()}
+                  >
                     <RefreshCw className="mr-2 h-4 w-4" />
-                    Regenerar
+                    Atualizar
                   </Button>
                 </div>
                 <div className="space-y-3 p-4">
-                  {[
-                    {
-                      name: 'sitemap.xml',
-                      type: 'XML',
-                      urls: 247,
-                      status: 'ok',
-                      updated: '2026-12-07 06:00',
-                    },
-                    {
-                      name: 'sitemap-images.xml',
-                      type: 'XML',
-                      urls: 89,
-                      status: 'ok',
-                      updated: '2026-12-07 06:00',
-                    },
-                    {
-                      name: 'sitemap-jobs.xml',
-                      type: 'XML',
-                      urls: 42,
-                      status: 'ok',
-                      updated: '2026-12-07 06:00',
-                    },
-                    {
-                      name: 'sitemap-blog.xml',
-                      type: 'XML',
-                      urls: 18,
-                      status: 'ok',
-                      updated: '2026-12-07 06:00',
-                    },
-                    {
-                      name: 'sitemap-news.xml',
-                      type: 'XML',
-                      urls: 12,
-                      status: 'warning',
-                      updated: '2026-12-05 14:30',
-                    },
-                    {
-                      name: 'sitemap-courses.xml',
-                      type: 'XML',
-                      urls: 8,
-                      status: 'ok',
-                      updated: '2026-12-07 06:00',
-                    },
-                    {
-                      name: 'robots.txt',
-                      type: 'TXT',
-                      urls: 0,
-                      status: 'ok',
-                      updated: '2026-12-01 10:00',
-                    },
-                    {
-                      name: 'seo-inventory.csv',
-                      type: 'CSV',
-                      urls: 247,
-                      status: 'ok',
-                      updated: '2026-12-07 06:05',
-                    },
-                    {
-                      name: 'media-manifest.json',
-                      type: 'JSON',
-                      urls: 156,
-                      status: 'ok',
-                      updated: '2026-12-07 06:05',
-                    },
-                    {
-                      name: 'manifest.webmanifest',
-                      type: 'JSON',
-                      urls: 0,
-                      status: 'ok',
-                      updated: '2026-11-20 15:00',
-                    },
-                  ].map((artifact) => (
+                  {artifacts.length === 0 && (
+                    <p className="text-muted-foreground text-sm">
+                      Carregando artefatos publicados…
+                    </p>
+                  )}
+                  {artifacts.map((artifact) => (
                     <div
                       key={artifact.name}
                       className="bg-accent/30 flex items-center justify-between rounded-lg p-3"
