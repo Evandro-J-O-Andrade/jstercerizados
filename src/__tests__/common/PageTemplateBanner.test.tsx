@@ -127,6 +127,39 @@ describe('PageTemplateBanner', () => {
     expect(el.getAttribute('data-missing')).toBe('');
   });
 
+  it('mostra erro real da RPC sem substituir por fallback', async () => {
+    mockUseAuth.mockReturnValue({
+      person: { id: '22222222-2222-4222-8222-222222222222' } as never,
+      currentTenantId: '11111111-1111-4111-8111-111111111111',
+      isAdminMaster: false,
+    } as never);
+    mockResolve.mockResolvedValue({
+      found: false,
+      key: 'tenant_greeting',
+      raw: null,
+      resolved: null,
+      vars: {},
+      missing: [],
+      error: 'Template context not authorized',
+    });
+
+    render(
+      <PageTemplateBanner
+        templateKey="tenant_greeting"
+        fallback="Conteúdo demonstrativo"
+      />,
+    );
+
+    const errorState = await screen.findByRole('status');
+    expect(errorState).toHaveAttribute('data-template-error', 'true');
+    expect(errorState).toHaveTextContent(
+      'Conteúdo personalizado indisponível.',
+    );
+    expect(
+      screen.queryByText('Conteúdo demonstrativo'),
+    ).not.toBeInTheDocument();
+  });
+
   it('renderiza fallback quando template nao encontrado', async () => {
     mockUseAuth.mockReturnValue({
       person: null,
