@@ -1,5 +1,4 @@
 SET LOCAL lock_timeout = '3s';
-
 CREATE POLICY legal_acceptances_self_insert
 ON public.legal_acceptances AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK (
