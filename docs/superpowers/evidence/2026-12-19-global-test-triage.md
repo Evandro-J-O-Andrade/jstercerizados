@@ -69,7 +69,7 @@ The media-manifest source and its current approved image paths are the baseline 
 
 A final `npm run test:run -- --maxWorkers=3 --testTimeout=15000` was started after the media/nav/smoke test updates. Vitest emitted worker-termination timeouts and did not produce an aggregate result after more than 20 minutes while forks continued restarting; that invocation was stopped, so it is **incomplete** and cannot be counted as pass or fail. Focused evidence after the fixes: navbar contract + labels + public navigation 27/27; public smoke routes 19/19; Vagas media manifest/visual/assets 60/60; image resolver 25/25; visual gate 4/4; UTF-8 scanners 7/7; Node test runner 12/12 from the last complete global run.
 
-The latest complete global total remains the run before the final test rebaselines (1,791 passed, 35 failed, 4 skipped). Do not present that count as current or claim the full suite is green.
+That 1,791/35 run predates the final rebaselines and is superseded by the complete global run recorded below.
 
 ## Git, dependency, and chat preflight
 
@@ -83,3 +83,11 @@ The latest complete global total remains the run before the final test rebaselin
 ## UTF-8 scanner performance follow-up
 
 `p0-utf8-encoding-regression.test.ts` now reads each source file once and checks all four invariants over the same bytes; test coverage is unchanged, and the scan has a 60 s setup allowance for a large Windows source tree. Isolated evidence after the optimization: 4/4 passed (17.26 s in the current loaded environment). The full global suite remains unverified after the final changes because the previous final invocation did not return an aggregate result.
+
+## Final complete global run after rebaselines
+
+Command: `npm run test:run -- --maxWorkers=3 --testTimeout=15000`.
+
+- Vitest: 260 files, 255 passed, 5 skipped; 1,826 tests passed, 4 skipped, 0 failed.
+- Node test runner: 12/12 passed.
+- The P0 UTF-8 scanner optimization ran in the full suite without timing out. The 35 failures from the previous complete run were resolved by the focused manifest/test-contract corrections recorded above; no media binaries were changed.
