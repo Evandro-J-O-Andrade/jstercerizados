@@ -110,25 +110,62 @@ preservado e não foi usado `git add -A`.
   novo `./scripts/seo-rebuild-auth.mjs`; uma divergência real de contexto Auth
   (corrigida em `172d2586`); uma fixture sem `AuthProvider` (corrigida em
   `babdc721`); e uma asserção textual sensível à formatação (corrigida em
-  `3c13ebbc`). O Chat foi deixado para a etapa posterior à consolidação, como
-  solicitado.
+  `3c13ebbc`). O contrato Node `create-chat-room` passou depois com 50/50; isso
+  corrige o harness local, não o endpoint Edge legado, que permanece conflitante
+  com o schema remoto.
+- A rodada Chat/Connect passou em 20 arquivos e 213 testes. O Inbox foi revisto
+  após corrigir resultados tardios entre salas, deduplicação/falha de Realtime,
+  drafts e envios concorrentes; a revisão final aprovou o escopo local.
+- Após o hook do commit, uma repetição no pool padrão não iniciou workers e não
+  executou testes. A mesma bateria focada de Connect passou em pool `threads`,
+  um worker: 3 arquivos/9 testes. O hook `lint-staged` executou ESLint e
+  Prettier com sucesso; `npm.cmd run typecheck` também passou.
 - A execução global anterior registrada na reconciliação CMS informou 91
   falhas, 233 aprovações e 5 ignorados. Nesta continuação, uma nova execução
   global com reporter JSON não concluiu após cerca de nove minutos; foi
   interrompida sem relatório final. Portanto o total global **atual não está
-  medido** e o projeto não deve ser declarado verde.
+  medido** e o projeto não deve ser declarado verde. Os 91 são um resultado
+  histórico; a classificação confiável disponível identifica os 25 casos
+  repetidos do harness Node, o bug de contexto Auth e as duas fixtures/assertões
+  já corrigidas, mas não reconcilia cada uma das 91 falhas históricas por teste.
 - O teste de encoding UTF-8 passou isoladamente; timeouts em execução global
   permanecem classificados como instabilidade de worker até investigação
   própria.
 
+## Chat/Connect — `6678713b`
+
+- **Commit:** `6678713b` — `feat(connect): add gated internal inbox`.
+- **Arquivos:** `src/App.tsx` e 11 arquivos em `src/modules/connect/`.
+- **Escopo:** rota `/dashboard/inbox` protegida por `support_chat.queue.read`;
+  feature `VITE_JSE_CONNECT_ENABLED` desativada por padrão. O seletor de sala
+  descarta resultados antigos, limpa o estado anterior, mescla mensagens por
+  ID, trata falhas Realtime e protege drafts de respostas tardias. O repositório
+  deriva a identidade autenticada e escreve respostas do operador como
+  `sender_type='agent'`.
+- **Revisão/evidência:** re-review final aprovou a implementação local. Foram
+  validados 20 arquivos/213 testes antes do hook; depois do hook, 3 arquivos/9
+  testes passaram com um worker thread. Typecheck passou. `npm.cmd run build`
+  terminou com exit 0: 85 URLs, 85 HTMLs pré-renderizados, zero erros SEO; houve
+  um aviso de chunk JavaScript acima de 500 KB e avisos de imports estáticos e
+  dinâmicos duplicados.
+- **Gate de segurança:** a política remota ainda aceita `sender_type='user'` ou
+  `'agent'` para participante; isso não distingue operador e não pode ser
+  resolvido pelo frontend. As Edge Functions de Chat não estão implantadas.
+  Não houve escrita no Supabase, migration nem deploy. Manter a feature flag
+  desligada até revisão RLS autorizada e testes positivos/negativos no backend.
+- **Vagas:** este commit não inclui wiring no widget público global nem arquivos
+  do módulo protegido de Vagas. O wiring público que permanece modificado na
+  worktree não foi incluído.
+
 ## Estado operacional
 
-- No último `git status`, `main` estava à frente de `origin/main` e também um
-  commit atrás; não houve fetch/rebase/merge nem push.
+- No último `git status`, `main` está 73 commits à frente e 1 atrás de
+  `origin/main`; não houve fetch/rebase/merge nem push.
 - A migration CMS acima foi registrada, não aplicada pelo agente. A migration
   local `resolve_page_template` também permanece sem aplicação remota.
-- `server.js`/callback SEO, Chat/Inbox, MIDAS, imagens de Vagas, outras
-  migrations e os demais arquivos não rastreados ficaram fora destes commits.
-  Nada foi apagado ou restaurado.
-- Footer público e arquivos congelados de Vagas não foram alterados por estes
-  cinco commits.
+- `server.js`/callback SEO, widgets Chat públicos, MIDAS, imagens de Vagas,
+  outras migrations e demais arquivos não rastreados continuam fora dos commits.
+  O build regenerou `public/seo-inventory.csv` apenas com novo `generated_at`;
+  essa alteração não foi staged. Nada foi apagado ou restaurado.
+- Footer público e arquivos congelados de Vagas não foram alterados nos commits
+  desta continuação.
