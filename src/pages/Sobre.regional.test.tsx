@@ -138,6 +138,44 @@ describe('Sobre regional directory', () => {
     });
   });
 
+  it('links the institutional About intro to canonical service and vacancy pages', () => {
+    mockUsePublicServiceAreas.mockReturnValue({
+      municipalities: [],
+      areas: [],
+      isLoading: false,
+      catalogStatus: 'ready',
+      coverageStatus: 'ready',
+      catalogError: null,
+      coverageError: null,
+      isEmpty: true,
+      refetch: vi.fn(),
+    });
+
+    const { container } = render(
+      <MemoryRouter>
+        <Sobre />
+      </MemoryRouter>,
+    );
+    const introduction = container.querySelector('.jse-public-hero-band p');
+    expect(introduction).not.toBeNull();
+
+    const expectedLinks = [
+      ['terceirização de serviços', '/servicos/terceirizacao/'],
+      ['mão de obra temporária', '/servicos/mao-de-obra-temporaria/'],
+      ['mão de obra efetiva', '/servicos/mao-de-obra-efetiva/'],
+      ['facilities', '/servicos/facilities/'],
+      ['assessoria em RH', '/servicos/assessoria-rh/'],
+      ['recrutamento e seleção', '/servicos/recrutamento-selecao/'],
+      ['oportunidades de emprego', '/vagas/'],
+    ];
+
+    expectedLinks.forEach(([label, href]) => {
+      expect(
+        within(introduction as HTMLElement).getByRole('link', { name: label }),
+      ).toHaveAttribute('href', href);
+    });
+  });
+
   it('keeps regional service cards visible after selecting a city with no coverage and returning', async () => {
     mockUsePublicServiceAreas.mockReturnValue({
       municipalities: [

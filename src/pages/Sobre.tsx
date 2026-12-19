@@ -34,6 +34,8 @@ import { useRef, useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 const MotionLink = motion.create(Link);
+const aboutContextualLinkClass =
+  'text-primary font-medium underline decoration-primary/40 underline-offset-4 hover:decoration-primary';
 
 const normalizeRegionalLabel = (value: string | null | undefined) =>
   (value ?? '')
@@ -760,9 +762,57 @@ export default function Sobre() {
                 variants={revealUp}
                 className="text-muted-foreground mx-auto mt-4 max-w-3xl text-lg"
               >
-                Somos uma empresa de assessoria em RH, recrutamento, mão de
-                obra, terceirização e facilities que transforma talentos em
-                oportunidades.
+                A J&amp;S Empregos LTDA atua na otimização da gestão de pessoas,
+                oferecendo soluções em{' '}
+                <Link
+                  to={normalizeHtmlPath('/servicos/terceirizacao')}
+                  className={aboutContextualLinkClass}
+                >
+                  terceirização de serviços
+                </Link>
+                ,{' '}
+                <Link
+                  to={normalizeHtmlPath('/servicos/mao-de-obra-temporaria')}
+                  className={aboutContextualLinkClass}
+                >
+                  mão de obra temporária
+                </Link>
+                ,{' '}
+                <Link
+                  to={normalizeHtmlPath('/servicos/mao-de-obra-efetiva')}
+                  className={aboutContextualLinkClass}
+                >
+                  mão de obra efetiva
+                </Link>{' '}
+                e{' '}
+                <Link
+                  to={normalizeHtmlPath('/servicos/facilities')}
+                  className={aboutContextualLinkClass}
+                >
+                  facilities
+                </Link>
+                . Por meio da nossa{' '}
+                <Link
+                  to={normalizeHtmlPath('/servicos/assessoria-rh')}
+                  className={aboutContextualLinkClass}
+                >
+                  assessoria em RH
+                </Link>{' '}
+                e dos processos de{' '}
+                <Link
+                  to={normalizeHtmlPath('/servicos/recrutamento-selecao')}
+                  className={aboutContextualLinkClass}
+                >
+                  recrutamento e seleção
+                </Link>
+                , conectamos empresas a profissionais e divulgamos{' '}
+                <Link
+                  to={normalizeHtmlPath('/vagas')}
+                  className={aboutContextualLinkClass}
+                >
+                  oportunidades de emprego
+                </Link>
+                .
               </motion.p>
               <div className="mx-auto mt-6 max-w-3xl">
                 <PageTemplateBanner
@@ -1477,7 +1527,7 @@ export default function Sobre() {
           <Container>
             <SectionReveal
               staggerDelay={0.06}
-              className="mx-auto w-full max-w-7xl"
+              className="mx-auto w-full max-w-screen-2xl"
             >
               <motion.div
                 variants={revealUp}
