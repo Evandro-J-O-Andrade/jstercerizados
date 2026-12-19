@@ -1,5 +1,24 @@
 # AGENTS.md
 
+## AUTORIZAÇÃO TEMPORÁRIA DO PROPRIETÁRIO — REGIONAL ENTERPRISE PREMIUM
+
+**Concedida:** 2026-12-19
+**Escopo:** fase de acabamento Enterprise Premium das páginas regionais e consolidação das alterações pendentes até a homologação final.
+
+O proprietário suspende temporariamente, somente dentro deste escopo, os bloqueios de refatoração dos módulos homologados — incluindo Footer, Vagas, Sobre, Serviços, CMS, SEO, layouts, CTAs, rotas, imagens e componentes compartilhados. Isso autoriza refatorar arquivos diretamente responsáveis por `/vagas` e `/vagas/:slug` quando necessários ao pedido, sem pedir nova autorização por ajuste contemplado nesta fase.
+
+Diretrizes da autorização:
+
+- Trabalhar diretamente na `main`; não criar branches nem worktrees.
+- Preservar dados reais, contratos, slugs, funcionalidades homologadas, isolamento multi-tenant, RBAC e políticas de segurança. Não reescrever o nome `J&S Empregos LTDA`.
+- Não editar, aplicar ou remover migrations no banco remoto; qualquer escrita/migration remota continua exigindo autorização específica.
+- Não fazer deploy. Pushes locais graduais estão autorizados somente após auditoria de segredos do histórico completo enviado, fetch/reconciliação de `origin/main`, validação dos commits e regressões. Se qualquer gate não for comprovado, não fazer push.
+- Reutilizar componentes, mídia e tokens existentes. Não criar mock, seed, tabela, motor SEO ou rota paralela.
+- Homologar desktop/mobile e dark/light quando possível; preservar imagens e âncoras de candidatura e registrar como `PENDENTE` qualquer fingerprint que não possa ser comprovado.
+- Serializar operações Git: somente um agente executa `git add`/`git commit` por vez. Para consultas de status, preferir `git --no-optional-locks status --short`; nunca apagar `index.lock` ou interromper processos indiscriminadamente.
+
+Ao concluir e homologar esta fase, registrar a nova baseline e reestabelecer o congelamento abaixo. Até lá, as regras originais abaixo permanecem como baseline e são temporariamente sobrescritas apenas pelo escopo e condições desta autorização.
+
 ## REGRA CRÍTICA — NUNCA ALTERAR
 
 - NUNCA mudar o nome da empresa de "J&S Empregos LTDA" para "J&S Terceirizados" ou qualquer outra variação. Mesmo que apareça em um novo prompt ou passagem, mantenha sempre "J&S Empregos LTDA".
@@ -223,6 +242,7 @@ Arquivos e ativos protegidos: `src/pages/Vagas.tsx`, `src/pages/VagaDetalhe.tsx`
 Ao trabalhar em Home, Serviços ou outro módulo, não editar componentes, CSS, banners, galerias, dados ou slugs de Vagas. Não executar `git restore`, `git reset` ou `git checkout` nesses caminhos.
 
 Permissão padrão: ler, analisar e diagnosticar. Qualquer mudança nesse módulo exige autorização explícita e separada do proprietário, identificando previamente os arquivos envolvidos.
+
 ## PERMANENT SECURITY BY DESIGN AND ZERO TRUST
 
 Security is mandatory during design, implementation, integration, commit, build, and deployment.
