@@ -109,6 +109,9 @@ const EntrarEmpresa = lazy(() =>
 );
 const CadastroCandidato = lazy(() => import('@/pages/CadastroCandidato'));
 const CadastroEmpresa = lazy(() => import('@/pages/CadastroEmpresa'));
+const ConnectInboxPage = lazy(
+  () => import('@/modules/connect/pages/ConnectInboxPage'),
+);
 const RecuperarSenha = lazy(() => import('@/pages/RecuperarSenha'));
 const RedefinirSenha = lazy(() => import('@/pages/RedefinirSenha'));
 import { CandidatoLegacyRedirect } from '@/modules/candidato/CandidatoLegacyRedirect';
@@ -246,6 +249,14 @@ function RoutesAndLayout({
           >
             <Route path="" element={<DashboardHome />} />
             <Route path="modulos" element={<ModuleHubPage />} />
+            <Route
+              path="inbox"
+              element={
+                <PermissionGuard permission="support_chat.queue.read">
+                  <ConnectInboxPage />
+                </PermissionGuard>
+              }
+            />
             <Route
               path="analitico"
               element={
