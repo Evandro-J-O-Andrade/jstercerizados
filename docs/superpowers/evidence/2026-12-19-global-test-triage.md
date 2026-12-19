@@ -31,3 +31,9 @@ Evidência focal posterior: `src/utils/__tests__/visual-integrity-gate.test.ts` 
 - Inbox fica desativado por padrão; `isJseConnectEnabled()` só liga com `VITE_JSE_CONNECT_ENABLED=true` e não há override dessa flag nos `.env*` locais verificados.
 - O fluxo legado `/api/create-chat-room` e `supabase/functions/create-chat-room` ainda gravam/selecionam colunas do contrato antigo (`visitor_id`, `subject`, `area`, `assigned_to`); não habilitar nem implantar esse fluxo. A proposta RLS canônica e as Edge Functions de visitante/token seguem sem homologação remota.
 - O próximo run global precisa ocorrer após reconciliar a navbar e os contratos de mídia, sem desabilitar testes para forçar resultado verde.
+
+## Focused navigation follow-up
+
+- The mobile bottom navigation now contains the four approved destination links plus a button that toggles the shared header drawer.
+- src/**tests**/layout/public-navigation-render.test.tsx passes 14/14 after the fix.
+- This focused result supersedes the original two public-navigation failures; a new full-suite run is still pending.

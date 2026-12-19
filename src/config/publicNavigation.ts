@@ -174,8 +174,8 @@ export const PUBLIC_PRIMARY_NAV: PublicNavItem[] = [
 ];
 
 /**
- * Menu inferior mobile. Cinco itens: quatro destinos comerciais e o atalho que
- * abre o mesmo drawer do header (não existe um segundo menu).
+ * Destinos comerciais do menu inferior mobile. O atalho Menu, renderizado por
+ * PublicBottomNavigation, abre o mesmo drawer do header (sem menu duplicado).
  */
 export const PUBLIC_BOTTOM_NAV: PublicNavItem[] = [
   { label: 'Início', href: '/', icon: Home },

@@ -8,14 +8,14 @@
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { UserRound } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { cn } from '@/utils';
-import { useAuth } from '@/contexts/AuthContext';
+import { useMobileNav } from '@/contexts/MobileNavContext';
 import { PUBLIC_BOTTOM_NAV, isActivePath } from '@/config/publicNavigation';
 
 export function PublicBottomNavigation() {
   const { pathname } = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isOpen, toggle } = useMobileNav();
 
   return (
     <nav
@@ -56,18 +56,17 @@ export function PublicBottomNavigation() {
           );
         })}
 
-        <Link
-          to={isAuthenticated ? '/dashboard/candidato' : '/login'}
-          aria-label="Minha Área"
-          className={cn(
-            'text-muted-foreground hover:bg-muted/50 hover:text-foreground relative flex min-w-[56px] flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-all duration-200',
-          )}
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={isOpen}
+          aria-controls="mobile-navigation-drawer"
+          aria-label={isOpen ? 'Fechar menu completo' : 'Abrir menu completo'}
+          className="text-muted-foreground hover:bg-muted/50 hover:text-foreground relative flex min-w-[56px] flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-all duration-200"
         >
-          <UserRound className="h-6 w-6" />
-          <span className="text-[10px] font-medium tracking-tight">
-            Minha Área
-          </span>
-        </Link>
+          <Menu className="h-6 w-6" aria-hidden="true" />
+          <span className="text-[10px] font-medium tracking-tight">Menu</span>
+        </button>
       </div>
     </nav>
   );

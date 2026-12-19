@@ -209,6 +209,7 @@ export function Navbar() {
           />
           <motion.div
             key="mobile-drawer"
+            id="mobile-navigation-drawer"
             ref={(el) => {
               drawerRef.current = el;
               drawerFocusRef.current = el;
