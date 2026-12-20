@@ -96,7 +96,7 @@ export function ServiceForm({
     handleSubmit,
     reset,
     formState: { errors, isDirty },
-  } = useForm<ServiceFormData>({
+  } = useForm<z.input<typeof serviceSchema>, unknown, ServiceFormData>({
     resolver: zodResolver(serviceSchema),
     defaultValues: {
       name: '',

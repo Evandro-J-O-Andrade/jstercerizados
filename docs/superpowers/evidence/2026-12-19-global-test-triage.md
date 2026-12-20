@@ -91,3 +91,13 @@ Command: `npm run test:run -- --maxWorkers=3 --testTimeout=15000`.
 - Vitest: 260 files, 255 passed, 5 skipped; 1,826 tests passed, 4 skipped, 0 failed.
 - Node test runner: 12/12 passed.
 - The P0 UTF-8 scanner optimization ran in the full suite without timing out. The 35 failures from the previous complete run were resolved by the focused manifest/test-contract corrections recorded above; no media binaries were changed.
+
+## Security and dependency follow-up — 2026-12-20
+
+- Installed official Gitleaks 8.30.1 through WinGet with the release hash verified by WinGet. The outbound-history scan of `origin/main..HEAD` exited successfully with **0 findings**; a fully redacted report is kept locally under `.backup/` and is not staged.
+- The current worktree scan reported 250 pattern matches across 57 files. They are confined to ignored local configuration/previous Kilo worktrees and unchanged baseline files, plus four untracked files; none overlap the 34 tracked files modified at the time of the scan. The 14 matched tracked files each have zero commits in the local-only range. Findings and values were not copied into this document.
+- Ignored local `.env*` files contain non-empty Supabase/OpenRouter credential-shaped values. They were not staged or included in outgoing history. Their validity/rotation status cannot be proven from the repository; no remote credential rotation was attempted.
+- Targeted production dependency changes: `csv-parse` 7.0.3, `react-router-dom`/`react-router` 7.18.8, Zod 4.6.7, and `@hookform/resolvers` 5.9.2 (paired with the existing React Hook Form 7.84.0). `npm audit --omit=dev` now reports 0 vulnerabilities.
+- The resolver v5/Zod 4 input/output type contract was made explicit in eight forms. Final `tsc --noEmit` and focused ESLint passed; focused Vitest passed 65 tests across seven files (one initial worker-start timeout was isolated, then that file passed 19/19). `npm run build:app` passed with existing large-chunk/dynamic-import warnings and Zod `@__PURE__` annotation notices.
+- The existing uncommitted `kilocode@1.2.0` dependency addition was deliberately excluded from the dependency fix staging because it is unrelated and has no source import identified so far; its provenance/use remains a separate audit item.
+- Current `main` is 96 local commits ahead and 1 behind `origin/main`. `git merge-tree --write-tree` still identifies 19 SEO/anti-FOUC/Home conflicts. No merge or push has been performed. A local tracked-diff patch and status inventory were saved under `.backup/`; no untracked files were moved or deleted.

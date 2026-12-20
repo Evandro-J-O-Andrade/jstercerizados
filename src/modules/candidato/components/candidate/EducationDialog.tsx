@@ -61,7 +61,7 @@ export function EducationDialog({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<EducationFormData>({
+  } = useForm<z.input<typeof educationSchema>, unknown, EducationFormData>({
     resolver: zodResolver(educationSchema),
     defaultValues: {
       institution: initialData?.institution ?? '',

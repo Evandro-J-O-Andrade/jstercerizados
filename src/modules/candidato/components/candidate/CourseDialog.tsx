@@ -59,7 +59,7 @@ export function CourseDialog({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<CourseFormData>({
+  } = useForm<z.input<typeof courseSchema>, unknown, CourseFormData>({
     resolver: zodResolver(courseSchema),
     defaultValues: {
       name: initialData?.name ?? '',

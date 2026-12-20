@@ -61,7 +61,7 @@ export default function CandidatePerfil() {
     handleSubmit,
     reset,
     formState: { errors, isDirty },
-  } = useForm<ProfileFormData>({
+  } = useForm<z.input<typeof profileSchema>, unknown, ProfileFormData>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       full_name: person?.full_name ?? '',

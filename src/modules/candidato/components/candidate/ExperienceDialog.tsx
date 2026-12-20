@@ -59,7 +59,7 @@ export function ExperienceDialog({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ExperienceFormData>({
+  } = useForm<z.input<typeof experienceSchema>, unknown, ExperienceFormData>({
     resolver: zodResolver(experienceSchema),
     defaultValues: {
       company: initialData?.company ?? '',

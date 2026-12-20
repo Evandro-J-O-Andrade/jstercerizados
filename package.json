@@ -32,7 +32,7 @@
     "media:report": "tsx scripts/media-sync/cli.ts report"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.10.0",
+    "@hookform/resolvers": "^5.9.2",
     "@marsidev/react-turnstile": "^1.6.1",
     "@openrouter/sdk": "^1.2.22",
     "@radix-ui/react-alert-dialog": "^1.1.14",
@@ -48,7 +48,7 @@
     "clsx": "^2.1.1",
     "commander": "^15.1.0",
     "countup.js": "^2.10.1",
-    "csv-parse": "^6.1.0",
+    "csv-parse": "^7.0.3",
     "csv-stringify": "^6.5.0",
     "file-type": "^21.0.0",
     "framer-motion": "^12.23.12",
@@ -61,10 +61,10 @@
     "react-helmet-async": "^3.0.0",
     "react-hook-form": "^7.60.0",
     "react-intersection-observer": "^11.0.0",
-    "react-router-dom": "^7.7.1",
+    "react-router-dom": "^7.18.8",
     "split-type": "^0.3.4",
     "tailwind-merge": "^3.7.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",

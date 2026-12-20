@@ -94,7 +94,7 @@ export default function DivulgarVagaForm() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<JobFormData>({
+  } = useForm<z.input<typeof jobSchema>, unknown, JobFormData>({
     resolver: zodResolver(jobSchema),
   });
 

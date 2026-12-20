@@ -52,7 +52,7 @@ export function SkillDialog({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<SkillFormData>({
+  } = useForm<z.input<typeof skillSchema>, unknown, SkillFormData>({
     resolver: zodResolver(skillSchema),
     defaultValues: {
       name: initialData?.name ?? '',

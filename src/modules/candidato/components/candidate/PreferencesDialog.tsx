@@ -96,7 +96,7 @@ export function PreferencesDialog({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<PreferencesFormData>({
+  } = useForm<z.input<typeof preferencesSchema>, unknown, PreferencesFormData>({
     resolver: zodResolver(preferencesSchema),
     defaultValues: {
       desired_roles: initialData?.desired_roles?.join(', ') ?? '',
