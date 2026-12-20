@@ -108,5 +108,5 @@ O plano altera somente a composição de Sobre/landing regional e reutiliza card
 - [x] Aplicados tokens semânticos, ícones dourados, cards responsivos em 1/2/3 colunas, foco acessível e hover compatível com redução de movimento.
 - [x] Preservadas âncoras dos formulários, rótulo comercial existente e contexto do município; listas de benefícios vazias não geram seção vazia.
 - [x] Vitest focado: 2 arquivos / 5 testes aprovados. TypeScript `tsc --noEmit` e ESLint focado aprovados.
-- [ ] Comparação visual no navegador em viewport estreito e nos dois temas: **PENDENTE**; classes responsivas e tokens semânticos foram verificados no código, mas não houve captura comparativa nesta execução.
+- [x] Comparação visual com Chromium/Playwright local: página canônica e Poá em desktop/mobile, claro/escuro; 3 colunas a 1440 px, 1 coluna a 390 px, CTAs apontando às âncoras corretas, largura do documento sem overflow e nenhum erro JS. A abertura cinematográfica foi encerrada por `prefers-reduced-motion` para inspecionar a seção.
 - [x] Sem alteração de banco, schema de SEO, rota, mídia ou dados publicados.
