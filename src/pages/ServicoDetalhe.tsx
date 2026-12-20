@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  CheckCircle2,
   Clock,
   Phone,
   Mail,
@@ -19,6 +18,7 @@ import { Section } from '@/components/sections/Section';
 import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { ServiceRequestForm } from '@/components/forms/ServiceRequestForm';
+import { ServiceBenefitsGrid } from '@/components/sections/ServiceBenefitsGrid';
 import { ServiceHeroShell } from '@/components/sections/ServiceHeroShell';
 import { ErrorState } from '@/components/fallback/ErrorState';
 import { NotFoundState } from '@/components/fallback/NotFoundState';
@@ -323,24 +323,11 @@ export default function ServicoDetalhe() {
                 Sobre o Serviço
               </div>
               <h2 className="text-foreground mb-6 text-3xl font-bold sm:text-4xl">
-                {service.title} com Excelência
+                Conheça {service.title}
               </h2>
               <p className="text-muted-foreground leading-relaxed">
-                Nossa equipe de profissionais são altamente treinada e
-                certificada para entregar resultados excepcionais em{' '}
-                {service.title.toLowerCase()}. Utilizamos tecnologia de ponta e
-                processos rigorosos de gestão de qualidade para garantir a
-                segurança e a satisfação dos nossos clientes.
+                {service.description}
               </p>
-
-              <div className="mt-8 space-y-4">
-                {service.benefits.map((benefit) => (
-                  <div key={benefit} className="flex items-start gap-3">
-                    <CheckCircle2 className="text-primary mt-1 h-5 w-5 flex-shrink-0" />
-                    <span className="text-muted-foreground">{benefit}</span>
-                  </div>
-                ))}
-              </div>
 
               <div className="mt-8 flex flex-wrap gap-4">
                 <motion.a
@@ -468,81 +455,22 @@ export default function ServicoDetalhe() {
         </Container>
       </Section>
 
-      {/* Benefits */}
-      <Section>
-        <Container>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={staggerReveal(0.15)}
-            className="mb-12 text-center"
-          >
-            <motion.h2
-              variants={revealUp}
-              className="text-foreground text-3xl font-bold sm:text-4xl"
-            >
-              Por que escolher {service.title}?
-            </motion.h2>
-            <motion.p
-              variants={revealUp}
-              className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg"
-            >
-              Nossos diferenciais garantem a melhor experiência para o seu
-              negócio.
-            </motion.p>
-          </motion.div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerReveal(0.1)}
-            className="grid grid-cols-1 gap-6 md:grid-cols-3"
-          >
-            {[
-              {
-                title: 'Profissionais Certificados',
-                description:
-                  'Equipe selecionada, treinada e certificada para cada segmento.',
-                icon: Shield,
-              },
-              {
-                title: 'Tecnologia Integrada',
-                description:
-                  'Monitoramento e gestão em tempo real para total controle.',
-                icon: Zap,
-              },
-              {
-                title: 'Suporte 24/7',
-                description:
-                  'Atendimento contínuo para garantir a operação sem interrupções.',
-                icon: Clock,
-              },
-            ].map((item) => (
-              <motion.div
-                key={item.title}
-                variants={staggerItem('up')}
-                whileHover={{ y: -6, scale: 1.02 }}
-                className="card-base card-hover group relative rounded-3xl p-8 pt-14 text-center transition-all duration-300"
-              >
-                <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground absolute -top-8 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full transition-all duration-300">
-                  <item.icon className="h-8 w-8 transition-transform group-hover:scale-110" />
-                </div>
-                <div className="mt-8">
-                  <h3 className="text-foreground group-hover:text-primary mb-3 text-xl font-semibold transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </Container>
-      </Section>
-
+      {service.benefits?.some((benefit) => benefit.trim().length > 0) && (
+        <Section>
+          <Container>
+            <ServiceBenefitsGrid
+              heading={'Por que escolher ' + service.title + '?'}
+              description={service.shortDescription || service.description}
+              benefits={service.benefits}
+              ctaHref="#solicitar-orcamento"
+              ctaLabel={
+                service.cta?.buttonText?.trim() || 'Solicitar orçamento'
+              }
+              ctaAriaLabel={'Solicitar orçamento para ' + service.title}
+            />
+          </Container>
+        </Section>
+      )}
       {/* Gallery */}
       <Section className="bg-surface-alt">
         <Container>
@@ -703,7 +631,7 @@ export default function ServicoDetalhe() {
                 {ctaDescription}
               </p>
 
-              <div className="mt-8">
+              <div className="mt-8" id="solicitar-orcamento">
                 <ServiceRequestForm serviceSlug={service.slug} />
               </div>
             </motion.div>

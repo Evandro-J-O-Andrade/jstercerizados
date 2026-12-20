@@ -98,3 +98,15 @@ O plano altera somente a composição de Sobre/landing regional e reutiliza card
 - O browser confirmou a landing de Poá, os links de serviços, a vaga, o formulário pré-preenchido e a alternância de tema. A checagem mediu largura sem overflow em 390 px, mas a ferramenta não manteve o viewport responsivo durante a captura visual; mobile visual permanece parcialmente pendente.
 - CMS → rebuild SEO automático em produção: **PENDENTE**. O código local não comprova um worker remoto que execute o orquestrador após publicar/despublicar; nenhum evento foi publicado para teste.
 - Sem escrita remota, push ou deploy nesta execução.
+
+### Tarefa 7: seção compartilhada de benefícios premium (2026-12-20)
+
+**Arquivos:** `src/components/sections/ServiceBenefitsGrid.tsx` e teste focado; páginas canônica e regional de serviços; teste da página regional.
+
+- [x] Verificada a cadeia existente de dados de serviços/coberturas e a composição visual; não existia primitivo compartilhado específico para benefícios.
+- [x] Renderizados somente os textos publicados em `service.benefits` e a descrição aprovada do serviço/área. Não foram adicionadas descrições por benefício, pois o schema atual só expõe `string[]`.
+- [x] Aplicados tokens semânticos, ícones dourados, cards responsivos em 1/2/3 colunas, foco acessível e hover compatível com redução de movimento.
+- [x] Preservadas âncoras dos formulários, rótulo comercial existente e contexto do município; listas de benefícios vazias não geram seção vazia.
+- [x] Vitest focado: 2 arquivos / 5 testes aprovados. TypeScript `tsc --noEmit` e ESLint focado aprovados.
+- [ ] Comparação visual no navegador em viewport estreito e nos dois temas: **PENDENTE**; classes responsivas e tokens semânticos foram verificados no código, mas não houve captura comparativa nesta execução.
+- [x] Sem alteração de banco, schema de SEO, rota, mídia ou dados publicados.

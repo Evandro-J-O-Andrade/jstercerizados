@@ -32,3 +32,11 @@ DESIGN_SYSTEM.md é o guia existente, mas seus valores diferem do CSS runtime. s
 ## Governança
 
 Sem alteração de schema, RLS, dados, seeds ou deploy. Pushes somente depois de auditoria completa de segredos e reconciliação de origin/main. Ao terminar a homologação, reestabelecer os congelamentos temporários em AGENTS.md.
+
+## Decisão complementar — benefícios dos serviços, 2026-12-20
+
+O proprietário pediu uma seção Enterprise Premium de benefícios nas páginas canônicas e regionais. A inspeção não encontrou um componente compartilhado específico para benefícios: `ServiceCard` e `ServicesLandingCard` pertencem ao diretório de serviços e continuam com seus próprios papéis. As páginas tinham renderizações separadas; a página canônica também apresentava alegações fixas sem vínculo com o registro público do serviço.
+
+As fontes autorizadas são `service.benefits: string[]`, `service.shortDescription`/`service.description` e, na página regional, `area.description`, recebidos pelos repositórios existentes de serviços e coberturas. O tipo e o mapper atuais não expõem descrição por benefício. Portanto, o componente compartilhado usa cada benefício publicado como título do card e a descrição publicada do serviço/área como contexto único da seção. Não infere benefícios, garantias, alegações legais, números ou promessas comerciais.
+
+Decisão implementada: um `ServiceBenefitsGrid` compartilhado pelas duas páginas, com ícone semântico dourado, grid responsivo de 1/2/3 colunas, foco visível e hover compatível com redução de movimento. Rótulo e destino do CTA reutilizam os dados existentes; na landing regional, preservam município e âncora do formulário. Listas vazias não exibem seção vazia. Sem alteração de schema, conteúdo de origem, rota, SEO ou tokens globais.

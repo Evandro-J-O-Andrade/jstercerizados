@@ -1,17 +1,12 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import {
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  MapPin,
-  Phone,
-} from 'lucide-react';
+import { ArrowRight, Building2, MapPin, Phone } from 'lucide-react';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { Section } from '@/components/sections/Section';
 import { ServiceCard } from '@/components/sections/ServiceCard';
+import { ServiceBenefitsGrid } from '@/components/sections/ServiceBenefitsGrid';
 import { ServiceHeroShell } from '@/components/sections/ServiceHeroShell';
 import { VacancyCard } from '@/components/vagas/VacancyCard';
 import { ErrorState } from '@/components/fallback/ErrorState';
@@ -415,34 +410,26 @@ export default function ServicoRegional() {
       </ServiceHeroShell>
       <Section className="bg-surface-alt">
         <Container>
-          <div className="mx-auto mb-9 max-w-3xl text-center">
-            <p className="text-primary text-xs font-semibold tracking-[0.16em] uppercase">
-              Como podemos ajudar
-            </p>
-            <h2 className="text-foreground mt-2 text-3xl font-bold sm:text-4xl">
-              {service.title} para empresas em {municipalityName}
-            </h2>
-            <p className="text-muted-foreground mt-3 leading-relaxed">
-              {area.description}
-            </p>
-          </div>
-          {(service.benefits || []).length > 0 && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {(service.benefits || []).map((benefit: string) => (
-                <article
-                  key={benefit}
-                  className="border-border bg-card flex items-start gap-3 rounded-2xl border p-5 sm:p-6"
-                >
-                  <CheckCircle2
-                    className="text-primary mt-0.5 h-5 w-5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="text-foreground text-sm leading-relaxed">
-                    {benefit}
-                  </span>
-                </article>
-              ))}
-            </div>
+          {service.benefits?.some((benefit) => benefit.trim().length > 0) && (
+            <ServiceBenefitsGrid
+              heading={service.title + ' para empresas em ' + municipalityName}
+              description={
+                area.description ||
+                service.shortDescription ||
+                service.description
+              }
+              benefits={service.benefits}
+              ctaHref="#solicitar-atendimento"
+              ctaLabel={
+                service.cta?.buttonText?.trim() || 'Solicitar orçamento'
+              }
+              ctaAriaLabel={
+                'Solicitar orçamento para ' +
+                service.title +
+                ' em ' +
+                municipalityName
+              }
+            />
           )}
         </Container>
       </Section>

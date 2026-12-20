@@ -191,6 +191,19 @@ describe('regional service landing', () => {
     expect(
       screen.getByText('Acompanhamento de processos de RH'),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Assessoria em RH para empresas em Poá',
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('list', { name: 'Benefícios do serviço' }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('link', {
+        name: 'Solicitar orçamento para Assessoria em RH em Poá',
+      }),
+    ).toHaveAttribute('href', '#solicitar-atendimento');
     expect(screen.getAllByText('Facilities').length).toBeGreaterThan(0);
     expect(
       screen.getByRole('link', { name: /Conhecer o serviço completo/i }),
@@ -226,7 +239,7 @@ describe('regional service landing', () => {
     ).toBe(true);
     const quoteHref =
       screen
-        .getByRole('link', { name: /Solicitar orçamento/i })
+        .getByRole('link', { name: /^Solicitar orçamento$/i })
         .getAttribute('href') || '';
     const quoteMessage = new URL(quoteHref).searchParams.get('text') || '';
     expect(quoteMessage).toContain('Assessoria em RH');
