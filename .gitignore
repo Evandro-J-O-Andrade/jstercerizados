@@ -171,3 +171,20 @@ _internal/
 # Build checks locais e backup de dependencias.
 .s4-build-check/
 node_modules.broken-backup/
+
+# Preserved locally for recovery/reference; never part of the application source.
+/.backup/
+/.backups/
+/extracted_zips/
+/_work/
+/dashbaord-para-fazer-01/
+/dashbaord-para-fazer-2/
+/.kilo2/
+
+# Local diagnostics, screenshots, and patch snapshots (keep files, exclude from Git).
+/eslint-report-main.json
+/screenshot-*.png
+/screenshot-test.mjs
+/diag.cjs
+/tmp_report.py
+/*.patch
