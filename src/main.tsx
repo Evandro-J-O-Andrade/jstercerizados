@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
@@ -21,16 +21,26 @@ registerPublicWebMcpTools();
  * CSS crítico enquanto `html.js-init` existir. Este arquivo:
  *  1. NÃO apaga o conteúdo de #root antes da montagem (o fallback pré-renderizado
  *     precisa continuar no DOM para a recuperação em caso de falha);
- *  2. só marca `window.__reactMounted = true` DEPOIS de `render()`, porque o
- *     bootstrap do prerender usa esse sinal para liberar o fallback com segurança;
+ *  2. só marca `window.__reactMounted = true` depois do commit React, via
+ *     `useLayoutEffect`, para liberar o fallback pré-renderizado com segurança;
  *  3. em falha de montagem, restaura o fallback (`__seoRestoreFallback`) para que
  *     o visitante nunca fique com tela preta permanente.
  */
 const container = document.getElementById('root')!;
 
+export function ReactCommitSignal() {
+  useLayoutEffect(() => {
+    window.__reactMounted = true;
+    window.__seoReleaseFallback?.();
+  }, []);
+
+  return null;
+}
+
 try {
   createRoot(container).render(
     <StrictMode>
+      <ReactCommitSignal />
       <HelmetProvider>
         <BrowserRouter>
           <ThemeProvider>
@@ -50,11 +60,6 @@ try {
       </HelmetProvider>
     </StrictMode>,
   );
-
-  // Sinal de montagem: o bootstrap anti-FOUC aguarda este flag (com timeout de
-  // resiliência) antes de remover `html.js-init` e revelar o conteúdo SEO/no-JS.
-  window.__reactMounted = true;
-  window.__seoReleaseFallback?.();
 } catch (error) {
   // Falha antes/depois da montagem: devolve o conteúdo pré-renderizado ao
   // visitante em vez de manter a tela de carregamento.

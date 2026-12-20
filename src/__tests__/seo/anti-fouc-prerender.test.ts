@@ -34,7 +34,9 @@ describe('P0 anti-FOUC — prerender', () => {
     if (!existsSync(DIST_INDEX)) {
       // Sem build local não há artefato para inspecionar; o gate do CI cobre
       // este caso executando o build antes dos testes.
-      console.warn('[anti-fouc] dist/index.html ausente: rode `npm run build`.');
+      console.warn(
+        '[anti-fouc] dist/index.html ausente: rode `npm run build`.',
+      );
       return;
     }
     const html = readFileSync(DIST_INDEX, 'utf8');
@@ -45,14 +47,24 @@ describe('P0 anti-FOUC — prerender', () => {
     expect(html).toMatch(/id="seo-prerendered"/);
   });
 
-  it('main.tsx só marca o React montado depois de render() e restaura em falha', () => {
+  it('main.tsx sinaliza após o commit e restaura o fallback em falha', () => {
     const main = readFileSync(resolve(ROOT, 'src/main.tsx'), 'utf8');
     const renderIndex = main.indexOf('createRoot(container).render(');
+    const layoutEffectIndex = main.indexOf('useLayoutEffect(() =>');
     const mountedIndex = main.indexOf('window.__reactMounted = true;');
+    const releaseIndex = main.indexOf('__seoReleaseFallback?.();');
+    const catchIndex = main.indexOf('} catch (error) {');
+    const restoreIndex = main.indexOf('__seoRestoreFallback?.();');
+    const commitSignalIndex = main.indexOf('function ReactCommitSignal()');
+    const commitSignalUsageIndex = main.indexOf('<ReactCommitSignal />');
     expect(renderIndex).toBeGreaterThan(-1);
-    expect(mountedIndex).toBeGreaterThan(renderIndex);
-    expect(main).toMatch(/__seoReleaseFallback\?\.\(\)/);
-    expect(main).toMatch(/__seoRestoreFallback\?\.\(\)/);
+    expect(layoutEffectIndex).toBeGreaterThan(-1);
+    expect(mountedIndex).toBeGreaterThan(layoutEffectIndex);
+    expect(releaseIndex).toBeGreaterThan(mountedIndex);
+    expect(commitSignalIndex).toBeGreaterThan(-1);
+    expect(commitSignalUsageIndex).toBeGreaterThan(renderIndex);
+    expect(catchIndex).toBeGreaterThan(-1);
+    expect(restoreIndex).toBeGreaterThan(catchIndex);
     // Não limpar #root antes do React montar.
     expect(main).not.toMatch(/innerHTML\s*=\s*['"]{2}/);
   });
