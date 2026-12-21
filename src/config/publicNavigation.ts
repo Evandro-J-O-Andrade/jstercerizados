@@ -36,12 +36,15 @@ import {
   Users,
   Wrench,
 } from 'lucide-react';
+import { CONTACTS } from './contacts';
+
+const PUBLIC_WHATSAPP_URL = `https://wa.me/${CONTACTS.whatsapp}`;
 
 /** Item de navegação com filhos opcionais (submenu desktop / accordion mobile). */
 export interface PublicNavItem {
   /** Rótulo visível. */
   label: string;
-  /** Destino interno absoluto, sempre começando com `/`. */
+  /** Destino interno absoluto ou canal externo oficial. */
   href: string;
   /** Ícone usado no drawer, menu inferior e agrupamentos. */
   icon: LucideIcon;
@@ -166,7 +169,7 @@ export const PUBLIC_PRIMARY_NAV: PublicNavItem[] = [
     icon: Mail,
     children: [
       { label: 'Fale Conosco', href: '/contato', icon: Mail },
-      { label: 'WhatsApp', href: '/contato', icon: Phone },
+      { label: 'WhatsApp', href: PUBLIC_WHATSAPP_URL, icon: Phone },
       { label: 'Suporte', href: '/suporte', icon: BookOpen },
       { label: 'FAQ', href: '/faq', icon: BookOpen },
     ],
@@ -244,7 +247,7 @@ export const PUBLIC_DRAWER_SECTIONS: PublicNavSection[] = [
     title: 'Atendimento',
     items: [
       { label: 'Contato', href: '/contato', icon: Mail },
-      { label: 'WhatsApp', href: '/contato', icon: Phone },
+      { label: 'WhatsApp', href: PUBLIC_WHATSAPP_URL, icon: Phone },
       { label: 'Suporte', href: '/suporte', icon: BookOpen },
       { label: 'FAQ', href: '/faq', icon: BookOpen },
     ],
@@ -355,7 +358,7 @@ export const PUBLIC_FOOTER_COLUMNS: PublicFooterColumn[] = [
     title: 'Atendimento',
     items: [
       { label: 'Contato', href: '/contato', icon: Mail },
-      { label: 'WhatsApp', href: '/contato', icon: Phone },
+      { label: 'WhatsApp', href: PUBLIC_WHATSAPP_URL, icon: Phone },
       { label: 'Suporte', href: '/suporte', icon: BookOpen },
       { label: 'FAQ', href: '/faq', icon: BookOpen },
       { label: 'Entrar', href: '/entrar', icon: Users },

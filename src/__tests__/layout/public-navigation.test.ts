@@ -111,11 +111,25 @@ describe('catálogo único de navegação pública', () => {
 
   it('nenhum destino aponta para rota inexistente', () => {
     const quebrados = todosOsItens().filter(
-      (item) => !ROTAS_IMPLEMENTADAS.includes(pathOf(item.href)),
+      (item) =>
+        !item.href.startsWith('http') &&
+        !ROTAS_IMPLEMENTADAS.includes(pathOf(item.href)),
     );
     expect(quebrados.map((item) => `${item.label} -> ${item.href}`)).toEqual(
       [],
     );
+  });
+
+  it('WhatsApp usa o canal externo oficial, separado da página de contato', () => {
+    const whatsappLinks = todosOsItens().filter(
+      (item) => item.label === 'WhatsApp',
+    );
+    expect(whatsappLinks.length).toBeGreaterThan(0);
+    expect(
+      whatsappLinks.every((item) =>
+        item.href.startsWith('https://wa.me/5511968380592'),
+      ),
+    ).toBe(true);
   });
 
   it('links legais permanecem no rodapé', () => {
@@ -204,7 +218,9 @@ describe('catálogo único de navegação pública', () => {
   });
 
   it('nenhum destino usa href vazio ou âncora morta', () => {
-    const vazios = todosOsItens().filter((item) => !item.href.startsWith('/'));
+    const vazios = todosOsItens().filter(
+      (item) => item.href.trim() === '' || item.href === '#',
+    );
     expect(vazios.map((item) => `${item.label} -> ${item.href}`)).toEqual([]);
   });
 });
