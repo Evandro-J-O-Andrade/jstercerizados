@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { useRef, useState, useEffect, useMemo, type RefObject } from 'react';
 import { useCompaniesByType } from '@/hooks/useCompanies';
-import { CLIENTS_LIST } from '@/mock/clients';
 import { mapPublicCompanyByTypeToClientVisual } from '@/types/domain/client-visual';
 import type { ClientVisual } from '@/types/domain/client-visual';
 
@@ -286,30 +285,38 @@ function ClientCase({
 }
 
 export default function Clientes() {
-  const { companies, isLoading } = useCompaniesByType('client');
+  const { companies, isLoading, error, refetch } = useCompaniesByType('client');
 
   const confirmedClients: ClientVisual[] = useMemo(() => {
-    if (companies.length > 0) {
-      return companies
-        .filter((row) => row.company_name)
-        .map(mapPublicCompanyByTypeToClientVisual)
-        .filter((client) => client.name);
-    }
-    return CLIENTS_LIST.filter((client) => client.name).map((client) => ({
-      id: client.id,
-      name: client.name,
-      logo: client.logo,
-      image: client.image ?? null,
-      website: client.website ?? null,
-      description: client.description ?? null,
-      socials: null,
-    }));
+    return companies
+      .filter((row) => row.company_name)
+      .map(mapPublicCompanyByTypeToClientVisual)
+      .filter((client) => client.name);
   }, [companies]);
 
   if (isLoading && confirmedClients.length === 0) {
     return (
       <div className="flex min-h-[70dvh] items-center justify-center">
         <p className="text-muted-foreground">Carregando clientes...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-[70dvh] items-center justify-center px-4">
+        <div className="max-w-xl text-center">
+          <p className="text-destructive" role="alert">
+            Não foi possível carregar os clientes publicados.
+          </p>
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={() => void refetch()}
+          >
+            Tentar novamente
+          </Button>
+        </div>
       </div>
     );
   }
@@ -364,14 +371,23 @@ export default function Clientes() {
       <Section className="pb-0">
         <Container>
           <div className="mt-20 space-y-20">
-            {confirmedClients.map((client, index) => (
-              <ClientCase
-                key={client.id}
-                client={client}
-                index={index}
-                total={confirmedClients.length}
-              />
-            ))}
+            {confirmedClients.length > 0 ? (
+              confirmedClients.map((client, index) => (
+                <ClientCase
+                  key={client.id}
+                  client={client}
+                  index={index}
+                  total={confirmedClients.length}
+                />
+              ))
+            ) : (
+              <p
+                className="text-muted-foreground py-12 text-center"
+                role="status"
+              >
+                Nenhum cliente publicado para exibir no momento.
+              </p>
+            )}
           </div>
         </Container>
       </Section>
