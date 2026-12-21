@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "generatedFrom": "media_assets:public-eligible",
+  "tenantSlug": "js-empregos",
+  "manifestVersion": "3501e1f8678ec7f05dcd7984adccf64a17459ab87ce0443c8a738fccf7e8a499",
+  "assets": [
+    {
+      "entityType": "company",
+      "entityId": "3110bd3c-5bc4-442d-99f3-e116a40ca81f",
+      "channel": "company-logo",
+      "bucket": "public-media",
+      "storagePath": "company/3110bd3c-5bc4-442d-99f3-e116a40ca81f/hero/a050b676-7d3d-4432-915c-22e9ba12f9fc.png",
+      "fileUrl": "https://okxqfyoqbhcmflpurfrw.supabase.co/storage/v1/object/public/public-media/company/3110bd3c-5bc4-442d-99f3-e116a40ca81f/hero/a050b676-7d3d-4432-915c-22e9ba12f9fc.png",
+      "sha256": "9651b83de4bc9679173fc9e878c5946ff8bf4621d309ad45de1de81a1e5c2127",
+      "mimeType": "image/png",
+      "width": null,
+      "height": null,
+      "altText": null,
+      "title": null,
+      "description": null
+    },
+    {
+      "entityType": "company",
+      "entityId": "d9cc5b79-537e-4210-a20a-4c21471838cf",
+      "channel": "company-logo",
+      "bucket": "public-media",
+      "storagePath": "company/d9cc5b79-537e-4210-a20a-4c21471838cf/logo/fffa74ea-b704-4daf-a5d4-4f5ca96bf554.png",
+      "fileUrl": "https://okxqfyoqbhcmflpurfrw.supabase.co/storage/v1/object/public/public-media/company/d9cc5b79-537e-4210-a20a-4c21471838cf/logo/fffa74ea-b704-4daf-a5d4-4f5ca96bf554.png",
+      "sha256": "afd80060ce9ad48ccf4699277f0ccb4b63d95076d6d6e8c8745522d1461e38d9",
+      "mimeType": "image/png",
+      "width": null,
+      "height": null,
+      "altText": null,
+      "title": null,
+      "description": null
+    }
+  ]
+}

@@ -2,6 +2,123 @@ import { SERVICE_IMAGES } from '@/content/assets';
 import { IMAGE_FALLBACKS } from '@/config/imageFallbacks';
 import { SERVICE_IMAGE_MAP } from './service-image-map';
 
+interface PublicMediaManifest {
+  version: 2;
+  tenantSlug: 'js-empregos';
+  assets: unknown[];
+}
+
+let publicMediaManifestPromise: Promise<PublicMediaManifest> | null = null;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isPublicMediaManifest(value: unknown): value is PublicMediaManifest {
+  return (
+    isRecord(value) &&
+    value.version === 2 &&
+    value.tenantSlug === 'js-empregos' &&
+    Array.isArray(value.assets)
+  );
+}
+
+export function resolveCompanyLogoManifestFallback(
+  manifest: unknown,
+  companyId: string,
+): string | null {
+  if (!companyId || !isPublicMediaManifest(manifest)) return null;
+
+  let supabaseOrigin: string;
+  try {
+    supabaseOrigin = new URL(import.meta.env.VITE_SUPABASE_URL).origin;
+  } catch {
+    return null;
+  }
+
+  for (const asset of manifest.assets) {
+    if (
+      !isRecord(asset) ||
+      asset.entityType !== 'company' ||
+      asset.entityId !== companyId ||
+      asset.channel !== 'company-logo' ||
+      asset.bucket !== 'public-media' ||
+      typeof asset.storagePath !== 'string' ||
+      !asset.storagePath.startsWith(`company/${companyId}/`) ||
+      asset.storagePath
+        .split('/')
+        .some((segment) => !segment || segment === '.' || segment === '..') ||
+      typeof asset.fileUrl !== 'string' ||
+      !/^https:\/\//i.test(asset.fileUrl) ||
+      !['image/jpeg', 'image/png', 'image/webp'].includes(
+        String(asset.mimeType),
+      ) ||
+      typeof asset.sha256 !== 'string' ||
+      !/^[a-f0-9]{64}$/i.test(asset.sha256)
+    ) {
+      continue;
+    }
+
+    let url: URL;
+    try {
+      url = new URL(asset.fileUrl);
+    } catch {
+      continue;
+    }
+    const expectedPath = `/storage/v1/object/public/public-media/${asset.storagePath
+      .split('/')
+      .map(encodeURIComponent)
+      .join('/')}`;
+    if (
+      url.protocol === 'https:' &&
+      url.origin === supabaseOrigin &&
+      url.pathname === expectedPath &&
+      !url.search &&
+      !url.hash
+    ) {
+      return url.toString();
+    }
+  }
+
+  return null;
+}
+
+async function loadPublicMediaManifest(): Promise<PublicMediaManifest> {
+  if (!publicMediaManifestPromise) {
+    publicMediaManifestPromise = fetch(
+      `${import.meta.env.BASE_URL}media-manifest.json`,
+      { headers: { Accept: 'application/json' } },
+    )
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(
+            `Media manifest request failed with HTTP ${response.status}`,
+          );
+        }
+        const manifest: unknown = await response.json();
+        if (!isPublicMediaManifest(manifest)) {
+          throw new Error('Public media manifest has an unsupported contract');
+        }
+        return manifest;
+      })
+      .catch((error: unknown) => {
+        publicMediaManifestPromise = null;
+        throw error;
+      });
+  }
+
+  return publicMediaManifestPromise;
+}
+
+export async function loadCompanyLogoManifestFallback(
+  companyId: string,
+): Promise<string | null> {
+  return resolveCompanyLogoManifestFallback(
+    await loadPublicMediaManifest(),
+    companyId,
+  );
+}
+
 /**
  * Prioridades de resolução (não substitui SafeImage; apenas resolve src):
  * 1. URL/string válida (http(s) ou caminho /images/* proveniente de fonte confiável - ex.: media_assets)

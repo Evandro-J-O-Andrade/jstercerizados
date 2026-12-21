@@ -13,6 +13,9 @@ const AssetsPage = lazy(() => import('@/modules/media/pages/Assets'));
 const CmsPage = lazy(() => import('@/modules/media/pages/CmsPage'));
 const SeoPage = lazy(() => import('@/modules/media/pages/SeoPage'));
 const ManifestPage = lazy(() => import('@/modules/media/pages/ManifestPage'));
+const PendingAssetsPage = lazy(
+  () => import('@/modules/media/pages/PendingAssetsPage'),
+);
 
 export const mediaRoutes: ModuleRoute[] = [
   {
@@ -56,6 +59,13 @@ export const mediaRoutes: ModuleRoute[] = [
     element: SeoPage as unknown as ComponentType,
     requiredPermissions: [MEDIA_PERMISSIONS.seoManage],
     icon: 'Search',
+  },
+  {
+    path: 'pending',
+    label: 'Reconciliação MIDAS',
+    element: PendingAssetsPage as unknown as ComponentType,
+    requiredPermissions: [MEDIA_PERMISSIONS.assetsWrite],
+    icon: 'ScanSearch',
   },
   {
     path: 'manifest',

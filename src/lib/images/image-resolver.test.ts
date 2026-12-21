@@ -1,10 +1,74 @@
 import {
+  resolveCompanyLogoManifestFallback,
   resolveServiceBanner,
   resolveServiceCover,
   resolveServiceGallery,
 } from './image-resolver';
 
+const companyId = '3110bd3c-5bc4-442d-99f3-e116a40ca81f';
+const logoUrl =
+  'https://okxqfyoqbhcmflpurfrw.supabase.co/storage/v1/object/public/public-media/company/3110bd3c-5bc4-442d-99f3-e116a40ca81f/logo/logo.png';
+const manifestAsset = {
+  entityType: 'company',
+  entityId: companyId,
+  channel: 'company-logo',
+  bucket: 'public-media',
+  storagePath: `company/${companyId}/logo/logo.png`,
+  fileUrl: logoUrl,
+  mimeType: 'image/png',
+  sha256: 'a'.repeat(64),
+};
+
 describe('image-resolver', () => {
+  it('uses only an exact eligible company-logo manifest entry as fallback', () => {
+    const manifest = {
+      version: 2,
+      tenantSlug: 'js-empregos',
+      assets: [manifestAsset],
+    };
+
+    expect(resolveCompanyLogoManifestFallback(manifest, companyId)).toBe(
+      logoUrl,
+    );
+    expect(
+      resolveCompanyLogoManifestFallback(manifest, 'other-company'),
+    ).toBeNull();
+    expect(
+      resolveCompanyLogoManifestFallback(
+        { ...manifest, tenantSlug: 'other-tenant' },
+        companyId,
+      ),
+    ).toBeNull();
+  });
+
+  it.each([
+    { ...manifestAsset, entityType: 'service' },
+    { ...manifestAsset, channel: 'company-hero' },
+    { ...manifestAsset, bucket: 'private-documents' },
+    { ...manifestAsset, fileUrl: 'http://example.com/logo.png' },
+    {
+      ...manifestAsset,
+      fileUrl: logoUrl.replace('/logo/logo.png', '/logo/other.png'),
+    },
+    {
+      ...manifestAsset,
+      fileUrl: logoUrl.replace(
+        'okxqfyoqbhcmflpurfrw.supabase.co',
+        'example.com',
+      ),
+    },
+    { ...manifestAsset, mimeType: 'image/svg+xml' },
+    { ...manifestAsset, storagePath: `company/${companyId}/../logo.png` },
+    { ...manifestAsset, sha256: 'not-a-hash' },
+  ])('rejects a manifest entry outside the public logo contract', (asset) => {
+    expect(
+      resolveCompanyLogoManifestFallback(
+        { version: 2, tenantSlug: 'js-empregos', assets: [asset] },
+        companyId,
+      ),
+    ).toBeNull();
+  });
+
   it('slug mapeado com capa e galeria', () => {
     const cover = resolveServiceCover(undefined, { slug: 'limpeza' });
     const gallery = resolveServiceGallery(undefined, { slug: 'limpeza' });
@@ -102,7 +166,7 @@ describe('image-resolver', () => {
     );
   });
 
-  it('galeria vazia e ausência de imagens reais', () => {
+  it('mantém vazia a galeria sem imagens reais nem mapeamento aprovado', () => {
     const gallery = resolveServiceGallery([], { slug: 'slug-inexistente' });
     expect(gallery).toEqual([]);
   });
