@@ -9,28 +9,35 @@ import {
 import type { Intent } from '@/lib/chat-response-normalizer';
 
 describe('chat-response-normalizer', () => {
-  it('replaces how_to_register with humanized reply', () => {
-    const result = normalizeChatResponse('how_to_register');
-    expect(result).not.toContain('how_to_register');
-    expect(result).toContain('cadastrar seu currículo');
-  });
-
-  it('replaces human_support with humanized reply', () => {
-    const result = normalizeChatResponse('human_support');
-    expect(result).not.toContain('human_support');
-    expect(result).toContain('atendimento humano');
-  });
-
-  it('replaces internal keys in longer strings', () => {
-    const result = normalizeChatResponse('Algo sobre how_to_register e RH');
-    expect(result).not.toContain('how_to_register');
-    expect(result).toContain('cadastrar seu currículo');
-  });
-
-  it('does not change clean user messages', () => {
+  it('trims and returns the input unchanged for valid messages', () => {
     const input = 'Olá, gostaria de saber mais sobre vagas';
     const result = normalizeChatResponse(input);
     expect(result).toBe(input);
+  });
+
+  it('trims whitespace', () => {
+    const result = normalizeChatResponse('  mensagem com espaços  ');
+    expect(result).toBe('mensagem com espaços');
+  });
+
+  it('returns fallback for empty string', () => {
+    const result = normalizeChatResponse('');
+    expect(result).toContain('atendente');
+  });
+
+  it('returns fallback for whitespace-only string', () => {
+    const result = normalizeChatResponse('   ');
+    expect(result).toContain('atendente');
+  });
+
+  it('preserves internal keys as-is (no longer replaces them)', () => {
+    const result = normalizeChatResponse('how_to_register');
+    expect(result).toBe('how_to_register');
+  });
+
+  it('preserves internal keys embedded in text', () => {
+    const result = normalizeChatResponse('Algo sobre how_to_register e RH');
+    expect(result).toBe('Algo sobre how_to_register e RH');
   });
 
   it('detects candidate intent from natural text', () => {
@@ -144,21 +151,8 @@ describe('chat-response-normalizer', () => {
     expect(result).toBe(input);
   });
 
-  it('handles empty string', () => {
-    const result = normalizeChatResponse('');
-    expect(result).toContain('atendente');
-  });
-
   it('handles null-like strings without internal keys', () => {
     const result = normalizeChatResponse('undefined');
     expect(result).toBe('undefined');
-  });
-
-  it('does not expose raw internal keys even when embedded in text', () => {
-    const result = normalizeChatResponse(
-      'Usuário quer saber sobre how_to_register e request_quote',
-    );
-    expect(result).not.toContain('how_to_register');
-    expect(result).not.toContain('request_quote');
   });
 });

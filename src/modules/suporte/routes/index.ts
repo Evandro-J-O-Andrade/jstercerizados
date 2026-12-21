@@ -4,6 +4,9 @@ import type { ModuleRoute } from '@/platform/router/types';
 
 const SuporteDashboardPage = lazy(() => import('@/modules/suporte/dashboard'));
 const SuportePage = lazy(() => import('@/pages/dashboard/Suporte'));
+const ChatQueuePage = lazy(
+  () => import('@/modules/suporte/pages/ChatQueuePage'),
+);
 
 export const suporteRoutes: ModuleRoute[] = [
   {
@@ -12,6 +15,13 @@ export const suporteRoutes: ModuleRoute[] = [
     element: SuporteDashboardPage as unknown as ComponentType,
     requiredPermissions: ['support_tickets.read'],
     icon: 'LayoutDashboard',
+  },
+  {
+    path: 'chat',
+    label: 'Fila de Atendimento',
+    element: ChatQueuePage as unknown as ComponentType,
+    requiredPermissions: ['support_chat.queue.read'],
+    icon: 'Headphones',
   },
   {
     path: 'tickets',

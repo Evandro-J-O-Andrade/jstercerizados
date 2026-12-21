@@ -154,32 +154,6 @@ const DEPARTMENT_PATTERNS: Array<{
   },
 ];
 
-const INTERNAL_KEYS = [
-  'how_to_register',
-  'how_selection_works',
-  'where_to_see_jobs',
-  'how_to_hire',
-  'rh_services',
-  'request_quote',
-  'human_support',
-  'candidate',
-  'company',
-  'job_info',
-  'hire',
-  'unknown_intent',
-  'human_handoff',
-  'request_human',
-  'internal_error',
-  'tool_error',
-  'supabase_error',
-  'zod_error',
-  'fallback',
-  'intent',
-  'action',
-  'tool',
-  'route',
-];
-
 const INTENT_REPLIES: Record<Intent, string> = {
   how_to_register:
     'Para cadastrar seu currículo, acesse a área de candidatos e preencha seus dados. Depois, você poderá acompanhar suas candidaturas e oportunidades disponíveis.',
@@ -246,21 +220,17 @@ function detectDepartment(input: string): Department {
   return 'central';
 }
 
-function containsInternalKey(input: string): boolean {
-  const normalized = input.toLowerCase();
-  return INTERNAL_KEYS.some((key) => normalized.includes(key.toLowerCase()));
-}
-
+/**
+ * Normaliza a resposta do chat para exibição.
+ * - Remove espaços extras
+ * - Retorna fallback para string vazia
+ * - NÃO substitui respostas válidas por respostas de intent (era a causa do bug E8)
+ */
 export function normalizeChatResponse(input: string): string {
   const trimmed = input.trim();
 
   if (!trimmed) {
     return 'Obrigado pela sua mensagem! Em breve um atendente irá te responder.';
-  }
-
-  if (containsInternalKey(trimmed)) {
-    const intent = detectIntent(trimmed);
-    return INTENT_REPLIES[intent];
   }
 
   return trimmed;
