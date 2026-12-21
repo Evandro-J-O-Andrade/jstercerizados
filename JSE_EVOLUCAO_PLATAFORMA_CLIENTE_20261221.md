@@ -4,6 +4,7 @@
 - A rota legada de fila de atendimento foi alinhada ao `ConnectInboxPage`, que reutiliza o contrato canonico de participantes, mensagens e `claim_chat_room`.
 - A validacao local desta fatia cobriu 14 arquivos e 98 testes; o typecheck terminou com sucesso.
 - O Supabase real confirmou as tabelas de Chat e as politicas RLS, mas as Edge Functions `public-support-session` e `chat-room-messages` ainda nao estao deployadas; a flag permanece desativada.
+- A célula Admin Tenant encontrou assignments administrativos reais, mas os RPCs `list_tenant_administrators` e demais operações da migration ainda nao existem no remoto; a UI permanece fail-closed e sinaliza a pendencia.
 
 ## Registro de evolução da plataforma digital
 **New Wave Sistemas Digital | 21 de dezembro de 2026**

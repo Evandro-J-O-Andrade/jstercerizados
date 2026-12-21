@@ -28,6 +28,18 @@ interface AdminRow {
   joinedAt: string;
 }
 
+export function formatTenantAdministratorError(error: Error): string {
+  const message = error.message || '';
+  if (
+    /PGRST202|42883|list_tenant_administrators.*(does not exist|schema cache)/i.test(
+      message,
+    )
+  ) {
+    return 'Gestão de administradores aguarda a migration RPC aprovada no Supabase; nenhuma alteração foi executada.';
+  }
+  return message || 'Não foi possível concluir a operação administrativa.';
+}
+
 export function mapAdministratorRow(
   person: {
     id: string;
@@ -129,7 +141,7 @@ export default function AdministratorsPage() {
       .then((result) => {
         if (cancelled) return;
         if (result.error) {
-          setError(result.error.message);
+          setError(formatTenantAdministratorError(result.error));
           setAdmins([]);
           return;
         }
@@ -139,7 +151,7 @@ export default function AdministratorsPage() {
         if (!cancelled) {
           setError(
             cause instanceof Error
-              ? cause.message
+              ? formatTenantAdministratorError(cause)
               : 'Não foi possível carregar os administradores.',
           );
           setAdmins([]);
@@ -169,7 +181,7 @@ export default function AdministratorsPage() {
         if (!cancelled)
           setError(
             cause instanceof Error
-              ? cause.message
+              ? formatTenantAdministratorError(cause)
               : 'Não foi possível carregar opções administrativas.',
           );
       });
@@ -182,7 +194,7 @@ export default function AdministratorsPage() {
     if (!currentTenantId) return;
     const result =
       await roleAssignmentRepository.listTenantAdministrators(currentTenantId);
-    if (result.error) setError(result.error.message);
+    if (result.error) setError(formatTenantAdministratorError(result.error));
     else setAdmins(result.data.map(mapTenantAdministratorRow));
   };
 
@@ -202,7 +214,7 @@ export default function AdministratorsPage() {
     });
     setActionLoading(false);
     if (result.error) {
-      setError(result.error.message);
+      setError(formatTenantAdministratorError(result.error));
       return;
     }
     setNotice(
@@ -229,7 +241,7 @@ export default function AdministratorsPage() {
       );
     setActionLoading(false);
     if (updateError) {
-      setError(updateError.message);
+      setError(formatTenantAdministratorError(updateError));
       return;
     }
     setNotice('Nome atualizado após confirmação do backend.');

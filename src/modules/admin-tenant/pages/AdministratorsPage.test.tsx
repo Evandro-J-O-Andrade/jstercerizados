@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatTenantAdministratorError,
   isEffectiveAdministratorAssignment,
   mapAdministratorRow,
 } from './AdministratorsPage';
 
 describe('jornada de administradores do tenant', () => {
+  it('explica quando os RPCs da migration ainda não existem no Supabase', () => {
+    expect(
+      formatTenantAdministratorError(
+        new Error(
+          'Could not find the function public.list_tenant_administrators(p_tenant_id) in the schema cache',
+        ),
+      ),
+    ).toContain('migration RPC');
+  });
+
   it('mapeia somente campos reais de people para a listagem', () => {
     expect(
       mapAdministratorRow({

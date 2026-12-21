@@ -153,6 +153,7 @@ npm run typecheck
 - `/dashboard/inbox` usa o contrato canônico de `chat_rooms`, `chat_participants` e `chat_messages`.
 - `/dashboard/suporte/chat` foi alinhado ao mesmo `ConnectInboxPage`, evitando o repositório legado com colunas inexistentes no banco real.
 - A experiência permanece fail-closed enquanto as Edge Functions canônicas não estiverem deployadas no Supabase; nenhum deploy foi executado nesta etapa.
+- A célula Admin Tenant identifica explicitamente quando os RPCs da migration de administradores ainda não existem no Supabase, sem fallback de escrita direta.
 
 **Sprint 0 — Fundação e Estruturação do Projeto**
 
