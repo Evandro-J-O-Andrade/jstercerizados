@@ -26,14 +26,12 @@ describe('chat-room-messages (proposta) — contrato de segurança do visitante'
     expect(source).toContain("req.headers.get('x-chat-visitor-token')");
     expect(source).toContain('visitor_token_hash');
     expect(source).toContain('sha256Hex(visitorToken)');
-    expect(source).toContain(
-      'constantTimeEqualHex(presentedHash, storedHash || DUMMY_HASH)',
+    expect(source).toMatch(
+      /constantTimeEqualHex\(\s*presentedHash,\s*storedHash\s*\|\|\s*DUMMY_HASH\s*,?\s*\)/,
     );
     expect(source).toContain('visitor_token_expires_at');
 
-    const validationAt = source.indexOf(
-      'constantTimeEqualHex(presentedHash, storedHash || DUMMY_HASH)',
-    );
+    const validationAt = source.indexOf('constantTimeEqualHex(');
     const insertAt = source.indexOf(".from('chat_messages')");
     expect(validationAt).toBeGreaterThan(-1);
     expect(insertAt).toBeGreaterThan(validationAt);
