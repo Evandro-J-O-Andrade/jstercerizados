@@ -11,7 +11,13 @@
     ],
     "coverImage": "/images/cursos/portaria/capa.webp",
     "cardImage": "/images/cursos/portaria/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de portaria e atendimento"
+    "imageAlt": "Capa editorial do conceito de curso de portaria e atendimento",
+    "gallery": [
+      {
+        "src": "/images/cursos/portaria/galeria/foto-01.webp",
+        "alt": "Atendimento e rotina profissional em portaria"
+      }
+    ]
   },
   {
     "slug": "controlador-de-acesso",
@@ -25,7 +31,13 @@
     ],
     "coverImage": "/images/cursos/controlador-de-acesso/capa.webp",
     "cardImage": "/images/cursos/controlador-de-acesso/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de controlador de acesso"
+    "imageAlt": "Capa editorial do conceito de curso de controlador de acesso",
+    "gallery": [
+      {
+        "src": "/images/cursos/controlador-de-acesso/galeria/foto-01.webp",
+        "alt": "Orientação prática para controle de acesso"
+      }
+    ]
   },
   {
     "slug": "limpeza-e-conservacao",
@@ -39,7 +51,13 @@
     ],
     "coverImage": "/images/cursos/limpeza-conservacao/capa.webp",
     "cardImage": "/images/cursos/limpeza-conservacao/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de limpeza e conservação"
+    "imageAlt": "Capa editorial do conceito de curso de limpeza e conservação",
+    "gallery": [
+      {
+        "src": "/images/cursos/limpeza-conservacao/galeria/foto-01.webp",
+        "alt": "Rotina prática de limpeza e conservação"
+      }
+    ]
   },
   {
     "slug": "recepcao-e-atendimento",
@@ -53,7 +71,13 @@
     ],
     "coverImage": "/images/cursos/recepcao-atendimento/capa.webp",
     "cardImage": "/images/cursos/recepcao-atendimento/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de recepção e atendimento"
+    "imageAlt": "Capa editorial do conceito de curso de recepção e atendimento",
+    "gallery": [
+      {
+        "src": "/images/cursos/recepcao-atendimento/galeria/foto-01.webp",
+        "alt": "Prática de recepção e atendimento profissional"
+      }
+    ]
   },
   {
     "slug": "rotinas-de-facilities",
@@ -67,7 +91,13 @@
     ],
     "coverImage": "/images/cursos/facilities-operacoes/capa.webp",
     "cardImage": "/images/cursos/facilities-operacoes/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de rotinas de facilities"
+    "imageAlt": "Capa editorial do conceito de curso de rotinas de facilities",
+    "gallery": [
+      {
+        "src": "/images/cursos/facilities-operacoes/galeria/foto-01.webp",
+        "alt": "Planejamento de rotinas de facilities"
+      }
+    ]
   },
   {
     "slug": "informatica-basica",
@@ -81,6 +111,12 @@
     ],
     "coverImage": "/images/cursos/informatica-basica/capa.webp",
     "cardImage": "/images/cursos/informatica-basica/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de informática básica"
+    "imageAlt": "Capa editorial do conceito de curso de informática básica",
+    "gallery": [
+      {
+        "src": "/images/cursos/informatica-basica/galeria/foto-01.webp",
+        "alt": "Prática de informática básica e organização digital"
+      }
+    ]
   }
 ]
