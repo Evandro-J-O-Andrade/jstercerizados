@@ -40,15 +40,48 @@ export async function submitCandidateApplication(
   const resumeFile = data.resumeFile?.[0] ?? null;
   const selectedFile = file ?? resumeFile;
 
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData.user) {
+    throw new Error('Usuário não identificado. Faça login novamente.');
+  }
+
+  const { data: peopleData, error: peopleError } = await supabase
+    .from('people')
+    .select('id')
+    .eq('auth_user_id', authData.user.id)
+    .maybeSingle();
+
+  if (peopleError || !peopleData) {
+    throw new Error('Usuário não identificado. Faça login novamente.');
+  }
+
+  const personId = peopleData.id;
+  const tenantId = await getTenantId();
+  if (!tenantId) {
+    throw new Error('Tenant J&S não configurado. Tente novamente mais tarde.');
+  }
+
   let documentId: string | undefined;
 
   if (selectedFile && selectedFile.size > 0) {
+    const allowedMimeTypes = new Set([
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ]);
+    if (!allowedMimeTypes.has(selectedFile.type)) {
+      throw new Error('Apenas PDF, DOC ou DOCX são aceitos.');
+    }
+    if (selectedFile.size > 20 * 1024 * 1024) {
+      throw new Error('O currículo deve ter no máximo 20 MB.');
+    }
+
     const fileExt = selectedFile.name.split('.').pop()?.toLowerCase() ?? 'pdf';
     const safeName = `${crypto.randomUUID()}.${fileExt}`;
-    const filePath = `curriculos/${safeName}`;
+    const filePath = `tenant/${tenantId}/person/${personId}/curriculos/${safeName}`;
 
     const { error: uploadError } = await supabase.storage
-      .from('curriculos')
+      .from('private-documents')
       .upload(filePath, selectedFile, {
         cacheControl: '3600',
         upsert: false,
@@ -61,20 +94,6 @@ export async function submitCandidateApplication(
 
     documentId = filePath;
   }
-
-  const tenantId = await getTenantId();
-
-  const { data: peopleData, error: peopleError } = await supabase
-    .from('people')
-    .select('id')
-    .eq('auth_user_id', (await supabase.auth.getUser()).data.user?.id)
-    .maybeSingle();
-
-  if (peopleError || !peopleData) {
-    throw new Error('Usuário não identificado. Faça login novamente.');
-  }
-
-  const personId = peopleData.id;
 
   const { data: candidate, error: candidateError } = await supabase
     .from('candidates')
@@ -95,7 +114,7 @@ export async function submitCandidateApplication(
 
   if (candidateError || !candidate) {
     if (documentId) {
-      await supabase.storage.from('curriculos').remove([documentId]);
+      await supabase.storage.from('private-documents').remove([documentId]);
     }
     throw new Error(normalizeSupabaseError(candidateError));
   }
@@ -109,12 +128,13 @@ export async function submitCandidateApplication(
         storage_path: documentId,
         file_name: selectedFile.name,
         mime_type: selectedFile.type,
-        size_bytes: selectedFile.size,
-        category: 'cv',
+        size: selectedFile.size,
+        document_type: 'cv',
       });
 
     if (documentError) {
-      console.error('Erro ao registrar documento:', documentError);
+      await supabase.storage.from('private-documents').remove([documentId]);
+      throw new Error(`Erro ao registrar currículo: ${documentError.message}`);
     }
   }
 
