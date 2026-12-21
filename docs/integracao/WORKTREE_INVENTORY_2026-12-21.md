@@ -34,7 +34,7 @@ Após os testes focados, são candidatos a commits separados por domínio, sempr
 - `scripts/`: contratos CMS/SEO, reconciliador de mídia e autorização do rebuild SEO.
 - `supabase/functions/`: funções locais de chat/suporte e reconciliação de mídia.
 - `supabase/migrations/`: duas migrations locais ainda não aplicadas remotamente, a serem mantidas separadas e sem execução remota.
-- `20261216233927_legal_acceptances_self_insert.sql`: migration local candidata, pendente de auditoria independente.
+- A migration canônica `supabase/migrations/20261216233927_legal_acceptances_self_insert.sql` já é rastreada e coberta por teste; a cópia raiz `20261216233927_legal_acceptances_self_insert.sql` é apenas uma referência local duplicada e fica fora do Git.
 - `public/media-manifest.json`: manifesto de mídia pública, pendente de confirmar o conjunto efetivamente consumido.
 
 ### 2. Documentação técnica relevante — 7 arquivos
@@ -43,7 +43,7 @@ Os arquivos em `docs/` são planos, especificações e evidências de chat/CMS/a
 
 ### 3. Propostas e artefatos de schema — 21 arquivos
 
-`supabase/proposals/**` e `supabase/seed.sql` são propostas, testes locais, documentação de reconciliação e seed. Não são o schema remoto nem autorização para execução. Permanecem preservados e ficam fora de commits funcionais até que cada contrato tenha aprovação e catálogo remoto correspondente. Nenhuma migration será aplicada, removida remotamente ou executada nesta rodada.
+`supabase/proposals/**` e `supabase/seed.sql` são propostas, testes locais, documentação de reconciliação e seed. Não são o schema remoto nem autorização para execução. As propostas foram preservadas em commit documental, enquanto o seed local permanece fora do Git. Nenhuma migration será aplicada, removida remotamente ou executada nesta rodada.
 
 ### 4. Módulo público de Vagas — protegido, somente leitura — 26 ativos diretos
 
@@ -88,3 +88,12 @@ Esses materiais foram preservados no disco. Não há evidência de que sejam imp
 4. Manter propostas, seeds, migrations ainda não aprovadas e Vagas protegidos fora dos commits desta rodada.
 5. Validar o conteúdo efetivamente commitado a partir do `HEAD`, sem depender de alterações unstaged.
 6. Não executar push até a rotação/revogação das credenciais, auditoria final, reconciliação com `origin/main` e autorização explícita.
+
+## Checkpoint após os commits progressivos
+
+Os commits de inventário, chat, mídia, serviços, tenant/admin, superfícies públicas, Edge Function de mídia, documentação e propostas foram feitos diretamente na `main` com listas explícitas. O estado residual esperado é:
+
+- `package.json`/`package-lock.json`: dependência `kilocode` ainda não classificada e mantida unstaged, pois não há import no runtime e a documentação anterior a trata como item independente.
+- `supabase/migrations/20261113000002_rh_3_1_schema_alignment.sql` e `supabase/migrations/20261213000001_admin_tenant_management.sql`: migrations locais não aplicadas, ainda pendentes de revisão/autorização.
+- `public/images/vagas/**`, `src/components/vagas/**` e os manifests/gates protegidos: preservados, não staged e somente leitura.
+- `supabase/seed.sql` e a cópia raiz da migration legal: preservados no disco e ignorados por não serem fonte canônica do SaaS.

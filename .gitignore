@@ -214,3 +214,8 @@ node_modules.broken-backup/
 /SUPER_MANIFEST_VAGAS_JS.json
 /SUPER-MANIFEST.json
 /Vaga de Auxiliar de Laminação.png
+
+# Local duplicates/non-production Supabase inputs (preserve on disk; canonical
+# migration is already tracked under supabase/migrations/).
+/20261216233927_legal_acceptances_self_insert.sql
+/supabase/seed.sql
