@@ -24,7 +24,9 @@ function documentTypeName(type: string | null | undefined): string {
     passport: 'Passaporte',
     diploma: 'Diploma',
     certificado: 'Certificado',
+    cv: 'Currículo',
     currriculo: 'Currículo',
+    other: 'Outro',
     outro: 'Outro',
   };
   return map[type.toLowerCase()] ?? type;
@@ -36,7 +38,9 @@ export default function CandidateDocumentos() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<CandidateDocument | null>(null);
-  const [deleteConfirm, setDeleteConfirm] = useState<CandidateDocument | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<CandidateDocument | null>(
+    null,
+  );
 
   const handleDelete = async () => {
     if (!deleteConfirm || !candidate) return;
@@ -52,6 +56,20 @@ export default function CandidateDocumentos() {
       });
     } finally {
       setDeleteConfirm(null);
+    }
+  };
+
+  const handleOpenDocument = async (document: CandidateDocument) => {
+    try {
+      const url = await candidateDocumentsRepository.createSignedUrl(
+        document.storage_path,
+      );
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch {
+      addToast({
+        type: 'error',
+        message: 'Não foi possível abrir o documento protegido.',
+      });
     }
   };
 
@@ -125,21 +143,22 @@ export default function CandidateDocumentos() {
                         <FileText className="text-primary h-5 w-5" />
                         <div>
                           <p className="text-foreground text-sm font-medium">
-                            {d.name ?? documentTypeName(d.type)}
+                            {d.file_name || documentTypeName(d.document_type)}
                           </p>
-                          {d.type && (
+                          {d.document_type && (
                             <Badge variant="outline" className="text-xs">
-                              {documentTypeName(d.type)}
+                              {documentTypeName(d.document_type)}
                             </Badge>
                           )}
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
-                        {d.url && (
+                        {d.storage_path && (
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => window.open(d.url, '_blank')}
+                            onClick={() => void handleOpenDocument(d)}
+                            aria-label={`Abrir ${d.file_name || 'documento'}`}
                           >
                             <ExternalLink className="h-4 w-4" />
                           </Button>
@@ -171,19 +190,31 @@ export default function CandidateDocumentos() {
       <DocumentDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
+        tenantId={candidate?.tenant_id ?? ''}
+        personId={candidate?.person_id ?? ''}
         onConfirm={async (data) => {
           if (!candidate) return;
           if (editing) {
-            await candidateDocumentsRepository.update(editing.id, candidate.id, {
-              url: data.url,
-              name: data.name,
-            });
+            await candidateDocumentsRepository.update(
+              editing.id,
+              candidate.id,
+              {
+                document_type: editing.document_type,
+                file_name: data.name,
+                storage_path: data.storagePath,
+                mime_type: data.mimeType,
+                size: data.size,
+              },
+            );
           } else {
             await candidateDocumentsRepository.create({
+              tenant_id: candidate.tenant_id,
               candidate_id: candidate.id,
-              url: data.url,
-              name: data.name,
-              type: 'outro',
+              document_type: 'other',
+              file_name: data.name,
+              storage_path: data.storagePath,
+              mime_type: data.mimeType,
+              size: data.size,
             });
           }
           await refetch();
@@ -191,7 +222,10 @@ export default function CandidateDocumentos() {
         onDelete={
           editing
             ? async () => {
-                await candidateDocumentsRepository.delete(editing.id, candidate!.id);
+                await candidateDocumentsRepository.delete(
+                  editing.id,
+                  candidate!.id,
+                );
                 await refetch();
                 setEditing(null);
               }
@@ -215,4 +249,3 @@ export default function CandidateDocumentos() {
     </>
   );
 }
-

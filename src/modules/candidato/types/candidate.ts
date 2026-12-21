@@ -116,16 +116,21 @@ export type CandidateDocument =
   Database['public']['Tables']['candidate_documents']['Row'];
 
 export interface CandidateDocumentCreateInput {
+  tenant_id: string;
   candidate_id: string;
-  type: string;
-  url: string;
-  name?: string | null;
+  document_type: string;
+  file_name: string;
+  storage_path: string;
+  mime_type?: string | null;
+  size?: number | null;
 }
 
 export interface CandidateDocumentUpdateInput {
-  type?: string;
-  url?: string;
-  name?: string | null;
+  document_type?: string;
+  file_name?: string;
+  storage_path?: string;
+  mime_type?: string | null;
+  size?: number | null;
 }
 
 export type CandidateSkill =

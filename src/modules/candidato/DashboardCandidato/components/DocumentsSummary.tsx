@@ -17,9 +17,7 @@ export function DocumentsSummary() {
             <FileText className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-slate-900">
-              Documentos
-            </h3>
+            <h3 className="text-lg font-semibold text-slate-900">Documentos</h3>
             <p className="text-sm text-slate-500">Currículo e anexos</p>
           </div>
         </div>
@@ -60,10 +58,12 @@ export function DocumentsSummary() {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-slate-900">
-                      {doc.name || 'Currículo.pdf'}
+                      {doc.file_name || 'Currículo.pdf'}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {doc.created_at ? formatDate(doc.created_at) : 'Atualizado recentemente'}
+                      {doc.created_at
+                        ? formatDate(doc.created_at)
+                        : 'Atualizado recentemente'}
                     </p>
                   </div>
                 </div>

@@ -11,12 +11,22 @@ import { Upload, FileText, Trash2 } from 'lucide-react';
 interface DocumentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (data: { url: string; name: string }) => Promise<void>;
+  tenantId: string;
+  personId: string;
+  onConfirm: (data: {
+    storagePath: string;
+    name: string;
+    mimeType: string;
+    size: number;
+  }) => Promise<void>;
   onDelete?: () => Promise<void>;
   existingDocument?: {
     id: string;
-    name: string | null;
-    url: string;
+    document_type: string;
+    file_name: string;
+    storage_path: string;
+    mime_type: string | null;
+    size: number | null;
   } | null;
   onSuccess?: () => void;
 }
@@ -24,6 +34,8 @@ interface DocumentDialogProps {
 export function DocumentDialog({
   open,
   onOpenChange,
+  tenantId,
+  personId,
   onConfirm,
   onDelete,
   existingDocument,
@@ -60,7 +72,7 @@ export function DocumentDialog({
     if (!selectedFile) {
       addToast({
         type: 'warning',
-        message: 'Selecione um arquivo PDF',
+        message: 'Selecione um arquivo PDF, DOC ou DOCX',
       });
       return;
     }
@@ -76,13 +88,25 @@ export function DocumentDialog({
 
     setIsSubmitting(true);
     try {
+      const allowedMimeTypes = new Set([
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      ]);
+      if (!allowedMimeTypes.has(selectedFile.type)) {
+        throw new Error('Apenas PDF, DOC ou DOCX são aceitos.');
+      }
+      if (selectedFile.size > 20 * 1024 * 1024) {
+        throw new Error('O documento deve ter no máximo 20 MB.');
+      }
+
       const fileExt =
         selectedFile.name.split('.').pop()?.toLowerCase() ?? 'pdf';
       const safeName = `${crypto.randomUUID()}.${fileExt}`;
-      const filePath = `curriculos/${safeName}`;
+      const filePath = `tenant/${tenantId}/person/${personId}/curriculos/${safeName}`;
 
       const { error: uploadError } = await supabase.storage
-        .from('curriculos')
+        .from('private-documents')
         .upload(filePath, selectedFile, {
           cacheControl: '3600',
           upsert: false,
@@ -93,11 +117,12 @@ export function DocumentDialog({
         throw new Error(`Erro ao enviar currículo: ${uploadError.message}`);
       }
 
-      const { data: urlData } = supabase.storage
-        .from('curriculos')
-        .getPublicUrl(filePath);
-
-      await onConfirm({ url: urlData.publicUrl, name: selectedFile.name });
+      await onConfirm({
+        storagePath: filePath,
+        name: selectedFile.name,
+        mimeType: selectedFile.type,
+        size: selectedFile.size,
+      });
       addToast({
         type: 'success',
         message: existingDocument
@@ -171,16 +196,12 @@ export function DocumentDialog({
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-foreground truncate text-sm font-medium">
-                          {existingDocument.name || 'Currículo atual'}
+                          {existingDocument.file_name || 'Documento atual'}
                         </p>
-                        <a
-                          href={existingDocument.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary text-xs hover:underline"
-                        >
-                          Abrir documento
-                        </a>
+                        <p className="text-muted-foreground text-xs">
+                          O download protegido é gerado somente após
+                          autorização.
+                        </p>
                       </div>
                       <Button
                         variant="ghost"

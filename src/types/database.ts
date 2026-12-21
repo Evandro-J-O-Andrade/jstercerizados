@@ -472,28 +472,43 @@ export interface Database {
       candidate_documents: {
         Row: {
           id: string;
+          tenant_id: string;
           candidate_id: string;
-          type: string;
-          url: string;
-          name: string | null;
+          document_type: string;
+          file_name: string;
+          storage_path: string;
+          mime_type: string | null;
+          size: number | null;
+          uploaded_at: string;
+          actor_person_id: string | null;
           created_at: string;
           updated_at: string;
         };
         Insert: {
           id?: string;
+          tenant_id: string;
           candidate_id: string;
-          type: string;
-          url: string;
-          name?: string | null;
+          document_type: string;
+          file_name: string;
+          storage_path: string;
+          mime_type?: string | null;
+          size?: number | null;
+          uploaded_at?: string;
+          actor_person_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           id?: string;
+          tenant_id?: string;
           candidate_id?: string;
-          type?: string;
-          url?: string;
-          name?: string | null;
+          document_type?: string;
+          file_name?: string;
+          storage_path?: string;
+          mime_type?: string | null;
+          size?: number | null;
+          uploaded_at?: string;
+          actor_person_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -1641,7 +1656,13 @@ export interface Database {
           company_relationship_id: string | null;
           title: string;
           description: string | null;
-          status: 'pending' | 'scheduled' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
+          status:
+            | 'pending'
+            | 'scheduled'
+            | 'in_progress'
+            | 'on_hold'
+            | 'completed'
+            | 'cancelled';
           scheduled_at: string | null;
           completed_at: string | null;
           quantity: number | null;
@@ -1659,7 +1680,13 @@ export interface Database {
           company_relationship_id?: string | null;
           title: string;
           description?: string | null;
-          status?: 'pending' | 'scheduled' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
+          status?:
+            | 'pending'
+            | 'scheduled'
+            | 'in_progress'
+            | 'on_hold'
+            | 'completed'
+            | 'cancelled';
           scheduled_at?: string | null;
           completed_at?: string | null;
           quantity?: number | null;
@@ -1677,7 +1704,13 @@ export interface Database {
           company_relationship_id?: string | null;
           title?: string;
           description?: string | null;
-          status?: 'pending' | 'scheduled' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
+          status?:
+            | 'pending'
+            | 'scheduled'
+            | 'in_progress'
+            | 'on_hold'
+            | 'completed'
+            | 'cancelled';
           scheduled_at?: string | null;
           completed_at?: string | null;
           quantity?: number | null;
@@ -1762,7 +1795,13 @@ export interface Database {
           service_order_id: string | null;
           title: string;
           description: string | null;
-          status: 'pending' | 'scheduled' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
+          status:
+            | 'pending'
+            | 'scheduled'
+            | 'in_progress'
+            | 'on_hold'
+            | 'completed'
+            | 'cancelled';
           priority: 'baixa' | 'media' | 'alta' | 'critica';
           scheduled_at: string | null;
           started_at: string | null;
@@ -1776,7 +1815,13 @@ export interface Database {
           service_order_id?: string | null;
           title: string;
           description?: string | null;
-          status?: 'pending' | 'scheduled' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
+          status?:
+            | 'pending'
+            | 'scheduled'
+            | 'in_progress'
+            | 'on_hold'
+            | 'completed'
+            | 'cancelled';
           priority?: 'baixa' | 'media' | 'alta' | 'critica';
           scheduled_at?: string | null;
           started_at?: string | null;
@@ -1790,7 +1835,13 @@ export interface Database {
           service_order_id?: string | null;
           title?: string;
           description?: string | null;
-          status?: 'pending' | 'scheduled' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
+          status?:
+            | 'pending'
+            | 'scheduled'
+            | 'in_progress'
+            | 'on_hold'
+            | 'completed'
+            | 'cancelled';
           priority?: 'baixa' | 'media' | 'alta' | 'critica';
           scheduled_at?: string | null;
           started_at?: string | null;

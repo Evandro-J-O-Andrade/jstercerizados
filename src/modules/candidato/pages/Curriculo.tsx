@@ -123,6 +123,19 @@ export default function CandidateCurriculo() {
     }
   };
 
+  const handleOpenDocument = async (storagePath: string) => {
+    try {
+      const url =
+        await candidateDocumentsRepository.createSignedUrl(storagePath);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch {
+      addToast({
+        type: 'error',
+        message: 'Não foi possível abrir o documento protegido.',
+      });
+    }
+  };
+
   return (
     <>
       <SEO
@@ -159,434 +172,437 @@ export default function CandidateCurriculo() {
         >
           {candidate && (
             <>
-            <Card className="p-6">
-              <div className="flex items-start gap-4">
-                <div className="bg-primary/10 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-lg">
-                  <Building2 className="h-6 w-6" />
+              <Card className="p-6">
+                <div className="flex items-start gap-4">
+                  <div className="bg-primary/10 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-lg">
+                    <Building2 className="h-6 w-6" />
+                  </div>
+                  <div className="flex-1">
+                    <h2 className="text-foreground text-lg font-semibold">
+                      {candidate.person?.full_name ?? 'Candidato'}
+                    </h2>
+                    {candidate.headline && (
+                      <p className="text-muted-foreground mt-1 text-sm">
+                        {candidate.headline}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <h2 className="text-foreground text-lg font-semibold">
-                    {candidate.person?.full_name ?? 'Candidato'}
-                  </h2>
-                  {candidate.headline && (
-                    <p className="text-muted-foreground mt-1 text-sm">
-                      {candidate.headline}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </Card>
+              </Card>
 
-            <CurriculumSection
-              title="Experiências"
-              icon={Briefcase}
-              emptyText="Nenhuma experiência cadastrada"
-              onAdd={() => {
-                setEditingExperience(null);
-                setExperienceDialogOpen(true);
-              }}
-            >
-              <ul className="space-y-3">
-                {candidate.experiences?.map((e) => (
-                  <li
-                    key={e.id}
-                    className="border-border flex items-center justify-between rounded-lg border p-3"
-                  >
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {e.position ?? '—'}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        {e.company ?? '—'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditingExperience(e);
-                          setExperienceDialogOpen(true);
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setDeleteConfirm({
-                            type: 'experience',
-                            id: e.id,
-                            candidateId: e.candidate_id,
-                          })
-                        }
-                      >
-                        <Trash2 className="text-destructive h-4 w-4" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CurriculumSection>
-
-            <CurriculumSection
-              title="Formação"
-              icon={GraduationCap}
-              emptyText="Nenhuma formação cadastrada"
-              onAdd={() => {
-                setEditingEducation(null);
-                setEducationDialogOpen(true);
-              }}
-            >
-              <ul className="space-y-3">
-                {candidate.education?.map((e) => (
-                  <li
-                    key={e.id}
-                    className="border-border flex items-center justify-between rounded-lg border p-3"
-                  >
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {e.course}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        {e.institution}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditingEducation(e);
-                          setEducationDialogOpen(true);
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setDeleteConfirm({
-                            type: 'education',
-                            id: e.id,
-                            candidateId: e.candidate_id,
-                          })
-                        }
-                      >
-                        <Trash2 className="text-destructive h-4 w-4" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CurriculumSection>
-
-            <CurriculumSection
-              title="Cursos"
-              icon={Award}
-              emptyText="Nenhum curso cadastrado"
-              onAdd={() => {
-                setEditingCourse(null);
-                setCourseDialogOpen(true);
-              }}
-            >
-              <ul className="space-y-3">
-                {(candidate.courses ?? []).map((c) => (
-                  <li
-                    key={c.id}
-                    className="border-border flex items-center justify-between rounded-lg border p-3"
-                  >
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {c.name}
-                      </p>
-                      {c.institution && (
-                        <p className="text-muted-foreground text-xs">
-                          {c.institution}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditingCourse(c);
-                          setCourseDialogOpen(true);
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setDeleteConfirm({
-                            type: 'course',
-                            id: c.id,
-                            candidateId: c.candidate_id,
-                          })
-                        }
-                      >
-                        <Trash2 className="text-destructive h-4 w-4" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CurriculumSection>
-
-            <CurriculumSection
-              title="Idiomas"
-              icon={Languages}
-              emptyText="Nenhum idioma cadastrado"
-              onAdd={() => {
-                setEditingLanguage(null);
-                setLanguageDialogOpen(true);
-              }}
-            >
-              <ul className="space-y-3">
-                {candidate.languages?.map((l) => (
-                  <li
-                    key={l.id}
-                    className="border-border flex items-center justify-between rounded-lg border p-3"
-                  >
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {l.language}
-                      </p>
-                      <p className="text-muted-foreground text-xs">{l.level}</p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditingLanguage(l);
-                          setLanguageDialogOpen(true);
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setDeleteConfirm({
-                            type: 'language',
-                            id: l.id,
-                            candidateId: l.candidate_id,
-                          })
-                        }
-                      >
-                        <Trash2 className="text-destructive h-4 w-4" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CurriculumSection>
-
-            <CurriculumSection
-              title="Competências"
-              icon={Award}
-              emptyText="Nenhuma competência cadastrada"
-              onAdd={() => {
-                setEditingSkill(null);
-                setSkillDialogOpen(true);
-              }}
-            >
-              <ul className="space-y-3">
-                {candidate.skills?.map((s) => (
-                  <li
-                    key={s.id}
-                    className="border-border flex items-center justify-between rounded-lg border p-3"
-                  >
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {s.name}
-                      </p>
-                      {s.level && (
-                        <p className="text-muted-foreground text-xs">
-                          {s.level}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditingSkill(s);
-                          setSkillDialogOpen(true);
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setDeleteConfirm({
-                            type: 'skill',
-                            id: s.id,
-                            candidateId: s.candidate_id,
-                          })
-                        }
-                      >
-                        <Trash2 className="text-destructive h-4 w-4" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CurriculumSection>
-
-            <CurriculumSection
-              title="Preferências"
-              icon={FileText}
-              emptyText="Nenhuma preferência cadastrada"
-              onAdd={() => {
-                setPreferencesDialogOpen(true);
-              }}
-            >
-              {preferences ? (
-                <div className="space-y-2 text-sm">
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {preferences.desired_roles &&
-                      preferences.desired_roles.length > 0 && (
-                        <div>
-                          <span className="text-muted-foreground text-xs">
-                            Cargos desejados:
-                          </span>
-                          <p className="text-foreground">
-                            {preferences.desired_roles.join(', ')}
-                          </p>
-                        </div>
-                      )}
-                    {preferences.desired_locations &&
-                      preferences.desired_locations.length > 0 && (
-                        <div>
-                          <span className="text-muted-foreground text-xs">
-                            Localizações:
-                          </span>
-                          <p className="text-foreground">
-                            {preferences.desired_locations.join(', ')}
-                          </p>
-                        </div>
-                      )}
-                    {(preferences.salary_min || preferences.salary_max) && (
+              <CurriculumSection
+                title="Experiências"
+                icon={Briefcase}
+                emptyText="Nenhuma experiência cadastrada"
+                onAdd={() => {
+                  setEditingExperience(null);
+                  setExperienceDialogOpen(true);
+                }}
+              >
+                <ul className="space-y-3">
+                  {candidate.experiences?.map((e) => (
+                    <li
+                      key={e.id}
+                      className="border-border flex items-center justify-between rounded-lg border p-3"
+                    >
                       <div>
-                        <span className="text-muted-foreground text-xs">
-                          Faixa salarial:
-                        </span>
-                        <p className="text-foreground">
-                          {preferences.salary_min?.toLocaleString('pt-BR', {
-                            style: 'currency',
-                            currency: 'BRL',
-                          }) || '—'}
-                          {' - '}
-                          {preferences.salary_max?.toLocaleString('pt-BR', {
-                            style: 'currency',
-                            currency: 'BRL',
-                          }) || '—'}
+                        <p className="text-foreground text-sm font-medium">
+                          {e.position ?? '—'}
+                        </p>
+                        <p className="text-muted-foreground text-xs">
+                          {e.company ?? '—'}
                         </p>
                       </div>
-                    )}
-                    {preferences.contract_types &&
-                      preferences.contract_types.length > 0 && (
-                        <div>
-                          <span className="text-muted-foreground text-xs">
-                            Tipos de contrato:
-                          </span>
-                          <p className="text-foreground">
-                            {preferences.contract_types.join(', ')}
-                          </p>
-                        </div>
-                      )}
-                    {preferences.work_modes &&
-                      preferences.work_modes.length > 0 && (
-                        <div>
-                          <span className="text-muted-foreground text-xs">
-                            Modalidades:
-                          </span>
-                          <p className="text-foreground">
-                            {preferences.work_modes.join(', ')}
-                          </p>
-                        </div>
-                      )}
-                  </div>
-                  <div className="flex items-center gap-4 text-xs">
-                    {preferences.matching_enabled && (
-                      <span className="text-primary">Matching ativado</span>
-                    )}
-                    {preferences.receive_match_alerts && (
-                      <span className="text-muted-foreground">
-                        Alertas ativados
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-sm">
-                  Clique em + para adicionar suas preferências de matching.
-                </p>
-              )}
-            </CurriculumSection>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditingExperience(e);
+                            setExperienceDialogOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setDeleteConfirm({
+                              type: 'experience',
+                              id: e.id,
+                              candidateId: e.candidate_id,
+                            })
+                          }
+                        >
+                          <Trash2 className="text-destructive h-4 w-4" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CurriculumSection>
 
-            <CurriculumSection
-              title="Documentos"
-              icon={FileText}
-              emptyText="Nenhum documento enviado"
-              onAdd={() => setDocumentDialogOpen(true)}
-            >
-              <ul className="space-y-2">
-                {candidate.documents?.map((d) => (
-                  <li
-                    key={d.id}
-                    className="border-border flex items-center justify-between rounded-lg border p-3"
-                  >
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {d.name ?? d.type}
-                      </p>
-                      <a
-                        href={d.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary text-xs hover:underline"
-                      >
-                        Abrir documento
-                      </a>
+              <CurriculumSection
+                title="Formação"
+                icon={GraduationCap}
+                emptyText="Nenhuma formação cadastrada"
+                onAdd={() => {
+                  setEditingEducation(null);
+                  setEducationDialogOpen(true);
+                }}
+              >
+                <ul className="space-y-3">
+                  {candidate.education?.map((e) => (
+                    <li
+                      key={e.id}
+                      className="border-border flex items-center justify-between rounded-lg border p-3"
+                    >
+                      <div>
+                        <p className="text-foreground text-sm font-medium">
+                          {e.course}
+                        </p>
+                        <p className="text-muted-foreground text-xs">
+                          {e.institution}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditingEducation(e);
+                            setEducationDialogOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setDeleteConfirm({
+                              type: 'education',
+                              id: e.id,
+                              candidateId: e.candidate_id,
+                            })
+                          }
+                        >
+                          <Trash2 className="text-destructive h-4 w-4" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CurriculumSection>
+
+              <CurriculumSection
+                title="Cursos"
+                icon={Award}
+                emptyText="Nenhum curso cadastrado"
+                onAdd={() => {
+                  setEditingCourse(null);
+                  setCourseDialogOpen(true);
+                }}
+              >
+                <ul className="space-y-3">
+                  {(candidate.courses ?? []).map((c) => (
+                    <li
+                      key={c.id}
+                      className="border-border flex items-center justify-between rounded-lg border p-3"
+                    >
+                      <div>
+                        <p className="text-foreground text-sm font-medium">
+                          {c.name}
+                        </p>
+                        {c.institution && (
+                          <p className="text-muted-foreground text-xs">
+                            {c.institution}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditingCourse(c);
+                            setCourseDialogOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setDeleteConfirm({
+                              type: 'course',
+                              id: c.id,
+                              candidateId: c.candidate_id,
+                            })
+                          }
+                        >
+                          <Trash2 className="text-destructive h-4 w-4" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CurriculumSection>
+
+              <CurriculumSection
+                title="Idiomas"
+                icon={Languages}
+                emptyText="Nenhum idioma cadastrado"
+                onAdd={() => {
+                  setEditingLanguage(null);
+                  setLanguageDialogOpen(true);
+                }}
+              >
+                <ul className="space-y-3">
+                  {candidate.languages?.map((l) => (
+                    <li
+                      key={l.id}
+                      className="border-border flex items-center justify-between rounded-lg border p-3"
+                    >
+                      <div>
+                        <p className="text-foreground text-sm font-medium">
+                          {l.language}
+                        </p>
+                        <p className="text-muted-foreground text-xs">
+                          {l.level}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditingLanguage(l);
+                            setLanguageDialogOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setDeleteConfirm({
+                              type: 'language',
+                              id: l.id,
+                              candidateId: l.candidate_id,
+                            })
+                          }
+                        >
+                          <Trash2 className="text-destructive h-4 w-4" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CurriculumSection>
+
+              <CurriculumSection
+                title="Competências"
+                icon={Award}
+                emptyText="Nenhuma competência cadastrada"
+                onAdd={() => {
+                  setEditingSkill(null);
+                  setSkillDialogOpen(true);
+                }}
+              >
+                <ul className="space-y-3">
+                  {candidate.skills?.map((s) => (
+                    <li
+                      key={s.id}
+                      className="border-border flex items-center justify-between rounded-lg border p-3"
+                    >
+                      <div>
+                        <p className="text-foreground text-sm font-medium">
+                          {s.name}
+                        </p>
+                        {s.level && (
+                          <p className="text-muted-foreground text-xs">
+                            {s.level}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditingSkill(s);
+                            setSkillDialogOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setDeleteConfirm({
+                              type: 'skill',
+                              id: s.id,
+                              candidateId: s.candidate_id,
+                            })
+                          }
+                        >
+                          <Trash2 className="text-destructive h-4 w-4" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CurriculumSection>
+
+              <CurriculumSection
+                title="Preferências"
+                icon={FileText}
+                emptyText="Nenhuma preferência cadastrada"
+                onAdd={() => {
+                  setPreferencesDialogOpen(true);
+                }}
+              >
+                {preferences ? (
+                  <div className="space-y-2 text-sm">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {preferences.desired_roles &&
+                        preferences.desired_roles.length > 0 && (
+                          <div>
+                            <span className="text-muted-foreground text-xs">
+                              Cargos desejados:
+                            </span>
+                            <p className="text-foreground">
+                              {preferences.desired_roles.join(', ')}
+                            </p>
+                          </div>
+                        )}
+                      {preferences.desired_locations &&
+                        preferences.desired_locations.length > 0 && (
+                          <div>
+                            <span className="text-muted-foreground text-xs">
+                              Localizações:
+                            </span>
+                            <p className="text-foreground">
+                              {preferences.desired_locations.join(', ')}
+                            </p>
+                          </div>
+                        )}
+                      {(preferences.salary_min || preferences.salary_max) && (
+                        <div>
+                          <span className="text-muted-foreground text-xs">
+                            Faixa salarial:
+                          </span>
+                          <p className="text-foreground">
+                            {preferences.salary_min?.toLocaleString('pt-BR', {
+                              style: 'currency',
+                              currency: 'BRL',
+                            }) || '—'}
+                            {' - '}
+                            {preferences.salary_max?.toLocaleString('pt-BR', {
+                              style: 'currency',
+                              currency: 'BRL',
+                            }) || '—'}
+                          </p>
+                        </div>
+                      )}
+                      {preferences.contract_types &&
+                        preferences.contract_types.length > 0 && (
+                          <div>
+                            <span className="text-muted-foreground text-xs">
+                              Tipos de contrato:
+                            </span>
+                            <p className="text-foreground">
+                              {preferences.contract_types.join(', ')}
+                            </p>
+                          </div>
+                        )}
+                      {preferences.work_modes &&
+                        preferences.work_modes.length > 0 && (
+                          <div>
+                            <span className="text-muted-foreground text-xs">
+                              Modalidades:
+                            </span>
+                            <p className="text-foreground">
+                              {preferences.work_modes.join(', ')}
+                            </p>
+                          </div>
+                        )}
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setDocumentDialogOpen(true)}
-                      >
-                        <Upload className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setDeleteConfirm({
-                            type: 'document',
-                            id: d.id,
-                            candidateId: d.candidate_id,
-                          })
-                        }
-                      >
-                        <Trash2 className="text-destructive h-4 w-4" />
-                      </Button>
+                    <div className="flex items-center gap-4 text-xs">
+                      {preferences.matching_enabled && (
+                        <span className="text-primary">Matching ativado</span>
+                      )}
+                      {preferences.receive_match_alerts && (
+                        <span className="text-muted-foreground">
+                          Alertas ativados
+                        </span>
+                      )}
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </CurriculumSection>
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    Clique em + para adicionar suas preferências de matching.
+                  </p>
+                )}
+              </CurriculumSection>
+
+              <CurriculumSection
+                title="Documentos"
+                icon={FileText}
+                emptyText="Nenhum documento enviado"
+                onAdd={() => setDocumentDialogOpen(true)}
+              >
+                <ul className="space-y-2">
+                  {candidate.documents?.map((d) => (
+                    <li
+                      key={d.id}
+                      className="border-border flex items-center justify-between rounded-lg border p-3"
+                    >
+                      <div>
+                        <p className="text-foreground text-sm font-medium">
+                          {d.file_name ?? d.document_type}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleOpenDocument(d.storage_path)
+                          }
+                          className="text-primary text-xs hover:underline"
+                        >
+                          Abrir documento
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setDocumentDialogOpen(true)}
+                        >
+                          <Upload className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setDeleteConfirm({
+                              type: 'document',
+                              id: d.id,
+                              candidateId: d.candidate_id,
+                            })
+                          }
+                        >
+                          <Trash2 className="text-destructive h-4 w-4" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CurriculumSection>
             </>
           )}
         </ContentBoundary>
@@ -720,7 +736,9 @@ export default function CandidateCurriculo() {
       <DocumentDialog
         open={documentDialogOpen}
         onOpenChange={setDocumentDialogOpen}
-        onConfirm={async ({ url, name }) => {
+        tenantId={candidate?.tenant_id ?? ''}
+        personId={candidate?.person_id ?? ''}
+        onConfirm={async ({ storagePath, name, mimeType, size }) => {
           if (!candidate) return;
           const existing = candidate.documents?.[0];
           if (existing) {
@@ -728,17 +746,22 @@ export default function CandidateCurriculo() {
               existing.id,
               candidate.id,
               {
-                url,
-                name,
-                type: 'resume',
+                document_type: existing.document_type,
+                file_name: name,
+                storage_path: storagePath,
+                mime_type: mimeType,
+                size,
               },
             );
           } else {
             await candidateDocumentsRepository.create({
+              tenant_id: candidate.tenant_id,
               candidate_id: candidate.id,
-              url,
-              name,
-              type: 'resume',
+              document_type: 'cv',
+              file_name: name,
+              storage_path: storagePath,
+              mime_type: mimeType,
+              size,
             });
           }
           await refetch();
@@ -754,15 +777,7 @@ export default function CandidateCurriculo() {
           }
           await refetch();
         }}
-        existingDocument={
-          candidate?.documents?.[0]
-            ? {
-                id: candidate.documents[0].id,
-                name: candidate.documents[0].name,
-                url: candidate.documents[0].url,
-              }
-            : null
-        }
+        existingDocument={candidate?.documents?.[0] ?? null}
         onSuccess={() => {
           setDocumentDialogOpen(false);
         }}
@@ -837,4 +852,3 @@ function CurriculumSection({
     </Card>
   );
 }
-

@@ -223,34 +223,46 @@ vi.mock('@/modules/candidato/repositories/candidates.repository', () => ({
   },
 }));
 
-vi.mock('@/modules/candidato/repositories/candidate-experiences.repository', () => ({
-  candidateExperiencesRepository: {
-    delete: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-  },
-}));
-vi.mock('@/modules/candidato/repositories/candidate-education.repository', () => ({
-  candidateEducationRepository: {
-    delete: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-  },
-}));
-vi.mock('@/modules/candidato/repositories/candidate-courses.repository', () => ({
-  candidateCoursesRepository: {
-    delete: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-  },
-}));
-vi.mock('@/modules/candidato/repositories/candidate-languages.repository', () => ({
-  candidateLanguagesRepository: {
-    delete: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-  },
-}));
+vi.mock(
+  '@/modules/candidato/repositories/candidate-experiences.repository',
+  () => ({
+    candidateExperiencesRepository: {
+      delete: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    },
+  }),
+);
+vi.mock(
+  '@/modules/candidato/repositories/candidate-education.repository',
+  () => ({
+    candidateEducationRepository: {
+      delete: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    },
+  }),
+);
+vi.mock(
+  '@/modules/candidato/repositories/candidate-courses.repository',
+  () => ({
+    candidateCoursesRepository: {
+      delete: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    },
+  }),
+);
+vi.mock(
+  '@/modules/candidato/repositories/candidate-languages.repository',
+  () => ({
+    candidateLanguagesRepository: {
+      delete: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    },
+  }),
+);
 vi.mock('@/modules/candidato/repositories/candidate-skills.repository', () => ({
   candidateSkillsRepository: {
     delete: vi.fn(),
@@ -258,16 +270,22 @@ vi.mock('@/modules/candidato/repositories/candidate-skills.repository', () => ({
     update: vi.fn(),
   },
 }));
-vi.mock('@/modules/candidato/repositories/candidate-documents.repository', () => ({
-  candidateDocumentsRepository: {
-    delete: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-  },
-}));
-vi.mock('@/modules/candidato/repositories/candidate-preferences.repository', () => ({
-  candidatePreferencesRepository: { create: vi.fn(), update: vi.fn() },
-}));
+vi.mock(
+  '@/modules/candidato/repositories/candidate-documents.repository',
+  () => ({
+    candidateDocumentsRepository: {
+      delete: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    },
+  }),
+);
+vi.mock(
+  '@/modules/candidato/repositories/candidate-preferences.repository',
+  () => ({
+    candidatePreferencesRepository: { create: vi.fn(), update: vi.fn() },
+  }),
+);
 
 vi.mock('@/config', () => ({
   COMPANY: { name: 'J&S Empregos LTDA' },
@@ -399,10 +417,17 @@ describe('CandidateCurriculo', () => {
       [
         {
           id: 'd1',
-          name: 'CV.pdf',
-          type: 'resume',
-          url: 'http://test.com/cv.pdf',
+          tenant_id: 'tenant-1',
           candidate_id: 'c1',
+          document_type: 'cv',
+          file_name: 'CV.pdf',
+          storage_path: 'tenant/tenant-1/person/p1/curriculos/cv.pdf',
+          mime_type: 'application/pdf',
+          size: 12,
+          uploaded_at: '2026-12-21T00:00:00Z',
+          actor_person_id: 'p1',
+          created_at: '2026-12-21T00:00:00Z',
+          updated_at: '2026-12-21T00:00:00Z',
         },
       ],
     );
@@ -610,10 +635,17 @@ describe('CandidateCurriculo', () => {
       [
         {
           id: 'd1',
-          name: 'CV.pdf',
-          type: 'resume',
-          url: 'http://test.com/cv.pdf',
+          tenant_id: 't1',
           candidate_id: 'c1',
+          document_type: 'cv',
+          file_name: 'CV.pdf',
+          storage_path: 'tenant/t1/person/p1/curriculos/cv.pdf',
+          mime_type: 'application/pdf',
+          size: 12,
+          uploaded_at: '2026-12-21T00:00:00Z',
+          actor_person_id: 'p1',
+          created_at: '2026-12-21T00:00:00Z',
+          updated_at: '2026-12-21T00:00:00Z',
         },
       ],
     );
@@ -649,4 +681,3 @@ describe('CandidateCurriculo', () => {
     });
   });
 });
-
