@@ -2,6 +2,17 @@
 
 ## Escopo e baseline
 
+## Checkpoint final da organizacao
+
+- HEAD atual: `e8d168a944d1`, na `main`; o merge `ff49eaa8` permanece ancestral.
+- Commits progressivos de dominio foram concluidos sem branch, worktree novo, `git clean` ou `git add -A`.
+- Estado residual medido: 3 arquivos rastreados modificados e 28 arquivos nao rastreados visiveis.
+- Os 3 modificados sao `package.json`, `package-lock.json` (dependencia `kilocode` ainda nao classificada) e a remocao local da migration obsoleta `supabase/migrations/20261113000001_rh_3_1_schema_alignment.sql`.
+- Os 28 nao rastreados sao 26 ativos do modulo congelado de Vagas e 2 migrations locais nao aplicadas, mantidos fora dos commits desta rodada.
+- `npm ci --ignore-scripts --no-audit --no-fund` e `npm run build:app` foram executados em uma copia extraida do `HEAD`; ambos concluiram com sucesso e o build terminou com `build_exit=0`.
+- `git diff --check` e `git diff --cached --check` concluiram com codigo 0. Nenhum push ou deploy foi executado.
+- A rotacao/revogacao das credenciais historicas continua pendente; os scans staged dos commits novos nao encontraram segredos, mas isso nao substitui a auditoria historica.
+
 - Branch observada: `main`.
 - HEAD observado: `e967fa5da77db9cdd032c16894bae29e1f2ddef7` (`chore(git): keep local backups and references out of source control`).
 - Relação com a referência local `origin/main`: `102` commits à frente, `0` atrás no momento da leitura. Nenhum `fetch`, push ou deploy foi executado nesta auditoria.
