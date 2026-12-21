@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { SEO } from '@/components/ui/SEO';
 import { COMPANY } from '@/config';
 import { getSupabaseClient } from '@/lib/supabase';
-import { BLOG_ARTICLES, BLOG_DRAFTS_PUBLIC_META } from '@/content/blog-posts';
+import { BLOG_ARTICLES } from '@/content/blog-posts';
 import {
   buildBlogCards,
   type BlogArticleCard as BlogCard,
@@ -215,38 +215,6 @@ export default function Blog() {
         journalHref="/noticias"
         initialCategory={requestedCategory}
       />
-
-      {BLOG_DRAFTS_PUBLIC_META.length > 0 && (
-        <section className="jse-ep" aria-label="Conteúdos em preparação">
-          <div className="jse-ep__container">
-            <div className="jse-ep__section">
-              <div className="jse-ep__section-heading">
-                <h2>Em preparação</h2>
-                <span className="jse-ep__heading-rule" aria-hidden="true" />
-              </div>
-              <p className="jse-ep__empty" style={{ marginBottom: 16 }}>
-                Temas editoriais em revisão. Os conteúdos não estão publicados
-                nem disponíveis para acesso público até aprovação.
-              </p>
-              <div className="jse-ep__course-grid" role="list">
-                {BLOG_DRAFTS_PUBLIC_META.map((item, index) => (
-                  <article
-                    key={`${item.category}-${index}`}
-                    className="jse-ep__course"
-                    role="listitem"
-                    aria-label={`Tema em preparação: ${item.title}`}
-                  >
-                    <div className="jse-ep__course-copy">
-                      <span>Em revisão · {item.category}</span>
-                      <h3>{item.title}</h3>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
     </div>
   );
 }

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { BLOG_ARTICLES } from '@/content/blog-posts';
 import { decodeCmsBlogArticle } from '@/content/cms-blog-content';
 import {
   buildPublishedBlogPostInsert,
+  parseEditorialDraftCatalog,
   slugifyBlogCategory,
 } from './blog-cms-import';
 
@@ -31,5 +34,19 @@ describe('authenticated CMS catalog import contract', () => {
   it('derives stable category slugs from the real editorial category labels', () => {
     expect(slugifyBlogCategory('Tendências')).toBe('tendencias');
     expect(slugifyBlogCategory('Carreira')).toBe('carreira');
+  });
+
+  it('validates the complete 15-article draft catalog without bundling it', () => {
+    const source = JSON.parse(
+      readFileSync(
+        resolve(process.cwd(), 'src/content/blog-posts-rascunhos.json'),
+        'utf8',
+      ),
+    );
+
+    expect(parseEditorialDraftCatalog(source)).toHaveLength(15);
+    expect(() => parseEditorialDraftCatalog(source.slice(0, 14))).toThrow(
+      /15 artigos/i,
+    );
   });
 });

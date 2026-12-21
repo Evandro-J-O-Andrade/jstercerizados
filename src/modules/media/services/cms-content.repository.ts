@@ -3,10 +3,11 @@ import {
   CONTENT_REGISTRY,
   type CmsContentKind,
 } from '@/modules/cms/contracts/content-registry';
-import { BLOG_ARTICLES } from '@/content/blog-posts';
+import { BLOG_ARTICLES, type BlogArticle } from '@/content/blog-posts';
 import { decodeCmsBlogArticle } from '@/content/cms-blog-content';
 import {
   buildPublishedBlogPostInsert,
+  parseEditorialDraftCatalog,
   slugifyBlogCategory,
 } from './blog-cms-import';
 import {
@@ -150,21 +151,23 @@ export class CmsContentRepository {
    * Imports only the six approved source articles, using the current authenticated
    * Supabase session so tenant/RBAC/RLS and authorship triggers remain in force.
    */
-  async importApprovedBlogCatalog(
+  private async importBlogCatalog(
     tenantId: string,
+    articles: readonly BlogArticle[],
+    expectedCount: number,
   ): Promise<CmsBlogCatalogImportResult> {
     const supabase = getSupabaseClient();
     if (!supabase || !tenantId)
       throw new Error('Tenant ativo e sessão autenticada são obrigatórios.');
-    if (BLOG_ARTICLES.length !== 6) {
+    if (articles.length !== expectedCount) {
       throw new Error(
-        `Esperados 6 artigos aprovados; o catálogo atual contém ${BLOG_ARTICLES.length}.`,
+        `Esperados ${expectedCount} artigos aprovados; o catálogo atual contém ${articles.length}.`,
       );
     }
 
     const categories = [
       ...new Map(
-        BLOG_ARTICLES.map((article) => [
+        articles.map((article) => [
           slugifyBlogCategory(article.category),
           article.category,
         ]),
@@ -181,7 +184,7 @@ export class CmsContentRepository {
         .eq('tenant_id', tenantId)
         .in(
           'slug',
-          BLOG_ARTICLES.map((article) => article.slug),
+          articles.map((article) => article.slug),
         ),
     ]);
     if (categoryResult.error) throw categoryResult.error;
@@ -221,7 +224,7 @@ export class CmsContentRepository {
       publishedAt: string;
     }> = [];
     let articlesAlreadyPublished = 0;
-    for (const article of BLOG_ARTICLES) {
+    for (const article of articles) {
       const existing = existingPosts.get(article.slug);
       if (!existing) continue;
       const currentArticle = decodeCmsBlogArticle(
@@ -285,7 +288,7 @@ export class CmsContentRepository {
       categoriesCreated = data.length;
     }
 
-    const newArticles = BLOG_ARTICLES.filter(
+    const newArticles = articles.filter(
       (article) => !existingPosts.has(article.slug),
     );
     let articlesImported = 0;
@@ -348,6 +351,22 @@ export class CmsContentRepository {
       draftsPublished,
       articlesAlreadyPublished,
     };
+  }
+
+  /** Imports the six approved articles from the canonical public catalog. */
+  async importApprovedBlogCatalog(
+    tenantId: string,
+  ): Promise<CmsBlogCatalogImportResult> {
+    return this.importBlogCatalog(tenantId, BLOG_ARTICLES, 6);
+  }
+
+  /** Imports the 15 approved draft records supplied by the authenticated CMS operator. */
+  async importApprovedBlogDraftCatalog(
+    tenantId: string,
+    input: unknown,
+  ): Promise<CmsBlogCatalogImportResult> {
+    const articles = parseEditorialDraftCatalog(input);
+    return this.importBlogCatalog(tenantId, articles, 15);
   }
 }
 

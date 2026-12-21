@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   cmsContentRepository,
@@ -130,9 +131,11 @@ export default function CmsPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [isImportingBlog, setIsImportingBlog] = useState(false);
+  const [isImportingDraftCatalog, setIsImportingDraftCatalog] = useState(false);
   const [seoRebuildPending, setSeoRebuildPending] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const draftCatalogInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -209,6 +212,42 @@ export default function CmsPage() {
       );
     } finally {
       setIsImportingBlog(false);
+    }
+  };
+
+  const importApprovedDraftCatalog = async (
+    event: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!currentTenantId) {
+      setActionError('Não há tenant ativo para executar esta operação.');
+      return;
+    }
+    setActionError(null);
+    setImportNotice(null);
+    setIsImportingDraftCatalog(true);
+    try {
+      const input = JSON.parse(await file.text()) as unknown;
+      const result = await cmsContentRepository.importApprovedBlogDraftCatalog(
+        currentTenantId,
+        input,
+      );
+      const totalPublished = result.articlesImported + result.draftsPublished;
+      setImportNotice(
+        `CMS confirmou: ${totalPublished} artigo(s) do lote editorial publicado(s), ${result.articlesAlreadyPublished} já publicados e ${result.categoriesCreated} categoria(s) criada(s).`,
+      );
+      setSeoRebuildPending(true);
+      setRefreshVersion((version) => version + 1);
+    } catch (error: unknown) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Falha ao importar o lote editorial aprovado.',
+      );
+    } finally {
+      setIsImportingDraftCatalog(false);
     }
   };
 
@@ -295,6 +334,25 @@ export default function CmsPage() {
                 {isImportingBlog
                   ? 'Importando artigos…'
                   : 'Importar 6 artigos aprovados'}
+              </Button>
+              <input
+                ref={draftCatalogInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="sr-only"
+                onChange={(event) => void importApprovedDraftCatalog(event)}
+                aria-label="Arquivo JSON dos 15 artigos em revisão"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => draftCatalogInputRef.current?.click()}
+                disabled={isImportingDraftCatalog || !currentTenantId}
+                title="Seleciona o JSON local dos 15 artigos aprovados; o corpo não entra no bundle público."
+              >
+                {isImportingDraftCatalog
+                  ? 'Importando 15 artigos...'
+                  : 'Importar 15 artigos em revisão'}
               </Button>
               <HelpTrigger
                 target={{
