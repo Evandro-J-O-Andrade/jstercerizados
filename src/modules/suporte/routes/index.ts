@@ -1,12 +1,10 @@
 import type { ComponentType } from 'react';
 import { lazy } from 'react';
 import type { ModuleRoute } from '@/platform/router/types';
+import ConnectInboxPage from '@/modules/connect/pages/ConnectInboxPage';
 
 const SuporteDashboardPage = lazy(() => import('@/modules/suporte/dashboard'));
 const SuportePage = lazy(() => import('@/pages/dashboard/Suporte'));
-const ChatQueuePage = lazy(
-  () => import('@/modules/suporte/pages/ChatQueuePage'),
-);
 
 export const suporteRoutes: ModuleRoute[] = [
   {
@@ -19,7 +17,7 @@ export const suporteRoutes: ModuleRoute[] = [
   {
     path: 'chat',
     label: 'Fila de Atendimento',
-    element: ChatQueuePage as unknown as ComponentType,
+    element: ConnectInboxPage as unknown as ComponentType,
     requiredPermissions: ['support_chat.queue.read'],
     icon: 'Headphones',
   },

@@ -148,6 +148,12 @@ npm run typecheck
 
 ## Status
 
+### Checkpoint de retomada Chat/Inbox - 21/12/2026
+
+- `/dashboard/inbox` usa o contrato canônico de `chat_rooms`, `chat_participants` e `chat_messages`.
+- `/dashboard/suporte/chat` foi alinhado ao mesmo `ConnectInboxPage`, evitando o repositório legado com colunas inexistentes no banco real.
+- A experiência permanece fail-closed enquanto as Edge Functions canônicas não estiverem deployadas no Supabase; nenhum deploy foi executado nesta etapa.
+
 **Sprint 0 — Fundação e Estruturação do Projeto**
 
 ---
