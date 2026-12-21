@@ -188,3 +188,29 @@ node_modules.broken-backup/
 /diag.cjs
 /tmp_report.py
 /*.patch
+
+# Local reference packets and audit snapshots (preserved on disk, not runtime source).
+/COMANDO_KILO_IMAGENS_EXATAS_HOME_SERVICOS*.md
+/ORDEM_JSE_HOME_SERVICOS_FIDELIDADE_PROTEGIDA*.md
+/JS_EMPREGOS_PROMPT_CODEX_3_STAGES.md
+/JS_ESPECIFICACAO_CMS_GERENCIADOR_MIDIAS_ETAPA2.md
+/deep-research-report*.md
+/JSE_git_preflight_readonly.ps1
+/jse-chat-*.sql
+/jse-evidencias-chat-sitemap-*.json
+/jse-integracao-sitemap-chat-*.md
+/jse-parecer-chat-schema-*.md
+/jse-seo-urls-*.csv
+/Serviços J&S_ Soluções em RH e Facilities.png
+/Status da instalação n8n.pdf
+/cta-comercial-aperto-de-maos-VERIFICADO*.webp
+
+# Vagas reference gates and manifests (protected module; preserve locally, do not stage).
+/JS_CODEX_P0_VAGAS_REFERENCIA_ORIGINAL.md
+/jse_gate_m0_matriz_vagas_base_readonly.csv
+/jse_gate_m0_matriz_vagas_base_readonly.xlsx
+/jse_m0_p0_preview.py
+/SUPER_CSV_VAGAS_JS.csv
+/SUPER_MANIFEST_VAGAS_JS.json
+/SUPER-MANIFEST.json
+/Vaga de Auxiliar de Laminação.png
