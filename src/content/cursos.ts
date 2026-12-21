@@ -68,6 +68,24 @@ export function getCursoConceito(
   return CURSOS_CONCEITOS.find((curso) => curso.slug === slug) ?? null;
 }
 
+export function getUnpublishedCourseConcepts(
+  published: readonly CursoPublicado[],
+): CursoConceito[] {
+  const publishedSlugs = new Set(published.map((course) => course.slug));
+  return CURSOS_CONCEITOS.filter((course) => !publishedSlugs.has(course.slug));
+}
+
+function normalizePublishedCourses(data: unknown): CursoPublicado[] {
+  return (Array.isArray(data) ? data : [])
+    .filter((course) => course?.slug && course?.title)
+    .map((course) => ({
+      slug: String(course.slug),
+      title: String(course.title),
+      summary: String(course.summary || ''),
+      coverImage: undefined,
+    }));
+}
+
 /**
  * Lê os cursos efetivamente publicados.
  *
@@ -94,27 +112,15 @@ export async function listarCursosPublicados(): Promise<CatalogoResultado> {
   }
 
   try {
-    const { data, error } = await supabase
-      .from('courses')
-      .select('slug,title,summary')
-      .eq('status', 'published')
-      .order('title', { ascending: true })
-      .limit(60);
+    const { data, error } = await supabase.rpc('list_public_courses');
 
     if (error) {
       return { status: 'indisponivel', cursos: [], reason: error.message };
     }
 
-    const cursos: CursoPublicado[] = (Array.isArray(data) ? data : [])
-      .filter((curso) => curso?.slug && curso?.title)
-      .map((curso) => ({
-        slug: String(curso.slug),
-        title: String(curso.title),
-        summary: String(curso.summary || ''),
-        // Sem coluna de capa no schema remoto: `coverImage` permanece ausente e
-        // o card usa o placeholder do catálogo.
-        coverImage: undefined,
-      }));
+    const cursos = normalizePublishedCourses(data).sort((a, b) =>
+      a.title.localeCompare(b.title),
+    );
 
     return { status: cursos.length ? 'ok' : 'vazio', cursos };
   } catch (error) {
@@ -144,20 +150,12 @@ export async function getCursoPublicadoBySlug(
   if (!supabase) return null;
 
   try {
-    const { data, error } = await supabase
-      .from('courses')
-      .select('slug,title,summary')
-      .eq('status', 'published')
-      .eq('slug', slug)
-      .maybeSingle();
-
-    if (error || !data?.slug || !data?.title) return null;
-    return {
-      slug: String(data.slug),
-      title: String(data.title),
-      summary: String(data.summary || ''),
-      coverImage: undefined,
-    };
+    const { data, error } = await supabase.rpc('list_public_courses');
+    if (error) return null;
+    return (
+      normalizePublishedCourses(data).find((course) => course.slug === slug) ??
+      null
+    );
   } catch {
     return null;
   }

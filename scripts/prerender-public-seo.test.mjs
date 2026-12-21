@@ -320,3 +320,25 @@ test('prerendered /vagas keeps real listing content in #root without locking bod
   assert.doesNotMatch(html, /<div id="root"[^>]*>\s*<div class="fixed inset-0/);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
 });
+
+test('prerendered /cursos prefers a published course over a same-slug concept', () => {
+  const html = renderBody(
+    {
+      kind: 'static',
+      path: '/cursos',
+      name: 'Cursos e qualificação',
+      title: 'Cursos | J&S Empregos LTDA',
+      description: 'Formações publicadas.',
+      h1: 'Cursos e qualificação',
+      intro: 'Formações publicadas.',
+    },
+    [],
+    [],
+    [],
+    [{ slug: 'portaria-e-atendimento', title: 'Portaria profissional', summary: 'Oferta publicada.' }],
+  );
+
+  assert.match(html, /<h2>Formações publicadas<\/h2>/);
+  assert.match(html, /href="\/cursos\/portaria-e-atendimento\/"[^>]*>Portaria profissional<\/a>/);
+  assert.doesNotMatch(html, /<h2>Em preparação<\/h2>[\s\S]*Portaria e Atendimento/);
+});

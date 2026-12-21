@@ -788,17 +788,11 @@ async function main() {
   }));
   const blogItems = blogSourceAvailable ? remoteBlogItems : localBlogItems;
 
-  // Cursos: somente registros publicados em `courses`, fora dos slugs de
-  // conceito (preview `noindex`). Sem data real na allow-list pública, o
-  // `lastmod` é omitido em vez de ser inventado.
-  const conceitoSlugs = loadCourseConceitoSlugs();
-  for (const nome of courses) {
-    if (conceitoSlugs.has(String(nome.slug).trim())) {
-      warnings.push(`Curso publicado com slug de conceito; conceito mantido como fonte da URL: ${nome.slug}`);
-    }
-  }
+  // Cursos: registros publicados pela RPC pública são a fonte autoritativa.
+  // Um slug publicado vence o conceito local com o mesmo slug; não há URL
+  // paralela nem duplicação. Sem data real na allow-list pública, o lastmod é
+  // omitido em vez de ser inventado.
   const courseItems = courses
-    .filter((c) => !conceitoSlugs.has(String(c.slug).trim()))
     .map((c) => ({ path: `/cursos/${String(c.slug).trim()}`, lastmod: null }));
 
   const regionalItems = buildRegionalItems(services, regionalAreas, jobs);

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { COMPANY } from '@/config';
 import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
 import {
-  CURSOS_CONCEITOS,
+  getUnpublishedCourseConcepts,
   listarCursosPublicados,
   type CatalogoResultado,
 } from '@/content/cursos';
@@ -196,42 +196,44 @@ export default function Cursos() {
                   profissionais.
                 </p>
                 <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-                  {CURSOS_CONCEITOS.map((curso) => (
-                    <article
-                      key={curso.slug}
-                      className="card-base card-hover card-border-refined overflow-hidden rounded-3xl"
-                    >
-                      <Link
-                        to={`/cursos/${curso.slug}`}
-                        className="block h-full"
+                  {getUnpublishedCourseConcepts(catalogo.cursos).map(
+                    (curso) => (
+                      <article
+                        key={curso.slug}
+                        className="card-base card-hover card-border-refined overflow-hidden rounded-3xl"
                       >
-                        <ResponsiveMedia
-                          src={curso.cardImage}
-                          alt={curso.imageAlt}
-                          ratio="banner"
-                          fit="cover"
-                          className="aspect-video w-full"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <div className="p-6">
-                          <span className="bg-muted text-foreground rounded-full px-2.5 py-1 text-xs font-medium">
-                            Em preparação
-                          </span>
-                          <h3 className="text-foreground mt-4 text-xl font-bold">
-                            {curso.title}
-                          </h3>
-                          <p className="text-muted-foreground mt-3 line-clamp-3 text-sm leading-relaxed">
-                            {curso.summary}
-                          </p>
-                          <div className="text-primary mt-6 inline-flex items-center text-sm font-medium">
-                            Ver conteúdo previsto{' '}
-                            <ArrowRight className="ml-1 h-4 w-4" />
+                        <Link
+                          to={`/cursos/${curso.slug}`}
+                          className="block h-full"
+                        >
+                          <ResponsiveMedia
+                            src={curso.cardImage}
+                            alt={curso.imageAlt}
+                            ratio="banner"
+                            fit="cover"
+                            className="aspect-video w-full"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <div className="p-6">
+                            <span className="bg-muted text-foreground rounded-full px-2.5 py-1 text-xs font-medium">
+                              Em preparação
+                            </span>
+                            <h3 className="text-foreground mt-4 text-xl font-bold">
+                              {curso.title}
+                            </h3>
+                            <p className="text-muted-foreground mt-3 line-clamp-3 text-sm leading-relaxed">
+                              {curso.summary}
+                            </p>
+                            <div className="text-primary mt-6 inline-flex items-center text-sm font-medium">
+                              Ver conteúdo previsto{' '}
+                              <ArrowRight className="ml-1 h-4 w-4" />
+                            </div>
                           </div>
-                        </div>
-                      </Link>
-                    </article>
-                  ))}
+                        </Link>
+                      </article>
+                    ),
+                  )}
                 </div>
               </section>
 

@@ -479,7 +479,7 @@ function buildCourseEntry(course) {
   const desc = trimDesc(course.summary || name);
   return {
     kind: 'course',
-    path: `/cursos/${course.slug}`,
+    path: normalizeHtmlPath(`/cursos/${course.slug}`),
     name,
     title: `${name} | ${BRAND}`,
     description: desc,
@@ -721,7 +721,7 @@ function readCursoConceitos() {
   return cursoConceitosCache;
 }
 
-export function renderBody(entry, allServices, allJobs, allBlogPosts) {
+export function renderBody(entry, allServices, allJobs, allBlogPosts, allCourses = []) {
   const h = escHtml; const t = (v) => h(safeText(v));
   let nav = `<nav aria-label="Navegação"><a href="/">Início</a>`;
   if (entry.kind === 'job') nav += ` / <a href="/vagas/">Vagas</a>`;
@@ -870,11 +870,14 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
     </ul></section>`;
     inner += `<p><a href="/empresas/divulgar-vaga">Solicitar profissionais</a> · <a href="/servicos">Serviços</a> · <a href="/blog?categoria=RH">Artigos de RH</a> · <a href="/sobre">Sobre a J&amp;S</a> · <a href="/contato">Contato</a></p>`;
   } else if (entry.path === '/cursos') {
-    // Catálogo de cursos: nenhum curso publicado no banco até o contrato público
-    // ser aprovado, portanto o HTML inicial descreve o estado vazio e lista os
-    // temas em preparação — sem preço, carga horária, certificado ou matrícula.
-    inner += `<section><h2>Formações publicadas</h2><p>Nenhuma formação publicada no momento. A grade de cursos está em estruturação; quando houver turmas publicadas, elas aparecem aqui com informações reais de conteúdo, modalidade e inscrição.</p></section>`;
-    const conceitos = readCursoConceitos();
+    const publishedCourses = Array.isArray(allCourses)
+      ? allCourses.filter((course) => validSlug(course?.slug) && safeText(course?.title))
+      : [];
+    inner += publishedCourses.length
+      ? `<section><h2>Formações publicadas</h2><ul>${publishedCourses.slice(0, 80).map((course) => `<li><a href="${h(normalizeHtmlPath(`/cursos/${course.slug}`))}">${t(course.title)}</a>${course.summary ? ` — ${t(course.summary)}` : ''}</li>`).join('')}</ul></section>`
+      : `<section><h2>Formações publicadas</h2><p>Nenhuma formação publicada no momento. A grade de cursos está em estruturação; quando houver turmas publicadas, elas aparecem aqui com informações reais de conteúdo, modalidade e inscrição.</p></section>`;
+    const publishedSlugs = new Set(publishedCourses.map((course) => course.slug));
+    const conceitos = readCursoConceitos().filter((course) => !publishedSlugs.has(course.slug));
     if (conceitos.length) {
       inner += `<section><h2>Em preparação</h2><p>Temas em desenvolvimento editorial. As páginas existem para apresentar o conteúdo previsto e não representam turma aberta, matrícula ou certificação.</p><ul>${conceitos.map(c => `<li><a href="/cursos/${h(c.slug)}">${t(c.title)}</a> — ${t(c.summary)}</li>`).join('')}</ul></section>`;
     }
@@ -912,7 +915,7 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts) {
   return `<main id="seo-prerendered" data-prerendered="true" lang="pt-BR" style="max-width:1100px;margin:0 auto;padding:2rem 1rem;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6">${inner}</main>`;
 }
 
-export function injectHtml(template, entry, allServices, allJobs, allBlogPosts, knownHtmlPaths = []) {
+export function injectHtml(template, entry, allServices, allJobs, allBlogPosts, knownHtmlPaths = [], allCourses = []) {
   const url = absUrl(entry.path); const title = escHtml(entry.title); const desc = escHtml(entry.description);
   const image = toPublicImageUrl(entry.image);
   const ogType = (entry.kind === 'job' || entry.kind === 'blog' || entry.kind === 'news') ? 'article' : 'website';
@@ -1000,7 +1003,7 @@ export function injectHtml(template, entry, allServices, allJobs, allBlogPosts, 
   // específico da página. O noscript do GTM não contém H1 e permanece intacto.
   html = html.replace(/<noscript>\s*<h1>[\s\S]*?<\/noscript>/gi, '');
   html = html.replace('</head>', `    ${head}\n    ${bootstrapScript}\n    ${criticalCss}\n  </head>`);
-  const body = renderBody(entry, allServices, allJobs, allBlogPosts);
+  const body = renderBody(entry, allServices, allJobs, allBlogPosts, allCourses);
   // Normaliza o template: substitui qualquer conteudo anterior em #root (vazio ou
   // prerenderizado em rodadas anteriores) pelo corpo fresco com a classe .no-js.
   // O conteudo SEO permanece em #root como fallback para recuperacao de falha JS.
@@ -1132,9 +1135,8 @@ async function main() {
   const blogEntries = blogSourceAvailable
     ? selectedBlogPosts.map(buildBlogEntry)
     : selectedBlogPosts.map(buildLocalBlogEntry);
-  const conceitoSlugs = new Set(readCursoConceitos().map((c) => c.slug));
   const courseEntries = (publishedCourses || [])
-    .filter((c) => validSlug(c.slug) && safeText(c.title) && !conceitoSlugs.has(String(c.slug).trim()))
+    .filter((c) => validSlug(c.slug) && safeText(c.title))
     .map(buildCourseEntry);
   const allEntries = [...staticEntries, ...jobEntries, ...serviceEntries, ...regionalEntries, ...blogEntries, ...courseEntries];
 
@@ -1149,6 +1151,7 @@ async function main() {
       eligibleJobs,
       eligibleBlog,
       allEntries.map((candidate) => candidate.path),
+      publishedCourses,
     );
     await writeRouteHtml(entry, html);
   }

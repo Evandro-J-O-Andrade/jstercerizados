@@ -24,12 +24,12 @@ export default function CursoDetalhe() {
   const { slug } = useParams<{ slug: string }>();
   const curso = getCursoConceito(slug);
   const [publicado, setPublicado] = useState<CursoPublicado | null>(null);
-  const [carregandoPublicado, setCarregandoPublicado] = useState(!curso);
+  const [carregandoPublicado, setCarregandoPublicado] = useState(true);
 
   useEffect(() => {
-    if (curso) return;
     let cancelled = false;
     setCarregandoPublicado(true);
+    setPublicado(null);
     getCursoPublicadoBySlug(slug)
       .then((resultado) => {
         if (!cancelled) {
@@ -43,7 +43,7 @@ export default function CursoDetalhe() {
     return () => {
       cancelled = true;
     };
-  }, [slug, curso]);
+  }, [slug]);
 
   if (publicado) {
     return (
@@ -132,7 +132,7 @@ export default function CursoDetalhe() {
     );
   }
 
-  if (!curso && carregandoPublicado) {
+  if (carregandoPublicado) {
     return (
       <div className="min-h-screen">
         <SEO
