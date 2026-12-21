@@ -1,7 +1,7 @@
 export const CONTACTS = {
   phone: '(11) 96838-0592',
   email: 'contato@jsempregos.com.br',
-  selectionEmail: 'selecao@jsemprego.com.br',
+  selectionEmail: 'selecao@jsempregos.com.br',
   whatsapp: '5511968380592',
   address: 'São Paulo, SP — Brasil',
   businessHours: {
