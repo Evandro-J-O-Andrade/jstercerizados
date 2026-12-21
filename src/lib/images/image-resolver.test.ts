@@ -4,6 +4,7 @@ import {
   resolveServiceCover,
   resolveServiceGallery,
 } from './image-resolver';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 const companyId = '3110bd3c-5bc4-442d-99f3-e116a40ca81f';
 const logoUrl =
@@ -20,6 +21,17 @@ const manifestAsset = {
 };
 
 describe('image-resolver', () => {
+  beforeEach(() => {
+    // Keep this unit contract deterministic when the full regression job does
+    // not load the public Vite environment. The URL is public configuration,
+    // not a credential, and the resolver still rejects every other origin.
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://okxqfyoqbhcmflpurfrw.supabase.co');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('uses only an exact eligible company-logo manifest entry as fallback', () => {
     const manifest = {
       version: 2,
