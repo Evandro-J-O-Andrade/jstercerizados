@@ -26,7 +26,9 @@ import { ErrorState } from '@/components/fallback/ErrorState';
 import { NotFoundState } from '@/components/fallback/NotFoundState';
 import { useCompanyPublic } from '@/hooks/useCompanies';
 import { COMPANY, getWhatsAppUrl } from '@/config';
+import { loadCompanyLogoManifestFallback } from '@/lib/images/image-resolver';
 import type { Company, CompanySocials } from '@/types/domain/company';
+import { useEffect, useState } from 'react';
 
 const SOCIAL_ICONS: Record<keyof CompanySocials, typeof Linkedin> = {
   linkedin: Linkedin,
@@ -147,6 +149,9 @@ interface CompanyContentProps {
 }
 
 function CompanyContent({ company, onBack }: CompanyContentProps) {
+  const [manifestLogoFallback, setManifestLogoFallback] = useState<
+    string | undefined
+  >();
   const segment = company.company_segment || company.industry;
   const description = company.description || company.short_description;
   const hasSocials = company.socials
@@ -157,6 +162,28 @@ function CompanyContent({ company, onBack }: CompanyContentProps) {
     ? company.socials.whatsapp.replace(/\D/g, '')
     : COMPANY.whatsapp;
   const whatsappMessage = `Olá! Visitei a página da empresa ${company.name} no site da ${COMPANY.tradingName} e gostaria de mais informações.`;
+
+  useEffect(() => {
+    let active = true;
+    setManifestLogoFallback(undefined);
+
+    void loadCompanyLogoManifestFallback(company.id)
+      .then((url) => {
+        if (active && url) setManifestLogoFallback(url);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          console.warn(
+            '[EmpresaDetalhe] Não foi possível carregar o fallback público do logo',
+            error,
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [company.id]);
 
   return (
     <div className="min-h-screen">
@@ -217,8 +244,10 @@ function CompanyContent({ company, onBack }: CompanyContentProps) {
               className="card-base mx-auto flex aspect-square w-40 items-center justify-center overflow-hidden rounded-3xl p-6 sm:w-48 lg:mx-0"
             >
               <SafeImage
+                key={`${company.id}:${manifestLogoFallback ?? 'loading'}`}
                 src={company.logo_url ?? undefined}
                 alt={`Logo da ${company.name}`}
+                fallbackSrc={manifestLogoFallback}
                 fallbackType="empresas"
                 className="h-full w-full"
                 objectFit="contain"

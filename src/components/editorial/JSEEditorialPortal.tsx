@@ -362,7 +362,7 @@ function ArticleCard({
       <Media
         media={article.media}
         className="jse-ecard__article-media"
-        ratio="card"
+        ratio={compact ? 'card' : 'banner'}
       />
       <div className="jse-ecard__article-copy">
         <span className="jse-ecard__article-category">{article.category}</span>

@@ -38,6 +38,27 @@ export const COMPANY = {
   citiesCovered: 50,
 } as const;
 
+type GoogleBusinessProfileConfig = {
+  placeId: string | null;
+  profileUrl: string;
+  verified: boolean;
+  writeAReviewUri: string | null;
+  reviewsUri: string | null;
+};
+
+/**
+ * Perfil J&S EMPREGOS confirmado pelo proprietário. O CID é usado somente
+ * na URL direta do Maps; não é um Place ID da Places API.
+ * O Place ID fica vazio até ser retornado pela Places API (New).
+ */
+export const GOOGLE_BUSINESS_PROFILE: GoogleBusinessProfileConfig = {
+  placeId: null,
+  profileUrl: 'https://www.google.com/maps?cid=1433346103258921310',
+  verified: true,
+  writeAReviewUri: null,
+  reviewsUri: null,
+};
+
 export const NEW_WAVE_URL = 'https://newwavesistemasdigital.netlify.app/';
 
 export const SOCIAL_LINKS = {

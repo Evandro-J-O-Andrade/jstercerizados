@@ -1,7 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
 import { AccessibilityWidget } from '@/components/ui/AccessibilityWidget';
-import { ChatWidget } from '@/components/ui/ChatWidget';
+import {
+  ChatWidget,
+  type HandoffHistoryItem,
+} from '@/components/ui/ChatWidget';
 import { HumanChatWidget } from '@/components/ui/HumanChatWidget';
+import { PublicSupportWidget } from '@/modules/connect';
+import { isPublicSupportEnabled } from '@/modules/connect/public-support';
 import { useIsPortalRoute } from '@/hooks/useIsPortalRoute';
 
 export function FloatingHelpWidgets() {
@@ -9,6 +14,9 @@ export function FloatingHelpWidgets() {
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [isHumanChatOpen, setIsHumanChatOpen] = useState(false);
   const [isAccessibilityOpen, setIsAccessibilityOpen] = useState(false);
+  const [handoffHistory, setHandoffHistory] = useState<HandoffHistoryItem[]>(
+    [],
+  );
 
   const openAccessibility = useCallback(() => {
     setIsAccessibilityOpen(true);
@@ -22,7 +30,10 @@ export function FloatingHelpWidgets() {
     setIsHumanChatOpen(false);
   }, []);
 
-  const openHumanChat = useCallback(() => {
+  const openHumanChat = useCallback((history?: HandoffHistoryItem[]) => {
+    if (history) {
+      setHandoffHistory(history);
+    }
     setIsHumanChatOpen(true);
     setIsAccessibilityOpen(false);
     setIsAiChatOpen(false);
@@ -54,9 +65,20 @@ export function FloatingHelpWidgets() {
         onRequestHuman={openHumanChat}
       />
       <HumanChatWidget
-        isOpen={isHumanChatOpen}
-        onOpenChange={setIsHumanChatOpen}
+        {...(!isPublicSupportEnabled()
+          ? {
+              isOpen: isHumanChatOpen,
+              onOpenChange: setIsHumanChatOpen,
+              handoffHistory,
+            }
+          : {})}
       />
+      {isPublicSupportEnabled() && (
+        <PublicSupportWidget
+          isOpen={isHumanChatOpen}
+          onOpenChange={setIsHumanChatOpen}
+        />
+      )}
     </>
   );
 }

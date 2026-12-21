@@ -220,7 +220,7 @@ export function AdminHeader({
           <Menu className="h-5 w-5" />
         </Button>
         <div className="hidden items-center gap-3 lg:flex">
-          <div className="bg-[var(--brand-js-maroon)]/10 text-[var(--brand-js-maroon)] flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--brand-js-maroon)]/20">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--brand-js-maroon)]/20 bg-[var(--brand-js-maroon)]/10 text-[var(--brand-js-maroon)]">
             <img
               src={IMAGES.logo.sidebar}
               alt={COMPANY.brand}
@@ -228,7 +228,7 @@ export function AdminHeader({
             />
           </div>
           <div className="hidden text-right lg:block">
-            <p className="text-[var(--brand-js-maroon)] text-sm font-semibold">
+            <p className="text-sm font-semibold text-[var(--brand-js-maroon)]">
               {moduleTitle ? `${contextLabel} / ${moduleTitle}` : contextLabel}
             </p>
             <p className="text-muted-foreground text-xs">{tenantLabel}</p>
@@ -241,7 +241,7 @@ export function AdminHeader({
               alt={COMPANY.brand}
               className="h-6 w-6"
             />
-            <div className="text-[var(--brand-js-maroon)] text-base font-semibold">
+            <div className="text-base font-semibold text-[var(--brand-js-maroon)]">
               {COMPANY.name}
             </div>
           </div>
@@ -279,7 +279,7 @@ export function AdminHeader({
           <span className="bg-destructive absolute top-1 right-1 h-2 w-2 rounded-full" />
         </Button>
 
-        <HelpTrigger label="Ajuda desta página" className="hidden sm:flex" />
+        <HelpTrigger label="Ajuda desta página" className="flex" />
 
         <div className="relative">
           <Button

@@ -597,7 +597,7 @@
 }
 .jse-ep__article-media {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
 }
 .jse-ep__article-media.jse-ep__media--lettered {
   aspect-ratio: auto;

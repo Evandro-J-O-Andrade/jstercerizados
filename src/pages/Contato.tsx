@@ -152,7 +152,9 @@ export default function Contato() {
                         Endereço
                       </p>
                       <p className="text-muted-foreground text-sm">
-                        {COMPANY.address.city}, {COMPANY.address.state} — Brasil
+                        {COMPANY.address.street}, {COMPANY.address.number} —{' '}
+                        {COMPANY.address.neighborhood}, {COMPANY.address.city} —{' '}
+                        {COMPANY.address.state}, {COMPANY.address.zip}
                       </p>
                     </div>
                   </div>

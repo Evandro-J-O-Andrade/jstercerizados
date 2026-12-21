@@ -29,6 +29,7 @@ export function HelpTrigger({
       aria-expanded={isOpen}
       aria-haspopup="dialog"
       aria-label={label}
+      title={label}
       className={cn(
         'text-muted-foreground hover:text-foreground hover:bg-muted',
         size === 'sm' ? 'h-8 w-8 p-0' : 'h-9 w-9 p-0',
@@ -36,7 +37,9 @@ export function HelpTrigger({
       )}
     >
       <CircleHelp className="h-4 w-4" />
-      {size === 'md' && <span className="ml-1 text-xs font-medium">{label}</span>}
+      {size === 'md' && (
+        <span className="ml-1 text-xs font-medium">{label}</span>
+      )}
     </Button>
   );
 }

@@ -119,7 +119,8 @@
 }
 
 .jse-ecard--article .jse-ecard__media {
-  aspect-ratio: 4 / 3;
+  /* Artes editoriais 16:9 (800×450 sem texto): 4/3 cortava as laterais. */
+  aspect-ratio: 16 / 9;
   width: 100%;
 }
 

@@ -17,7 +17,8 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
           id: 'b1',
           kind: 'text',
           title: 'Para que serve',
-          content: 'Use esta página para cadastrar empresas clientes, parceiros e fornecedores da J&S Empregos LTDA.',
+          content:
+            'Use esta página para cadastrar empresas clientes, parceiros e fornecedores da J&S Empregos LTDA.',
           order: 1,
         },
         {
@@ -31,14 +32,19 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
           id: 'b3',
           kind: 'nextStep',
           title: 'Após salvar',
-          content: 'A empresa fica disponível para vinculação em contratos e ordens de serviço.',
+          content:
+            'A empresa fica disponível para vinculação em contratos e ordens de serviço.',
           order: 3,
         },
       ],
       updatedAt: '2024-01-01T00:00:00Z',
       version: 1,
     },
-    target: { cellId: 'empresas', routePattern: '/dashboard/empresas', viewKey: 'list' },
+    target: {
+      cellId: 'empresas',
+      routePattern: '/dashboard/empresas',
+      viewKey: 'list',
+    },
     scope: 'global',
     locale: 'pt-BR',
     requiredPermissionKeys: ['empresas.read'],
@@ -56,7 +62,8 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
           id: 'b1',
           kind: 'text',
           title: 'Formato',
-          content: 'Digite apenas números, sem máscara. Exemplo: 00000000000100.',
+          content:
+            'Digite apenas números, sem máscara. Exemplo: 00000000000100.',
           order: 1,
         },
         {
@@ -70,7 +77,12 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
       updatedAt: '2024-01-01T00:00:00Z',
       version: 1,
     },
-    target: { cellId: 'empresas', routePattern: '/dashboard/empresas', formKey: 'cadastro-empresa', fieldKey: 'cnpj' },
+    target: {
+      cellId: 'empresas',
+      routePattern: '/dashboard/empresas',
+      formKey: 'cadastro-empresa',
+      fieldKey: 'cnpj',
+    },
     scope: 'global',
     locale: 'pt-BR',
     requiredPermissionKeys: ['empresas.read'],
@@ -88,21 +100,27 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
           id: 'b1',
           kind: 'text',
           title: 'Finalidade',
-          content: 'Use esta tela para fazer o match entre um candidato cadastrado e uma vaga disponível.',
+          content:
+            'Use esta tela para fazer o match entre um candidato cadastrado e uma vaga disponível.',
           order: 1,
         },
         {
           id: 'b2',
           kind: 'nextStep',
           title: 'Após salvar',
-          content: 'O match gera um agendamento de entrevista para o recrutador.',
+          content:
+            'O match gera um agendamento de entrevista para o recrutador.',
           order: 2,
         },
       ],
       updatedAt: '2024-01-01T00:00:00Z',
       version: 1,
     },
-    target: { cellId: 'recrutamento', routePattern: '/dashboard/recrutamento', viewKey: 'list' },
+    target: {
+      cellId: 'recrutamento',
+      routePattern: '/dashboard/recrutamento',
+      viewKey: 'list',
+    },
     scope: 'global',
     locale: 'pt-BR',
     requiredPermissionKeys: ['recrutamento.read'],
@@ -120,14 +138,19 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
           id: 'b1',
           kind: 'text',
           title: 'Finalidade',
-          content: 'Use esta tela para criar ordens de serviço e checklists de execução.',
+          content:
+            'Use esta tela para criar ordens de serviço e checklists de execução.',
           order: 1,
         },
       ],
       updatedAt: '2024-01-01T00:00:00Z',
       version: 1,
     },
-    target: { cellId: 'operacoes', routePattern: '/dashboard/operacoes', viewKey: 'list' },
+    target: {
+      cellId: 'operacoes',
+      routePattern: '/dashboard/operacoes',
+      viewKey: 'list',
+    },
     scope: 'global',
     locale: 'pt-BR',
     requiredPermissionKeys: ['operacoes.read'],
@@ -139,7 +162,8 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
       id: 'help-integracoes-dashboard',
       slug: 'integracoes-dashboard',
       title: 'Painel de Integrações',
-      summary: 'Entende os indicadores de conexões, eventos, webhooks e sincronizações.',
+      summary:
+        'Entende os indicadores de conexões, eventos, webhooks e sincronizações.',
       bodyBlocks: [
         {
           id: 'b1',
@@ -169,7 +193,11 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
       updatedAt: '2026-11-13T00:00:00Z',
       version: 1,
     },
-    target: { cellId: 'integracoes', routePattern: '/dashboard/integracoes', viewKey: 'dashboard' },
+    target: {
+      cellId: 'integracoes',
+      routePattern: '/dashboard/integracoes',
+      viewKey: 'dashboard',
+    },
     scope: 'global',
     locale: 'pt-BR',
     requiredPermissionKeys: ['integrations.manage'],
@@ -203,7 +231,11 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
       updatedAt: '2026-11-13T00:00:00Z',
       version: 1,
     },
-    target: { cellId: 'integracoes', routePattern: '/dashboard/integracoes/conexoes', viewKey: 'connections' },
+    target: {
+      cellId: 'integracoes',
+      routePattern: '/dashboard/integracoes/conexoes',
+      viewKey: 'connections',
+    },
     scope: 'global',
     locale: 'pt-BR',
     requiredPermissionKeys: ['integrations.manage'],
@@ -237,11 +269,62 @@ export const defaultHelpEntries: HelpEntryBinding[] = [
       updatedAt: '2026-11-13T00:00:00Z',
       version: 1,
     },
-    target: { cellId: 'integracoes', routePattern: '/dashboard/integracoes/email', viewKey: 'email' },
+    target: {
+      cellId: 'integracoes',
+      routePattern: '/dashboard/integracoes/email',
+      viewKey: 'email',
+    },
     scope: 'global',
     locale: 'pt-BR',
     requiredPermissionKeys: ['integrations.manage'],
     published: true,
     priority: 2,
+  },
+  {
+    entry: {
+      id: 'help-media-importar-artigos-cms',
+      slug: 'media-importar-artigos-cms',
+      title: 'Importar artigos aprovados para o CMS',
+      summary:
+        'Importa apenas os seis artigos originais do catálogo versionado.',
+      bodyBlocks: [
+        {
+          id: 'b1',
+          kind: 'text',
+          title: 'O que será importado',
+          content:
+            'O catálogo de origem contém seis artigos aprovados. A importação preserva blocos, imagens, ALT, galeria, autoria editorial, datas, palavras-chave, categoria e slug no envelope editorial do CMS.',
+          order: 1,
+        },
+        {
+          id: 'b2',
+          kind: 'requirement',
+          title: 'Permissões e conflitos',
+          content:
+            'A operação usa a sessão autenticada atual e as políticas RLS do banco. Requer permissão para criar categorias, criar artigos e publicar. Se um slug já existir com conteúdo diferente, ele não será sobrescrito.',
+          order: 2,
+        },
+        {
+          id: 'b3',
+          kind: 'troubleshoot',
+          title: 'Após a importação',
+          content:
+            'A confirmação do CMS não comprova rebuild SEO. O worker precisa confirmar uma execução real antes de declarar sitemaps, CSV ou HTML prerender atualizados.',
+          order: 3,
+        },
+      ],
+      updatedAt: '2026-12-18T00:00:00Z',
+      version: 1,
+    },
+    target: {
+      cellId: 'media',
+      routePattern: '/dashboard/media',
+      actionKey: 'import-blog-catalog',
+    },
+    scope: 'global',
+    locale: 'pt-BR',
+    requiredPermissionKeys: [],
+    published: true,
+    priority: 20,
   },
 ];
