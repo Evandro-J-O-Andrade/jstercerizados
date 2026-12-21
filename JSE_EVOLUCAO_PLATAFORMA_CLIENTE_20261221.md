@@ -6,6 +6,12 @@
 - O Supabase real confirmou as tabelas de Chat e as politicas RLS, mas as Edge Functions `public-support-session` e `chat-room-messages` ainda nao estao deployadas; a flag permanece desativada.
 - A célula Admin Tenant encontrou assignments administrativos reais, mas os RPCs `list_tenant_administrators` e demais operações da migration ainda nao existem no remoto; a UI permanece fail-closed e sinaliza a pendencia.
 
+### Gate CMS - evidencia remota atual
+
+- Tenant remoto `js-empregos`: `blog_posts=0`, `blog_categories=0`, `courses=0`, `course_lessons=0`, `course_providers=0` e `service_areas=18`.
+- O repositorio local mantém seis artigos aprovados e o importador autenticado existente em `CmsPage`; nenhum DML foi executado nesta retomada.
+- A sessao browser/editorial nao abriu nesta maquina e as Edge Functions `public-support-session`/`chat-room-messages` nao foram encontradas no projeto remoto; a publicacao CMS permanece pendente de autenticacao/deploy autorizado.
+
 ## Registro de evolução da plataforma digital
 **New Wave Sistemas Digital | 21 de dezembro de 2026**
 
