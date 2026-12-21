@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Search, Send, MessageSquare, RefreshCw } from 'lucide-react';
 import { getSupabaseClient } from '@/lib/supabase';
 import {
   connectRepository,
+  createPrivateConnectInboxChannel,
   createPrivateConnectRoomChannel,
   isJseConnectEnabled,
 } from '@/modules/connect';
@@ -47,46 +48,60 @@ export function ConnectInboxPage() {
   const activeRoomIdRef = useRef<string | null>(null);
   const sendingRoomIdsRef = useRef<Set<string>>(new Set());
   const draftRevisionRef = useRef(0);
+  const inboxLoadRevisionRef = useRef(0);
   const sending = selectedRoom ? sendingRoomIds.has(selectedRoom.id) : false;
 
-  useEffect(() => {
+  const loadInbox = useCallback(async () => {
+    const loadRevision = ++inboxLoadRevisionRef.current;
+    const isCurrentLoad = () => inboxLoadRevisionRef.current === loadRevision;
+
     if (!isJseConnectEnabled()) {
       setLoading(false);
       return;
     }
 
-    let cancelled = false;
     setLoading(true);
-    Promise.all([
-      connectRepository.listMyRooms(),
-      connectRepository.listSupportQueue(),
-    ])
-      .then(([myRooms, queueRooms]) => {
-        if (!cancelled) {
-          setMyRoomIds(new Set(myRooms.map((room) => room.id)));
-          const byId = new Map(
-            [...queueRooms, ...myRooms].map((room) => [room.id, room]),
-          );
-          setRooms([...byId.values()]);
-          setError(null);
-        }
-      })
-      .catch((cause: unknown) => {
-        if (!cancelled)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : 'Não foi possível carregar o Inbox.',
-          );
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    try {
+      const [myRooms, queueRooms] = await Promise.all([
+        connectRepository.listMyRooms(),
+        connectRepository.listSupportQueue(),
+      ]);
+      if (!isCurrentLoad()) return;
+      setMyRoomIds(new Set(myRooms.map((room) => room.id)));
+      const byId = new Map(
+        [...queueRooms, ...myRooms].map((room) => [room.id, room]),
+      );
+      setRooms([...byId.values()]);
+      setSelectedRoom((current) =>
+        current ? (byId.get(current.id) ?? current) : current,
+      );
+      setError(null);
+    } catch (cause: unknown) {
+      if (!isCurrentLoad()) return;
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível carregar o Inbox.',
+      );
+    } finally {
+      if (isCurrentLoad()) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadInbox();
+
+    const supabase = getSupabaseClient();
+    const channel = supabase
+      ? createPrivateConnectInboxChannel(supabase, () => {
+          void loadInbox();
+        }).subscribe()
+      : null;
 
     return () => {
-      cancelled = true;
+      if (channel && supabase) void supabase.removeChannel(channel);
     };
-  }, []);
+  }, [loadInbox]);
 
   function selectRoom(room: ConnectRoom) {
     if (activeRoomIdRef.current === room.id) return;
@@ -299,7 +314,9 @@ export function ConnectInboxPage() {
         <button
           type="button"
           className="border-border inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
-          onClick={() => window.location.reload()}
+          onClick={() => void loadInbox()}
+          disabled={loading}
+          aria-busy={loading}
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" /> Atualizar
         </button>

@@ -1,7 +1,10 @@
 # J&S Empregos LTDA
 ### Checkpoint tecnico - Chat e Inbox
 
-- A rota legada de fila de atendimento foi alinhada ao `ConnectInboxPage`, que reutiliza o contrato canonico de participantes, mensagens e `claim_chat_room`.
+- A rota legada de fila de atendimento foi alinhada ao `ConnectInboxPage`, que reutiliza o contrato canônico de participantes, mensagens e `claim_chat_room`.
+- O botão Atualizar do Inbox passou a recarregar a fila pelo repository, sem `window.location.reload()`, preservando a aplicação e ignorando respostas de leituras antigas.
+- O Inbox assina um canal Realtime privado para `chat_rooms` e `chat_participants`, enquanto cada conversa mantém seu canal privado de `chat_messages`; os testes focados passaram.
+- A consulta somente leitura do Supabase confirmou `chat_handoffs` com INSERT bloqueado por RLS e nenhuma RPC pública de handoff. Transferência entre atendentes permanece pendente de um contrato server-side autorizado; nenhum bypass foi criado.
 - A validacao local desta fatia cobriu 14 arquivos e 98 testes; o typecheck terminou com sucesso.
 - O Supabase real confirmou as tabelas de Chat e as politicas RLS, mas as Edge Functions `public-support-session` e `chat-room-messages` ainda nao estao deployadas; a flag permanece desativada.
 - A célula Admin Tenant encontrou assignments administrativos reais, mas os RPCs `list_tenant_administrators` e demais operações da migration ainda nao existem no remoto; a UI permanece fail-closed e sinaliza a pendencia.

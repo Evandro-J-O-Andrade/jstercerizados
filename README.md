@@ -152,6 +152,9 @@ npm run typecheck
 
 - `/dashboard/inbox` usa o contrato canônico de `chat_rooms`, `chat_participants` e `chat_messages`.
 - `/dashboard/suporte/chat` foi alinhado ao mesmo `ConnectInboxPage`, evitando o repositório legado com colunas inexistentes no banco real.
+- O Inbox agora atualiza a fila pelo repository, sem recarregar a aplicação, e mantém proteção contra respostas assíncronas fora de ordem.
+- O canal Realtime privado do Inbox observa `chat_rooms` e `chat_participants`; o canal privado da conversa continua observando `chat_messages`.
+- A consulta remota confirmou que `chat_handoffs` não aceita INSERT direto e não há RPC de handoff publicada; por isso nenhuma ação de transferência falsa foi exposta.
 - A experiência permanece fail-closed enquanto as Edge Functions canônicas não estiverem deployadas no Supabase; nenhum deploy foi executado nesta etapa.
 - A célula Admin Tenant identifica explicitamente quando os RPCs da migration de administradores ainda não existem no Supabase, sem fallback de escrita direta.
 - O catálogo de cursos usa a RPC pública `list_public_courses()`, dá precedência a registros publicados sobre conceitos de mesmo slug e mantém conceitos não publicados fora da oferta real.

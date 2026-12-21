@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   listParticipants: vi.fn(),
   listMessages: vi.fn(),
   sendMessage: vi.fn(),
+  createInboxChannel: vi.fn(),
   createChannel: vi.fn(),
   getSupabaseClient: vi.fn(),
 }));
@@ -29,6 +30,7 @@ vi.mock('@/modules/connect', () => ({
     listMessages: mocks.listMessages,
     sendMessage: mocks.sendMessage,
   },
+  createPrivateConnectInboxChannel: mocks.createInboxChannel,
   createPrivateConnectRoomChannel: mocks.createChannel,
 }));
 vi.mock('@/lib/supabase', () => ({
@@ -74,6 +76,7 @@ describe('ConnectInboxPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.getSupabaseClient.mockReturnValue(null);
+    mocks.createInboxChannel.mockReturnValue(null);
     mocks.createChannel.mockReturnValue(null);
     mocks.listMyRooms.mockResolvedValue([
       {
@@ -152,6 +155,19 @@ describe('ConnectInboxPage', () => {
     expect(await screen.findByText('Resposta')).toBeInTheDocument();
   });
 
+  it('atualiza a fila pelo repository sem recarregar a aplicação inteira', async () => {
+    mocks.isJseConnectEnabled.mockReturnValue(true);
+    render(<ConnectInboxPage />);
+
+    await screen.findByRole('button', { name: /Atendimento J&S/ });
+    expect(mocks.listMyRooms).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Atualizar' }));
+
+    await waitFor(() => expect(mocks.listMyRooms).toHaveBeenCalledTimes(2));
+    expect(mocks.listSupportQueue).toHaveBeenCalledTimes(2);
+  });
+
   it('clears the prior room, ignores stale loads, dedupes realtime messages, and reports refresh failures', async () => {
     mocks.isJseConnectEnabled.mockReturnValue(true);
     mocks.listMyRooms.mockResolvedValue([
@@ -180,6 +196,7 @@ describe('ConnectInboxPage', () => {
         return { subscribe: () => ({ roomId }) };
       },
     );
+    mocks.createInboxChannel.mockReturnValue({ subscribe: () => ({}) });
 
     render(<ConnectInboxPage />);
     fireEvent.click(await screen.findByRole('button', { name: /Sala Um/ }));
