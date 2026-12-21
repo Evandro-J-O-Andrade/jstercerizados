@@ -14,12 +14,12 @@
       "candidato sem experiência",
       "processo seletivo"
     ],
-    "coverImage": "/images/blog/primeiro-emprego/capa.webp",
-    "cardImage": "/images/blog/primeiro-emprego/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre como conseguir o primeiro emprego",
+    "coverImage": "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/card.webp",
+    "imageAlt": "Jovem profissional conversando com orientadora de carreira",
     "gallery": [
-      "/images/blog/primeiro-emprego/galeria/foto-01.webp",
-      "/images/blog/primeiro-emprego/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -40,8 +40,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/primeiro-emprego/galeria/foto-01.webp",
-        "alt": "Ilustração editorial sobre atividades práticas que comprovam competências",
+        "src": "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/inside-01.webp",
+        "alt": "Materiais de estudo e portfólio para o início da carreira",
         "caption": "Atividades práticas também são experiência quando bem descritas."
       },
       {
@@ -75,8 +75,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/primeiro-emprego/galeria/foto-02.webp",
-        "alt": "Ilustração editorial sobre pesquisa de oportunidades confiáveis",
+        "src": "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/galeria/foto-01.webp",
+        "alt": "Jovem organizando materiais de estudo e portfólio",
         "caption": "Desconfie de anúncios que pedem pagamento para participar da seleção."
       },
       {
@@ -108,7 +108,14 @@
         "label": "Ver vagas publicadas",
         "href": "/vagas"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/galeria/foto-01.webp": "Jovem organizando materiais de estudo e portfólio",
+      "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/galeria/foto-02.webp": "Profissional iniciante recebendo orientação de trabalho"
+    },
+    "insideImage": "/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/inside-01.webp",
+    "insideAlt": "Materiais de estudo e portfólio para o início da carreira"
   },
   {
     "slug": "erros-que-eliminam-candidatos-no-processo-seletivo",
@@ -125,12 +132,12 @@
       "currículo",
       "candidato"
     ],
-    "coverImage": "/images/blog/processo-seletivo/capa.webp",
-    "cardImage": "/images/blog/processo-seletivo/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre erros que eliminam candidatos",
+    "coverImage": "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/card.webp",
+    "imageAlt": "Candidato revisando informações de uma candidatura no computador",
     "gallery": [
-      "/images/blog/processo-seletivo/galeria/foto-01.webp",
-      "/images/blog/processo-seletivo/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -147,8 +154,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/processo-seletivo/galeria/foto-01.webp",
-        "alt": "Ilustração editorial sobre revisão de dados de contato",
+        "src": "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/inside-01.webp",
+        "alt": "Conferência de informações em um checklist de candidatura",
         "caption": "Revisar contato é a verificação mais barata antes de enviar."
       },
       {
@@ -169,8 +176,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/processo-seletivo/galeria/foto-02.webp",
-        "alt": "Ilustração editorial sobre preparação para entrevista",
+        "src": "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/galeria/foto-01.webp",
+        "alt": "Revisão de informações e checklist de candidatura",
         "caption": "Prepare exemplos de colaboração, atendimento e resolução de problemas."
       },
       {
@@ -204,7 +211,14 @@
         "label": "Cadastrar meu currículo",
         "href": "/trabalhe-conosco"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/galeria/foto-01.webp": "Revisão de informações e checklist de candidatura",
+      "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/galeria/foto-02.webp": "Recrutador conferindo documentos do processo seletivo"
+    },
+    "insideImage": "/images/editorial-premium/blog/erros-que-eliminam-candidatos-no-processo-seletivo/inside-01.webp",
+    "insideAlt": "Conferência de informações em um checklist de candidatura"
   },
   {
     "slug": "como-usar-o-linkedin-para-encontrar-vagas",
@@ -215,18 +229,13 @@
     "category": "Carreira",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "LinkedIn",
-      "vagas",
-      "perfil profissional",
-      "networking"
-    ],
-    "coverImage": "/images/blog/linkedin/capa.webp",
-    "cardImage": "/images/blog/linkedin/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre uso do LinkedIn na busca de vagas",
+    "keywords": ["LinkedIn", "vagas", "perfil profissional", "networking"],
+    "coverImage": "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/card.webp",
+    "imageAlt": "Profissional utilizando uma rede de contatos de carreira no notebook",
     "gallery": [
-      "/images/blog/linkedin/galeria/foto-01.webp",
-      "/images/blog/linkedin/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -243,8 +252,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/linkedin/galeria/foto-01.webp",
-        "alt": "Ilustração editorial sobre perfil profissional bem descrito",
+        "src": "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/inside-01.webp",
+        "alt": "Perfil profissional consultado em um computador",
         "caption": "Título e resumo objetivos ajudam o recrutador a entender sua área."
       },
       {
@@ -265,8 +274,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/linkedin/galeria/foto-02.webp",
-        "alt": "Ilustração editorial sobre busca organizada de oportunidades",
+        "src": "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/galeria/foto-01.webp",
+        "alt": "Navegação por perfis profissionais no computador",
         "caption": "Alertas e filtros reduzem o esforço de busca diária."
       },
       {
@@ -300,7 +309,14 @@
         "label": "Ver vagas publicadas",
         "href": "/vagas"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/galeria/foto-01.webp": "Navegação por perfis profissionais no computador",
+      "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/galeria/foto-02.webp": "Pessoa preparando sua apresentação profissional"
+    },
+    "insideImage": "/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/inside-01.webp",
+    "insideAlt": "Perfil profissional consultado em um computador"
   },
   {
     "slug": "rh-e-departamento-pessoal",
@@ -317,13 +333,13 @@
       "gestão de pessoas",
       "rotinas trabalhistas"
     ],
-    "coverImage": "/images/blog/rh-departamento-pessoal/capa.webp",
-    "cardImage": "/images/blog/rh-departamento-pessoal/card-sem-texto.webp",
+    "coverImage": "/images/editorial-premium/blog/rh-e-departamento-pessoal/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/rh-e-departamento-pessoal/card.webp",
     "bannerComTitulo": "/images/blog/rh-departamento-pessoal/banner-editorial.webp",
-    "imageAlt": "Capa editorial sobre RH e Departamento Pessoal",
+    "imageAlt": "Profissionais de RH e departamento pessoal analisando documentos",
     "gallery": [
-      "/images/blog/rh-departamento-pessoal/galeria/foto-01.webp",
-      "/images/blog/rh-departamento-pessoal/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/rh-e-departamento-pessoal/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/rh-e-departamento-pessoal/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -340,8 +356,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/rh-departamento-pessoal/galeria/foto-01.webp",
-        "alt": "Ilustração editorial sobre divisão de responsabilidades entre RH e DP",
+        "src": "/images/editorial-premium/blog/rh-e-departamento-pessoal/inside-01.webp",
+        "alt": "Pastas de pessoal e calendário organizados para atividades administrativas",
         "caption": "Definir responsáveis por processo reduz retrabalho."
       },
       {
@@ -362,8 +378,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/rh-departamento-pessoal/galeria/foto-02.webp",
-        "alt": "Ilustração editorial sobre indicadores de gestão de pessoas",
+        "src": "/images/editorial-premium/blog/rh-e-departamento-pessoal/galeria/foto-01.webp",
+        "alt": "Organização de registros administrativos de pessoal",
         "caption": "Indicadores consistentes permitem comparar períodos e equipes."
       },
       {
@@ -396,7 +412,14 @@
         "label": "Conhecer os serviços de RH",
         "href": "/servicos"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/rh-e-departamento-pessoal/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/rh-e-departamento-pessoal/galeria/foto-01.webp": "Organização de registros administrativos de pessoal",
+      "/images/editorial-premium/blog/rh-e-departamento-pessoal/galeria/foto-02.webp": "Equipe de RH conversando sobre rotinas de pessoal"
+    },
+    "insideImage": "/images/editorial-premium/blog/rh-e-departamento-pessoal/inside-01.webp",
+    "insideAlt": "Pastas de pessoal e calendário organizados para atividades administrativas"
   },
   {
     "slug": "empresas-e-facilities",
@@ -414,13 +437,13 @@
       "conservação",
       "terceirização"
     ],
-    "coverImage": "/images/blog/empresas-facilities/capa.webp",
-    "cardImage": "/images/blog/empresas-facilities/card-sem-texto.webp",
+    "coverImage": "/images/editorial-premium/blog/empresas-e-facilities/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/empresas-e-facilities/card.webp",
     "bannerComTitulo": "/images/blog/empresas-facilities/banner-editorial.webp",
-    "imageAlt": "Capa editorial sobre estruturação de operações de facilities",
+    "imageAlt": "Gestor de facilities acompanhado de profissionais em edifício comercial",
     "gallery": [
-      "/images/blog/empresas-facilities/galeria/foto-01.webp",
-      "/images/blog/empresas-facilities/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/empresas-e-facilities/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/empresas-e-facilities/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -437,8 +460,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/empresas-facilities/galeria/foto-01.webp",
-        "alt": "Ilustração editorial sobre serviços de facilities",
+        "src": "/images/editorial-premium/blog/empresas-e-facilities/inside-01.webp",
+        "alt": "Prancheta de verificação em ambiente de atendimento e facilities",
         "caption": "Escopo definido é o que separa operação de improviso."
       },
       {
@@ -459,8 +482,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/empresas-facilities/galeria/foto-02.webp",
-        "alt": "Ilustração editorial sobre acompanhamento de serviços",
+        "src": "/images/editorial-premium/blog/empresas-e-facilities/galeria/foto-01.webp",
+        "alt": "Gestão e organização dos recursos de apoio operacional",
         "caption": "Registro de ocorrências permite corrigir desvios com evidência."
       },
       {
@@ -494,7 +517,14 @@
         "label": "Conhecer o serviço de facilities",
         "href": "/servicos/facilities"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/empresas-e-facilities/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/empresas-e-facilities/galeria/foto-01.webp": "Gestão e organização dos recursos de apoio operacional",
+      "/images/editorial-premium/blog/empresas-e-facilities/galeria/foto-02.webp": "Equipe verificando a conservação de um espaço corporativo"
+    },
+    "insideImage": "/images/editorial-premium/blog/empresas-e-facilities/inside-01.webp",
+    "insideAlt": "Prancheta de verificação em ambiente de atendimento e facilities"
   },
   {
     "slug": "cursos-e-qualificacao-para-crescer-na-carreira",
@@ -512,12 +542,12 @@
       "certificado",
       "capacitação"
     ],
-    "coverImage": "/images/blog/cursos/capa.webp",
-    "cardImage": "/images/blog/cursos/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre cursos e qualificação profissional",
+    "coverImage": "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/card.webp",
+    "imageAlt": "Profissional adulto estudando com apoio de uma orientação",
     "gallery": [
-      "/images/blog/cursos/galeria/foto-01.webp",
-      "/images/blog/cursos/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -534,8 +564,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/cursos/galeria/foto-01.webp",
-        "alt": "Ilustração editorial sobre escolha de cursos por objetivo",
+        "src": "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/inside-01.webp",
+        "alt": "Caderno de atividades práticas e computador em ambiente de estudo",
         "caption": "Comece pela atividade que pretende exercer, não pelo preço."
       },
       {
@@ -556,8 +586,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/cursos/galeria/foto-02.webp",
-        "alt": "Ilustração editorial sobre prática e aplicação do conteúdo estudado",
+        "src": "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/galeria/foto-01.webp",
+        "alt": "Materiais de estudo organizados com computador",
         "caption": "Aplicar o conteúdo é o que fixa a habilidade."
       },
       {
@@ -591,7 +621,14 @@
         "label": "Conhecer os cursos disponíveis",
         "href": "/cursos"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/galeria/foto-01.webp": "Materiais de estudo organizados com computador",
+      "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/galeria/foto-02.webp": "Adultos praticando habilidades profissionais"
+    },
+    "insideImage": "/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/inside-01.webp",
+    "insideAlt": "Caderno de atividades práticas e computador em ambiente de estudo"
   },
   {
     "slug": "mercado-de-trabalho-e-habilidades",
@@ -609,13 +646,13 @@
       "tendências",
       "qualificação"
     ],
-    "coverImage": "/images/blog/mercado-de-trabalho/capa.webp",
-    "cardImage": "/images/blog/mercado-de-trabalho/card-sem-texto.webp",
+    "coverImage": "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/card.webp",
     "bannerComTitulo": "/images/blog/mercado-de-trabalho/banner-editorial.webp",
-    "imageAlt": "Capa editorial sobre mercado de trabalho e habilidades",
+    "imageAlt": "Profissionais aprendendo e discutindo novas habilidades em ambiente de trabalho",
     "gallery": [
-      "/images/blog/mercado-de-trabalho/galeria/foto-01.webp",
-      "/images/blog/mercado-de-trabalho/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -632,8 +669,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/mercado-de-trabalho/galeria/foto-01.webp",
-        "alt": "Ilustração editorial sobre análise do mercado local",
+        "src": "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/inside-01.webp",
+        "alt": "Utilização de ferramenta digital em uma estação de trabalho",
         "caption": "Vagas locais mostram a demanda real da sua região."
       },
       {
@@ -654,8 +691,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/mercado-de-trabalho/galeria/foto-02.webp",
-        "alt": "Ilustração editorial sobre uso de tecnologia no trabalho",
+        "src": "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/galeria/foto-01.webp",
+        "alt": "Equipe aprendendo a utilizar ferramentas digitais",
         "caption": "Domínio prático de sistemas é competência verificável."
       },
       {
@@ -688,7 +725,14 @@
         "label": "Ver vagas publicadas",
         "href": "/vagas"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/galeria/foto-01.webp": "Equipe aprendendo a utilizar ferramentas digitais",
+      "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/galeria/foto-02.webp": "Profissionais revisando competências e experiências"
+    },
+    "insideImage": "/images/editorial-premium/blog/mercado-de-trabalho-e-habilidades/inside-01.webp",
+    "insideAlt": "Utilização de ferramenta digital em uma estação de trabalho"
   },
   {
     "slug": "como-desenvolver-equipes-operacionais",
@@ -699,16 +743,13 @@
     "category": "RH",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "RH e Gestão",
-      "RH"
-    ],
-    "coverImage": "/images/blog/rh-departamento-pessoal/capa.webp",
-    "cardImage": "/images/blog/rh-departamento-pessoal/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre desenvolvimento de equipes operacionais: o papel das lideranças",
+    "keywords": ["RH e Gestão", "RH"],
+    "coverImage": "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/card.webp",
+    "imageAlt": "Supervisora orientando equipe operacional em ambiente de trabalho",
     "gallery": [
-      "/images/blog/rh-departamento-pessoal/galeria/foto-01.webp",
-      "/images/blog/rh-departamento-pessoal/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -759,8 +800,20 @@
         "type": "cta",
         "label": "Conversar sobre equipes e serviços",
         "href": "/contato"
+      },
+      {
+        "type": "image",
+        "src": "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/inside-01.webp",
+        "alt": "Checklist de acompanhamento de atividades em um ambiente operacional"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/galeria/foto-01.webp": "Supervisor demonstrando uma rotina operacional",
+      "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/galeria/foto-02.webp": "Profissionais conversando sobre acompanhamento do trabalho"
+    },
+    "insideImage": "/images/editorial-premium/blog/como-desenvolver-equipes-operacionais/inside-01.webp",
+    "insideAlt": "Checklist de acompanhamento de atividades em um ambiente operacional"
   },
   {
     "slug": "como-encontrar-vagas-com-seguranca",
@@ -771,16 +824,13 @@
     "category": "Vagas",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "Vagas e Oportunidades",
-      "Vagas"
-    ],
-    "coverImage": "/images/blog/curriculo/capa.webp",
-    "cardImage": "/images/blog/curriculo/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre vagas e oportunidades: um guia para buscar emprego com segurança",
+    "keywords": ["Vagas e Oportunidades", "Vagas"],
+    "coverImage": "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/card.webp",
+    "imageAlt": "Pessoa pesquisando oportunidades de emprego no notebook",
     "gallery": [
-      "/images/blog/curriculo/galeria/foto-01.webp",
-      "/images/blog/curriculo/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -831,8 +881,20 @@
         "type": "cta",
         "label": "Ver vagas publicadas",
         "href": "/vagas"
+      },
+      {
+        "type": "image",
+        "src": "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/inside-01.webp",
+        "alt": "Materiais de organização da pesquisa de oportunidades de emprego"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/galeria/foto-01.webp": "Conferência de informações durante pesquisa de vagas on-line",
+      "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/galeria/foto-02.webp": "Pessoa confirmando informações de recrutamento por telefone"
+    },
+    "insideImage": "/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/inside-01.webp",
+    "insideAlt": "Materiais de organização da pesquisa de oportunidades de emprego"
   },
   {
     "slug": "como-interpretar-tendencias-do-mercado-de-trabalho",
@@ -843,15 +905,13 @@
     "category": "Tendências",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "Tendências"
-    ],
-    "coverImage": "/images/blog/mercado-de-trabalho/capa.webp",
-    "cardImage": "/images/blog/mercado-de-trabalho/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre tendências do mercado de trabalho: como transformar sinais em decisões",
+    "keywords": ["Tendências"],
+    "coverImage": "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/card.webp",
+    "imageAlt": "Analistas avaliando tendências profissionais e gráficos de mercado",
     "gallery": [
-      "/images/blog/mercado-de-trabalho/galeria/foto-01.webp",
-      "/images/blog/mercado-de-trabalho/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -902,8 +962,20 @@
         "type": "cta",
         "label": "Explorar conteúdos de carreira",
         "href": "/blog"
+      },
+      {
+        "type": "image",
+        "src": "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/inside-01.webp",
+        "alt": "Análise de gráficos e indicadores do mercado de trabalho"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/galeria/foto-01.webp": "Documentos de análise e indicadores sobre a mesa",
+      "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/galeria/foto-02.webp": "Equipe discutindo tendências de contratação"
+    },
+    "insideImage": "/images/editorial-premium/blog/como-interpretar-tendencias-do-mercado-de-trabalho/inside-01.webp",
+    "insideAlt": "Análise de gráficos e indicadores do mercado de trabalho"
   },
   {
     "slug": "direitos-trabalhistas-orientacoes-gerais",
@@ -914,16 +986,13 @@
     "category": "Legislação",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "Legislação e Direitos",
-      "Legislação"
-    ],
-    "coverImage": "/images/blog/processo-seletivo/capa.webp",
-    "cardImage": "/images/blog/processo-seletivo/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre direitos trabalhistas: como consultar informações confiáveis",
+    "keywords": ["Legislação e Direitos", "Legislação"],
+    "coverImage": "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/card.webp",
+    "imageAlt": "Profissional consultando orientações trabalhistas com uma pessoa em escritório",
     "gallery": [
-      "/images/blog/processo-seletivo/galeria/foto-01.webp",
-      "/images/blog/processo-seletivo/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -974,8 +1043,20 @@
         "type": "cta",
         "label": "Conhecer orientações de carreira",
         "href": "/blog"
+      },
+      {
+        "type": "image",
+        "src": "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/inside-01.webp",
+        "alt": "Documentos de trabalho e materiais de referência para consulta"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/galeria/foto-01.webp": "Organização de documentos e material de referência",
+      "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/galeria/foto-02.webp": "Pessoa consultando informações com orientação profissional"
+    },
+    "insideImage": "/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/inside-01.webp",
+    "insideAlt": "Documentos de trabalho e materiais de referência para consulta"
   },
   {
     "slug": "empresas-planejamento-de-mao-de-obra",
@@ -986,16 +1067,13 @@
     "category": "Empresas",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "Empresas e Negócios",
-      "Empresas"
-    ],
-    "coverImage": "/images/blog/mao-de-obra-temporaria-efetiva/capa.webp",
-    "cardImage": "/images/blog/mao-de-obra-temporaria-efetiva/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre planejamento de mão de obra: organize demanda, escala e contratação",
+    "keywords": ["Empresas e Negócios", "Empresas"],
+    "coverImage": "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/card.webp",
+    "imageAlt": "Gestores planejando equipes em ambiente de operação logística",
     "gallery": [
-      "/images/blog/mao-de-obra-temporaria-efetiva/galeria/foto-01.webp",
-      "/images/blog/mao-de-obra-temporaria-efetiva/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -1046,8 +1124,20 @@
         "type": "cta",
         "label": "Conhecer soluções para empresas",
         "href": "/empresas"
+      },
+      {
+        "type": "image",
+        "src": "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/inside-01.webp",
+        "alt": "Materiais de planejamento de escalas e demanda em uma mesa de operação"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/galeria/foto-01.webp": "Planejamento de escala e demanda de profissionais",
+      "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/galeria/foto-02.webp": "Supervisores examinando a rotina de uma operação"
+    },
+    "insideImage": "/images/editorial-premium/blog/empresas-planejamento-de-mao-de-obra/inside-01.webp",
+    "insideAlt": "Materiais de planejamento de escalas e demanda em uma mesa de operação"
   },
   {
     "slug": "facilities-gestao-integrada-e-qualidade",
@@ -1058,15 +1148,13 @@
     "category": "Facilities",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "Facilities"
-    ],
-    "coverImage": "/images/blog/empresas-facilities/capa.webp",
-    "cardImage": "/images/blog/empresas-facilities/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre facilities e terceirização: como estruturar uma operação de apoio eficiente",
+    "keywords": ["Facilities"],
+    "coverImage": "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/card.webp",
+    "imageAlt": "Supervisor de facilities coordenando equipe de apoio em edifício comercial",
     "gallery": [
-      "/images/blog/empresas-facilities/galeria/foto-01.webp",
-      "/images/blog/empresas-facilities/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -1117,8 +1205,20 @@
         "type": "cta",
         "label": "Ver serviços da J&S",
         "href": "/servicos"
+      },
+      {
+        "type": "image",
+        "src": "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/inside-01.webp",
+        "alt": "Equipamentos e checklist utilizados em inspeção de facilities"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/galeria/foto-01.webp": "Materiais de apoio operacional organizados",
+      "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/galeria/foto-02.webp": "Equipe vistoriando ambientes e rotinas de conservação"
+    },
+    "insideImage": "/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/inside-01.webp",
+    "insideAlt": "Equipamentos e checklist utilizados em inspeção de facilities"
   },
   {
     "slug": "guia-qualificacao-para-facilities",
@@ -1129,16 +1229,13 @@
     "category": "Cursos",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "Cursos e Qualificação",
-      "Cursos"
-    ],
-    "coverImage": "/images/blog/cursos/capa.webp",
-    "cardImage": "/images/blog/cursos/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre qualificação profissional em facilities: por onde começar",
+    "keywords": ["Cursos e Qualificação", "Cursos"],
+    "coverImage": "/images/editorial-premium/blog/guia-qualificacao-para-facilities/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/guia-qualificacao-para-facilities/card.webp",
+    "imageAlt": "Adultos recebendo orientação sobre atividades de facilities",
     "gallery": [
-      "/images/blog/cursos/galeria/foto-01.webp",
-      "/images/blog/cursos/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/guia-qualificacao-para-facilities/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/guia-qualificacao-para-facilities/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -1189,8 +1286,20 @@
         "type": "cta",
         "label": "Conhecer cursos disponíveis",
         "href": "/cursos"
+      },
+      {
+        "type": "image",
+        "src": "/images/editorial-premium/blog/guia-qualificacao-para-facilities/inside-01.webp",
+        "alt": "Materiais organizados para aprendizagem de procedimentos de facilities"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/guia-qualificacao-para-facilities/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/guia-qualificacao-para-facilities/galeria/foto-01.webp": "Aprendizado de atendimento e comunicação na recepção",
+      "/images/editorial-premium/blog/guia-qualificacao-para-facilities/galeria/foto-02.webp": "Orientação sobre organização dos materiais de serviço"
+    },
+    "insideImage": "/images/editorial-premium/blog/guia-qualificacao-para-facilities/inside-01.webp",
+    "insideAlt": "Materiais organizados para aprendizagem de procedimentos de facilities"
   },
   {
     "slug": "rh-gestao-de-pessoas-para-empresas",
@@ -1201,16 +1310,13 @@
     "category": "RH",
     "authorName": "J&S Empregos LTDA",
     "status": "rascunho",
-    "keywords": [
-      "RH e Gestão",
-      "RH"
-    ],
-    "coverImage": "/images/blog/tendencias-rh/capa.webp",
-    "cardImage": "/images/blog/tendencias-rh/card-sem-texto.webp",
-    "imageAlt": "Capa editorial sobre rh e gestão de pessoas: como fortalecer equipes na prática",
+    "keywords": ["RH e Gestão", "RH"],
+    "coverImage": "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/card.webp",
+    "imageAlt": "Gestora de RH conversando sobre desenvolvimento profissional com colega",
     "gallery": [
-      "/images/blog/tendencias-rh/galeria/foto-01.webp",
-      "/images/blog/tendencias-rh/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/galeria/foto-02.webp"
     ],
     "blocks": [
       {
@@ -1261,7 +1367,19 @@
         "type": "cta",
         "label": "Solicitar apoio em recrutamento",
         "href": "/empresas/divulgar-vaga"
+      },
+      {
+        "type": "image",
+        "src": "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/inside-01.webp",
+        "alt": "Materiais de preparação da integração de profissionais"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/galeria/foto-01.webp": "Planejamento de atividades de integração profissional",
+      "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/galeria/foto-02.webp": "Equipe colaborando em reunião de trabalho"
+    },
+    "insideImage": "/images/editorial-premium/blog/rh-gestao-de-pessoas-para-empresas/inside-01.webp",
+    "insideAlt": "Materiais de preparação da integração de profissionais"
   }
 ]

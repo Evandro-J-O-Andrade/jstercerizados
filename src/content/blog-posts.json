@@ -34,8 +34,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/curriculo/galeria/alternativa-01.webp",
-        "alt": "Arte editorial J&S Empregos sobre como estruturar um currículo profissional",
+        "src": "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/inside-01.webp",
+        "alt": "Comparação de modelos de currículo em uma mesa de trabalho",
         "caption": "Imagem contextual do tema deste guia."
       },
       {
@@ -105,13 +105,20 @@
         "href": "/vagas"
       }
     ],
-    "coverImage": "/images/blog/curriculo/capa.webp",
-    "cardImage": "/images/blog/curriculo/card-sem-texto.webp",
+    "coverImage": "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/card.webp",
     "gallery": [
-      "/images/blog/curriculo/galeria/foto-01.webp",
-      "/images/blog/curriculo/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/galeria/foto-02.webp"
     ],
-    "imageAlt": "Arte editorial J&S Empregos sobre como estruturar um currículo profissional"
+    "imageAlt": "Profissional revisando currículo em uma mesa de trabalho",
+    "bannerImage": "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/galeria/foto-01.webp": "Currículo e materiais organizados sobre uma mesa",
+      "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/galeria/foto-02.webp": "Pessoa revisando currículo com orientação profissional"
+    },
+    "insideImage": "/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/inside-01.webp",
+    "insideAlt": "Comparação de modelos de currículo em uma mesa de trabalho"
   },
   {
     "slug": "como-se-preparar-para-entrevista",
@@ -148,8 +155,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/entrevista/galeria/alternativa-01.webp",
-        "alt": "Arte editorial J&S Empregos sobre preparação para entrevista de emprego",
+        "src": "/images/editorial-premium/blog/como-se-preparar-para-entrevista/inside-01.webp",
+        "alt": "Preparação de materiais para uma entrevista profissional",
         "caption": "Imagem contextual do tema deste guia."
       },
       {
@@ -211,13 +218,20 @@
         "href": "/vagas"
       }
     ],
-    "coverImage": "/images/blog/entrevista/capa.webp",
-    "cardImage": "/images/blog/entrevista/card-sem-texto.webp",
+    "coverImage": "/images/editorial-premium/blog/como-se-preparar-para-entrevista/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/como-se-preparar-para-entrevista/card.webp",
     "gallery": [
-      "/images/blog/entrevista/galeria/foto-01.webp",
-      "/images/blog/entrevista/galeria/foto-02.webp"
+      "/images/editorial-premium/blog/como-se-preparar-para-entrevista/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/como-se-preparar-para-entrevista/galeria/foto-02.webp"
     ],
-    "imageAlt": "Arte editorial J&S Empregos sobre preparação para entrevista de emprego"
+    "imageAlt": "Candidata e recrutadora conversando em um ambiente de entrevista",
+    "bannerImage": "/images/editorial-premium/blog/como-se-preparar-para-entrevista/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/como-se-preparar-para-entrevista/galeria/foto-01.webp": "Pessoa preparando respostas de entrevista com anotações",
+      "/images/editorial-premium/blog/como-se-preparar-para-entrevista/galeria/foto-02.webp": "Profissionais em uma conversa de seleção"
+    },
+    "insideImage": "/images/editorial-premium/blog/como-se-preparar-para-entrevista/inside-01.webp",
+    "insideAlt": "Preparação de materiais para uma entrevista profissional"
   },
   {
     "slug": "recrutamento-e-selecao-como-funciona",
@@ -254,8 +268,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/recrutamento-selecao/banner-editorial.webp",
-        "alt": "Arte editorial J&S Empregos sobre as etapas de um processo de recrutamento e seleção",
+        "src": "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/inside-01.webp",
+        "alt": "Organização de documentos para o fluxo de recrutamento",
         "caption": "Imagem contextual do tema deste guia."
       },
       {
@@ -308,13 +322,20 @@
         "href": "/servicos/recrutamento-selecao"
       }
     ],
-    "coverImage": "/images/blog/recrutamento-selecao/capa.webp",
-    "cardImage": "/images/blog/recrutamento-selecao/card-sem-texto.webp",
-    "imageAlt": "Arte editorial J&S Empregos sobre as etapas de um processo de recrutamento e seleção",
+    "coverImage": "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/card.webp",
+    "imageAlt": "Equipe de recrutamento conversando com um candidato",
     "gallery": [
-      "/images/blog/recrutamento-selecao/galeria/foto-01.webp",
-      "/images/blog/recrutamento-selecao/galeria/foto-02.webp"
-    ]
+      "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/galeria/foto-02.webp"
+    ],
+    "bannerImage": "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/galeria/foto-01.webp": "Recrutador avaliando perfis de candidatos",
+      "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/galeria/foto-02.webp": "Recrutadores analisando anotações de seleção"
+    },
+    "insideImage": "/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/inside-01.webp",
+    "insideAlt": "Organização de documentos para o fluxo de recrutamento"
   },
   {
     "slug": "mao-de-obra-temporaria-ou-efetiva",
@@ -351,8 +372,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/mao-de-obra-temporaria-efetiva/banner-editorial.webp",
-        "alt": "Arte editorial J&S Empregos comparando mão de obra temporária e efetiva",
+        "src": "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/inside-01.webp",
+        "alt": "Materiais utilizados no planejamento de escalas e atividades operacionais",
         "caption": "Imagem contextual do tema deste guia."
       },
       {
@@ -406,13 +427,20 @@
         "href": "/empresas/divulgar-vaga"
       }
     ],
-    "coverImage": "/images/blog/mao-de-obra-temporaria-efetiva/capa.webp",
-    "cardImage": "/images/blog/mao-de-obra-temporaria-efetiva/card-sem-texto.webp",
-    "imageAlt": "Arte editorial J&S Empregos comparando mão de obra temporária e efetiva",
+    "coverImage": "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/card.webp",
+    "imageAlt": "Profissionais de diferentes funções conversando com supervisor em uma operação",
     "gallery": [
-      "/images/blog/mao-de-obra-temporaria-efetiva/galeria/foto-01.webp",
-      "/images/blog/mao-de-obra-temporaria-efetiva/galeria/foto-02.webp"
-    ]
+      "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/galeria/foto-02.webp"
+    ],
+    "bannerImage": "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/galeria/foto-01.webp": "Supervisor organizando a rotina de trabalho",
+      "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/galeria/foto-02.webp": "Profissional recebendo orientação em atividade operacional"
+    },
+    "insideImage": "/images/editorial-premium/blog/mao-de-obra-temporaria-ou-efetiva/inside-01.webp",
+    "insideAlt": "Materiais utilizados no planejamento de escalas e atividades operacionais"
   },
   {
     "slug": "como-reduzir-tempo-de-contratacao",
@@ -449,8 +477,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/contratacao-agil/banner-editorial.webp",
-        "alt": "Arte editorial J&S Empregos sobre como reduzir o tempo de contratação",
+        "src": "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/inside-01.webp",
+        "alt": "Agenda e documentos organizados para o processo de contratação",
         "caption": "Imagem contextual do tema deste guia."
       },
       {
@@ -507,13 +535,20 @@
         "href": "/empresas"
       }
     ],
-    "coverImage": "/images/blog/contratacao-agil/capa.webp",
-    "cardImage": "/images/blog/contratacao-agil/card-sem-texto.webp",
-    "imageAlt": "Arte editorial J&S Empregos sobre como reduzir o tempo de contratação",
+    "coverImage": "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/card.webp",
+    "imageAlt": "Gestores de RH analisando etapas da contratação em uma sala de reuniões",
     "gallery": [
-      "/images/blog/contratacao-agil/galeria/foto-01.webp",
-      "/images/blog/contratacao-agil/galeria/foto-02.webp"
-    ]
+      "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/galeria/foto-02.webp"
+    ],
+    "bannerImage": "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/galeria/foto-01.webp": "Documentos e agenda do processo seletivo organizados",
+      "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/galeria/foto-02.webp": "Equipe alinhando etapas da seleção de profissionais"
+    },
+    "insideImage": "/images/editorial-premium/blog/como-reduzir-tempo-de-contratacao/inside-01.webp",
+    "insideAlt": "Agenda e documentos organizados para o processo de contratação"
   },
   {
     "slug": "tendencias-de-rh-2026",
@@ -550,8 +585,8 @@
       },
       {
         "type": "image",
-        "src": "/images/blog/tendencias-rh/banner-editorial.webp",
-        "alt": "Arte editorial J&S Empregos sobre tendências de RH para 2026",
+        "src": "/images/editorial-premium/blog/tendencias-de-rh-2026/inside-01.webp",
+        "alt": "Tablet e materiais de análise de processos de recursos humanos",
         "caption": "Imagem contextual do tema deste guia."
       },
       {
@@ -604,12 +639,19 @@
         "href": "/servicos"
       }
     ],
-    "coverImage": "/images/blog/tendencias-rh/capa.webp",
-    "cardImage": "/images/blog/tendencias-rh/card-sem-texto.webp",
-    "imageAlt": "Arte editorial J&S Empregos sobre tendências de RH para 2026",
+    "coverImage": "/images/editorial-premium/blog/tendencias-de-rh-2026/capa.webp",
+    "cardImage": "/images/editorial-premium/blog/tendencias-de-rh-2026/card.webp",
+    "imageAlt": "Analista de recursos humanos com um tablet em ambiente corporativo",
     "gallery": [
-      "/images/blog/tendencias-rh/galeria/foto-01.webp",
-      "/images/blog/tendencias-rh/galeria/foto-02.webp"
-    ]
+      "/images/editorial-premium/blog/tendencias-de-rh-2026/galeria/foto-01.webp",
+      "/images/editorial-premium/blog/tendencias-de-rh-2026/galeria/foto-02.webp"
+    ],
+    "bannerImage": "/images/editorial-premium/blog/tendencias-de-rh-2026/banner.webp",
+    "galleryAlt": {
+      "/images/editorial-premium/blog/tendencias-de-rh-2026/galeria/foto-01.webp": "Profissionais de RH analisando ferramentas digitais",
+      "/images/editorial-premium/blog/tendencias-de-rh-2026/galeria/foto-02.webp": "Analistas colaborando no planejamento de recrutamento"
+    },
+    "insideImage": "/images/editorial-premium/blog/tendencias-de-rh-2026/inside-01.webp",
+    "insideAlt": "Tablet e materiais de análise de processos de recursos humanos"
   }
 ]

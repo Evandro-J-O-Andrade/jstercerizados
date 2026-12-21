@@ -9,15 +9,22 @@
       "Comunicação, ética e acessibilidade.",
       "Exercícios a especificar por instrutor habilitado."
     ],
-    "coverImage": "/images/cursos/portaria/capa.webp",
-    "cardImage": "/images/cursos/portaria/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de portaria e atendimento",
+    "coverImage": "/images/editorial-premium/cursos/portaria-e-atendimento/capa.webp",
+    "cardImage": "/images/editorial-premium/cursos/portaria-e-atendimento/card.webp",
+    "imageAlt": "Profissionais em treinamento de atendimento na portaria de um edifício",
     "gallery": [
       {
-        "src": "/images/cursos/portaria/galeria/foto-01.webp",
-        "alt": "Atendimento e rotina profissional em portaria"
+        "src": "/images/editorial-premium/cursos/portaria-e-atendimento/galeria/foto-01.webp",
+        "alt": "Prática do registro de visitantes na portaria"
+      },
+      {
+        "src": "/images/editorial-premium/cursos/portaria-e-atendimento/galeria/foto-02.webp",
+        "alt": "Uso de equipamento de comunicação em portaria"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/cursos/portaria-e-atendimento/banner.webp",
+    "insideImage": "/images/editorial-premium/cursos/portaria-e-atendimento/inside-01.webp",
+    "insideAlt": "Intercomunicador e registro de visitantes na rotina de portaria"
   },
   {
     "slug": "controlador-de-acesso",
@@ -29,15 +36,22 @@
       "Comunicação, ética e responsabilidade.",
       "Exercícios a especificar por instrutor habilitado."
     ],
-    "coverImage": "/images/cursos/controlador-de-acesso/capa.webp",
-    "cardImage": "/images/cursos/controlador-de-acesso/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de controlador de acesso",
+    "coverImage": "/images/editorial-premium/cursos/controlador-de-acesso/capa.webp",
+    "cardImage": "/images/editorial-premium/cursos/controlador-de-acesso/card.webp",
+    "imageAlt": "Profissionais aprendendo procedimentos de controle de acesso junto a catracas",
     "gallery": [
       {
-        "src": "/images/cursos/controlador-de-acesso/galeria/foto-01.webp",
-        "alt": "Orientação prática para controle de acesso"
+        "src": "/images/editorial-premium/cursos/controlador-de-acesso/galeria/foto-01.webp",
+        "alt": "Cartão apresentado a um leitor de acesso"
+      },
+      {
+        "src": "/images/editorial-premium/cursos/controlador-de-acesso/galeria/foto-02.webp",
+        "alt": "Orientação sobre procedimentos de identificação de visitantes"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/cursos/controlador-de-acesso/banner.webp",
+    "insideImage": "/images/editorial-premium/cursos/controlador-de-acesso/inside-01.webp",
+    "insideAlt": "Uso de cartão em equipamento de controle de acesso"
   },
   {
     "slug": "limpeza-e-conservacao",
@@ -49,15 +63,22 @@
       "Rotinas de conservação e qualidade.",
       "Comunicação e responsabilidade na operação."
     ],
-    "coverImage": "/images/cursos/limpeza-conservacao/capa.webp",
-    "cardImage": "/images/cursos/limpeza-conservacao/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de limpeza e conservação",
+    "coverImage": "/images/editorial-premium/cursos/limpeza-e-conservacao/capa.webp",
+    "cardImage": "/images/editorial-premium/cursos/limpeza-e-conservacao/card.webp",
+    "imageAlt": "Profissional de limpeza utilizando materiais de conservação em corredor comercial",
     "gallery": [
       {
-        "src": "/images/cursos/limpeza-conservacao/galeria/foto-01.webp",
-        "alt": "Rotina prática de limpeza e conservação"
+        "src": "/images/editorial-premium/cursos/limpeza-e-conservacao/galeria/foto-01.webp",
+        "alt": "Mãos com luvas realizando limpeza de uma superfície"
+      },
+      {
+        "src": "/images/editorial-premium/cursos/limpeza-e-conservacao/galeria/foto-02.webp",
+        "alt": "Organização do carrinho e dos materiais de limpeza"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/cursos/limpeza-e-conservacao/banner.webp",
+    "insideImage": "/images/editorial-premium/cursos/limpeza-e-conservacao/inside-01.webp",
+    "insideAlt": "Materiais de limpeza e proteção organizados em carrinho de serviço"
   },
   {
     "slug": "recepcao-e-atendimento",
@@ -69,15 +90,22 @@
       "Comunicação, ética e acessibilidade.",
       "Encaminhamento e registro de demandas."
     ],
-    "coverImage": "/images/cursos/recepcao-atendimento/capa.webp",
-    "cardImage": "/images/cursos/recepcao-atendimento/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de recepção e atendimento",
+    "coverImage": "/images/editorial-premium/cursos/recepcao-e-atendimento/capa.webp",
+    "cardImage": "/images/editorial-premium/cursos/recepcao-e-atendimento/card.webp",
+    "imageAlt": "Recepcionista conversando com visitante em um ambiente profissional",
     "gallery": [
       {
-        "src": "/images/cursos/recepcao-atendimento/galeria/foto-01.webp",
-        "alt": "Prática de recepção e atendimento profissional"
+        "src": "/images/editorial-premium/cursos/recepcao-e-atendimento/galeria/foto-01.webp",
+        "alt": "Profissional realizando atendimento telefônico"
+      },
+      {
+        "src": "/images/editorial-premium/cursos/recepcao-e-atendimento/galeria/foto-02.webp",
+        "alt": "Orientação sobre registro de solicitações na recepção"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/cursos/recepcao-e-atendimento/banner.webp",
+    "insideImage": "/images/editorial-premium/cursos/recepcao-e-atendimento/inside-01.webp",
+    "insideAlt": "Telefone e agenda utilizados em atendimento de recepção"
   },
   {
     "slug": "rotinas-de-facilities",
@@ -89,15 +117,22 @@
       "Checklists e padrões de qualidade.",
       "Comunicação entre equipes e ocorrências."
     ],
-    "coverImage": "/images/cursos/facilities-operacoes/capa.webp",
-    "cardImage": "/images/cursos/facilities-operacoes/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de rotinas de facilities",
+    "coverImage": "/images/editorial-premium/cursos/rotinas-de-facilities/capa.webp",
+    "cardImage": "/images/editorial-premium/cursos/rotinas-de-facilities/card.webp",
+    "imageAlt": "Supervisor orientando adultos sobre rotinas de facilities",
     "gallery": [
       {
-        "src": "/images/cursos/facilities-operacoes/galeria/foto-01.webp",
-        "alt": "Planejamento de rotinas de facilities"
+        "src": "/images/editorial-premium/cursos/rotinas-de-facilities/galeria/foto-01.webp",
+        "alt": "Conferência de equipamentos e planejamento de serviços"
+      },
+      {
+        "src": "/images/editorial-premium/cursos/rotinas-de-facilities/galeria/foto-02.webp",
+        "alt": "Equipe acompanhando rotinas de um edifício comercial"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/cursos/rotinas-de-facilities/banner.webp",
+    "insideImage": "/images/editorial-premium/cursos/rotinas-de-facilities/inside-01.webp",
+    "insideAlt": "Prancheta e equipamentos utilizados na rotina de facilities"
   },
   {
     "slug": "informatica-basica",
@@ -109,14 +144,21 @@
       "Editor de textos e planilhas.",
       "Comunicação e segurança digital."
     ],
-    "coverImage": "/images/cursos/informatica-basica/capa.webp",
-    "cardImage": "/images/cursos/informatica-basica/card.webp",
-    "imageAlt": "Capa editorial do conceito de curso de informática básica",
+    "coverImage": "/images/editorial-premium/cursos/informatica-basica/capa.webp",
+    "cardImage": "/images/editorial-premium/cursos/informatica-basica/card.webp",
+    "imageAlt": "Adultos aprendendo informática com orientação em uma sala de computadores",
     "gallery": [
       {
-        "src": "/images/cursos/informatica-basica/galeria/foto-01.webp",
-        "alt": "Prática de informática básica e organização digital"
+        "src": "/images/editorial-premium/cursos/informatica-basica/galeria/foto-01.webp",
+        "alt": "Uso de mouse e teclado durante atividade de informática"
+      },
+      {
+        "src": "/images/editorial-premium/cursos/informatica-basica/galeria/foto-02.webp",
+        "alt": "Instrutor auxiliando adulto na utilização do computador"
       }
-    ]
+    ],
+    "bannerImage": "/images/editorial-premium/cursos/informatica-basica/banner.webp",
+    "insideImage": "/images/editorial-premium/cursos/informatica-basica/inside-01.webp",
+    "insideAlt": "Teclado e planilha utilizados em atividade de informática"
   }
 ]

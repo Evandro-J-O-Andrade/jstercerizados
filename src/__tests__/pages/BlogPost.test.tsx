@@ -96,7 +96,7 @@ describe('BlogPostPage — artigo local publicado', () => {
     // H1 como texto semântico próprio — nunca sobreposto à imagem.
     expect(heading.closest('figure')).toBeNull();
     const hero = document.querySelector('figure img');
-    expect(hero?.getAttribute('src')).toContain(article.cardImage as string);
+    expect(hero?.getAttribute('src')).toContain(article.bannerImage as string);
     expect(hero?.getAttribute('src')).not.toContain(
       article.coverImage as string,
     );

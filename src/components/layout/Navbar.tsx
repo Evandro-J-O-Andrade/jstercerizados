@@ -89,7 +89,6 @@ export function Navbar() {
   useEffect(() => {
     if (isOpen) {
       previousFocusRef.current = document.activeElement as HTMLElement;
-      document.body.style.overflow = 'hidden';
       // Foco síncrono no botão de fechar antes de qualquer ocultação de
       // ancestral, para evitar "Blocked aria-hidden because descendant
       // retained focus".
@@ -103,7 +102,6 @@ export function Navbar() {
         );
       }
     } else {
-      document.body.style.overflow = '';
       // Só restaura o foco se o elemento ainda estiver visível e focável.
       if (
         previousFocusRef.current &&

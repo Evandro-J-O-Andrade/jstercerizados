@@ -63,7 +63,7 @@ function isBlogArticle(value, expectedSlug) {
     !value.blocks.every(isArticleBlock)
   ) return false;
 
-  for (const key of ['coverImage', 'cardImage']) {
+  for (const key of ['coverImage', 'cardImage', 'bannerImage', 'insideImage']) {
     if (value[key] !== undefined && !isSafeImageUrl(value[key])) return false;
   }
   if (value.gallery !== undefined && (!Array.isArray(value.gallery) || !value.gallery.every(isSafeImageUrl))) return false;
@@ -128,7 +128,12 @@ export function selectPublishedBlogPosts(localPosts, remotePosts, remoteSourceAv
 
 /** Shared HTML/React gallery: do not render the hero or inline insiders twice. */
 export function getArticleGallery(article) {
-  const used = new Set([article.cardImage || article.coverImage]);
+  const used = new Set([
+    article.bannerImage,
+    article.cardImage,
+    article.coverImage,
+    article.insideImage,
+  ]);
   for (const block of article.blocks || []) {
     if (block?.type === 'image') used.add(block.src);
   }

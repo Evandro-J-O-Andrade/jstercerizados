@@ -47,6 +47,7 @@ export default function CursoDetalhe() {
   }, [slug]);
 
   if (publicado) {
+    const publishedHero = publicado.bannerImage || publicado.coverImage;
     return (
       <div className="min-h-screen">
         <SEO
@@ -74,9 +75,9 @@ export default function CursoDetalhe() {
               backHref="/cursos"
               backLabel="Voltar para cursos"
               media={
-                publicado.coverImage
+                publishedHero
                   ? {
-                      src: publicado.coverImage,
+                      src: publishedHero,
                       alt: publicado.imageAlt || publicado.title,
                     }
                   : undefined
@@ -213,8 +214,11 @@ export default function CursoDetalhe() {
             backLabel="Voltar para cursos"
             eyebrow="Qualificação profissional"
             media={
-              curso.coverImage
-                ? { src: curso.coverImage, alt: curso.imageAlt }
+              curso.bannerImage || curso.coverImage
+                ? {
+                    src: curso.bannerImage || curso.coverImage,
+                    alt: curso.imageAlt,
+                  }
                 : undefined
             }
             notice={
@@ -246,6 +250,18 @@ export default function CursoDetalhe() {
                   </li>
                 ))}
               </ul>
+
+              {curso.insideImage && (
+                <figure className="border-border bg-card mt-10 overflow-hidden rounded-2xl border">
+                  <img
+                    src={curso.insideImage}
+                    alt={curso.insideAlt || curso.imageAlt}
+                    className="h-auto w-full object-contain"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+              )}
 
               {curso.gallery && curso.gallery.length > 0 && (
                 <section className="mt-12" aria-label="Galeria de qualificação">

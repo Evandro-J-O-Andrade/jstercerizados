@@ -27,13 +27,17 @@ export interface CursoConceito {
   program: string[];
   coverImage: string;
   cardImage: string;
+  bannerImage: string;
   imageAlt: string;
+  insideImage?: string;
+  insideAlt?: string;
   gallery?: Array<{ src: string; alt: string }>;
 }
 export interface CursoPublicado {
   slug: string;
   title: string;
   summary: string;
+  bannerImage?: string;
   coverImage?: string;
   imageAlt?: string;
 }
@@ -84,6 +88,7 @@ function normalizePublishedCourses(data: unknown): CursoPublicado[] {
       slug: String(course.slug),
       title: String(course.title),
       summary: String(course.summary || ''),
+      bannerImage: getCursoConceito(String(course.slug))?.bannerImage,
       coverImage: getCursoConceito(String(course.slug))?.coverImage,
       imageAlt: getCursoConceito(String(course.slug))?.imageAlt,
     }));

@@ -11,7 +11,12 @@ import { buildPublicJobPath } from '@/utils/job-slug-alias';
 const SITE_URL = 'https://jsempregos.com.br';
 const BRAND_ALIASES = ['J&S Empregos', 'JS Empregos', 'JSEmpregos'];
 // Perfis sociais oficiais confirmados (não inventar). Vazio até confirmação explícita por fonte autorizada.
-const CONFIRMED_SAME_AS: string[] = [];
+const CONFIRMED_SAME_AS: string[] = [
+  'https://www.instagram.com/jsempregos_/',
+  'https://facebook.com/jsempregos',
+  'https://linkedin.com/company/jsempregos',
+  'https://youtube.com/@jsempregos',
+];
 
 /** Codifica cada segmento sem duplicar escapes já existentes (nomes com espaço). */
 function encodeAssetPath(path: string): string {

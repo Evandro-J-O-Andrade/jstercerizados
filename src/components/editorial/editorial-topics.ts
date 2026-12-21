@@ -57,8 +57,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
       kind: 'article',
       slug: 'como-fazer-um-curriculo-que-se-destaque',
     },
-    mediaSrc: '/images/blog/curriculo/card-sem-texto.webp',
-    mediaAlt: 'Currículo profissional',
+    mediaSrc:
+      '/images/editorial-premium/blog/como-fazer-um-curriculo-que-se-destaque/card.webp',
+    mediaAlt: 'Profissional revisando currículo em uma mesa de trabalho',
   },
   {
     id: 'entrevista',
@@ -66,8 +67,10 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Preparação, postura e respostas com clareza.',
     icon: 'interview',
     intent: { kind: 'article', slug: 'como-se-preparar-para-entrevista' },
-    mediaSrc: '/images/blog/entrevista/card-sem-texto.webp',
-    mediaAlt: 'Entrevista de emprego',
+    mediaSrc:
+      '/images/editorial-premium/blog/como-se-preparar-para-entrevista/card.webp',
+    mediaAlt:
+      'Candidata e recrutadora conversando em um ambiente de entrevista',
   },
   {
     id: 'primeiro-emprego',
@@ -76,8 +79,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     icon: 'first-job',
     // Sem artigo publicado específico: estado honesto (não usar currículo como fallback).
     intent: { kind: 'filter', category: 'Primeiro Emprego' },
-    mediaSrc: '/images/blog/primeiro-emprego/card-sem-texto.webp',
-    mediaAlt: 'Primeiro emprego',
+    mediaSrc:
+      '/images/editorial-premium/blog/como-conseguir-o-primeiro-emprego/card.webp',
+    mediaAlt: 'Pessoa iniciando sua trajetória profissional',
   },
   {
     id: 'processo-seletivo',
@@ -85,8 +89,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Etapas, critérios e como se preparar.',
     icon: 'selection',
     intent: { kind: 'article', slug: 'recrutamento-e-selecao-como-funciona' },
-    mediaSrc: '/images/blog/processo-seletivo/card-sem-texto.webp',
-    mediaAlt: 'Processo seletivo',
+    mediaSrc:
+      '/images/editorial-premium/blog/recrutamento-e-selecao-como-funciona/card.webp',
+    mediaAlt: 'Equipe de recrutamento conversando com um candidato',
   },
   {
     id: 'linkedin',
@@ -95,8 +100,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     icon: 'linkedin',
     // Sem artigo publicado específico: estado honesto (não usar currículo como fallback).
     intent: { kind: 'filter', category: 'LinkedIn' },
-    mediaSrc: '/images/blog/linkedin/card-sem-texto.webp',
-    mediaAlt: 'LinkedIn e oportunidades',
+    mediaSrc:
+      '/images/editorial-premium/blog/como-usar-o-linkedin-para-encontrar-vagas/card.webp',
+    mediaAlt: 'Profissional usando uma rede de oportunidades no computador',
   },
   {
     id: 'cursos',
@@ -104,8 +110,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Capacitação para evoluir na carreira.',
     icon: 'courses',
     intent: { kind: 'route', href: '/cursos' },
-    mediaSrc: '/images/blog/cursos/card-sem-texto.webp',
-    mediaAlt: 'Cursos e qualificação',
+    mediaSrc:
+      '/images/editorial-premium/blog/cursos-e-qualificacao-para-crescer-na-carreira/card.webp',
+    mediaAlt: 'Pessoa estudando para desenvolver a carreira',
   },
   {
     id: 'rh',
@@ -113,8 +120,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Rotinas, contratação e desenvolvimento.',
     icon: 'rh',
     intent: { kind: 'filter', category: 'RH' },
-    mediaSrc: '/images/blog/rh-departamento-pessoal/card-sem-texto.webp',
-    mediaAlt: 'RH e gestão de pessoas',
+    mediaSrc:
+      '/images/editorial-premium/blog/rh-e-departamento-pessoal/card.webp',
+    mediaAlt: 'Profissionais de RH analisando uma rotina de trabalho',
   },
   {
     id: 'empresas',
@@ -122,8 +130,8 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Contratação, facilities e operação.',
     icon: 'companies',
     intent: { kind: 'filter', category: 'Empresas' },
-    mediaSrc: '/images/blog/empresas-facilities/card-sem-texto.webp',
-    mediaAlt: 'Empresas e negócios',
+    mediaSrc: '/images/editorial-premium/blog/empresas-e-facilities/card.webp',
+    mediaAlt: 'Equipe organizando uma operação empresarial',
   },
   {
     id: 'tendencias',
@@ -131,8 +139,8 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Mudanças e cenários do trabalho.',
     icon: 'trends',
     intent: { kind: 'article', slug: 'tendencias-de-rh-2026' },
-    mediaSrc: '/images/blog/tendencias-rh/card-sem-texto.webp',
-    mediaAlt: 'Tendências do mercado de trabalho',
+    mediaSrc: '/images/editorial-premium/blog/tendencias-de-rh-2026/card.webp',
+    mediaAlt: 'Profissional analisando tendências do mercado de trabalho',
   },
   {
     id: 'facilities',
@@ -140,8 +148,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Serviços, rotinas e gestão de apoio.',
     icon: 'facilities',
     intent: { kind: 'route', href: '/servicos/facilities' },
-    mediaSrc: '/images/blog/mao-de-obra-temporaria-efetiva/card-sem-texto.webp',
-    mediaAlt: 'Facilities e terceirização',
+    mediaSrc:
+      '/images/editorial-premium/blog/facilities-gestao-integrada-e-qualidade/card.webp',
+    mediaAlt: 'Equipe planejando uma operação de facilities',
   },
   {
     id: 'vagas',
@@ -149,8 +158,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Busca e candidatura com orientação.',
     icon: 'jobs',
     intent: { kind: 'route', href: '/vagas/' },
-    mediaSrc: '/images/blog/mercado-de-trabalho/card-sem-texto.webp',
-    mediaAlt: 'Vagas e oportunidades',
+    mediaSrc:
+      '/images/editorial-premium/blog/como-encontrar-vagas-com-seguranca/card.webp',
+    mediaAlt: 'Pessoa pesquisando oportunidades profissionais',
   },
   {
     id: 'legislacao',
@@ -159,8 +169,9 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     icon: 'law',
     // Sem publicado: estado honesto "Em preparação" via filtro sem resultados.
     intent: { kind: 'filter', category: 'Legislação' },
-    mediaSrc: '/images/blog/recrutamento-selecao/card-sem-texto.webp',
-    mediaAlt: 'Legislação trabalhista',
+    mediaSrc:
+      '/images/editorial-premium/blog/direitos-trabalhistas-orientacoes-gerais/card.webp',
+    mediaAlt: 'Profissional consultando orientações trabalhistas',
   },
 ];
 

@@ -6,6 +6,36 @@
     "shortName": "J&S Empregos",
     "alternateNames": ["J&S Empregos", "JS Empregos", "JSEmpregos"]
   },
+  "organization": {
+    "types": ["Organization", "LocalBusiness", "EmploymentAgency"],
+    "logo": "/images/global/brand/logo-js-empregos.png",
+    "description": "Assessoria em Recursos Humanos, recrutamento, mão de obra temporária e efetiva, terceirização e facilities. Mais eficiência em RH, mais agilidade para sua empresa.",
+    "foundingDate": "2011",
+    "telephone": "+5511968380592",
+    "email": "comercial@jsempregos.com.br",
+    "sameAs": [
+      "https://www.instagram.com/jsempregos_/",
+      "https://facebook.com/jsempregos",
+      "https://linkedin.com/company/jsempregos",
+      "https://youtube.com/@jsempregos"
+    ],
+    "address": {
+      "streetAddress": "Rod. João Afonso de Souza Castellano, 411 Sala n° 04",
+      "addressLocality": "Poá",
+      "addressRegion": "SP",
+      "postalCode": "08557-700",
+      "addressCountry": "BR"
+    },
+    "contactPoint": [
+      {
+        "@type": "ContactPoint",
+        "telephone": "+5511968380592",
+        "email": "comercial@jsempregos.com.br",
+        "contactType": "customer service",
+        "availableLanguage": "Portuguese"
+      }
+    ]
+  },
   "staticPages": [
     { "id": "home", "path": "/", "type": "WebSite", "indexable": true, "sitemap": "pages", "changefreq": "daily", "priority": "1.0", "h1": "J&S Empregos — Soluções em RH e Facilities", "title": "J&S Empregos LTDA — Assessoria em RH, Recrutamento, Mão de Obra e Facilities em Poá/SP", "description": "Assessoria em RH, recrutamento e seleção, mão de obra temporária e efetiva, terceirização e facilities em Poá/SP. Mais eficiência para sua empresa." },
     { "id": "vagas", "path": "/vagas", "type": "WebPage", "indexable": true, "sitemap": "pages", "changefreq": "daily", "priority": "0.9", "h1": "Vagas de Emprego", "title": "Vagas de Emprego em Poá/SP — Seu talento encontra novas oportunidades | J&S Empregos LTDA", "description": "Portal de vagas da J&S Empregos em Poá/SP: busque oportunidades por cargo, cidade, contrato e modalidade e candidate-se. Veja também o banco de talentos." },

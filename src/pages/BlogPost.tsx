@@ -403,11 +403,14 @@ export default function BlogPostPage() {
     const localArticle = articleToRender;
     const title = localArticle.title;
     const description = localArticle.excerpt;
-    // Hero editorial: prefere a arte SEM texto impresso (`cardImage`, 800×450).
-    // A `coverImage` de alguns artigos é uma capa com o título gravado na
-    // própria imagem; desenhá-la sob o H1 duplicava o título e prejudicava a
-    // leitura. O hero compartilhado exibe H1 e resumo antes da imagem no DOM.
-    const heroImage = localArticle.cardImage || localArticle.coverImage;
+    // O banner é a fotografia panorâmica do hero; capa/card ficam reservados
+    // aos metadados sociais e às grades, evitando repetir texto incorporado.
+    const heroImage =
+      localArticle.bannerImage ||
+      localArticle.cardImage ||
+      localArticle.coverImage;
+    const socialImage =
+      localArticle.coverImage || localArticle.cardImage || heroImage;
     const gallery = getArticleGallery(localArticle);
     const published = localArticle.date;
     const modified = localArticle.updatedDate || published;
@@ -429,7 +432,7 @@ export default function BlogPostPage() {
         <SEO
           title={`${title} — ${COMPANY.name}`}
           description={description}
-          image={heroImage}
+          image={socialImage}
           imageAlt={localArticle.imageAlt || title}
           type="Article"
           keywords={[
@@ -448,7 +451,7 @@ export default function BlogPostPage() {
           article={{
             headline: title,
             description,
-            image: heroImage,
+            image: socialImage,
             datePublished: published,
             dateModified: modified,
             authorName: localArticle.authorName,
@@ -515,6 +518,22 @@ export default function BlogPostPage() {
                   <div className="max-w-prose">
                     <ArticleBlocks blocks={localArticle.blocks} />
                   </div>
+
+                  {localArticle.insideImage && (
+                    <figure className="border-border bg-card mt-10 overflow-hidden rounded-2xl border">
+                      <img
+                        src={localArticle.insideImage}
+                        alt={
+                          localArticle.insideAlt ||
+                          localArticle.imageAlt ||
+                          title
+                        }
+                        className="h-auto w-full object-contain"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </figure>
+                  )}
 
                   {gallery.length > 0 && (
                     <section aria-label="Galeria do artigo" className="mt-12">

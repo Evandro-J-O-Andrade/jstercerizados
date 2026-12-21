@@ -211,3 +211,12 @@ Desenvolvimento e manutenção do projeto.
 ## Licença
 
 MIT — Copyright © 2026 J&S Empregos LTDA
+
+## F7/F8 — Acervo editorial e Agent Readiness local
+
+- O acervo editorial premium foi integrado por slug em `public/images/editorial-premium/`, sem sobrescrever mídias históricas.
+- Blog, Cursos e Jornal usam papéis separados de mídia: `banner` no hero, `capa` para social/OG, `card` nas grades e `inside/galeria` nos detalhes.
+- A entidade institucional completa é preservada no prerender com Organization/LocalBusiness/EmploymentAgency, contato público, endereço e perfis declarados no projeto.
+- `llms.txt`, `index.md`, Content-Signal e WebMCP read-only permanecem no pipeline existente. MCP Server Card e HTTP 404 real dependem da infraestrutura publicada e continuam pendentes de evidência.
+- Evidência local desta fatia: 27 arquivos de testes editoriais/SEO, 121 testes passando no gate focalizado, typecheck e build aprovados, 85 URLs únicas sem erros SEO.
+- A publicação dos 21 artigos e cursos no Supabase continua pendente de sessão CMS autenticada; o acervo local não é prova de publicação remota.

@@ -51,7 +51,10 @@ describe('catálogo editorial do blog', () => {
         } else if (block.type === 'image') {
           // Imagem interna: precisa apontar para arte realmente existente em
           // public/ (o build falharia silenciosamente com 404 de imagem).
-          expect(block.src.startsWith('/images/blog/')).toBe(true);
+          expect(
+            block.src.startsWith('/images/blog/') ||
+              block.src.startsWith('/images/editorial-premium/'),
+          ).toBe(true);
           expect(String(block.alt || '').trim().length).toBeGreaterThan(5);
         } else if (block.type === 'cta') {
           // CTA contextual: só pode apontar para rota interna existente; URL

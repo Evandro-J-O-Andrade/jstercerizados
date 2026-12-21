@@ -16,6 +16,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useScrollLock } from '@/hooks/useScrollLock';
 
 interface MobileNavState {
   /** Drawer do menu mobile aberto. */
@@ -34,16 +35,9 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
   const close = useCallback(() => setIsOpen(false), []);
   const toggle = useCallback(() => setIsOpen((prev) => !prev), []);
 
-  // Scroll lock centralizado: com um único dono do estado, não há risco de o
-  // fundo continuar travado depois que o drawer fecha.
-  useEffect(() => {
-    if (!isOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isOpen]);
+  // Lock ref-counted: cinema, portal e overlays podem coexistir sem restaurar
+  // o scroll enquanto outro proprietário ainda estiver aberto.
+  useScrollLock(isOpen);
 
   // Escape fecha o menu de qualquer ponto da árvore pública.
   useEffect(() => {
@@ -60,7 +54,11 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
     [isOpen, open, close, toggle],
   );
 
-  return <MobileNavContext.Provider value={value}>{children}</MobileNavContext.Provider>;
+  return (
+    <MobileNavContext.Provider value={value}>
+      {children}
+    </MobileNavContext.Provider>
+  );
 }
 
 /**

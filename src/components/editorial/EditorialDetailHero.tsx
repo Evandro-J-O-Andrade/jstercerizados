@@ -68,7 +68,7 @@ export function EditorialDetailHero({
           <ResponsiveMedia
             src={media.src}
             alt={media.alt}
-            ratio="banner"
+            ratio="hero"
             fit="contain"
             focalX={media.objectPosition?.split(' ')[0]}
             focalY={media.objectPosition?.split(' ')[1]}

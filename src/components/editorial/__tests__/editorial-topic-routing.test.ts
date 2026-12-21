@@ -142,7 +142,9 @@ describe('editorial topic routing (12 cards)', () => {
       expect(src).not.toMatch(
         /referencia-montagem-original|moodboard|referencias-visuais-recortadas\/card-blog-/i,
       );
-      expect(src).toMatch(/card-sem-texto\.webp$/);
+      expect(src).toMatch(
+        /^\/images\/editorial-premium\/blog\/.+\/card\.webp$/,
+      );
     }
   });
 });

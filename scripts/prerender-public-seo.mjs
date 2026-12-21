@@ -114,9 +114,12 @@ function loadLocalBlogPosts() {
       readTime: safeText(item.readTime),
       keywords: Array.isArray(item.keywords) ? item.keywords.map(safeText).filter(Boolean) : [],
       blocks: Array.isArray(item.blocks) ? item.blocks : [],
-      // Arte editorial do kit (usada como hero e og:image no HTML estático).
+      // Papéis editoriais separados: banner no hero, capa para social/OG.
       coverImage: safeText(item.coverImage || item.cover_image),
       cardImage: safeText(item.cardImage || item.card_image),
+      bannerImage: safeText(item.bannerImage || item.banner_image),
+      insideImage: safeText(item.insideImage || item.inside_image),
+      insideAlt: safeText(item.insideAlt || item.inside_alt),
       imageAlt: safeText(item.imageAlt || item.image_alt),
       gallery: Array.isArray(item.gallery) ? item.gallery.map(safeText).filter(Boolean) : [],
       galleryAlt: item.galleryAlt && typeof item.galleryAlt === 'object' ? item.galleryAlt : {},
@@ -432,8 +435,8 @@ export function buildBlogEntry(post) {
   const title = `${safeText(post.seo_title) || name} | ${BRAND}`;
   const desc = trimDesc(post.seo_description || post.excerpt || post.meta_description || `Leia "${name}" ${isNews ? 'no Jornal' : 'no blog'} da J&S Empregos.`);
   const article = decodeCmsBlogArticle(post.content, post.slug);
-  const image = toPublicImageUrl(article?.cardImage || article?.coverImage || post.cover_image_url || '/images/brand/og-image.jpg');
-  const heroImage = toPublicImageUrl(article?.cardImage || article?.coverImage || post.cover_image_url || '/images/brand/og-image.jpg');
+  const image = toPublicImageUrl(article?.coverImage || article?.cardImage || post.cover_image_url || '/images/brand/og-image.jpg');
+  const heroImage = toPublicImageUrl(article?.bannerImage || article?.cardImage || article?.coverImage || post.cover_image_url || '/images/brand/og-image.jpg');
   const source = article ? { ...post, localArticle: article } : post;
   return { kind: isNews ? 'news' : 'blog', path: isNews ? `/noticias/${post.slug}` : `/blog/${post.slug}`, name, title, description: desc, h1: name, intro: trimDesc(post.excerpt || post.meta_description || desc, 220), image, imageAlt: article?.imageAlt || name, heroImage, source, lastmod: toDate(post.updated_at || post.published_at || post.created_at) };
 }
@@ -459,15 +462,14 @@ function buildLocalBlogEntry(article) {
     intro: trimDesc(article.excerpt || desc, 220),
     // Capa editorial do kit quando o tema tem arte; sem arte, mantém a imagem
     // institucional genérica (nunca aponta para arquivo inexistente).
-    // `image` (OG) pode ser a capa; a imagem VISÍVEL do corpo é a arte sem
-    // texto (`cardImage`), em paridade com o hero de BlogPost.tsx — título
-    // gravado na capa não deve aparecer sobre o H1.
+    // `image` (OG) usa a capa; o hero usa o banner panorâmico. O fallback
+    // continua compatível com artigos antigos que ainda não possuem o pacote.
     image: toPublicImageUrl(
-      article.cardImage || article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
+      article.coverImage || article.cardImage || article.cover_image || '/images/brand/og-image.jpg',
     ),
     imageAlt: article.imageAlt || name,
     heroImage: toPublicImageUrl(
-      article.cardImage || article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
+      article.bannerImage || article.cardImage || article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
     ),
     // `localArticle` mantém os campos do JSON separados do formato do Supabase:
     // as datas já são 'YYYY-MM-DD' e não devem ser reinterpretadas por fuso.
@@ -491,6 +493,9 @@ function buildCourseEntry(course) {
     intro: trimDesc(course.summary || desc, 220),
     image: toPublicImageUrl(media?.coverImage || '/images/brand/og-image.jpg'),
     imageAlt: media?.imageAlt || name,
+    heroImage: toPublicImageUrl(
+      media?.bannerImage || media?.coverImage || '/images/brand/og-image.jpg',
+    ),
     source: course,
     // Sem data na allow-list pública de `courses`: lastmod omitido.
   };
@@ -575,12 +580,29 @@ function breadcrumbs(entry) {
   if (entry.path !== '/') items.push({ name: entry.name, item: absUrl(entry.path) });
   return { '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.item })) };
 }
-function pageSchema(entry) {
+export function pageSchema(entry) {
   const url = absUrl(entry.path);
+  const organization = REGISTRY.organization || {};
+  const organizationId = SITE_URL + '/#organization';
+  const organizationSchema = {
+    '@type': organization.types || ['Organization', 'LocalBusiness', 'EmploymentAgency'],
+    '@id': organizationId,
+    name: BRAND,
+    alternateName: BRAND_ALIASES,
+    url: SITE_URL + '/',
+    ...(organization.logo ? { logo: absUrl(organization.logo) } : {}),
+    ...(organization.description ? { description: safeText(organization.description) } : {}),
+    ...(organization.foundingDate ? { foundingDate: organization.foundingDate } : {}),
+    ...(organization.telephone ? { telephone: organization.telephone } : {}),
+    ...(organization.email ? { email: organization.email } : {}),
+    ...(organization.address ? { address: { '@type': 'PostalAddress', ...organization.address } } : {}),
+    ...(organization.contactPoint ? { contactPoint: organization.contactPoint } : {}),
+    ...(Array.isArray(organization.sameAs) && organization.sameAs.length ? { sameAs: organization.sameAs } : {}),
+  };
   const graph = [
-    { '@type': 'Organization', '@id': SITE_URL + '/#organization', name: BRAND, alternateName: BRAND_ALIASES, url: SITE_URL + '/' },
-    { '@type': 'WebSite', '@id': SITE_URL + '/#website', name: REGISTRY.brand?.shortName || 'J&S Empregos', alternateName: BRAND_ALIASES, url: SITE_URL + '/', inLanguage: 'pt-BR', publisher: { '@id': SITE_URL + '/#organization' } },
-    { '@type': 'WebPage', '@id': url + '#webpage', url, name: entry.title, description: entry.description, inLanguage: 'pt-BR', isPartOf: { '@id': SITE_URL + '/#website' } },
+    organizationSchema,
+    { '@type': 'WebSite', '@id': SITE_URL + '/#website', name: REGISTRY.brand?.shortName || 'J&S Empregos', alternateName: BRAND_ALIASES, url: SITE_URL + '/', inLanguage: 'pt-BR', publisher: { '@id': organizationId } },
+    { '@type': 'WebPage', '@id': url + '#webpage', url, name: entry.title, description: entry.description, inLanguage: 'pt-BR', isPartOf: { '@id': SITE_URL + '/#website' }, about: { '@id': organizationId } },
   ];
   if (entry.path !== '/') graph.push(breadcrumbs(entry));
   if (entry.kind === 'service') {
@@ -738,8 +760,8 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts, allCourses
   nav += `</nav>`;
 
   let inner = `${nav}<article>`;
-    if ((entry.kind === 'blog' || entry.kind === 'news') && (entry.heroImage || entry.image)) {
-      const editorialAlt = entry.source?.localArticle?.imageAlt || entry.name;
+    if ((entry.kind === 'blog' || entry.kind === 'news' || entry.kind === 'course') && (entry.heroImage || entry.image)) {
+      const editorialAlt = entry.source?.localArticle?.imageAlt || entry.imageAlt || entry.name;
       inner += `<figure><img src="${h(entry.heroImage || entry.image)}" alt="${t(editorialAlt)}" loading="eager" style="max-width:100%;height:auto" /></figure>`;
     }
   const intro = entry.regional?.description || entry.intro || entry.description;

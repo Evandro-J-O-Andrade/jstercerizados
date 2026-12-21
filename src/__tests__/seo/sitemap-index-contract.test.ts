@@ -29,7 +29,9 @@ describe('contrato do sitemap raiz', () => {
   });
 
   it('referencia os sitemaps especializados existentes', () => {
-    const children = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    const children = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      (m) => m[1],
+    );
     expect(children.length).toBeGreaterThanOrEqual(4);
 
     const nomes = children.map((loc) => loc.split('/').pop() ?? '');
@@ -53,5 +55,8 @@ describe('contrato do sitemap raiz', () => {
   it('robots.txt aponta para o sitemap canônico', () => {
     const robots = read('robots.txt');
     expect(robots).toContain('Sitemap: https://jsempregos.com.br/sitemap.xml');
+    expect(robots).toContain(
+      'Content-Signal: search=yes, ai-input=yes, ai-train=no',
+    );
   });
 });

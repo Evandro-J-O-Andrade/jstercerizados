@@ -573,6 +573,7 @@ function buildRobots() {
 #
 # Observação: robots.txt NÃO é controle de acesso. Áreas privadas continuam
 # protegidas por autenticação, RBAC e RLS — este arquivo apenas evita crawling.
+# Content-Signal: search=yes, ai-input=yes, ai-train=no
 
 Sitemap: ${SITE_URL}/sitemap.xml
 Sitemap: ${SITE_URL}/sitemap-index.xml

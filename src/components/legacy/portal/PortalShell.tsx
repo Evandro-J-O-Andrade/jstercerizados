@@ -1,9 +1,10 @@
-import { type ReactNode, useState, useLayoutEffect } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { PortalSidebar } from '@/components/legacy/portal/PortalSidebar';
 import { PortalHeader } from '@/components/legacy/portal/PortalHeader';
 import { AccountProvider } from '@/contexts/AccountContext';
 import { ModuleProvider } from '@/contexts/ModuleContext';
+import { useScrollLock } from '@/hooks/useScrollLock';
 
 interface PortalShellProps {
   moduleTitle?: string;
@@ -13,18 +14,7 @@ interface PortalShellProps {
 function PortalShellInner({ moduleTitle, children }: PortalShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  useLayoutEffect(() => {
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousHtmlOverflow;
-    };
-  }, []);
+  useScrollLock(true);
 
   const currentModuleTitle = moduleTitle || 'Portal';
   const content = children ?? <Outlet />;
@@ -65,4 +55,3 @@ export function PortalShell({ moduleTitle, children }: PortalShellProps) {
     </AccountProvider>
   );
 }
-

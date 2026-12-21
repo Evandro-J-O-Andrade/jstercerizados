@@ -35,6 +35,9 @@ export interface BlogArticle {
    */
   coverImage?: string;
   cardImage?: string;
+  bannerImage?: string;
+  insideImage?: string;
+  insideAlt?: string;
   gallery?: string[];
   galleryAlt?: Record<string, string>;
   imageAlt?: string;

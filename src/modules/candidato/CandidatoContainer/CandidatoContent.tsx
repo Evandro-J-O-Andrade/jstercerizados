@@ -1,6 +1,7 @@
-import { type ReactNode, useLayoutEffect } from 'react';
+import { type ReactNode } from 'react';
 import { Outlet } from 'react-router-dom';
 import { COMPANY, NEW_WAVE_URL } from '@/config';
+import { useScrollLock } from '@/hooks/useScrollLock';
 
 interface CandidatoContentProps {
   children?: ReactNode;
@@ -14,16 +15,7 @@ interface CandidatoContentProps {
  * acumulem padding duas vezes.
  */
 export function CandidatoContent({ children }: CandidatoContentProps) {
-  useLayoutEffect(() => {
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousHtmlOverflow;
-    };
-  }, []);
+  useScrollLock(true);
 
   const content = children ?? <Outlet />;
 

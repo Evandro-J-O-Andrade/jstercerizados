@@ -99,3 +99,21 @@ Separar o que constava da proposta inicial do que foi ampliado e comprovadamente
 **Responsável pelo projeto:** New Wave Sistemas Digital
 **Aceite do cliente:** _________________________________
 **Data de homologação:** _______________________________
+
+## Atualização técnica — mídia editorial e Agent Readiness local
+
+Em 21/12/2026, o acervo editorial premium foi integrado localmente por slug,
+com 171 arquivos verificados por SHA-256. Blog e Cursos agora distinguem banner,
+capa, card, inside e galeria, preservando títulos, textos, slugs e status
+editorial existentes. A origem das imagens é ilustrativa e não representa
+funcionários, clientes ou turmas reais.
+
+O prerender passou a preservar a identidade institucional pública completa,
+incluindo Organization/LocalBusiness/EmploymentAgency, contatos públicos,
+endereço e os perfis sociais já declarados no projeto. `llms.txt`, Markdown,
+Content-Signal e WebMCP read-only permanecem no pipeline existente.
+
+Evidências locais: build de produção aprovado, 85 URLs únicas, 0 erros em
+`seo:validate`/`seo:audit`, typecheck aprovado e 121 testes no gate editorial/SEO.
+HTTP de produção, publicação CMS no Supabase, MCP Server Card e 404 real do
+host ainda não foram comprovados nesta etapa.

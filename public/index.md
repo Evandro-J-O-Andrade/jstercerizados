@@ -9,8 +9,13 @@
 - [Vagas](https://jsempregos.com.br/vagas)
 - [Trabalhe Conosco](https://jsempregos.com.br/trabalhe-conosco)
 - [Onde Atuamos](https://jsempregos.com.br/onde-atuamos)
+- [Blog](https://jsempregos.com.br/blog)
+- [Cursos e qualificação](https://jsempregos.com.br/cursos)
+- [Jornal J&S](https://jsempregos.com.br/noticias)
 - [Perguntas frequentes](https://jsempregos.com.br/faq)
 - [Contato](https://jsempregos.com.br/contato)
+- [Termos de uso](https://jsempregos.com.br/termos)
+- [Política de privacidade](https://jsempregos.com.br/privacidade)
 
 ## Contato
 

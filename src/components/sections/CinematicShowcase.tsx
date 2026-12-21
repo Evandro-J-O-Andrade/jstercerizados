@@ -6,6 +6,7 @@ import {
   CINEMATIC_EASING,
   CINEMATIC_TEXT_TIMING,
 } from '@/components/sections/cinematic-timing';
+import { useScrollLock } from '@/hooks/useScrollLock';
 
 const easing = CINEMATIC_EASING;
 
@@ -35,13 +36,7 @@ export function CinematicShowcase({ onFinish }: { onFinish: () => void }) {
     img.onload = () => setImageLoaded(true);
   }, []);
 
-  useEffect(() => {
-    const original = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = original;
-    };
-  }, []);
+  useScrollLock(true);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
