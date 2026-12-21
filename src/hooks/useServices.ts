@@ -1,7 +1,129 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { servicesRepository } from '@/repositories/services.repository';
+import {
+  RegionalViewUnavailableError,
+  serviceAreasRepository,
+} from '@/repositories/service-areas.repository';
+import type {
+  PublicRegionalCoverage,
+  PublicRegionalMunicipality,
+} from '@/repositories/service-areas.repository';
 import { mapPublicServiceV1ToService } from '@/types/domain/service-mapper';
 import type { Service } from '@/types/common';
+
+export type RegionalQueryStatus = 'loading' | 'ready' | 'unavailable' | 'error';
+
+/**
+ * The municipal catalog is independent from service associations. Coverage
+ * comes only from the public tenant-scoped view, which joins published areas
+ * to published services.
+ */
+export function usePublicServiceAreas() {
+  const [municipalities, setMunicipalities] = useState<
+    PublicRegionalMunicipality[]
+  >([]);
+  const [areas, setAreas] = useState<PublicRegionalCoverage[]>([]);
+  const [catalogStatus, setCatalogStatus] =
+    useState<RegionalQueryStatus>('loading');
+  const [coverageStatus, setCoverageStatus] =
+    useState<RegionalQueryStatus>('loading');
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [coverageError, setCoverageError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setCatalogStatus('loading');
+    setCoverageStatus('loading');
+    setCatalogError(null);
+    setCoverageError(null);
+
+    const [catalogResult, coverageResult] = await Promise.allSettled([
+      serviceAreasRepository.findPublicMunicipalities(),
+      serviceAreasRepository.findPublicCoverage(),
+    ]);
+
+    if (catalogResult.status === 'fulfilled') {
+      setMunicipalities(catalogResult.value);
+      setCatalogStatus('ready');
+    } else {
+      setMunicipalities([]);
+      setCatalogStatus(
+        catalogResult.reason instanceof RegionalViewUnavailableError
+          ? 'unavailable'
+          : 'error',
+      );
+      setCatalogError(
+        errorMessage(
+          catalogResult.reason,
+          'Não foi possível carregar o catálogo regional.',
+        ),
+      );
+      if (!(catalogResult.reason instanceof RegionalViewUnavailableError)) {
+        console.error(
+          '[usePublicServiceAreas] Falha ao carregar o catálogo regional',
+          catalogResult.reason,
+        );
+      }
+    }
+
+    if (coverageResult.status === 'fulfilled') {
+      setAreas(coverageResult.value);
+      setCoverageStatus('ready');
+    } else {
+      setAreas([]);
+      setCoverageStatus(
+        coverageResult.reason instanceof RegionalViewUnavailableError
+          ? 'unavailable'
+          : 'error',
+      );
+      setCoverageError(
+        errorMessage(
+          coverageResult.reason,
+          'Não foi possível carregar a cobertura publicada.',
+        ),
+      );
+      if (!(coverageResult.reason instanceof RegionalViewUnavailableError)) {
+        console.error(
+          '[usePublicServiceAreas] Falha ao carregar a cobertura publicada',
+          coverageResult.reason,
+        );
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const isLoading = catalogStatus === 'loading' || coverageStatus === 'loading';
+
+  return useMemo(
+    () => ({
+      municipalities,
+      areas,
+      isLoading,
+      catalogStatus,
+      coverageStatus,
+      catalogError,
+      coverageError,
+      isEmpty: !isLoading && coverageStatus === 'ready' && areas.length === 0,
+      refetch: load,
+    }),
+    [
+      municipalities,
+      areas,
+      isLoading,
+      catalogStatus,
+      coverageStatus,
+      catalogError,
+      coverageError,
+      load,
+    ],
+  );
+}
+
+function errorMessage(cause: unknown, fallback: string): string {
+  return cause instanceof Error ? cause.message : fallback;
+}
 
 /**
  * Hook público usado por /servicos.

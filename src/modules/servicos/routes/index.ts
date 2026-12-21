@@ -7,32 +7,35 @@ const ServicosDashboardPage = lazy(() =>
     default: m.ServicosDashboardPage,
   })),
 );
-const ServicosCatalogoPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicosCatalogoPage'),
+const ServicosCatalogoPage = lazy(
+  () => import('@/modules/servicos/pages/ServicosCatalogoPage'),
 );
-const ServicoDetailPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicoDetailPage'),
+const ServicoDetailPage = lazy(
+  () => import('@/modules/servicos/pages/ServicoDetailPage'),
 );
-const ServicoFormPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicoFormPage'),
+const ServicoFormPage = lazy(
+  () => import('@/modules/servicos/pages/ServicoFormPage'),
 );
-const ServicosOrdensPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicosOrdensPage'),
+const ServicosOrdensPage = lazy(
+  () => import('@/modules/servicos/pages/ServicosOrdensPage'),
 );
-const ServicoOrdemDetailPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicoOrdemDetailPage'),
+const ServicoOrdemDetailPage = lazy(
+  () => import('@/modules/servicos/pages/ServicoOrdemDetailPage'),
 );
-const ServicosExecucoesPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicosExecucoesPage'),
+const ServicosExecucoesPage = lazy(
+  () => import('@/modules/servicos/pages/ServicosExecucoesPage'),
 );
-const ServicosAceitesPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicosAceitesPage'),
+const ServicosAceitesPage = lazy(
+  () => import('@/modules/servicos/pages/ServicosAceitesPage'),
 );
-const ServicosOcorrenciasPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicosOcorrenciasPage'),
+const ServicosOcorrenciasPage = lazy(
+  () => import('@/modules/servicos/pages/ServicosOcorrenciasPage'),
 );
-const ServicosAvaliacoesPage = lazy(() =>
-  import('@/modules/servicos/pages/ServicosAvaliacoesPage'),
+const ServicosAvaliacoesPage = lazy(
+  () => import('@/modules/servicos/pages/ServicosAvaliacoesPage'),
+);
+const ServiceAreasPage = lazy(
+  () => import('@/modules/servicos/pages/ServiceAreasPage'),
 );
 
 export const servicosRoutes: ModuleRoute[] = [
@@ -74,6 +77,19 @@ export const servicosRoutes: ModuleRoute[] = [
     element: ServicoDetailPage as unknown as ComponentType,
     requiredPermissions: ['services.read'],
     icon: 'FileText',
+    implementationStatus: 'implemented',
+  },
+  {
+    path: 'areas-atendimento',
+    label: 'Áreas de Atendimento',
+    element: ServiceAreasPage as unknown as ComponentType,
+    requiredPermissions: [
+      'services.read',
+      'service_areas.create',
+      'service_areas.update',
+      'service_areas.publish',
+    ],
+    icon: 'MapPin',
     implementationStatus: 'implemented',
   },
   {
