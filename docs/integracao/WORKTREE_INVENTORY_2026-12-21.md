@@ -15,8 +15,8 @@
 
 ## Checkpoint pos-push
 
-- HEAD local e `origin/main`: `a8d11974ba58ea6c3ab75e50158c98d1d7c26593`.
-- Push realizado sem `--force`; `main` remoto confirma o mesmo hash.
+- Checkpoint funcional enviado antes deste registro: `a8d11974ba58ea6c3ab75e50158c98d1d7c26593`.
+- Este inventário é o commit documental final subsequente, enviado sem `--force` na mesma `main`.
 - O merge `ff49eaa8` continua ancestral.
 - Commits finais desta rodada: documentacao de suporte, migrations locais RH/Admin Tenant, ajuste de contrato do Chat e artefatos de sitemap/SEO.
 - Vitest serial: 256 arquivos aprovados, 5 ignorados; 1.828 testes aprovados, 4 ignorados.
