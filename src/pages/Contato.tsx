@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -13,6 +13,10 @@ import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { SubmissionPreparedNotice } from '@/components/forms/SubmissionPreparedNotice';
 import { COMPANY, CONTACTS, IMAGES, getWhatsAppUrl } from '@/config';
+import {
+  contactChannelsRepository,
+  type PublicContactChannel,
+} from '@/repositories/contact-channels.repository';
 import {
   sanitizeName,
   sanitizeText,
@@ -34,6 +38,25 @@ type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function Contato() {
   const [prepared, setPrepared] = useState(false);
+  const [contactChannels, setContactChannels] = useState<
+    PublicContactChannel[]
+  >([]);
+  const [contactChannelsError, setContactChannelsError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void contactChannelsRepository
+      .listPublic()
+      .then((channels) => {
+        if (!cancelled) setContactChannels(channels);
+      })
+      .catch(() => {
+        if (!cancelled) setContactChannelsError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const {
     register,
@@ -201,6 +224,53 @@ export default function Contato() {
                   <p>Domingos e feriados: Fechado</p>
                 </div>
               </motion.div>
+
+              {contactChannels.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  className="card-base rounded-2xl p-6"
+                  aria-labelledby="official-contact-channels-title"
+                >
+                  <h3
+                    id="official-contact-channels-title"
+                    className="text-foreground mb-4 text-lg font-semibold"
+                  >
+                    Canais oficiais
+                  </h3>
+                  <ul className="space-y-3">
+                    {contactChannels.map((channel) => (
+                      <li
+                        key={channel.address}
+                        className="flex items-start gap-3"
+                      >
+                        <Mail
+                          className="text-primary mt-0.5 h-4 w-4 flex-shrink-0"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <a
+                            href={`mailto:${channel.address}`}
+                            className="text-foreground hover:text-primary text-sm font-medium break-all transition-colors"
+                          >
+                            {channel.address}
+                          </a>
+                          <p className="text-muted-foreground text-xs">
+                            {channel.purpose}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
+              {contactChannelsError && (
+                <p className="text-muted-foreground text-xs" role="status">
+                  O diretório de canais oficiais está temporariamente
+                  indisponível.
+                </p>
+              )}
             </div>
 
             <div className="lg:col-span-3">
