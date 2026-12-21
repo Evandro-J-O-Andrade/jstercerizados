@@ -182,7 +182,9 @@ function Media({
     <ResponsiveMedia
       src={media.src}
       alt={media.alt}
-      ratio={ratio}
+      ratio={ratio === 'card' ? 'banner' : ratio}
+      fit="contain"
+      widths={[]}
       focalX={media.objectPosition?.split(' ')[0]}
       focalY={media.objectPosition?.split(' ')[1]}
       containsText={media.containsText}
@@ -238,6 +240,7 @@ function Banner({
           src={banner.media.src}
           alt={banner.media.alt}
           ratio={ratio as 'hero' | 'banner'}
+          widths={[]}
           focalX={banner.media.objectPosition?.split(' ')[0]}
           focalY={banner.media.objectPosition?.split(' ')[1]}
           containsText={banner.media.containsText}

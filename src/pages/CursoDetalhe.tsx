@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Info } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Info } from 'lucide-react';
 import { Section } from '@/components/sections/Section';
 import { Container } from '@/components/common/Container';
 import { SEO } from '@/components/ui/SEO';
 import { Button } from '@/components/ui/Button';
 import { COMPANY } from '@/config';
+import { EditorialDetailHero } from '@/components/editorial/EditorialDetailHero';
 import { ResponsiveMedia } from '@/components/media/ResponsiveMedia';
 import {
   getCursoConceito,
@@ -51,6 +52,8 @@ export default function CursoDetalhe() {
         <SEO
           title={`${publicado.title} — ${COMPANY.name}`}
           description={publicado.summary || publicado.title}
+          image={publicado.coverImage}
+          imageAlt={publicado.imageAlt}
           keywords={[
             publicado.title,
             'qualificação profissional',
@@ -63,24 +66,24 @@ export default function CursoDetalhe() {
             { label: publicado.title, href: `/cursos/${publicado.slug}` },
           ]}
         />
-        <Section className="pt-24 md:pt-32">
+        <Section className="pt-20 pb-16 sm:pb-20 lg:pb-24">
           <Container>
-            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <EditorialDetailHero
+              title={publicado.title}
+              description={publicado.summary}
+              backHref="/cursos"
+              backLabel="Voltar para cursos"
+              media={
+                publicado.coverImage
+                  ? {
+                      src: publicado.coverImage,
+                      alt: publicado.imageAlt || publicado.title,
+                    }
+                  : undefined
+              }
+            />
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
               <article className="min-w-0">
-                <Link
-                  to="/cursos"
-                  className="text-muted-foreground hover:text-primary mb-6 inline-flex items-center gap-2 text-sm font-medium transition-colors"
-                >
-                  <ArrowLeft className="h-4 w-4" /> Voltar para cursos
-                </Link>
-                <h1 className="text-foreground text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl">
-                  {publicado.title}
-                </h1>
-                {publicado.summary && (
-                  <p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-                    {publicado.summary}
-                  </p>
-                )}
                 {/* Sem schema Course: o registro público expõe apenas
                     slug/título/resumo; modalidade, carga horária ou
                     certificado só entram quando existirem no cadastro real. */}
@@ -189,6 +192,8 @@ export default function CursoDetalhe() {
       <SEO
         title={`${curso.title} — ${COMPANY.name}`}
         description={curso.summary}
+        image={curso.coverImage}
+        imageAlt={curso.imageAlt}
         keywords={[curso.title, 'qualificação profissional', COMPANY.name]}
         type="WebPage"
         noindex
@@ -199,49 +204,36 @@ export default function CursoDetalhe() {
         ]}
       />
 
-      <Section className="pt-24 md:pt-32">
+      <Section className="pt-20 pb-16 sm:pb-20 lg:pb-24">
         <Container>
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            <article className="min-w-0">
-              <Link
-                to="/cursos"
-                className="text-muted-foreground hover:text-primary mb-6 inline-flex items-center gap-2 text-sm font-medium transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" /> Voltar para cursos
-              </Link>
-
-              <p className="bg-muted text-foreground inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm leading-relaxed">
-                <Info className="h-4 w-4 shrink-0" />
+          <EditorialDetailHero
+            title={curso.title}
+            description={curso.summary}
+            backHref="/cursos"
+            backLabel="Voltar para cursos"
+            eyebrow="Qualificação profissional"
+            media={
+              curso.coverImage
+                ? { src: curso.coverImage, alt: curso.imageAlt }
+                : undefined
+            }
+            notice={
+              <p className="bg-muted text-foreground flex items-start gap-2 rounded-xl px-4 py-3 text-sm leading-relaxed">
+                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  <strong className="font-semibold">Em preparação.</strong> Este
-                  conteúdo descreve um tema de qualificação em desenvolvimento.
-                  Não há turma aberta, matrícula, preço, carga horária ou
-                  certificado associado.
+                  <strong className="font-semibold">Em preparação.</strong> Não
+                  há turma, matrícula, preço, carga horária ou certificado
+                  disponível.
                 </span>
               </p>
-
-              {curso.coverImage && (
-                <div className="border-border bg-card mt-6 overflow-hidden rounded-3xl border shadow-sm">
-                  <ResponsiveMedia
-                    src={curso.coverImage}
-                    alt={curso.imageAlt}
-                    ratio="banner"
-                    fit="cover"
-                    className="h-[220px] w-full sm:h-[320px] lg:h-[380px]"
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-              )}
-
-              <h1 className="text-foreground mt-8 text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl">
-                {curso.title}
-              </h1>
-              <p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-                {curso.summary}
-              </p>
-
-              <h2 className="text-foreground mt-12 text-2xl font-bold tracking-tight">
+            }
+          />
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <article className="min-w-0">
+              <h2
+                id="conteudo-previsto"
+                className="text-foreground scroll-mt-28 text-2xl font-bold tracking-tight"
+              >
                 Conteúdo previsto
               </h2>
               <ul className="mt-6 space-y-3">
@@ -254,6 +246,30 @@ export default function CursoDetalhe() {
                   </li>
                 ))}
               </ul>
+
+              {curso.gallery && curso.gallery.length > 0 && (
+                <section className="mt-12" aria-label="Galeria de qualificação">
+                  <h2 className="text-foreground text-2xl font-bold tracking-tight">
+                    Galeria
+                  </h2>
+                  <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                    {curso.gallery.map((image) => (
+                      <figure
+                        key={image.src}
+                        className="border-border bg-card overflow-hidden rounded-2xl border"
+                      >
+                        <ResponsiveMedia
+                          src={image.src}
+                          alt={image.alt}
+                          ratio="banner"
+                          fit="contain"
+                          widths={[]}
+                        />
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               <h2 className="text-foreground mt-12 text-2xl font-bold tracking-tight">
                 Antes de publicar e ofertar

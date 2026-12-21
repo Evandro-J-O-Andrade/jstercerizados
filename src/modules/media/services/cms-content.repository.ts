@@ -4,7 +4,10 @@ import {
   type CmsContentKind,
 } from '@/modules/cms/contracts/content-registry';
 import { BLOG_ARTICLES, type BlogArticle } from '@/content/blog-posts';
-import { decodeCmsBlogArticle } from '@/content/cms-blog-content';
+import {
+  decodeCmsBlogArticle,
+  encodeCmsBlogArticle,
+} from '@/content/cms-blog-content';
 import {
   buildPublishedBlogPostInsert,
   parseEditorialDraftCatalog,
@@ -164,6 +167,13 @@ export class CmsContentRepository {
         `Esperados ${expectedCount} artigos aprovados; o catálogo atual contém ${articles.length}.`,
       );
     }
+
+    const slugs = new Set(articles.map((article) => article.slug));
+    if (slugs.size !== articles.length) {
+      throw new Error('O lote contém slugs duplicados.');
+    }
+    // Validate every envelope before creating categories or mutating the CMS.
+    articles.forEach(encodeCmsBlogArticle);
 
     const categories = [
       ...new Map(
@@ -358,6 +368,19 @@ export class CmsContentRepository {
     tenantId: string,
   ): Promise<CmsBlogCatalogImportResult> {
     return this.importBlogCatalog(tenantId, BLOG_ARTICLES, 6);
+  }
+
+  /** One authenticated operation for all 21 approved original records. */
+  async importApprovedCompleteBlogCatalog(
+    tenantId: string,
+    input: unknown,
+  ): Promise<CmsBlogCatalogImportResult> {
+    const draftArticles = parseEditorialDraftCatalog(input);
+    return this.importBlogCatalog(
+      tenantId,
+      [...BLOG_ARTICLES, ...draftArticles],
+      21,
+    );
   }
 
   /** Imports the 15 approved draft records supplied by the authenticated CMS operator. */

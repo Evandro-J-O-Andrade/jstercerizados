@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Calendar, ExternalLink } from 'lucide-react';
+import { ArrowRight, Calendar, ExternalLink } from 'lucide-react';
+import { EditorialDetailHero } from '@/components/editorial/EditorialDetailHero';
 import { Section } from '@/components/sections/Section';
 import { Container } from '@/components/common/Container';
 import { SEO } from '@/components/ui/SEO';
@@ -89,6 +90,7 @@ export default function NoticiaDetalhe() {
         title={`${noticia.title} — ${COMPANY.name}`}
         description={noticia.excerpt || noticia.title}
         image={noticia.coverImage}
+        imageAlt={noticia.title}
         type="Article"
         article={{
           headline: noticia.title,
@@ -108,44 +110,24 @@ export default function NoticiaDetalhe() {
         ]}
       />
 
-      <Section className="pt-24 md:pt-32">
+      <Section className="pt-20 pb-16 sm:pb-20 lg:pb-24">
         <Container>
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            <article className="min-w-0">
-              <Link
-                to="/noticias"
-                className="text-muted-foreground hover:text-primary mb-6 inline-flex items-center gap-2 text-sm font-medium transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" /> Voltar ao Jornal
-              </Link>
-
-              {noticia.coverImage ? (
-                <div className="border-border bg-card overflow-hidden rounded-3xl border shadow-sm">
-                  <img
-                    src={noticia.coverImage}
-                    alt={`Imagem da notícia: ${noticia.title}`}
-                    className="h-[220px] w-full object-cover sm:h-[320px] lg:h-[400px]"
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-              ) : null}
-
-              {noticia.editoria && (
-                <span className="bg-primary/10 text-primary mt-6 inline-flex rounded-full px-3 py-1 text-xs font-semibold">
-                  {noticia.editoria}
-                </span>
-              )}
-              <h1 className="text-foreground mt-4 text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl">
-                {noticia.title}
-              </h1>
-              {noticia.excerpt && (
-                <p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-                  {noticia.excerpt}
-                </p>
-              )}
-
-              <p className="text-muted-foreground mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <EditorialDetailHero
+            title={noticia.title}
+            description={noticia.excerpt}
+            eyebrow={noticia.editoria || undefined}
+            backHref="/noticias"
+            backLabel="Voltar ao Jornal"
+            media={
+              noticia.coverImage
+                ? {
+                    src: noticia.coverImage,
+                    alt: `Imagem da notícia: ${noticia.title}`,
+                  }
+                : undefined
+            }
+            meta={
+              <>
                 <span className="flex items-center gap-1.5">
                   <Calendar className="h-4 w-4" />
                   {formatIsoDate(noticia.publishedAt)}
@@ -153,14 +135,17 @@ export default function NoticiaDetalhe() {
                 {noticia.updatedAt &&
                   noticia.updatedAt !== noticia.publishedAt && (
                     <span>
-                      atualizada em {formatIsoDate(noticia.updatedAt)}
+                      Atualizada em {formatIsoDate(noticia.updatedAt)}
                     </span>
                   )}
                 {noticia.regiao && <span>{noticia.regiao}</span>}
                 <span>{noticia.authorName || COMPANY.name}</span>
-              </p>
-
-              <div className="mt-10 max-w-3xl">
+              </>
+            }
+          />
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <article className="min-w-0">
+              <div className="max-w-prose">
                 {paragrafos.length === 0 ? (
                   <p className="text-muted-foreground leading-relaxed">
                     Matéria sem corpo textual publicado.

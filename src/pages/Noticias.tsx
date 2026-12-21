@@ -126,7 +126,8 @@ export default function Noticias() {
                 ratio="auto"
                 focalX="center"
                 focalY="35%"
-                fit="cover"
+                fit="contain"
+                widths={[]}
                 className="jse-public-hero-media__image"
                 loading="eager"
                 decoding="async"
@@ -269,9 +270,10 @@ export default function Noticias() {
                           <ResponsiveMedia
                             src={manchete.coverImage}
                             alt={`Capa da notícia: ${manchete.title}`}
-                            ratio="card"
-                            fit="cover"
-                            className="aspect-[4/3] w-full"
+                            ratio="banner"
+                            fit="contain"
+                            widths={[]}
+                            className="w-full"
                             loading="eager"
                             decoding="async"
                             priority
@@ -325,9 +327,10 @@ export default function Noticias() {
                                 <ResponsiveMedia
                                   src={n.coverImage}
                                   alt={`Capa da notícia: ${n.title}`}
-                                  ratio="card"
-                                  fit="cover"
-                                  className="aspect-[4/3] w-full"
+                                  ratio="banner"
+                                  fit="contain"
+                                  widths={[]}
+                                  className="w-full"
                                   loading="lazy"
                                   decoding="async"
                                 />

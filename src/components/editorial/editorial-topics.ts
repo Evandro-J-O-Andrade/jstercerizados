@@ -140,7 +140,7 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     description: 'Serviços, rotinas e gestão de apoio.',
     icon: 'facilities',
     intent: { kind: 'route', href: '/servicos/facilities' },
-    mediaSrc: '/images/blog/empresas-facilities/card-sem-texto.webp',
+    mediaSrc: '/images/blog/mao-de-obra-temporaria-efetiva/card-sem-texto.webp',
     mediaAlt: 'Facilities e terceirização',
   },
   {
@@ -159,7 +159,7 @@ const TOPIC_DEFS: EditorialTopicDef[] = [
     icon: 'law',
     // Sem publicado: estado honesto "Em preparação" via filtro sem resultados.
     intent: { kind: 'filter', category: 'Legislação' },
-    mediaSrc: '/images/blog/rh-departamento-pessoal/card-sem-texto.webp',
+    mediaSrc: '/images/blog/recrutamento-selecao/card-sem-texto.webp',
     mediaAlt: 'Legislação trabalhista',
   },
 ];

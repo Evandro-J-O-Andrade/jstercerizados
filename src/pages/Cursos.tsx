@@ -108,7 +108,7 @@ export default function Cursos() {
             </div>
           </div>
 
-          <div className="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="mx-auto mt-12 grid w-full grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <div className="min-w-0">
               {catalogo.status === 'ok' && (
                 <section>
@@ -132,10 +132,13 @@ export default function Cursos() {
                           {curso.coverImage && (
                             <ResponsiveMedia
                               src={curso.coverImage}
-                              alt={`Capa do curso ${curso.title}`}
-                              ratio="card"
-                              fit="cover"
-                              className="aspect-[4/3] w-full"
+                              alt={
+                                curso.imageAlt || `Capa do curso ${curso.title}`
+                              }
+                              ratio="banner"
+                              fit="contain"
+                              widths={[]}
+                              className="w-full"
                               loading="lazy"
                               decoding="async"
                             />
@@ -210,8 +213,9 @@ export default function Cursos() {
                             src={curso.cardImage}
                             alt={curso.imageAlt}
                             ratio="banner"
-                            fit="cover"
-                            className="aspect-video w-full"
+                            fit="contain"
+                            widths={[]}
+                            className="w-full"
                             loading="lazy"
                             decoding="async"
                           />

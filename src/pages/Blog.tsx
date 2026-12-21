@@ -4,6 +4,7 @@ import { SEO } from '@/components/ui/SEO';
 import { COMPANY } from '@/config';
 import { getSupabaseClient } from '@/lib/supabase';
 import { BLOG_ARTICLES } from '@/content/blog-posts';
+import { listarCursosPublicados } from '@/content/cursos';
 import {
   buildBlogCards,
   type BlogArticleCard as BlogCard,
@@ -35,6 +36,7 @@ export default function Blog() {
   const { slug } = useParams<{ slug?: string }>();
   const [searchParams] = useSearchParams();
   const requestedCategory = searchParams.get('categoria') || 'all';
+  const [courses, setCourses] = useState<JSECourse[]>([]);
   const [remotePosts, setRemotePosts] = useState<BlogListItem[]>([]);
   const [loadingRemote, setLoadingRemote] = useState(false);
   const [remoteSourceAvailable, setRemoteSourceAvailable] = useState(false);
@@ -110,6 +112,29 @@ export default function Blog() {
     };
   }, [slug]);
 
+  useEffect(() => {
+    if (slug) return;
+    let cancelled = false;
+    listarCursosPublicados().then((result) => {
+      if (cancelled) return;
+      setCourses(
+        result.cursos.map((course) => ({
+          id: course.slug,
+          slug: course.slug,
+          title: course.title,
+          description: course.summary,
+          media: course.coverImage
+            ? { src: course.coverImage, alt: course.imageAlt || course.title }
+            : undefined,
+          href: `/cursos/${course.slug}`,
+        })),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
   const cards = useMemo<BlogCard[]>(() => {
     return buildBlogCards(BLOG_ARTICLES, remotePosts, remoteSourceAvailable)
       .map((card) => ({ ...card, image: toImage(card.image) }))
@@ -178,7 +203,8 @@ export default function Blog() {
           description:
             'Notícias e análises do mercado de trabalho, com leitura útil para candidatos e empresas.',
           media: {
-            src: '/images/blog/mercado-de-trabalho/capa.webp',
+            src: '/images/blog/banner-chamada-jornal.webp',
+            containsText: true,
             alt: 'Leitura de notícias e tendências do mercado de trabalho',
             objectPosition: 'center 30%',
           },
@@ -186,7 +212,7 @@ export default function Blog() {
         }}
         topics={BLOG_EDITORIAL_TOPICS}
         articles={articles}
-        courses={[] as JSECourse[]}
+        courses={courses}
         socials={[
           {
             type: 'instagram',

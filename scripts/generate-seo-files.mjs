@@ -63,19 +63,22 @@ function loadLocalBlogArticles() {
  * Um curso publicado com o mesmo slug não pode entrar no sitemap pela URL
  * do conceito: a exclusão mantém uma única fonte por URL.
  */
-function loadCourseConceitoSlugs() {
+function loadCourseConcepts() {
   const p = path.join(process.cwd(), 'src', 'content', 'cursos-conceitos.json');
   try {
     const parsed = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
-    if (!Array.isArray(parsed)) return new Set();
-    return new Set(
-      parsed
-        .map((item) => (typeof item?.slug === 'string' ? item.slug.trim() : ''))
-        .filter((slug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)),
-    );
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return new Set();
+    return [];
   }
+}
+
+function loadCourseConceitoSlugs() {
+  return new Set(
+    loadCourseConcepts()
+      .map((item) => (typeof item?.slug === 'string' ? item.slug.trim() : ''))
+      .filter((slug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)),
+  );
 }
 
 /**
@@ -792,8 +795,15 @@ async function main() {
   // Um slug publicado vence o conceito local com o mesmo slug; não há URL
   // paralela nem duplicação. Sem data real na allow-list pública, o lastmod é
   // omitido em vez de ser inventado.
-  const courseItems = courses
-    .map((c) => ({ path: `/cursos/${String(c.slug).trim()}`, lastmod: null }));
+  const courseMedia = new Map(
+    loadCourseConcepts().filter((item) => validSlug(item?.slug) && typeof item.coverImage === 'string')
+      .map((item) => [item.slug, item.coverImage]),
+  );
+  const courseItems = courses.map((c) => {
+    const slug = String(c.slug).trim();
+    const image = courseMedia.get(slug);
+    return { path: `/cursos/${slug}`, lastmod: null, ...(image ? { image } : {}) };
+  });
 
   const regionalItems = buildRegionalItems(services, regionalAreas, jobs);
 

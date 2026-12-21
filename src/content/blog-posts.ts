@@ -36,6 +36,7 @@ export interface BlogArticle {
   coverImage?: string;
   cardImage?: string;
   gallery?: string[];
+  galleryAlt?: Record<string, string>;
   imageAlt?: string;
   /**
    * Estado editorial. `rascunho` = conteúdo em revisão: a rota pública existe

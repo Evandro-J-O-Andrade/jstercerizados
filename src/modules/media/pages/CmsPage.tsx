@@ -130,7 +130,6 @@ export default function CmsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [importNotice, setImportNotice] = useState<string | null>(null);
-  const [isImportingBlog, setIsImportingBlog] = useState(false);
   const [isImportingDraftCatalog, setIsImportingDraftCatalog] = useState(false);
   const [seoRebuildPending, setSeoRebuildPending] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
@@ -187,34 +186,6 @@ export default function CmsPage() {
     };
   }, [currentTenantId, refreshVersion]);
 
-  const importApprovedBlogCatalog = async () => {
-    if (!currentTenantId) {
-      setActionError('Não há tenant ativo para executar esta operação.');
-      return;
-    }
-    setActionError(null);
-    setImportNotice(null);
-    setIsImportingBlog(true);
-    try {
-      const result =
-        await cmsContentRepository.importApprovedBlogCatalog(currentTenantId);
-      const totalPublished = result.articlesImported + result.draftsPublished;
-      setImportNotice(
-        `CMS confirmou: ${totalPublished} artigo(s) publicado(s), ${result.articlesAlreadyPublished} já publicados e ${result.categoriesCreated} categoria(s) criada(s).`,
-      );
-      setSeoRebuildPending(true);
-      setRefreshVersion((version) => version + 1);
-    } catch (error: unknown) {
-      setActionError(
-        error instanceof Error
-          ? error.message
-          : 'Falha ao importar artigos aprovados.',
-      );
-    } finally {
-      setIsImportingBlog(false);
-    }
-  };
-
   const importApprovedDraftCatalog = async (
     event: ChangeEvent<HTMLInputElement>,
   ) => {
@@ -230,10 +201,11 @@ export default function CmsPage() {
     setIsImportingDraftCatalog(true);
     try {
       const input = JSON.parse(await file.text()) as unknown;
-      const result = await cmsContentRepository.importApprovedBlogDraftCatalog(
-        currentTenantId,
-        input,
-      );
+      const result =
+        await cmsContentRepository.importApprovedCompleteBlogCatalog(
+          currentTenantId,
+          input,
+        );
       const totalPublished = result.articlesImported + result.draftsPublished;
       setImportNotice(
         `CMS confirmou: ${totalPublished} artigo(s) do lote editorial publicado(s), ${result.articlesAlreadyPublished} já publicados e ${result.categoriesCreated} categoria(s) criada(s).`,
@@ -324,17 +296,6 @@ export default function CmsPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void importApprovedBlogCatalog()}
-                disabled={isImportingBlog || !currentTenantId}
-                title="Importa os seis artigos originais do catálogo aprovado, sem sobrescrever slugs existentes."
-              >
-                {isImportingBlog
-                  ? 'Importando artigos…'
-                  : 'Importar 6 artigos aprovados'}
-              </Button>
               <input
                 ref={draftCatalogInputRef}
                 type="file"
@@ -348,11 +309,11 @@ export default function CmsPage() {
                 size="sm"
                 onClick={() => draftCatalogInputRef.current?.click()}
                 disabled={isImportingDraftCatalog || !currentTenantId}
-                title="Seleciona o JSON local dos 15 artigos aprovados; o corpo não entra no bundle público."
+                title="Seleciona o JSON dos 15 artigos e importa o catálogo completo de 21 pelo CMS autenticado."
               >
                 {isImportingDraftCatalog
-                  ? 'Importando 15 artigos...'
-                  : 'Importar 15 artigos em revisão'}
+                  ? 'Publicando catálogo…'
+                  : 'Importar e publicar 21 artigos'}
               </Button>
               <HelpTrigger
                 target={{

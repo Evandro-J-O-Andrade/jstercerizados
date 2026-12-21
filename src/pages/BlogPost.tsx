@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Calendar, Clock, User } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowRight, Calendar, Clock, User } from 'lucide-react';
+import { EditorialDetailHero } from '@/components/editorial/EditorialDetailHero';
 import { Section } from '@/components/sections/Section';
 import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
@@ -18,8 +19,9 @@ import {
   type BlogArticleBlock,
 } from '@/content/blog-posts';
 import {
-  decodeCmsBlogArticle,
+  getPublishedCmsBlogArticle,
   isCmsBlogArticleEnvelope,
+  getArticleGallery,
 } from '@/content/cms-blog-content';
 
 type BlogPostRow = {
@@ -102,7 +104,7 @@ function ArticleBlocks({ blocks }: { blocks: BlogArticleBlock[] }) {
                 alt={block.alt}
                 loading="lazy"
                 decoding="async"
-                className="aspect-video w-full rounded-xl object-cover"
+                className="bg-card h-auto w-full rounded-xl object-contain"
               />
               {block.caption ? (
                 <figcaption className="text-muted-foreground mt-2 text-sm">
@@ -270,6 +272,7 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
 
 export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
   const fallbackArticle = useMemo(() => getBlogArticleBySlug(slug), [slug]);
 
   const [post, setPost] = useState<BlogPostRow | null>(null);
@@ -372,10 +375,7 @@ export default function BlogPostPage() {
     };
   }, [slug]);
 
-  const cmsArticle = useMemo(
-    () => decodeCmsBlogArticle(post?.content, post?.slug),
-    [post?.content, post?.slug],
-  );
+  const cmsArticle = useMemo(() => getPublishedCmsBlogArticle(post), [post]);
   const articleToRender =
     cmsArticle ?? (remoteLookupStatus === 'available' ? null : fallbackArticle);
 
@@ -399,14 +399,16 @@ export default function BlogPostPage() {
   if (articleToRender) {
     // O CMS é a fonte primária quando o envelope estruturado está íntegro;
     // o catálogo local permanece como fallback offline para o mesmo slug.
+    // O estado publicado vem da linha CMS; o envelope mantém o histórico.
     const localArticle = articleToRender;
     const title = localArticle.title;
     const description = localArticle.excerpt;
     // Hero editorial: prefere a arte SEM texto impresso (`cardImage`, 800×450).
     // A `coverImage` de alguns artigos é uma capa com o título gravado na
     // própria imagem; desenhá-la sob o H1 duplicava o título e prejudicava a
-    // leitura. O H1 fica fora/sob a imagem, como texto semântico real.
+    // leitura. O hero compartilhado exibe H1 e resumo antes da imagem no DOM.
     const heroImage = localArticle.cardImage || localArticle.coverImage;
+    const gallery = getArticleGallery(localArticle);
     const published = localArticle.date;
     const modified = localArticle.updatedDate || published;
     const related = getAdjacentBlogArticles(localArticle.slug);
@@ -427,6 +429,8 @@ export default function BlogPostPage() {
         <SEO
           title={`${title} — ${COMPANY.name}`}
           description={description}
+          image={heroImage}
+          imageAlt={localArticle.imageAlt || title}
           type="Article"
           keywords={[
             localArticle.category,
@@ -444,6 +448,7 @@ export default function BlogPostPage() {
           article={{
             headline: title,
             description,
+            image: heroImage,
             datePublished: published,
             dateModified: modified,
             authorName: localArticle.authorName,
@@ -452,69 +457,54 @@ export default function BlogPostPage() {
           noindex={localArticle.status === 'rascunho'}
         />
 
-        <Section className="pt-24 md:pt-32">
+        <Section className="pt-20 pb-16 sm:pb-20 lg:pb-24">
           <Container>
             <div className="w-full min-w-0">
-              {localArticle.status === 'rascunho' && (
-                <p className="bg-muted text-foreground mb-6 rounded-xl px-4 py-3 text-sm leading-relaxed">
-                  <strong className="font-semibold">Rascunho editorial.</strong>{' '}
-                  Conteúdo em revisão, ainda não publicado. Esta página existe
-                  para preview e não é indexada.
-                </p>
-              )}
-              <Link
-                to="/blog"
-                className="text-muted-foreground hover:text-primary mb-6 inline-flex items-center gap-2 text-sm font-medium transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" /> Voltar ao blog
-              </Link>
-
-              {heroImage && (
-                <figure className="border-border bg-card w-full max-w-6xl overflow-hidden rounded-3xl border shadow-sm">
-                  <img
-                    src={heroImage}
-                    alt={localArticle.imageAlt || title}
-                    className="aspect-video w-full object-cover object-[center_30%]"
-                    loading="eager"
-                    decoding="async"
-                    width={800}
-                    height={450}
-                  />
-                </figure>
-              )}
-
-              <p className="text-primary mt-8 mb-3 text-sm font-medium">
-                {localArticle.category}
-              </p>
-              <h1 className="text-foreground max-w-4xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-                {title}
-              </h1>
-
-              <div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-4 text-sm">
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-4 w-4" />
-                  {formatIsoDate(published)}
-                </span>
-                {modified !== published && (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    Atualizado em {formatIsoDate(modified)}
-                  </span>
-                )}
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-4 w-4" />
-                  {localArticle.readTime ||
-                    estimateReadTime(blogArticlePlainText(localArticle))}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <User className="h-4 w-4" />
-                  {localArticle.authorName}
-                </span>
-              </div>
-
-              <p className="text-muted-foreground mt-6 max-w-4xl text-lg leading-relaxed">
-                {description}
-              </p>
+              <EditorialDetailHero
+                title={title}
+                description={description}
+                eyebrow={localArticle.category}
+                backHref="/blog"
+                backLabel="Voltar ao blog"
+                media={
+                  heroImage
+                    ? { src: heroImage, alt: localArticle.imageAlt || title }
+                    : undefined
+                }
+                notice={
+                  localArticle.status === 'rascunho' ? (
+                    <p className="bg-muted text-foreground rounded-xl px-4 py-3 text-sm leading-relaxed">
+                      <strong className="font-semibold">
+                        Rascunho editorial.
+                      </strong>{' '}
+                      Conteúdo em revisão, ainda não publicado.
+                    </p>
+                  ) : undefined
+                }
+                meta={
+                  <>
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-4 w-4" />
+                      {formatIsoDate(published)}
+                    </span>
+                    {modified !== published && (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-4 w-4" />
+                        Atualizado em {formatIsoDate(modified)}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      {localArticle.readTime ||
+                        estimateReadTime(blogArticlePlainText(localArticle))}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <User className="h-4 w-4" />
+                      {localArticle.authorName}
+                    </span>
+                  </>
+                }
+              />
 
               <div className="mt-8 lg:hidden">
                 <TocMobile items={tocItems} />
@@ -522,34 +512,25 @@ export default function BlogPostPage() {
 
               <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-14">
                 <article className="min-w-0">
-                  <div className="max-w-[48rem]">
+                  <div className="max-w-prose">
                     <ArticleBlocks blocks={localArticle.blocks} />
                   </div>
 
-                  {localArticle.gallery && localArticle.gallery.length > 0 && (
+                  {gallery.length > 0 && (
                     <section aria-label="Galeria do artigo" className="mt-12">
                       <h2 className="text-foreground text-xl font-bold">
                         Galeria
                       </h2>
                       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {localArticle.gallery.map((image) => (
-                          <figure key={image}>
+                        {gallery.map((image) => (
+                          <figure key={image.src}>
                             <img
-                              src={image}
-                              alt={
-                                localArticle.imageAlt
-                                  ? `${localArticle.imageAlt} (variação)`
-                                  : `${title} — imagem complementar`
-                              }
-                              className="h-auto w-full rounded-xl object-cover"
+                              src={image.src}
+                              alt={image.alt}
+                              className="bg-card h-auto w-full rounded-xl object-contain"
                               loading="lazy"
                               decoding="async"
-                              width={800}
-                              height={450}
                             />
-                            <figcaption className="text-muted-foreground mt-2 text-xs">
-                              Arte editorial J&amp;S Empregos.
-                            </figcaption>
                           </figure>
                         ))}
                       </div>
@@ -694,9 +675,7 @@ export default function BlogPostPage() {
               title="Artigo não encontrado"
               message="O artigo solicitado não está publicado ou não existe."
               backLabel="Voltar ao blog"
-              onBack={() => {
-                window.location.href = '/blog';
-              }}
+              onBack={() => navigate('/blog')}
             />
           </Container>
         </Section>
@@ -722,6 +701,7 @@ export default function BlogPostPage() {
         title={`${title} — ${COMPANY.name}`}
         description={description}
         image={image}
+        imageAlt={post.title}
         type="Article"
         keywords={[
           post.category || 'RH',
@@ -745,54 +725,35 @@ export default function BlogPostPage() {
           slug: post.slug,
         }}
       />
-      <Section className="pt-24 md:pt-32">
+      <Section className="pt-20 pb-16 sm:pb-20 lg:pb-24">
         <Container>
-          <article className="mx-auto w-full max-w-4xl">
-            <Link
-              to="/blog"
-              className="text-muted-foreground hover:text-primary mb-6 inline-flex items-center gap-2 text-sm font-medium transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" /> Voltar ao blog
-            </Link>
-            {post.category && (
-              <p className="text-primary mb-3 text-sm font-medium">
-                {post.category}
-              </p>
-            )}
-            <h1 className="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl">
-              {post.title}
-            </h1>
-            <div className="text-muted-foreground mt-4 flex flex-wrap items-center gap-4 text-sm">
-              {date && (
+          <EditorialDetailHero
+            title={post.title}
+            description={post.excerpt || undefined}
+            eyebrow={post.category || undefined}
+            backHref="/blog"
+            backLabel="Voltar ao blog"
+            media={image ? { src: image, alt: post.title } : undefined}
+            meta={
+              <>
+                {date && (
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-4 w-4" />
+                    {new Date(date).toLocaleDateString('pt-BR')}
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-4 w-4" />
-                  {new Date(date).toLocaleDateString('pt-BR')}
+                  <Clock className="h-4 w-4" />
+                  {estimateReadTime(post.content || post.excerpt)}
                 </span>
-              )}
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-4 w-4" />
-                {estimateReadTime(post.content || post.excerpt)}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <User className="h-4 w-4" />
-                {COMPANY.name}
-              </span>
-            </div>
-            {image && (
-              <figure className="mt-8">
-                <img
-                  src={image}
-                  alt={post.title}
-                  className="h-auto w-full rounded-2xl object-cover"
-                  loading="eager"
-                />
-              </figure>
-            )}
-            {post.excerpt && (
-              <p className="text-muted-foreground mt-8 text-lg leading-relaxed">
-                {post.excerpt}
-              </p>
-            )}
+                <span className="inline-flex items-center gap-1">
+                  <User className="h-4 w-4" />
+                  {COMPANY.name}
+                </span>
+              </>
+            }
+          />
+          <article className="mx-auto w-full max-w-prose">
             <div className="prose prose-neutral dark:prose-invert mt-8 max-w-none">
               {remoteParagraphs.length > 0 ? (
                 remoteParagraphs.map((paragraph, index) => (

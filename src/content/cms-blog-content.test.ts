@@ -3,6 +3,8 @@ import { BLOG_ARTICLES } from '@/content/blog-posts';
 import {
   decodeCmsBlogArticle,
   encodeCmsBlogArticle,
+  getPublishedCmsBlogArticle,
+  getArticleGallery,
   selectPublishedBlogPosts,
 } from '@/content/cms-blog-content';
 
@@ -114,5 +116,39 @@ describe('CMS blog article content contract', () => {
     expect(selectPublishedBlogPosts([], [first, duplicate], true)).toEqual([
       first,
     ]);
+  });
+});
+
+describe('Editorial publication and media parity', () => {
+  it('uses the published CMS row even when the original envelope was a draft', () => {
+    const original = { ...BLOG_ARTICLES[0], status: 'rascunho' as const };
+    const content = encodeCmsBlogArticle(original);
+    const post = { slug: original.slug, content, content_kind: 'ARTICLE' };
+    expect(getPublishedCmsBlogArticle({ ...post, status: 'DRAFT' })).toBeNull();
+    expect(
+      getPublishedCmsBlogArticle({
+        ...post,
+        status: 'PUBLISHED',
+        content_kind: 'NEWS',
+      }),
+    ).toBeNull();
+    expect(
+      getPublishedCmsBlogArticle({ ...post, status: 'PUBLISHED' })?.status,
+    ).toBe('publicado');
+    expect(decodeCmsBlogArticle(content, original.slug)?.status).toBe(
+      'rascunho',
+    );
+  });
+
+  it('uses the same distinct gallery and descriptive metadata in HTML and React', () => {
+    const article = BLOG_ARTICLES[0];
+    const inline = article.blocks.find((block) => block.type === 'image');
+    const gallery = getArticleGallery(article);
+    expect(gallery.length).toBeGreaterThan(0);
+    expect(gallery.every((item) => item.alt.trim().length > 0)).toBe(true);
+    expect(gallery.map((item) => item.src)).not.toContain(article.cardImage);
+    if (inline?.type === 'image')
+      expect(gallery.map((item) => item.src)).not.toContain(inline.src);
+    expect(new Set(gallery.map((item) => item.src)).size).toBe(gallery.length);
   });
 });

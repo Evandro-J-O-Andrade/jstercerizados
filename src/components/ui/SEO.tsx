@@ -55,6 +55,7 @@ interface SEOProps {
   description?: string;
   keywords?: string[];
   image?: string;
+  imageAlt?: string;
   noindex?: boolean;
   type?: 'WebSite' | 'Organization' | 'FAQPage' | 'Service' | 'Article' | 'WebPage';
   breadcrumbs?: BreadcrumbItem[];
@@ -114,6 +115,7 @@ export function SEO({
   description,
   keywords,
   image,
+  imageAlt,
   noindex = false,
   type = 'WebPage',
   breadcrumbs,
@@ -132,6 +134,7 @@ export function SEO({
   const pageDesc = description ?? SEO_CONFIG.description;
   const pageKeywords = keywords ?? SEO_CONFIG.keywords;
   const pageImage = toAbsoluteUrl(image ?? '/images/brand/og-image.jpg');
+  const pageImageAlt = imageAlt || (image ? pageTitle : SEO_CONFIG.title);
   const ogType = type === 'Article' || jobPosting ? 'article' : (type === 'Service' ? 'website' : 'website');
 
   useEffect(() => {
@@ -163,6 +166,7 @@ export function SEO({
     updateProperty('og:description', pageDesc);
     updateProperty('og:url', url);
     updateProperty('og:image', pageImage);
+    updateProperty('og:image:alt', pageImageAlt);
     updateProperty('og:type', ogType);
     updateProperty('og:site_name', SEO_CONFIG.openGraph.siteName);
     updateProperty('og:locale', SEO_CONFIG.openGraph.locale);
@@ -170,6 +174,7 @@ export function SEO({
     updateMeta('twitter:title', pageTitle);
     updateMeta('twitter:description', pageDesc);
     updateMeta('twitter:image', pageImage);
+    updateMeta('twitter:image:alt', pageImageAlt);
     if (SEO_CONFIG.twitter?.site) updateMeta('twitter:site', SEO_CONFIG.twitter.site);
 
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
@@ -179,7 +184,7 @@ export function SEO({
       document.head.appendChild(canonical);
     }
     canonical.setAttribute('href', url);
-  }, [pageTitle, pageDesc, pageKeywords, pageImage, noindex, ogType, url]);
+  }, [pageTitle, pageDesc, pageKeywords, pageImage, pageImageAlt, noindex, ogType, url]);
 
   const graph: unknown[] = [];
 
@@ -250,7 +255,7 @@ export function SEO({
     if (artSource.articleSection) {
       art.articleSection = artSource.articleSection;
     }
-    if (artSource.image || pageImage) art.image = [artSource.image || pageImage];
+    if (artSource.image || pageImage) art.image = [toAbsoluteUrl(artSource.image || pageImage)];
     if (artSource.datePublished) art.datePublished = artSource.datePublished;
     if (artSource.dateModified || artSource.datePublished) {
       art.dateModified = artSource.dateModified || artSource.datePublished;

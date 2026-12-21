@@ -67,6 +67,10 @@ function isBlogArticle(value, expectedSlug) {
     if (value[key] !== undefined && !isSafeImageUrl(value[key])) return false;
   }
   if (value.gallery !== undefined && (!Array.isArray(value.gallery) || !value.gallery.every(isSafeImageUrl))) return false;
+  if (value.galleryAlt !== undefined && (!isRecord(value.galleryAlt) ||
+    Object.entries(value.galleryAlt).some(([src, alt]) =>
+      !isSafeImageUrl(src) || !value.gallery?.includes(src) || typeof alt !== 'string' || !alt.trim()
+    ))) return false;
   if (value.imageAlt !== undefined && typeof value.imageAlt !== 'string') return false;
   if (value.status !== undefined && value.status !== 'rascunho' && value.status !== 'publicado') return false;
   return true;
@@ -120,4 +124,29 @@ export function selectPublishedBlogPosts(localPosts, remotePosts, remoteSourceAv
     selected.push(post);
   }
   return selected;
+}
+
+/** Shared HTML/React gallery: do not render the hero or inline insiders twice. */
+export function getArticleGallery(article) {
+  const used = new Set([article.cardImage || article.coverImage]);
+  for (const block of article.blocks || []) {
+    if (block?.type === 'image') used.add(block.src);
+  }
+  const gallery = [];
+  for (const src of Array.isArray(article.gallery) ? article.gallery : []) {
+    if (!isSafeImageUrl(src) || used.has(src)) continue;
+    used.add(src);
+    gallery.push({
+      src,
+      alt: article.galleryAlt?.[src] || `Imagem complementar — ${article.title}`,
+    });
+  }
+  return gallery;
+}
+
+/** The authenticated/public query row is authoritative for publication. */
+export function getPublishedCmsBlogArticle(post) {
+  if (!isRecord(post) || post.status !== 'PUBLISHED' || post.content_kind === 'NEWS') return null;
+  const article = decodeCmsBlogArticle(post.content, post.slug);
+  return article ? { ...article, status: 'publicado' } : null;
 }

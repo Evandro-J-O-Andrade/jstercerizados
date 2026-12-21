@@ -28,12 +28,14 @@ export interface CursoConceito {
   coverImage: string;
   cardImage: string;
   imageAlt: string;
+  gallery?: Array<{ src: string; alt: string }>;
 }
 export interface CursoPublicado {
   slug: string;
   title: string;
   summary: string;
   coverImage?: string;
+  imageAlt?: string;
 }
 
 export type CatalogoStatus = 'ok' | 'vazio' | 'indisponivel';
@@ -82,7 +84,8 @@ function normalizePublishedCourses(data: unknown): CursoPublicado[] {
       slug: String(course.slug),
       title: String(course.title),
       summary: String(course.summary || ''),
-      coverImage: undefined,
+      coverImage: getCursoConceito(String(course.slug))?.coverImage,
+      imageAlt: getCursoConceito(String(course.slug))?.imageAlt,
     }));
 }
 

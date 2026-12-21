@@ -12,6 +12,7 @@ import {
 } from '../src/utils/canonical-url.mjs';
 import {
   decodeCmsBlogArticle,
+  getArticleGallery,
   isCmsBlogArticleEnvelope,
   selectPublishedBlogPosts,
 } from '../src/content/cms-blog-content.mjs';
@@ -118,6 +119,7 @@ function loadLocalBlogPosts() {
       cardImage: safeText(item.cardImage || item.card_image),
       imageAlt: safeText(item.imageAlt || item.image_alt),
       gallery: Array.isArray(item.gallery) ? item.gallery.map(safeText).filter(Boolean) : [],
+      galleryAlt: item.galleryAlt && typeof item.galleryAlt === 'object' ? item.galleryAlt : {},
     });
   }
   if (!out.length) throw new Error(`Catálogo editorial sem artigos válidos em ${BLOG_POSTS_FILE}.`);
@@ -429,11 +431,11 @@ export function buildBlogEntry(post) {
   const isNews = String(post.content_kind || '').toUpperCase() === 'NEWS';
   const title = `${safeText(post.seo_title) || name} | ${BRAND}`;
   const desc = trimDesc(post.seo_description || post.excerpt || post.meta_description || `Leia "${name}" ${isNews ? 'no Jornal' : 'no blog'} da J&S Empregos.`);
-  const image = toPublicImageUrl(post.cover_image_url || '/images/brand/og-image.jpg');
   const article = decodeCmsBlogArticle(post.content, post.slug);
+  const image = toPublicImageUrl(article?.cardImage || article?.coverImage || post.cover_image_url || '/images/brand/og-image.jpg');
   const heroImage = toPublicImageUrl(article?.cardImage || article?.coverImage || post.cover_image_url || '/images/brand/og-image.jpg');
   const source = article ? { ...post, localArticle: article } : post;
-  return { kind: isNews ? 'news' : 'blog', path: isNews ? `/noticias/${post.slug}` : `/blog/${post.slug}`, name, title, description: desc, h1: name, intro: trimDesc(post.excerpt || post.meta_description || desc, 220), image, heroImage, source, lastmod: toDate(post.updated_at || post.published_at || post.created_at) };
+  return { kind: isNews ? 'news' : 'blog', path: isNews ? `/noticias/${post.slug}` : `/blog/${post.slug}`, name, title, description: desc, h1: name, intro: trimDesc(post.excerpt || post.meta_description || desc, 220), image, imageAlt: article?.imageAlt || name, heroImage, source, lastmod: toDate(post.updated_at || post.published_at || post.created_at) };
 }
 
 export function selectPrerenderBlogPosts(localPosts, remotePosts, remoteSourceAvailable) {
@@ -461,8 +463,9 @@ function buildLocalBlogEntry(article) {
     // texto (`cardImage`), em paridade com o hero de BlogPost.tsx — título
     // gravado na capa não deve aparecer sobre o H1.
     image: toPublicImageUrl(
-      article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
+      article.cardImage || article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
     ),
+    imageAlt: article.imageAlt || name,
     heroImage: toPublicImageUrl(
       article.cardImage || article.coverImage || article.cover_image || '/images/brand/og-image.jpg',
     ),
@@ -477,6 +480,7 @@ function buildLocalBlogEntry(article) {
 function buildCourseEntry(course) {
   const name = safeText(course.title);
   const desc = trimDesc(course.summary || name);
+  const media = readCursoConceitos().find((item) => item.slug === course.slug);
   return {
     kind: 'course',
     path: normalizeHtmlPath(`/cursos/${course.slug}`),
@@ -485,7 +489,8 @@ function buildCourseEntry(course) {
     description: desc,
     h1: name,
     intro: trimDesc(course.summary || desc, 220),
-    image: toPublicImageUrl('/images/brand/og-image.jpg'),
+    image: toPublicImageUrl(media?.coverImage || '/images/brand/og-image.jpg'),
+    imageAlt: media?.imageAlt || name,
     source: course,
     // Sem data na allow-list pública de `courses`: lastmod omitido.
   };
@@ -547,7 +552,7 @@ function renderArticleBlocks(blocks, h, t) {
       if (!src) continue;
       const caption = t(block.caption);
       out.push(
-        `<figure><img src="${h(src)}" alt="${h(alt)}" loading="lazy" decoding="async" class="aspect-video w-full rounded-xl object-cover" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`,
+        `<figure><img src="${h(src)}" alt="${h(alt)}" loading="lazy" decoding="async" class="h-auto w-full rounded-xl object-contain" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`,
       );
       continue;
     }
@@ -806,12 +811,12 @@ export function renderBody(entry, allServices, allJobs, allBlogPosts, allCourses
       // Galeria contextual: paridade com a seção "Galeria" de
       // src/pages/BlogPost.tsx. Sem isso, o HTML rastreável (e o leitor sem JS)
       // perdia as fotos complementares do artigo.
-      const galeria = Array.isArray(local.gallery) ? local.gallery.filter(v => safeText(v)) : [];
+      const galeria = getArticleGallery(local);
       if (galeria.length) {
         inner += `<section><h2>Galeria</h2><div>${galeria
           .map(
-            (src, i) =>
-              `<figure><img src="${h(src)}" alt="${t(local.imageAlt || local.title)} — imagem complementar ${i + 1}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></figure>`,
+            (item) =>
+              `<figure><img src="${h(item.src)}" alt="${t(item.alt)}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></figure>`,
           )
           .join('')}</div></section>`;
       }
