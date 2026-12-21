@@ -158,6 +158,8 @@ npm run typecheck
 - A experiência permanece fail-closed enquanto as Edge Functions canônicas não estiverem deployadas no Supabase; nenhum deploy foi executado nesta etapa.
 - A célula Admin Tenant identifica explicitamente quando os RPCs da migration de administradores ainda não existem no Supabase, sem fallback de escrita direta.
 - O catálogo de cursos usa a RPC pública `list_public_courses()`, dá precedência a registros publicados sobre conceitos de mesmo slug e mantém conceitos não publicados fora da oferta real.
+- F1 AppSec: as views regionais públicas agora usam `security_invoker=true`, policy de municípios publicados do tenant `js-empregos` e grants somente nas colunas projetadas; as projeções continuam com 20 municípios e 18 coberturas.
+- F1 AppSec também moveu 222 policies internas que dependiam de `is_tenant_member(auth.uid())` de `public` para `authenticated` e retirou execução anônima dos helpers internos. O Advisor ainda reporta avisos classificados para revisão posterior; não representa certificação de segurança.
 
 **Sprint 0 — Fundação e Estruturação do Projeto**
 

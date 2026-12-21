@@ -10,6 +10,13 @@
 - A célula Admin Tenant encontrou assignments administrativos reais, mas os RPCs `list_tenant_administrators` e demais operações da migration ainda nao existem no remoto; a UI permanece fail-closed e sinaliza a pendencia.
 - O catálogo de cursos foi corrigido para usar `list_public_courses()`, priorizar cursos publicados sobre conceitos de mesmo slug e sincronizar o prerender; a consulta remota atual retornou zero cursos, então o SEO permaneceu em 85 URLs sem publicar oferta fictícia.
 
+### Checkpoint tecnico - F1 AppSec e regional
+
+- As views `public_regional_municipalities_v1` e `public_regional_coverage_v1` passaram a respeitar RLS do chamador (`security_invoker=true`) sem alterar colunas ou quantidade de URLs; REST anon retornou 200 e as projeções mantiveram 20 municípios/18 coberturas.
+- A policy pública da tabela regional limita leitura a registros publicados do tenant ativo `js-empregos`, com grant anon somente nas colunas usadas pela projeção.
+- 222 policies tenant-scoped que dependiam de `is_tenant_member(auth.uid())` foram movidas de `public` para `authenticated`; helpers internos perderam execução pública/anônima sem perder `authenticated/service_role` quando necessários.
+- O Advisor pós-F1 não apresenta mais os 2 erros de SECURITY DEFINER view. Permanecem avisos classificados de extensão `btree_gist`, funções SECURITY DEFINER autenticadas, dois contratos públicos intencionais e proteção de senha vazada desativada; esses itens não foram mascarados como resolvidos.
+
 ### Gate CMS - evidencia remota atual
 
 - Tenant remoto `js-empregos`: `blog_posts=0`, `blog_categories=0`, `courses=0`, `course_lessons=0`, `course_providers=0` e `service_areas=18`.
