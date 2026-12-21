@@ -13,6 +13,17 @@
 - `git diff --check` e `git diff --cached --check` concluiram com codigo 0. Nenhum push ou deploy foi executado.
 - A rotacao/revogacao das credenciais historicas continua pendente; os scans staged dos commits novos nao encontraram segredos, mas isso nao substitui a auditoria historica.
 
+## Checkpoint pos-push
+
+- HEAD local e `origin/main`: `a8d11974ba58ea6c3ab75e50158c98d1d7c26593`.
+- Push realizado sem `--force`; `main` remoto confirma o mesmo hash.
+- O merge `ff49eaa8` continua ancestral.
+- Commits finais desta rodada: documentacao de suporte, migrations locais RH/Admin Tenant, ajuste de contrato do Chat e artefatos de sitemap/SEO.
+- Vitest serial: 256 arquivos aprovados, 5 ignorados; 1.828 testes aprovados, 4 ignorados.
+- Build canonico: 85 URLs elegiveis = 85 URLs no sitemap = 85 HTML prerenderizados; `seo:validate` e `seo:audit` sem erros.
+- Gitleaks: 0 achados em `origin/main..HEAD` e 0 achados no staging; nenhuma credencial foi alterada, revogada ou rotacionada.
+- Estado residual local: `package.json`/`package-lock.json` unstaged e 26 ativos do modulo congelado de Vagas preservados fora do commit; nenhum arquivo foi apagado.
+
 - Branch observada: `main`.
 - HEAD observado: `e967fa5da77db9cdd032c16894bae29e1f2ddef7` (`chore(git): keep local backups and references out of source control`).
 - Relação com a referência local `origin/main`: `102` commits à frente, `0` atrás no momento da leitura. Nenhum `fetch`, push ou deploy foi executado nesta auditoria.
