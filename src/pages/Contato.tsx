@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { Check, Clock, Copy, Mail, MapPin, Phone, Search } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -38,6 +38,8 @@ type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function Contato() {
   const [prepared, setPrepared] = useState(false);
+  const [channelSearch, setChannelSearch] = useState('');
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
   const [contactChannels, setContactChannels] = useState<
     PublicContactChannel[]
   >([]);
@@ -65,6 +67,52 @@ export default function Contato() {
     formState: { errors, isSubmitting },
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
+  });
+
+  const copyChannelAddress = async (address: string): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopiedAddress(address);
+      window.setTimeout(() => setCopiedAddress(null), 1800);
+    } catch {
+      setCopiedAddress(null);
+    }
+  };
+
+  const channelGroups = [
+    {
+      title: 'Atendimento e Suporte',
+      keys: ['atendimento', 'contato', 'suporte'],
+    },
+    {
+      title: 'Candidatos e Recursos Humanos',
+      keys: ['selecao', 'candidatos', 'rh', 'departamento-pessoal'],
+    },
+    {
+      title: 'Empresas e Negócios',
+      keys: ['comercial', 'empresas', 'parcerias', 'fornecedores'],
+    },
+    {
+      title: 'Administrativo e Financeiro',
+      keys: ['administracao', 'gestao', 'financeiro', 'contabilidade'],
+    },
+    {
+      title: 'Governança e Privacidade',
+      keys: ['diretoria', 'juridico', 'lgpd'],
+    },
+    {
+      title: 'Comunicação e Marketing',
+      keys: ['marketing'],
+    },
+  ];
+  const normalizedChannelSearch = channelSearch
+    .trim()
+    .toLocaleLowerCase('pt-BR');
+  const visibleChannels = contactChannels.filter((channel) => {
+    if (!normalizedChannelSearch) return true;
+    return `${channel.departmentKey} ${channel.address} ${channel.purpose}`
+      .toLocaleLowerCase('pt-BR')
+      .includes(normalizedChannelSearch);
   });
 
   const onSubmit = async (data: ContactFormData): Promise<void> => {
@@ -224,53 +272,6 @@ export default function Contato() {
                   <p>Domingos e feriados: Fechado</p>
                 </div>
               </motion.div>
-
-              {contactChannels.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  className="card-base rounded-2xl p-6"
-                  aria-labelledby="official-contact-channels-title"
-                >
-                  <h3
-                    id="official-contact-channels-title"
-                    className="text-foreground mb-4 text-lg font-semibold"
-                  >
-                    Canais oficiais
-                  </h3>
-                  <ul className="space-y-3">
-                    {contactChannels.map((channel) => (
-                      <li
-                        key={channel.address}
-                        className="flex items-start gap-3"
-                      >
-                        <Mail
-                          className="text-primary mt-0.5 h-4 w-4 flex-shrink-0"
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                          <a
-                            href={`mailto:${channel.address}`}
-                            className="text-foreground hover:text-primary text-sm font-medium break-all transition-colors"
-                          >
-                            {channel.address}
-                          </a>
-                          <p className="text-muted-foreground text-xs">
-                            {channel.purpose}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              )}
-              {contactChannelsError && (
-                <p className="text-muted-foreground text-xs" role="status">
-                  O diretório de canais oficiais está temporariamente
-                  indisponível.
-                </p>
-              )}
             </div>
 
             <div className="lg:col-span-3">
@@ -350,6 +351,127 @@ export default function Contato() {
               </motion.form>
             </div>
           </div>
+
+          {contactChannels.length > 0 && (
+            <section
+              className="mt-16"
+              aria-labelledby="official-contact-channels-title"
+            >
+              <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <p className="text-primary text-sm font-semibold tracking-[0.18em] uppercase">
+                    Atendimento departamental
+                  </p>
+                  <h2
+                    id="official-contact-channels-title"
+                    className="text-foreground mt-2 text-2xl font-bold sm:text-3xl"
+                  >
+                    Canais oficiais de atendimento
+                  </h2>
+                  <p className="text-muted-foreground mt-2 max-w-2xl">
+                    Encontre o departamento responsável pela sua solicitação.
+                  </p>
+                </div>
+                <label className="relative block w-full md:max-w-sm">
+                  <span className="sr-only">
+                    Pesquisar departamento ou assunto
+                  </span>
+                  <Search
+                    className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    value={channelSearch}
+                    onChange={(event) => setChannelSearch(event.target.value)}
+                    placeholder="Pesquisar canal ou assunto"
+                    className="pl-9"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {channelGroups.map((group) => {
+                  const channels = visibleChannels.filter((channel) =>
+                    group.keys.includes(channel.departmentKey),
+                  );
+                  if (!channels.length) return null;
+                  return (
+                    <article
+                      key={group.title}
+                      className="card-base card-border-refined rounded-2xl p-5"
+                    >
+                      <h3 className="text-foreground mb-4 text-lg font-semibold">
+                        {group.title}
+                      </h3>
+                      <ul className="space-y-4">
+                        {channels.map((channel) => {
+                          const isCopied = copiedAddress === channel.address;
+                          return (
+                            <li key={channel.address} className="min-w-0">
+                              <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                                {channel.purpose}
+                              </p>
+                              <div className="mt-1 flex items-center gap-2">
+                                <Mail
+                                  className="text-primary h-4 w-4 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <a
+                                  href={`mailto:${channel.address}`}
+                                  className="text-foreground hover:text-primary min-w-0 text-sm font-medium break-all transition-colors"
+                                >
+                                  {channel.address}
+                                </a>
+                              </div>
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void copyChannelAddress(channel.address)
+                                  }
+                                  className="text-muted-foreground hover:text-primary inline-flex items-center gap-1 text-xs font-medium transition-colors"
+                                  aria-label={`Copiar ${channel.address}`}
+                                >
+                                  {isCopied ? (
+                                    <Check
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  ) : (
+                                    <Copy
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  {isCopied ? 'Copiado' : 'Copiar e-mail'}
+                                </button>
+                                <a
+                                  href={`mailto:${channel.address}`}
+                                  className="text-primary text-xs font-medium hover:underline"
+                                >
+                                  Enviar e-mail
+                                </a>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </article>
+                  );
+                })}
+              </div>
+              {visibleChannels.length === 0 && (
+                <p className="text-muted-foreground mt-6 text-sm" role="status">
+                  Nenhum canal corresponde à pesquisa.
+                </p>
+              )}
+            </section>
+          )}
+          {contactChannelsError && (
+            <p className="text-muted-foreground mt-6 text-xs" role="status">
+              O diretório de canais oficiais está temporariamente indisponível.
+            </p>
+          )}
         </Container>
       </Section>
     </div>

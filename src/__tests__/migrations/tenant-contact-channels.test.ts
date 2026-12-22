@@ -7,6 +7,13 @@ const migrationPath = resolve(
   'supabase/migrations/20261221140000_tenant_contact_channels.sql',
 );
 const migration = readFileSync(migrationPath, 'utf8');
+const correctionMigration = readFileSync(
+  resolve(
+    process.cwd(),
+    'supabase/migrations/20261222113711_tenant_contact_channels_utf8_correction.sql',
+  ),
+  'utf8',
+);
 
 describe('tenant contact channels migration', () => {
   it('creates a tenant-scoped channel directory and a safe public projection', () => {
@@ -39,5 +46,21 @@ describe('tenant contact channels migration', () => {
     expect(migration).not.toMatch(
       /GRANT SELECT ON public\.tenant_contact_channels TO anon/i,
     );
+  });
+
+  it('contains an idempotent tenant-scoped UTF-8 correction for the eight affected purposes', () => {
+    expect(correctionMigration).toMatch(/slug = 'js-empregos'/i);
+    expect(correctionMigration).toMatch(/v_target_count <> 8/i);
+    expect(correctionMigration).toMatch(
+      /Administração e solicitações administrativas/,
+    );
+    expect(correctionMigration).toMatch(/Orçamentos, leads e propostas/);
+    expect(correctionMigration).toMatch(/Contato público geral/);
+    expect(correctionMigration).toMatch(/Governança e escalonamento/);
+    expect(correctionMigration).toMatch(/Financeiro e cobrança/);
+    expect(correctionMigration).toMatch(/Gestão e supervisão/);
+    expect(correctionMigration).toMatch(/Contratos e jurídico/);
+    expect(correctionMigration).toMatch(/Comunicação e conteúdo/);
+    expect(correctionMigration).not.toMatch(/Ã/);
   });
 });

@@ -117,3 +117,12 @@ Evidências locais: build de produção aprovado, 85 URLs únicas, 0 erros em
 `seo:validate`/`seo:audit`, typecheck aprovado e 121 testes no gate editorial/SEO.
 HTTP de produção, publicação CMS no Supabase, MCP Server Card e 404 real do
 host ainda não foram comprovados nesta etapa.
+
+### Correção de canais oficiais — 22/12/2026
+
+Foi aplicada a migration idempotente
+`20261222113711_tenant_contact_channels_utf8_correction.sql`, restrita ao
+tenant `js-empregos`. A verificação remota confirmou 19 canais públicos, 2
+remetentes internos, zero propósitos com mojibake e oito descrições corrigidas.
+O diretório de contato agora agrupa os canais por finalidade, oferece pesquisa,
+`mailto:` e cópia do endereço sem expor remetentes internos.
