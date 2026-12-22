@@ -495,6 +495,18 @@ const server = createServer(async (req, res) => {
 });
 
 const PORT = 9001;
+server.on('error', (error) => {
+  if (error?.code === 'EADDRINUSE') {
+    console.error(
+      `[dev-server] A porta ${PORT} já está em uso. Encerre somente a instância antiga da J&S Empregos antes de iniciar outra.`,
+    );
+    process.exitCode = 1;
+    return;
+  }
+  console.error('[dev-server] Falha ao iniciar:', error);
+  process.exitCode = 1;
+});
+
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`[dev-server] API server running at http://localhost:${PORT}`);
 });

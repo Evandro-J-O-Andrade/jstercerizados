@@ -8,8 +8,17 @@ const PORT = 9001;
 
 function devApiServer(): Plugin {
   let apiProcess: ReturnType<typeof spawn> | null = null;
+
+  const stopApiServer = () => {
+    if (!apiProcess) return;
+    const processToStop = apiProcess;
+    apiProcess = null;
+    if (!processToStop.killed) processToStop.kill();
+  };
+
   return {
     name: 'dev-api-server',
+    apply: 'serve',
     configureServer(server) {
       server.httpServer?.on('listening', () => {
         if (!apiProcess) {
@@ -19,8 +28,24 @@ function devApiServer(): Plugin {
               ...process.env,
             },
           });
+          const childProcess = apiProcess;
+          childProcess.once('error', (error) => {
+            server.config.logger.error(
+              `[dev-api-server] Não foi possível iniciar o backend na porta 9001: ${error.message}`,
+            );
+            apiProcess = null;
+          });
+          childProcess.once('exit', (code, signal) => {
+            if (apiProcess === childProcess) apiProcess = null;
+            if (code !== 0 && signal !== 'SIGTERM') {
+              server.config.logger.error(
+                `[dev-api-server] Backend encerrado (code=${String(code)}, signal=${String(signal)}). Verifique a porta 9001 e encerre somente a instância antiga da J&S Empregos.`,
+              );
+            }
+          });
         }
       });
+      server.httpServer?.once('close', stopApiServer);
       // Ensure charset=utf-8 is sent for HTML responses
       server.middlewares.use((req, res, next) => {
         const requestUrl = new URL(req.url ?? '/', 'http://localhost');
@@ -94,11 +119,6 @@ function devApiServer(): Plugin {
         }
       });
     },
-    closeBundle() {
-      if (apiProcess) {
-        apiProcess.kill();
-      }
-    },
   };
 }
 
@@ -107,6 +127,7 @@ export default defineConfig({
   base: '/',
   server: {
     port: 3000,
+    strictPort: true,
     open: false,
     watch: {
       ignored: ['**/_work/**'],
