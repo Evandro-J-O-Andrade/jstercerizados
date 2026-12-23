@@ -12,8 +12,11 @@ interface ContextualHelpDrawerProps {
   className?: string;
 }
 
-export function ContextualHelpDrawer({ className }: ContextualHelpDrawerProps = {}) {
-  const { isOpen, closeHelp, activeEntry, status, toggleHelp } = useContextualHelp();
+export function ContextualHelpDrawer({
+  className,
+}: ContextualHelpDrawerProps = {}) {
+  const { isOpen, closeHelp, activeEntry, status, toggleHelp } =
+    useContextualHelp();
   const drawerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -55,14 +58,14 @@ export function ContextualHelpDrawer({ className }: ContextualHelpDrawerProps = 
         aria-label="Ajuda desta página"
         className={cn(
           'fixed top-0 right-0 z-50 flex h-full flex-col',
-          isMobile
-            ? 'w-full'
-            : 'w-[420px] max-w-[90vw]',
+          isMobile ? 'w-full' : 'w-[420px] max-w-[90vw]',
           className,
         )}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-background">
-          <h2 className="text-foreground font-semibold text-sm">Ajuda desta página</h2>
+        <div className="border-border bg-background flex items-center justify-between border-b px-4 py-3">
+          <h2 className="text-foreground text-sm font-semibold">
+            Ajuda desta página
+          </h2>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -84,9 +87,9 @@ export function ContextualHelpDrawer({ className }: ContextualHelpDrawerProps = 
             </Button>
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="scrollbar-hide flex-1 overflow-y-auto p-4">
           {status === 'loading' ? (
-            <div className="flex items-center justify-center py-10 text-muted-foreground text-sm">
+            <div className="text-muted-foreground flex items-center justify-center py-10 text-sm">
               Carregando orientação…
             </div>
           ) : status === 'error' ? (
@@ -97,7 +100,7 @@ export function ContextualHelpDrawer({ className }: ContextualHelpDrawerProps = 
               <button
                 type="button"
                 onClick={() => {}}
-                className="mt-2 text-primary text-sm font-medium hover:underline"
+                className="text-primary mt-2 text-sm font-medium hover:underline"
               >
                 Tentar novamente
               </button>
@@ -107,7 +110,7 @@ export function ContextualHelpDrawer({ className }: ContextualHelpDrawerProps = 
               <p className="text-muted-foreground text-sm">
                 Ainda não há orientação para esta ação.
               </p>
-              <p className="text-muted-foreground text-xs mt-1">
+              <p className="text-muted-foreground mt-1 text-xs">
                 Consulte a central AVA para tutoriais disponíveis.
               </p>
             </Card>
@@ -124,10 +127,11 @@ function HelpEntryContent({ entry }: { entry: HelpEntry }) {
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-foreground font-bold text-base">{entry.title}</h3>
-        <p className="text-muted-foreground text-sm mt-1">{entry.summary}</p>
-        <span className="inline-block mt-2 text-[10px] uppercase tracking-wider text-muted-foreground">
-          v{entry.version} · atualizado {new Date(entry.updatedAt).toLocaleDateString('pt-BR')}
+        <h3 className="text-foreground text-base font-bold">{entry.title}</h3>
+        <p className="text-muted-foreground mt-1 text-sm">{entry.summary}</p>
+        <span className="text-muted-foreground mt-2 inline-block text-[10px] tracking-wider uppercase">
+          v{entry.version} · atualizado{' '}
+          {new Date(entry.updatedAt).toLocaleDateString('pt-BR')}
         </span>
       </div>
       {entry.bodyBlocks.length > 0 && (
@@ -139,14 +143,14 @@ function HelpEntryContent({ entry }: { entry: HelpEntry }) {
       )}
       {entry.tutorialSlug && (
         <Card variant="outline" className="p-3">
-          <div className="flex items-center gap-2 mb-2">
+          <div className="mb-2 flex items-center gap-2">
             <span className="text-muted-foreground text-xs font-medium">
               Quer se aprofundar?
             </span>
           </div>
           <button
             type="button"
-            className="text-primary text-sm font-medium hover:underline flex items-center gap-1 w-fit"
+            className="text-primary flex w-fit items-center gap-1 text-sm font-medium hover:underline"
             onClick={() => {
               const url = `/dashboard/ava/${entry.tutorialSlug}`;
               window.open(url, '_blank', 'noopener,noreferrer');
@@ -161,7 +165,11 @@ function HelpEntryContent({ entry }: { entry: HelpEntry }) {
   );
 }
 
-function HelpBlock({ block }: { block: NonNullable<HelpEntry['bodyBlocks']>[number] }) {
+function HelpBlock({
+  block,
+}: {
+  block: NonNullable<HelpEntry['bodyBlocks']>[number];
+}) {
   const kindIcon: Record<string, typeof ChevronRight> = {
     text: ChevronRight,
     list: ChevronRight,
@@ -175,16 +183,21 @@ function HelpBlock({ block }: { block: NonNullable<HelpEntry['bodyBlocks']>[numb
   const Icon = kindIcon[block.kind] ?? ChevronRight;
 
   return (
-    <div className={cn('rounded-lg border p-3', block.kind === 'source' && 'border-border/50 bg-muted/30')}>
+    <div
+      className={cn(
+        'rounded-lg border p-3',
+        block.kind === 'source' && 'border-border/50 bg-muted/30',
+      )}
+    >
       {block.title && (
-        <div className="flex items-center gap-1.5 mb-1">
-          <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="mb-1 flex items-center gap-1.5">
+          <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
+          <span className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase">
             {block.title}
           </span>
         </div>
       )}
-      <p className="text-sm text-foreground">{block.content}</p>
+      <p className="text-foreground text-sm">{block.content}</p>
     </div>
   );
 }

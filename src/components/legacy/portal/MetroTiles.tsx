@@ -42,8 +42,8 @@ import {
   Languages,
   Search,
   Clock,
-   History as HistoryIcon,
-   GraduationCap,
+  History as HistoryIcon,
+  GraduationCap,
   Target,
 } from 'lucide-react';
 import { cn } from '@/utils';
@@ -883,7 +883,7 @@ export function MetroTileGrid({
   return (
     <div
       ref={containerRef}
-      className="metro-grid-responsive grid auto-rows-[240px] grid-cols-12 gap-4 overflow-y-auto"
+      className="scrollbar-hide metro-grid-responsive grid auto-rows-[240px] grid-cols-12 gap-4 overflow-y-auto"
       role="list"
       aria-label="Módulos do sistema"
       onScroll={handleScroll}
@@ -1292,4 +1292,3 @@ export function computePuzzleLayout(
 
   return result;
 }
-

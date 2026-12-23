@@ -7,7 +7,10 @@ import { AdminHeader } from './AdminHeader';
 import { PortalBottomNavigation } from '@/components/layout/PortalBottomNavigation';
 import { COMPANY } from '@/config';
 import { cellRegistry } from '@/core/registry/CellRegistryContract';
-import { resolveNavigationCell, getModuleName } from '@/components/navigation/cell-navigation-model';
+import {
+  resolveNavigationCell,
+  getModuleName,
+} from '@/components/navigation/cell-navigation-model';
 import { ContextualHelpDrawer } from '@/components/help';
 
 interface AdminShellProps {
@@ -51,8 +54,12 @@ const IDENTIDADE_POR_CELULA: Readonly<Record<string, ShellIdentity>> = {
 function AdminShellInner({ moduleTitle, children }: AdminShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
-  const activeCell = resolveNavigationCell(pathname, cellRegistry.getEnabled().map(({ cell }) => cell));
-  const currentModuleTitle = moduleTitle || (activeCell ? getModuleName(activeCell) : 'J&S Empregos');
+  const activeCell = resolveNavigationCell(
+    pathname,
+    cellRegistry.getEnabled().map(({ cell }) => cell),
+  );
+  const currentModuleTitle =
+    moduleTitle || (activeCell ? getModuleName(activeCell) : 'J&S Empregos');
   const content = children ?? <Outlet />;
 
   // Rodapé contextual: identidade da célula ativa quando houver, senão a
@@ -78,7 +85,7 @@ function AdminShellInner({ moduleTitle, children }: AdminShellProps) {
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col overflow-y-auto px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-6 xl:max-w-[2200px] xl:px-10">
+            <div className="scrollbar-hide mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col overflow-y-auto px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-6 xl:max-w-[2200px] xl:px-10">
               {content}
             </div>
           </main>

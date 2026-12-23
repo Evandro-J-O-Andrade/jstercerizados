@@ -436,7 +436,7 @@ export function HumanChatWidget({
                   </button>
                 </div>
 
-                <div className="flex-1 space-y-4 overflow-y-auto p-4">
+                <div className="scrollbar-hide flex-1 space-y-4 overflow-y-auto p-4">
                   {roomUnavailable && (
                     <div
                       role="alert"

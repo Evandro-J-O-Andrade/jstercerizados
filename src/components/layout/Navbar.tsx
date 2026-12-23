@@ -589,7 +589,7 @@ function PrimaryDropdown({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.2 }}
-            className="border-border bg-background absolute top-full left-0 z-50 mt-2 max-h-[70vh] min-w-[260px] overflow-y-auto rounded-xl border p-1 shadow-xl"
+            className="scrollbar-hide border-border bg-background absolute top-full left-0 z-50 mt-2 max-h-[70vh] min-w-[260px] overflow-y-auto rounded-xl border p-1 shadow-xl"
           >
             {children.map((child) => {
               const ChildIcon = child.icon;

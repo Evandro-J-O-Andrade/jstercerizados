@@ -12,7 +12,13 @@
  */
 
 import { ContentBoundary } from '@/components/feedback/ContentBoundary';
-import { LayoutDashboard, Shield, Users, Building2, Activity } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Shield,
+  Users,
+  Building2,
+  Activity,
+} from 'lucide-react';
 import { useAdmin } from '@/modules/admin/AdminContext';
 
 const ADMIN_HOME = '/dashboard/admin';
@@ -58,12 +64,12 @@ export default function DashboardAdmin() {
         emptyDescription="Não há dados administrativos para este contexto."
         className="flex min-h-0 flex-1 flex-col overflow-hidden"
       >
-        <div className="flex min-h-0 flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
+        <div className="scrollbar-hide flex min-h-0 flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl space-y-6">
             {/* Indicadores */}
             {stats && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="bg-card border-border rounded-xl p-4 border">
+                <div className="bg-card border-border rounded-xl border p-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-muted-foreground text-sm">Tenants</p>
@@ -71,10 +77,10 @@ export default function DashboardAdmin() {
                         {stats?.totalTenants ?? 0}
                       </p>
                     </div>
-                    <Building2 className="h-6 w-6 text-muted-foreground" />
+                    <Building2 className="text-muted-foreground h-6 w-6" />
                   </div>
                 </div>
-                <div className="bg-card border-border rounded-xl p-4 border">
+                <div className="bg-card border-border rounded-xl border p-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-muted-foreground text-sm">Usuários</p>
@@ -82,10 +88,10 @@ export default function DashboardAdmin() {
                         {stats?.totalUsers ?? 0}
                       </p>
                     </div>
-                    <Users className="h-6 w-6 text-muted-foreground" />
+                    <Users className="text-muted-foreground h-6 w-6" />
                   </div>
                 </div>
-                <div className="bg-card border-border rounded-xl p-4 border">
+                <div className="bg-card border-border rounded-xl border p-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-muted-foreground text-sm">Papéis</p>
@@ -93,32 +99,34 @@ export default function DashboardAdmin() {
                         {stats?.totalRoles ?? 0}
                       </p>
                     </div>
-                    <Shield className="h-6 w-6 text-muted-foreground" />
+                    <Shield className="text-muted-foreground h-6 w-6" />
                   </div>
                 </div>
-                <div className="bg-card border-border rounded-xl p-4 border">
+                <div className="bg-card border-border rounded-xl border p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-muted-foreground text-sm">Sessões ativas</p>
+                      <p className="text-muted-foreground text-sm">
+                        Sessões ativas
+                      </p>
                       <p className="text-foreground mt-1 text-2xl font-semibold">
                         {stats?.activeSessions ?? 0}
                       </p>
                     </div>
-                    <Activity className="h-6 w-6 text-muted-foreground" />
+                    <Activity className="text-muted-foreground h-6 w-6" />
                   </div>
                 </div>
               </div>
             )}
 
             {/* Atividade recente */}
-            <section className="bg-card border-border rounded-xl p-5 border">
-              <div className="flex items-center justify-between mb-4">
+            <section className="bg-card border-border rounded-xl border p-5">
+              <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-foreground text-lg font-semibold">
                   Atividade recente
                 </h2>
               </div>
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-border">
+                <table className="divide-border min-w-full divide-y">
                   <thead className="bg-muted/50">
                     <tr>
                       <th className="text-muted-foreground px-4 py-3 text-left text-xs font-semibold uppercase">
@@ -132,32 +140,34 @@ export default function DashboardAdmin() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
-                      {stats?.recentActivity?.length === 0 ? (
-                        <tr>
-                          <td className="px-4 py-8 text-center text-muted-foreground text-sm">
-                            Nenhuma atividade registrada.
+                  <tbody className="divide-border divide-y">
+                    {stats?.recentActivity?.length === 0 ? (
+                      <tr>
+                        <td className="text-muted-foreground px-4 py-8 text-center text-sm">
+                          Nenhuma atividade registrada.
+                        </td>
+                      </tr>
+                    ) : (
+                      stats?.recentActivity?.map((item: any) => (
+                        <tr key={item.id} className="hover:bg-muted/30">
+                          <td className="px-4 py-3">
+                            <p className="text-foreground text-sm font-medium">
+                              {item.action}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="text-foreground text-sm">
+                              {item.actor}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="text-muted-foreground text-sm">
+                              {item.at}
+                            </p>
                           </td>
                         </tr>
-                      ) : (
-                        stats?.recentActivity?.map((item: any) => (
-                          <tr key={item.id} className="hover:bg-muted/30">
-                            <td className="px-4 py-3">
-                              <p className="text-foreground text-sm font-medium">
-                                {item.action}
-                              </p>
-                            </td>
-                            <td className="px-4 py-3">
-                              <p className="text-foreground text-sm">{item.actor}</p>
-                            </td>
-                            <td className="px-4 py-3">
-                              <p className="text-muted-foreground text-sm">
-                                {item.at}
-                              </p>
-                            </td>
-                          </tr>
-                        ))
-                      )}
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

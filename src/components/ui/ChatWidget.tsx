@@ -485,7 +485,7 @@ export function ChatWidget({
                   </button>
                 </div>
 
-                <div className="flex-1 space-y-4 overflow-y-auto p-4">
+                <div className="scrollbar-hide flex-1 space-y-4 overflow-y-auto p-4">
                   {messages.map((message, messageIndex) => (
                     <div
                       key={message.id}

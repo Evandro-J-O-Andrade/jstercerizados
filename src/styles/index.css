@@ -231,13 +231,34 @@
     text-wrap: balance;
   }
 
-  .scrollbar-hide {
+  /*
+   * Scroll surfaces keep their native overflow behavior, but the product
+   * design does not reserve or render browser scrollbar chrome. The attribute
+   * selectors cover shared Tailwind overflow utilities so a new dashboard
+   * panel cannot reintroduce a visible bar by omitting the opt-in class.
+   */
+  .scrollbar-hide,
+  [class~='overflow-auto'],
+  [class~='overflow-scroll'],
+  [class~='overflow-x-auto'],
+  [class~='overflow-x-scroll'],
+  [class~='overflow-y-auto'],
+  [class~='overflow-y-scroll'] {
     -ms-overflow-style: none;
     scrollbar-width: none;
+    scrollbar-gutter: auto;
   }
 
-  .scrollbar-hide::-webkit-scrollbar {
+  .scrollbar-hide::-webkit-scrollbar,
+  [class~='overflow-auto']::-webkit-scrollbar,
+  [class~='overflow-scroll']::-webkit-scrollbar,
+  [class~='overflow-x-auto']::-webkit-scrollbar,
+  [class~='overflow-x-scroll']::-webkit-scrollbar,
+  [class~='overflow-y-auto']::-webkit-scrollbar,
+  [class~='overflow-y-scroll']::-webkit-scrollbar {
     display: none;
+    width: 0;
+    height: 0;
   }
 
   .bg-primary {
@@ -613,28 +634,11 @@
   }
 
   html {
-    scrollbar-width: auto;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.45)
-      hsl(var(--muted) / 0.25);
+    scrollbar-width: none;
   }
 
   html::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-  }
-
-  html::-webkit-scrollbar-track {
-    background: hsl(var(--muted) / 0.25);
-  }
-
-  html::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted-foreground) / 0.45);
-    border-radius: 999px;
-    border: 3px solid hsl(var(--background));
-  }
-
-  html::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.65);
+    display: none;
   }
 
   @keyframes pulse-glow-soft {

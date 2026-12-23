@@ -307,7 +307,7 @@ export function PortalSidebar({
           </div>
 
           <nav
-            className="flex-1 space-y-1 overflow-y-auto p-2"
+            className="scrollbar-hide flex-1 space-y-1 overflow-y-auto p-2"
             aria-label={isInModule ? navTitle : 'Portal'}
           >
             {/* Primeiro item: Meu Usuário — sempre antes dos módulos da célula */}
@@ -508,7 +508,7 @@ export function PortalSidebar({
               type="button"
               onClick={() => handleNavigate('/minha-conta')}
               className={cn(
-                'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted',
+                'hover:bg-muted flex w-full items-center gap-2 rounded-lg px-2 py-1.5 transition-colors',
                 collapsed && 'justify-center',
               )}
               style={{ minHeight: '48px', maxHeight: '52px' }}
@@ -519,7 +519,7 @@ export function PortalSidebar({
               </div>
               {!collapsed && (
                 <div className="min-w-0 flex-1">
-                  <p className="text-foreground truncate text-sm font-medium leading-tight">
+                  <p className="text-foreground truncate text-sm leading-tight font-medium">
                     {displayName}
                   </p>
                   <p className="text-muted-foreground truncate text-xs leading-tight">
