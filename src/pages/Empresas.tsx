@@ -1,28 +1,51 @@
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Section } from '@/components/sections/Section';
 import { SEO } from '@/components/ui/SEO';
 import { Container } from '@/components/common/Container';
 import { ErrorState } from '@/components/fallback/ErrorState';
-import { staggerReveal, revealUp } from '@/animations/scroll';
-import { staggerItem } from '@/animations/fade';
 import { usePublicClients } from '@/hooks/usePublicCompanies';
 import { ClientCard } from '@/components/sections/ClientCard';
-import { COMPANY, WHATSAPP_MESSAGES, getWhatsAppUrl } from '@/config';
 import {
-  Phone,
-  Building2,
-  Users,
-  MapPin,
-  CheckCircle2,
-  Shield,
-  Briefcase,
-  Handshake,
-} from 'lucide-react';
+  BUSINESS_HERO_MEDIA,
+  BusinessPageHero,
+} from '@/components/sections/BusinessPageHero';
+import { COMPANY, WHATSAPP_MESSAGES, getWhatsAppUrl } from '@/config';
+import { ArrowRight, Phone } from 'lucide-react';
+
+const businessSolutions = [
+  {
+    title: 'Recursos Humanos',
+    description:
+      'Seleção e contratação conforme o perfil, a necessidade e a operação da empresa.',
+    items: [
+      'Recrutamento e Seleção',
+      'Mão de Obra Temporária',
+      'Mão de Obra Efetiva',
+      'Assessoria em RH',
+    ],
+  },
+  {
+    title: 'Facilities e terceirização',
+    description:
+      'Serviços de apoio para a rotina e a infraestrutura das empresas.',
+    items: [
+      'Limpeza e Conservação',
+      'Jardinagem e Paisagismo',
+      'Portaria e Zeladoria',
+      'Terceirização e Facilities',
+    ],
+  },
+] as const;
 
 export default function Empresas() {
   const { clients, isLoading, error, refetch } = usePublicClients();
+  // O catálogo continua sendo o retorno público real, inclusive sem logo.
+  const publishedClients = clients.filter((client) => client.name?.trim());
+  const whatsappUrl = getWhatsAppUrl(
+    COMPANY.whatsapp,
+    WHATSAPP_MESSAGES.comercial,
+  );
 
   return (
     <div className="min-h-screen">
@@ -41,311 +64,141 @@ export default function Empresas() {
         ]}
         type="WebSite"
       />
-      <Section className="pt-20 md:pt-28">
+
+      <BusinessPageHero
+        title="Encontre profissionais qualificados para sua equipe"
+        description="Nossa assessoria em RH e soluções de terceirização conectam empresas aos profissionais de que precisam."
+        media={BUSINESS_HERO_MEDIA.empresas}
+      >
+        <Button to="/empresas/divulgar-vaga" variant="primary" size="lg">
+          Divulgar vaga
+        </Button>
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="border-border text-foreground hover:bg-muted focus-visible:ring-primary inline-flex min-h-12 items-center gap-2 rounded-lg border px-5 py-3 font-medium focus-visible:ring-2 focus-visible:outline-none"
+        >
+          <Phone aria-hidden="true" className="h-4 w-4" />
+          Falar com um consultor
+        </a>
+      </BusinessPageHero>
+
+      <Section className="py-10 lg:py-14">
         <Container>
-          <div className="jse-public-hero jse-public-hero-band">
-            {/* Hero */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-center"
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <h2 className="text-foreground text-2xl font-bold sm:text-3xl">
+              Soluções para empresas
+            </h2>
+            <Link
+              to="/servicos"
+              className="text-primary focus-visible:ring-primary inline-flex items-center gap-2 rounded-sm font-semibold hover:underline focus-visible:ring-2"
             >
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="bg-primary/10 text-primary mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
-              >
-                <Building2 className="h-4 w-4" />
-                <span>Para Empresas</span>
-              </motion.div>
-
-              <h1 className="text-foreground text-4xl font-extrabold tracking-tight sm:text-5xl">
-                Encontre profissionais qualificados para sua equipe
-              </h1>
-              <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg">
-                Nossa assessoria em RH e soluções de terceirização conectam
-                empresas aos melhores profissionais do mercado.
-              </p>
-            </motion.div>
-
-            {/* CTA principal */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="jse-public-hero-actions mt-8 flex flex-wrap justify-center gap-4"
-            >
-              <Link to="/empresas/divulgar-vaga">
-                <Button variant="primary" size="lg">
-                  <Users className="mr-2 h-5 w-5" />
-                  Divulgar Vaga
-                </Button>
-              </Link>
-              <motion.a
-                href={getWhatsAppUrl(
-                  COMPANY.whatsapp,
-                  WHATSAPP_MESSAGES.comercial,
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button variant="outline" size="lg">
-                  <Phone className="mr-2 h-5 w-5" />
-                  Falar com um consultor
-                </Button>
-              </motion.a>
-            </motion.div>
-
-            {/* Benefícios */}
+              Conhecer todos os serviços
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
           </div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={staggerReveal(0.15)}
-            className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4"
-          >
-            {[
-              {
-                title: 'Recrutamento Ágil',
-                desc: 'Encontramos os profissionais certos em até 7 dias.',
-                icon: MapPin,
-              },
-              {
-                title: 'Atendimento WhatsApp',
-                desc: 'Comunicação direta e acompanhamento em tempo real.',
-                icon: Phone,
-              },
-              {
-                title: 'Garantia de Qualidade',
-                desc: 'Satisfação garantida ou substituímos o profissional.',
-                icon: CheckCircle2,
-              },
-              {
-                title: 'Preços transparentes',
-                desc: 'Orçamento sem custo e sem compromisso.',
-                icon: Shield,
-              },
-            ].map((item) => (
-              <motion.div
-                key={item.title}
-                variants={staggerItem('up')}
-                className="text-center"
+          <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:gap-6">
+            {businessSolutions.map((solution) => (
+              <article
+                key={solution.title}
+                className="bg-card border-border min-w-0 rounded-2xl border p-5 sm:p-7"
               >
-                <div className="bg-primary/10 text-primary mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl">
-                  <item.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-foreground mb-2 text-lg font-semibold">
-                  {item.title}
+                <h3 className="text-foreground text-xl font-semibold">
+                  {solution.title}
                 </h3>
-                <p className="text-muted-foreground text-sm">{item.desc}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* Clientes que confiam na J&S */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={staggerReveal(0.15)}
-            className="mt-24"
-          >
-            <motion.h2
-              variants={revealUp}
-              className="text-foreground text-center text-3xl font-bold sm:text-4xl"
-            >
-              Clientes que confiam na J&S
-            </motion.h2>
-            <motion.p
-              variants={revealUp}
-              className="text-muted-foreground mx-auto mt-4 max-w-2xl text-center text-lg"
-            >
-              Empresas que escolheram nossas soluções para apoiar seus processos
-              de Recursos Humanos, mão de obra e serviços especializados.
-            </motion.p>
-
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerReveal(0.1)}
-              className="mt-10"
-            >
-              {isLoading ? (
-                <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="card-base flex h-32 animate-pulse flex-col items-center justify-center rounded-2xl p-6"
-                    >
-                      <div className="bg-muted h-12 w-24 rounded" />
-                    </div>
+                <p className="text-muted-foreground mt-2 max-w-[65ch] leading-relaxed">
+                  {solution.description}
+                </p>
+                <ul className="border-border text-foreground mt-4 grid gap-x-6 gap-y-2 border-t pt-4 text-sm sm:grid-cols-2">
+                  {solution.items.map((item) => (
+                    <li key={item} className="flex items-baseline gap-2">
+                      <span aria-hidden="true" className="text-primary">
+                        •
+                      </span>
+                      {item}
+                    </li>
                   ))}
-                </div>
-              ) : error ? (
-                <ErrorState
-                  title="Erro ao carregar clientes"
-                  message={error}
-                  onRetry={refetch}
-                />
-              ) : clients.length === 0 ? (
-                <div className="card-base col-span-full rounded-2xl p-12 text-center">
-                  <p className="text-muted-foreground">
-                    Nenhum cliente disponível no momento.
-                  </p>
-                </div>
-              ) : (
-                <div className="mx-auto grid w-full max-w-[1400px] grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
-                  {clients
-                    .filter((client) => client.name && client.logo)
-                    .map((client, index) => (
-                      <motion.div key={client.id} variants={staggerItem('up')}>
-                        <ClientCard client={client} index={index} />
-                      </motion.div>
-                    ))}
-                </div>
-              )}
-            </motion.div>
-          </motion.div>
+                </ul>
+              </article>
+            ))}
+          </div>
+        </Container>
+      </Section>
 
-          {/* Fornecedores */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={staggerReveal(0.15)}
-            className="mt-24"
-          >
-            <motion.h2
-              variants={revealUp}
-              className="text-foreground text-center text-3xl font-bold sm:text-4xl"
-            >
-              Seja um fornecedor J&S
-            </motion.h2>
-            <motion.p
-              variants={revealUp}
-              className="text-muted-foreground mx-auto mt-4 max-w-2xl text-center text-lg"
-            >
-              Fazemos parte de uma cadeia de valor ampla e qualificada. Se sua
-              empresa fornece produtos ou serviços compatíveis com nossas
-              operações, queremos conhecer você.
-            </motion.p>
+      <Section className="bg-muted/30 py-10 lg:py-14">
+        <Container>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-foreground text-2xl font-bold sm:text-3xl">
+                Clientes que confiam na J&S
+              </h2>
+              <p className="text-muted-foreground mt-2 max-w-[65ch]">
+                Empresas que escolheram nossas soluções em Recursos Humanos e
+                serviços especializados.
+              </p>
+            </div>
+            <Button to="/clientes" variant="outline">
+              Conhecer clientes
+              <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+          {isLoading ? (
+            <p role="status" className="text-muted-foreground py-6">
+              Carregando clientes...
+            </p>
+          ) : error ? (
+            <ErrorState
+              title="Erro ao carregar clientes"
+              message={error}
+              onRetry={refetch}
+            />
+          ) : publishedClients.length === 0 ? (
+            <p role="status" className="text-muted-foreground py-6">
+              Nenhum cliente publicado para exibir no momento.
+            </p>
+          ) : (
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {publishedClients.map((client, index) => (
+                <ClientCard key={client.id} client={client} index={index} />
+              ))}
+            </div>
+          )}
+        </Container>
+      </Section>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="mt-10 flex justify-center"
-            >
-              <Link to="/fornecedores">
-                <Button variant="secondary" size="lg">
-                  <Briefcase className="mr-2 h-5 w-5" />
-                  Quero ser fornecedor
-                </Button>
-              </Link>
-            </motion.div>
-          </motion.div>
-
-          {/* Sua empresa */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={staggerReveal(0.15)}
-            className="mt-24"
-          >
-            <motion.div
-              variants={revealUp}
-              className="card-base rounded-3xl p-8 sm:p-12"
-            >
-              <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-                <motion.div variants={staggerItem('up')}>
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="bg-primary/10 text-primary mb-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
-                  >
-                    <Handshake className="h-4 w-4" />
-                    <span>Soluções para empresas</span>
-                  </motion.div>
-                  <h2 className="text-foreground text-3xl font-bold sm:text-4xl">
-                    Sua empresa precisa contratar?
-                  </h2>
-                  <p className="text-muted-foreground mt-4 text-lg">
-                    Encontre uma solução adequada para a necessidade da sua
-                    empresa. Recrutamento, seleção, mão de obra e facilities com
-                    agilidade e qualidade.
-                  </p>
-
-                  <div className="mt-8 flex flex-wrap gap-4">
-                    <Link to="/empresas/divulgar-vaga">
-                      <Button variant="primary" size="lg">
-                        <Users className="mr-2 h-5 w-5" />
-                        Divulgar vaga
-                      </Button>
-                    </Link>
-                    {/* Conteúdos para Empresas: institucional, distinta de /sobre. */}
-                    <Link to="/empresas/conteudos">
-                      <Button variant="secondary" size="lg">
-                        Conteúdos para Empresas
-                      </Button>
-                    </Link>
-                    <motion.a
-                      href={getWhatsAppUrl(
-                        COMPANY.whatsapp,
-                        WHATSAPP_MESSAGES.comercial,
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <Button variant="outline" size="lg">
-                        <Phone className="mr-2 h-5 w-5" />
-                        Falar com nosso comercial
-                      </Button>
-                    </motion.a>
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  variants={staggerItem('up')}
-                  className="card-base card-border-refined p-6"
-                >
-                  <h3 className="text-foreground mb-4 text-lg font-semibold">
-                    Nossas soluções
-                  </h3>
-                  <div className="space-y-3">
-                    {[
-                      'Recrutamento e Seleção',
-                      'Mão de Obra Temporária',
-                      'Mão de Obra Efetiva',
-                      'Assessoria em RH',
-                      'Terceirização e Facilities',
-                      'Limpeza e Conservação',
-                      'Jardinagem e Paisagismo',
-                      'Portaria e Zeladoria',
-                    ].map((solution) => (
-                      <div key={solution} className="flex items-center gap-3">
-                        <CheckCircle2 className="text-primary h-5 w-5 flex-shrink-0" />
-                        <span className="text-muted-foreground text-sm">
-                          {solution}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              </div>
-            </motion.div>
-          </motion.div>
+      <Section className="py-10 lg:py-14">
+        <Container>
+          <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+            <article className="border-border bg-card flex min-w-0 flex-col items-start rounded-2xl border p-5 sm:p-7">
+              <h2 className="text-foreground text-xl font-bold sm:text-2xl">
+                Conteúdos para empresas
+              </h2>
+              <p className="text-muted-foreground mt-2 mb-5 leading-relaxed">
+                Orientações sobre recrutamento, gestão de pessoas e organização
+                das operações.
+              </p>
+              <Button
+                to="/empresas/conteudos"
+                variant="outline"
+                className="mt-auto"
+              >
+                Explorar conteúdos
+              </Button>
+            </article>
+            <article className="border-border bg-card flex min-w-0 flex-col items-start rounded-2xl border p-5 sm:p-7">
+              <h2 className="text-foreground text-xl font-bold sm:text-2xl">
+                Seja um fornecedor J&S
+              </h2>
+              <p className="text-muted-foreground mt-2 mb-5 leading-relaxed">
+                Se sua empresa oferece produtos ou serviços compatíveis com
+                nossas operações, apresente sua proposta.
+              </p>
+              <Button to="/fornecedores" variant="outline" className="mt-auto">
+                Quero ser fornecedor
+              </Button>
+            </article>
+          </div>
         </Container>
       </Section>
     </div>
